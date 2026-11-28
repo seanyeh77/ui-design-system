@@ -281,3 +281,102 @@
   stroke: var(--surface);
   stroke-width: 2;
 }
+
+/* Text on a data fill (ZoneMap zones, FloorPlan labels): the pick of textOn() for each step, per theme, so it follows a
+   theme switch without a render. */
+:is(.ui-zone, .ui-fp-label)[data-fill='heat-1'] {
+  color: #ffffff;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='heat-2'] {
+  color: #171512;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='heat-3'] {
+  color: #171512;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='heat-4'] {
+  color: #171512;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='heat-5'] {
+  color: #171512;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='heat-6'] {
+  color: #171512;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='heat-7'] {
+  color: #ffffff;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='diverge-neg-strong'] {
+  color: #ffffff;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='diverge-neg'] {
+  color: #171512;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='diverge-zero'] {
+  color: #171512;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='diverge-pos'] {
+  color: #171512;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='diverge-pos-strong'] {
+  color: #ffffff;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='chart-1'] {
+  color: #ffffff;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='chart-2'] {
+  color: #171512;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='chart-3'] {
+  color: #171512;
+}
+:is(.ui-zone, .ui-fp-label)[data-fill='chart-4'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='heat-1'] {
+  color: #ffffff;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='heat-2'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='heat-3'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='heat-4'] {
+  color: #ffffff;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='heat-5'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='heat-6'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='heat-7'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='diverge-neg-strong'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='diverge-neg'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='diverge-zero'] {
+  color: #ffffff;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='diverge-pos'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='diverge-pos-strong'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='chart-1'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='chart-2'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='chart-3'] {
+  color: #171512;
+}
+[data-theme='dark'] :is(.ui-zone, .ui-fp-label)[data-fill='chart-4'] {
+  color: #171512;
+}

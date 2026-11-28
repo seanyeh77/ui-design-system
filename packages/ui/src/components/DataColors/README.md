@@ -2,7 +2,7 @@
 
 ## 用法
 
-資料用的顏色：圖表的類別色、熱度色階、差值發散色階，以及預測值的斜線紋理；全部有淺色與深色兩套，由 `tokens.css` 提供。用 LineChart、BarChart、ZoneMap 時已經套好；自己畫資料時讀這份。
+資料用的顏色：圖表的類別色、熱度色階、差值發散色階，以及預測值的斜線紋理；全部有淺色與深色兩套，由 `tokens.css` 提供。用 LineChart、BarChart、ZoneMap、FloorPlan 時已經套好；自己畫資料時讀這份。
 
 ```js
 h('div', { style: { background: 'var(--' + UI.heatToken(24.6, 20, 30) + ')', color: UI.textOn(UI.heatToken(24.6, 20, 30)) } }, '24.6 °C');

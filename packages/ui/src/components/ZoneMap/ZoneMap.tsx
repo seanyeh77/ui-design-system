@@ -1,9 +1,8 @@
 import type * as React from 'react';
 import { devWarn } from '../../internal/dev';
 import { cx } from '../../internal/util';
-import { format } from '../../format';
 import { tr } from '../../i18n';
-import { heatToken, textOn } from '../../theme';
+import { heatRange, noData, zoneText } from '../../internal/zone';
 
 export interface Zone {
   /** Unique id: value and onChange use it. */
@@ -62,8 +61,6 @@ export interface ZoneMapProps {
 /** A floor plan of zones as rectangles on a grid, each filled by its value (heat scale) with its name, state, figure
  *  and one detail line. Zones are buttons: Tab moves between them, Enter or Space selects. The selected zone has an
  *  ink outline outside it; a zone needing attention has a 4 px warning or danger border and 「⚠」 in its state. */
-const DATA_TOKEN = /^(heat-[1-7]|diverge-(neg|pos)(-strong)?|diverge-zero|chart-[1-4])$/;
-
 export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = false, className, ...p }: ZoneMapProps) {
   devWarn(
     p.selectedId !== undefined || p.onSelect !== undefined,
@@ -73,11 +70,8 @@ export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = fal
   const selectedId = p.value !== undefined ? p.value : p.selectedId;
   const pick = (z: Zone) => (p.onChange ? p.onChange(z.id, z) : p.onSelect?.(z));
   // The heat scale spans the zones' own values unless min and max are given: a map of humidity or load reads as well as
-  // one of temperatures. One value alone (or all equal) gets the middle of the scale.
-  const values = zones.map((z) => z.value).filter((v): v is number => v != null && Number.isFinite(v));
-  const lo = p.min ?? (values.length ? Math.min(...values) : 0);
-  const hiRaw = p.max ?? (values.length ? Math.max(...values) : 1);
-  const [min, max] = hiRaw > lo ? [lo, hiRaw] : [lo - 1, lo + 1];
+  // one of temperatures.
+  const [min, max] = heatRange(zones, p.min, p.max);
   return (
     <div
       className={cx('ui-zonemap', fill && 'is-fill', className)}
@@ -87,18 +81,14 @@ export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = fal
     >
       {zones.map((z) => {
         const place = z.area ? { gridRow: `${z.area.row} / span ${z.area.rows ?? 1}`, gridColumn: `${z.area.col} / span ${z.area.cols ?? 1}` } : undefined;
-        if (z.value == null && !z.forecast)
+        if (noData(z))
           return (
             <div key={z.id} className="ui-zone is-empty" style={place}>
               <span className="ui-zone-name">{z.name}</span>
               <span className="ui-zone-detail">{tr('沒有資料')}</span>
             </div>
           );
-        const tone = z.tone ?? 'normal';
-        const fill = z.fill ?? (z.value != null ? heatToken(z.value, min, max) : 'surface-sub');
-        const bg = /^[a-z][a-z0-9-]*$/.test(fill) ? `var(--${fill})` : fill;
-        const state = (tone === 'normal' ? '' : '⚠ ') + (z.state ?? (z.forecast ? tr('預測') : tr('正常')));
-        const figure = z.value != null ? format.number(z.value, z.decimals ?? 1) : '—';
+        const { tone, fill, bg, color, state, figure, label: name } = zoneText(z, min, max);
         const on = selectedId === z.id;
         return (
           <button
@@ -107,9 +97,9 @@ export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = fal
             className={cx('ui-zone', 'is-' + tone, z.forecast && 'ui-forecast', on && 'is-selected')}
             data-fill={fill}
             // Text on the data tokens comes from CSS (it follows the theme); other fills are measured here.
-            style={{ ...place, background: bg, color: DATA_TOKEN.test(fill) ? undefined : textOn(fill) }}
+            style={{ ...place, background: bg, color }}
             aria-pressed={on}
-            aria-label={[z.name, figure + (z.unit ? ' ' + z.unit : ''), state.replace('⚠ ', ''), z.detail].filter(Boolean).join(tr('，'))}
+            aria-label={name}
             onClick={() => pick(z)}
           >
             <span className="ui-zone-head">

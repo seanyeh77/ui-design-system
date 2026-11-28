@@ -1639,6 +1639,26 @@ LayerGraph 預覽 1280 px 深色的整頁截圖在 Update visual baselines 和 C
 - 名稱：兩段在截斷時是 flex 項目，螢幕閱讀器可能在中間多念一個空白，所以字串的位置連結都設 `aria-label` 為完整路徑（和原本念的相同）。`children` 不是字串時不分段、不截斷，和原本一樣。
 - `src/styles.css` 裡 Tooltip 的 CSS 移到 InlineCode 前面（InlineCode 現在用到 Tooltip，分檔的 CSS 要先載入它）。
 
+## 2026-11-29 FloorPlan（多邊形平面圖）
+
+另一個 Claude session（AEO Dashboard 專案，資料中心空調的數位孿生）代使用者提出：分區外框由建築模型（IDF）算出，是任意多邊形（L 形、凹形、分成好幾塊、有洞），一張圖約 10～30 區，單位公尺；ZoneMap 只有格線矩形。要求（節錄）：新元件 FloorPlan，重用 ZoneMap 的 Zone 欄位（`Omit<Zone, 'area'>` 加 `outline`（MultiPolygon，evenodd）、`label`（呼叫端算好的錨點）、`emphasis: 'primary' | 'muted'`、`group`），加 `groups`、`shell`、`edges`（虛線）、`warn`、`limit`；y 向上為北，元件翻轉並算 viewBox；選取用受控 `value`／`onChange(id, zone)`；色階、tone、forecast、沒有資料、textOn 全部沿用；細長分區（長寬比 > 4）用一行膠囊，放不下的依優先序捨棄（primary 優先、面積小者優先）；圖例有色階和「注意／上限」刻度，有 muted 時加「淡色＝次要區域」；滾輪／雙指縮放、拖曳平移、右下角「重設視角」、鍵盤 + − 與方向鍵，reduced motion 不做動畫；Tab 順序 primary 在前、各自面積由小到大；螢幕閱讀器念「RackA，28.4 °C，注意」，muted 加「次要」；600 px 以下觸控區 48 px；支援 `fill`。
+
+### AI 定的細節（待確認）
+
+- 標籤是疊在 SVG 上的 HTML，縮放時大小不變，放大後放得下的標籤才出現；寬度用固定估算（中文 1 em、Geist Mono 0.6 em），字型載入前後排法相同。
+- 完整標籤：名稱 16 px 半粗、主數值 25 px（`text-h3`，比 ZoneMap 的 31 px 小一級，一張圖 30 區時才放得下）、狀態 13 px；沒有 `detail` 行（只在提示裡）。「放得下」是標籤方框的四角和四邊中點都在外框裡，且不和已放的標籤重疊。
+- 膠囊：13 px 半粗一行「⚠ 名稱 數值 單位」，`surface` 底、`line-strong` 1 px 邊；完整標籤放不下的寬分區也改用膠囊，膠囊也重疊時才捨棄。
+- muted：填色是原色 40 % 混 `surface`，字一律 `ink`（淺色與深色每一級都測過 4.5:1）；標籤 13 px 名稱加 16 px 數值，沒有狀態行，注意時名稱前加「⚠」。螢幕閱讀器的「次要」接在狀態後面、`detail` 前面；和 ZoneMap 一樣也念 `detail`。
+- 選取外框用遮罩畫出：`ink` 2 px，在外框外 4 px（沿形狀，轉角圓）；鍵盤焦點 `focus` 2 px，在外框外 1 px，並顯示提示。
+- 群組：整組外形外面 2 px 處一圈 1.5 px `ink-muted`，組名 13 px `ink-muted` 在 `surface` 小底上，放在整組包圍盒左上角上方；組名先放，分區標籤避開它。
+- 建築外框 `surface-sub` 底加 1.5 px `line-strong`；分區之間 1.5 px `surface` 色的分隔；`edges` 是 1.5 px `ink-muted` 虛線（5 4）。
+- 縮放：除了「重設視角」，右下角還有「放大」「縮小」（拖曳以外的操作方式）；三個都是 IconButton，沒有可做的動作時停用。最多 8 倍，全景時不能平移；按鈕與鍵盤 200 ms ease-out 動畫，滾輪、拖曳、雙指不動畫。每次放大或縮小 1.5 倍，方向鍵平移畫面的 15 %。滾輪在圖上一律縮放（頁面不捲動）。
+- viewBox 邊距：外框與 shell 的包圍盒四邊各加長邊的 4 %。
+- 沒有 `fill` 時高度照外框比例，限制在 240～640 px。
+- 觸控：600 px 以下或 `pointer: coarse` 時，畫面上短邊小於 48 px 的分區在標籤位置加 48 px 圓形點擊範圍；`touch-action: none`。
+- 圖例：色階條 168 px，兩端寫 `min`、`max`（和第一個有 `decimals` 的分區同樣小數位，預設 1），注意與上限是條上 2 px 的 `warning`／`danger` 刻度，旁邊用文字「注意 27.0 °C」「上限 30.0 °C」說明；`legend={false}` 可以關掉。
+- 預覽用虛構的 40 × 24 m 樓層，分區名稱虛構。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2232,3 +2252,12 @@ LayerGraph 預覽 1280 px 深色的整頁截圖在 Update visual baselines 和 C
 - 第 1638 行（2026-11-28 LayerGraph 截圖不穩定）：截斷時用 `wrap` 的 Tooltip 顯示完整路徑，不當描述
 - 第 1639 行（2026-11-28 LayerGraph 截圖不穩定）：字串的位置連結設 `aria-label` 為完整路徑
 - 第 1640 行（2026-11-28 LayerGraph 截圖不穩定）：`src/styles.css` 裡 Tooltip 的 CSS 移到 InlineCode 前面
+
+### 2026-11-29 FloorPlan（多邊形平面圖）
+
+- FloorPlan：標籤是 HTML 疊層、大小固定，寬度用固定估算；主數值 25 px，沒有 `detail` 行
+- FloorPlan：膠囊的樣子，寬分區放不下時也改膠囊
+- FloorPlan：muted 的填色（40 % 混 `surface`）、字色 `ink`、標籤大小、「次要」念的位置
+- FloorPlan：選取與焦點外框的位置，群組外框與組名的樣子
+- FloorPlan：「放大」「縮小」按鈕、最多 8 倍、每次 1.5 倍、200 ms 動畫、滾輪一律縮放
+- FloorPlan：viewBox 邊距 4 %、高度 240～640 px、觸控的 48 px 圓形範圍、圖例的樣子

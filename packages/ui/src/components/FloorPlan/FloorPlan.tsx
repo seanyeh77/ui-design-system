@@ -1,0 +1,753 @@
+import * as React from 'react';
+import { devWarn } from '../../internal/dev';
+import { cx, reduced, resizeObserver, useMedia, useNarrow } from '../../internal/util';
+import { heatRange, noData, zoneText } from '../../internal/zone';
+import { format } from '../../format';
+import { tr } from '../../i18n';
+import phCornersOut from '../../icons/ph/corners-out';
+import phMinus from '../../icons/ph/minus';
+import phPlus from '../../icons/ph/plus';
+import { includeIcons } from '../../icons/store';
+import { IconButton } from '../IconButton/IconButton';
+import type { Zone } from '../ZoneMap/ZoneMap';
+
+includeIcons(phPlus, phMinus, phCornersOut);
+
+/** A MultiPolygon in metres: [polygon][ring][point][x, y]. The first ring of a polygon is its outline, the others are
+ *  holes (even-odd). y points north (up). */
+export type MultiPolygon = number[][][][];
+
+export interface FloorPlanZone extends Omit<Zone, 'area'> {
+  /** The zone's outline, a MultiPolygon in metres (y up): several polygons for a zone in pieces, inner rings for holes. */
+  outline: MultiPolygon;
+  /** Where its label sits, [x, y] in metres, worked out by the caller (e.g. the pole of inaccessibility). */
+  label: [number, number];
+  /** 'muted': a secondary zone, drawn fainter with a smaller label; still selectable, and 「⚠」 still shows. Default
+   *  'primary'. */
+  emphasis?: 'primary' | 'muted';
+  /** The id of the group it belongs to (`groups`). */
+  group?: string;
+}
+
+export interface FloorPlanGroup {
+  /** Unique id, named by the zones' `group`. */
+  id: string;
+  /** Shown on its outline, e.g. 「北側機櫃列」. */
+  name: string;
+}
+
+export interface FloorPlanEdge {
+  /** The id of the zone on one side. */
+  a: string;
+  /** The id of the zone on the other side. */
+  b: string;
+  /** The boundary as polylines in metres: [line][point][x, y]. */
+  segs: [number, number][][];
+}
+
+export interface FloorPlanProps {
+  /** The zones. Tab moves through primary zones before muted ones, each from the smallest area up. */
+  zones: FloorPlanZone[];
+  /** What the plan shows, for screen readers, e.g. 「機房平面圖」. */
+  label: string;
+  /** Groups of zones: each gets a thin outline around its zones and its name. No group figures are worked out. */
+  groups?: FloorPlanGroup[];
+  /** The building's outline, drawn under the zones (a MultiPolygon in metres, y up). */
+  shell?: MultiPolygon;
+  /** Boundaries between zones, drawn as dashed lines. */
+  edges?: FloorPlanEdge[];
+  /** Bottom of the heat scale for zones without a fill. Default: the smallest value among the zones. */
+  min?: number;
+  /** Top of the heat scale for zones without a fill. Default: the largest value among the zones. */
+  max?: number;
+  /** The watch line on the legend's scale, in the zones' unit (from the caller; nothing is assumed). */
+  warn?: number;
+  /** The limit mark on the legend's scale, in the zones' unit. */
+  limit?: number;
+  /** false: no legend under the plan. Default true. */
+  legend?: boolean;
+  /** The selected zone's id (controlled); null for none. */
+  value?: string | null;
+  /** A zone was picked (click, tap, Enter or Space): its id, and the zone. */
+  onChange?: (id: string, zone: FloorPlanZone) => void;
+  /** The plan grows to fill the height it is given (in ConsoleLayout's main view, or any flex column), never below
+   *  240 px. Without it the plan keeps the outline's proportions, 240 to 640 px high. */
+  fill?: boolean;
+  /** Extra class on the root element. */
+  className?: string;
+}
+
+/* ---------- Geometry (exported for tests) ---------- */
+
+/** One ring as SVG path data, y flipped (north up on screen). */
+export function ringPath(ring: number[][]): string {
+  return ring.length ? 'M' + ring.map(([x, y]) => fmt(x) + ' ' + fmt(-y)).join('L') + 'Z' : '';
+}
+const fmt = (n: number) => String(Math.round(n * 1000) / 1000);
+
+/** A MultiPolygon as one SVG path; drawn with fill-rule evenodd, inner rings are holes. */
+export function polygonPath(mp: MultiPolygon): string {
+  return mp.map((poly) => poly.map(ringPath).join('')).join('');
+}
+
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** The viewBox (in flipped coordinates: y down) holding every zone and the shell, with a margin of 4 % of the longer
+ *  side on each edge. */
+export function planBox(shapes: MultiPolygon[]): Box {
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const mp of shapes)
+    for (const poly of mp)
+      for (const ring of poly)
+        for (const [x, y] of ring) {
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          y0 = Math.min(y0, -y);
+          y1 = Math.max(y1, -y);
+        }
+  if (!Number.isFinite(x0)) return { x: 0, y: 0, w: 1, h: 1 };
+  const w = Math.max(x1 - x0, 1e-6);
+  const h = Math.max(y1 - y0, 1e-6);
+  const m = Math.max(w, h) * 0.04;
+  return { x: x0 - m, y: y0 - m, w: w + 2 * m, h: h + 2 * m };
+}
+
+/** The area in m²: outlines minus holes. */
+export function polygonArea(mp: MultiPolygon): number {
+  let total = 0;
+  for (const poly of mp)
+    poly.forEach((ring, i) => {
+      let a = 0;
+      for (let k = 0; k < ring.length; k++) {
+        const [xa, ya] = ring[k];
+        const [xb, yb] = ring[(k + 1) % ring.length];
+        a += xa * yb - xb * ya;
+      }
+      total += (i === 0 ? 1 : -1) * Math.abs(a / 2);
+    });
+  return total;
+}
+
+/** Whether [x, y] (metres, y up) is inside, by the even-odd rule over every ring. */
+export function insidePolygon(x: number, y: number, mp: MultiPolygon): boolean {
+  let inside = false;
+  for (const poly of mp)
+    for (const ring of poly)
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i];
+        const [xj, yj] = ring[j];
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+  return inside;
+}
+
+function bounds(mp: MultiPolygon) {
+  return planBox([mp]);
+}
+
+/** Primary zones first, then muted ones; each from the smallest area up. The Tab order, and the order labels are
+ *  given room in. */
+export function zoneOrder<T extends Pick<FloorPlanZone, 'outline' | 'emphasis'>>(zones: readonly T[]): T[] {
+  const area = new Map(zones.map((z) => [z, polygonArea(z.outline)]));
+  return [...zones].sort((a, b) => Number(a.emphasis === 'muted') - Number(b.emphasis === 'muted') || (area.get(a) ?? 0) - (area.get(b) ?? 0));
+}
+
+/** The screen transform for a viewBox shown in W × H px (preserveAspectRatio xMidYMid meet): px per metre, and the
+ *  screen point of a point in metres (y up). */
+export function screenOf(view: Box, W: number, H: number) {
+  const s = Math.min(W / view.w, H / view.h);
+  const ox = (W - view.w * s) / 2 - view.x * s;
+  const oy = (H - view.h * s) / 2 - view.y * s;
+  return {
+    s,
+    at: (x: number, y: number): [number, number] => [x * s + ox, -y * s + oy],
+    back: (px: number, py: number): [number, number] => [(px - ox) / s, -(py - oy) / s],
+  };
+}
+
+/** Width in px of text at a font size: a fixed estimate (CJK 1 em, Geist Mono 0.6 em, other Latin 0.58 em), so
+ *  labels are laid out the same before and after web fonts load, on the server and in tests. */
+export function textWidth(text: string, size: number, mono = false): number {
+  let w = 0;
+  for (const ch of text) {
+    const c = ch.codePointAt(0) ?? 0;
+    w += c >= 0x2e80 ? 1 : ch === ' ' || ch === ' ' ? 0.3 : mono ? 0.6 : /[A-Z0-9]/.test(ch) ? 0.64 : 0.54;
+  }
+  return Math.ceil(w * size);
+}
+
+export type LabelKind = 'full' | 'pill' | null;
+export interface LabelSpot {
+  kind: LabelKind;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface LabelInput {
+  id: string;
+  outline: MultiPolygon;
+  label: [number, number];
+  muted: boolean;
+  slender: boolean;
+  full: [number, number];
+  pill: [number, number];
+}
+
+/** Places labels in the given order (zoneOrder): the full label where it fits inside the zone's outline and clear of
+ *  labels already placed, else the one-line pill where it is clear, else none (the zone still shows its tooltip).
+ *  Slender zones (bounding box over 4 : 1) get the pill only. `taken` holds boxes already in use (group names). */
+export function placeLabels(items: readonly LabelInput[], view: Box, W: number, H: number, taken: Box[] = []): Map<string, LabelSpot> {
+  const { at, back } = screenOf(view, W, H);
+  const out = new Map<string, LabelSpot>();
+  const used = [...taken];
+  const clear = (b: Box) =>
+    b.x >= 0 &&
+    b.y >= 0 &&
+    b.x + b.w <= W &&
+    b.y + b.h <= H &&
+    used.every((u) => b.x + b.w + 2 <= u.x || u.x + u.w + 2 <= b.x || b.y + b.h + 2 <= u.y || u.y + u.h + 2 <= b.y);
+  for (const it of items) {
+    const [cx, cy] = at(it.label[0], it.label[1]);
+    const box = ([w, h]: [number, number]): Box => ({ x: cx - w / 2, y: cy - h / 2, w, h });
+    let spot: LabelSpot = { kind: null, x: cx, y: cy, w: 0, h: 0 };
+    if (!it.slender) {
+      const b = box(it.full);
+      const probes: [number, number][] = [
+        [b.x, b.y],
+        [b.x + b.w, b.y],
+        [b.x, b.y + b.h],
+        [b.x + b.w, b.y + b.h],
+        [cx, b.y],
+        [cx, b.y + b.h],
+        [b.x, cy],
+        [b.x + b.w, cy],
+      ];
+      if (probes.every(([px, py]) => insidePolygon(...back(px, py), it.outline)) && clear(b)) spot = { kind: 'full', ...b };
+    }
+    if (!spot.kind) {
+      const b = box(it.pill);
+      if (clear(b)) spot = { kind: 'pill', ...b };
+    }
+    if (spot.kind) used.push(spot);
+    out.set(it.id, spot);
+  }
+  return out;
+}
+
+/* ---------- Component ---------- */
+
+const MIN_H = 240;
+const MAX_H = 640;
+const MAX_ZOOM = 8;
+
+/** A floor plan of zones with any outline (L shapes, pieces, holes), each filled by its value on the heat scale with
+ *  its name, figure and state. Zones are buttons in Tab order (primary first, smaller first); Enter or Space selects.
+ *  Wheel, pinch, drag, + − and the arrow keys zoom and pan; 「重設視角」 shows the whole plan again. */
+export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend = true, fill = false, className, ...p }: FloorPlanProps) {
+  const id = 'fp' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
+  const ids = React.useMemo(() => new Map(zones.map((z) => [z.id, z])), [zones]);
+  devWarn(ids.size !== zones.length, 'FloorPlan', 'two zones share an id: give each zone its own id, value and onChange use it.');
+  devWarn(
+    () => edges.some((e) => !ids.has(e.a) || !ids.has(e.b)),
+    'FloorPlan',
+    () =>
+      `an edge names a zone that is not in zones (${edges
+        .filter((e) => !ids.has(e.a) || !ids.has(e.b))
+        .map((e) => e.a + '–' + e.b)
+        .join(', ')}).`,
+  );
+  devWarn(
+    () => zones.some((z) => !insidePolygon(z.label[0], z.label[1], z.outline)),
+    'FloorPlan',
+    () =>
+      `the label point of ${zones
+        .filter((z) => !insidePolygon(z.label[0], z.label[1], z.outline))
+        .map((z) => z.id)
+        .join(', ')} is outside its outline: pass a point inside (e.g. the pole of inaccessibility).`,
+  );
+
+  const [min, max] = heatRange(zones, p.min, p.max);
+  const base = React.useMemo(() => planBox([...zones.map((z) => z.outline), ...(shell ? [shell] : [])]), [zones, shell]);
+  const order = React.useMemo(() => zoneOrder(zones), [zones]);
+  const paths = React.useMemo(() => new Map(zones.map((z) => [z.id, polygonPath(z.outline)])), [zones]);
+
+  // Size of the drawing in px, measured; a first guess for the server and the first render.
+  const box = React.useRef<HTMLDivElement>(null);
+  const [size, setSize] = React.useState<[number, number]>(() => [800, Math.max(MIN_H, Math.min(MAX_H, (800 * base.h) / base.w))]);
+  React.useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) setSize((s) => (Math.abs(s[0] - r.width) < 0.5 && Math.abs(s[1] - r.height) < 0.5 ? s : [r.width, r.height]));
+    };
+    measure();
+    const ro = resizeObserver(measure);
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+  const [W, H] = size;
+
+  // The view: a viewBox inside (or around) the whole plan. Zoom is base.w / view.w, from 1 to MAX_ZOOM.
+  // Kept with the plan it was made for: a new outline shows the whole plan again.
+  const baseKey = `${base.x},${base.y},${base.w},${base.h}`;
+  const [viewState, setViewState] = React.useState<{ key: string; view: Box }>({ key: baseKey, view: base });
+  const view = viewState.key === baseKey ? viewState.view : base;
+  const setView = React.useCallback((v: Box) => setViewState({ key: baseKey, view: v }), [baseKey]);
+  const clampView = React.useCallback(
+    (v: Box): Box => {
+      // The whole plan: nothing to pan.
+      if (v.w >= base.w * 0.999) return base;
+      const w = Math.max(base.w / MAX_ZOOM, v.w);
+      const h = (w * base.h) / base.w;
+      const cx = Math.min(base.x + base.w, Math.max(base.x, v.x + v.w / 2));
+      const cy = Math.min(base.y + base.h, Math.max(base.y, v.y + v.h / 2));
+      return { x: cx - w / 2, y: cy - h / 2, w, h };
+    },
+    [base],
+  );
+  const viewRef = React.useRef(view);
+  React.useLayoutEffect(() => {
+    viewRef.current = view;
+  });
+  const anim = React.useRef(0);
+  const goTo = React.useCallback(
+    (to: Box, animate: boolean) => {
+      cancelAnimationFrame(anim.current);
+      const target = clampView(to);
+      if (!animate || reduced() || typeof requestAnimationFrame !== 'function') return setView(target);
+      const from = viewRef.current;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / 200);
+        const e = 1 - (1 - t) ** 3;
+        if (t >= 1) return setView(target);
+        setView({
+          x: from.x + (target.x - from.x) * e,
+          y: from.y + (target.y - from.y) * e,
+          w: from.w + (target.w - from.w) * e,
+          h: from.h + (target.h - from.h) * e,
+        });
+        anim.current = requestAnimationFrame(step);
+      };
+      anim.current = requestAnimationFrame(step);
+    },
+    [clampView, setView],
+  );
+  React.useEffect(() => () => cancelAnimationFrame(anim.current), []);
+  /** Zoom by factor around a screen point (px in the drawing); default its middle. */
+  const zoomAt = React.useCallback(
+    (factor: number, px = W / 2, py = H / 2, animate = false) => {
+      const v = viewRef.current;
+      const { back } = screenOf(v, W, H);
+      const [mx, my] = back(px, py);
+      const fy = -my;
+      const w = v.w / factor;
+      const h = v.h / factor;
+      goTo({ x: mx - ((mx - v.x) / v.w) * w, y: fy - ((fy - v.y) / v.h) * h, w, h }, animate);
+    },
+    [W, H, goTo],
+  );
+  const zoomed = Math.abs(view.w - base.w) > base.w * 1e-3 || Math.abs(view.x - base.x) > base.w * 1e-3 || Math.abs(view.y - base.y) > base.h * 1e-3;
+
+  const svg = React.useRef<SVGSVGElement>(null);
+  // The wheel zooms (a non-passive listener, so the page does not scroll under the plan).
+  React.useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      zoomAt(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [zoomAt]);
+
+  // Drag pans, two fingers pinch. A press that moved more than 4 px is not a click.
+  const pointers = React.useRef(new Map<number, [number, number]>());
+  const gesture = React.useRef<{ moved: boolean; start: [number, number]; dist?: number }>({ moved: false, start: [0, 0] });
+  const local = (e: React.PointerEvent): [number, number] => {
+    const r = svg.current?.getBoundingClientRect();
+    return r ? [e.clientX - r.left, e.clientY - r.top] : [0, 0];
+  };
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    pointers.current.set(e.pointerId, local(e));
+    if (pointers.current.size === 1) gesture.current = { moved: false, start: local(e) };
+    else gesture.current.dist = undefined;
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const prev = pointers.current.get(e.pointerId);
+    if (!prev) return;
+    const now = local(e);
+    const g = gesture.current;
+    if (!g.moved && Math.hypot(now[0] - g.start[0], now[1] - g.start[1]) > 4) {
+      g.moved = true;
+      if (typeof svg.current?.setPointerCapture === 'function') for (const pid of pointers.current.keys()) svg.current.setPointerCapture(pid);
+    }
+    if (!g.moved) {
+      pointers.current.set(e.pointerId, now);
+      return;
+    }
+    const v = viewRef.current;
+    const s = Math.min(W / v.w, H / v.h);
+    if (pointers.current.size === 1) goTo({ ...v, x: v.x - (now[0] - prev[0]) / s, y: v.y - (now[1] - prev[1]) / s }, false);
+    pointers.current.set(e.pointerId, now);
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (g.dist) zoomAt(d / g.dist, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      g.dist = d;
+    }
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) gesture.current.dist = undefined;
+  };
+  const pick = (z: FloorPlanZone) => {
+    if (gesture.current.moved) return;
+    p.onChange?.(z.id, z);
+  };
+
+  // Keyboard: + − zoom, arrows pan (anywhere in the plan, including on a zone).
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const v = viewRef.current;
+    const pan: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (e.key === '+' || e.key === '=') zoomAt(1.5, undefined, undefined, true);
+    else if (e.key === '-' || e.key === '_') zoomAt(1 / 1.5, undefined, undefined, true);
+    else if (pan[e.key]) goTo({ ...v, x: v.x + pan[e.key][0] * v.w * 0.15, y: v.y + pan[e.key][1] * v.h * 0.15 }, true);
+    else return;
+    e.preventDefault();
+  };
+
+  // Hover and focus show a tooltip at the pointer, or at the label point for focus.
+  const [tip, setTip] = React.useState<{ id: string; x: number; y: number } | null>(null);
+  const [focused, setFocused] = React.useState<string | null>(null);
+  const [focusRing, setFocusRing] = React.useState<string | null>(null);
+
+  const narrow = useNarrow();
+  const coarse = useMedia('(pointer: coarse)');
+  const scr = screenOf(view, W, H);
+  const s = scr.s;
+
+  // Labels: sizes in px, then placed for the current view.
+  const texts = new Map(zones.map((z) => [z.id, zoneText(z, min, max, z.emphasis === 'muted' ? [tr('次要')] : [])]));
+  const textOf = (z: FloorPlanZone) => texts.get(z.id) ?? zoneText(z, min, max);
+  const groupBoxes: { g: FloorPlanGroup; members: FloorPlanZone[]; b: Box }[] = [];
+  for (const g of groups) {
+    const members = zones.filter((z) => z.group === g.id);
+    if (members.length) groupBoxes.push({ g, members, b: planBox(members.map((m) => m.outline)) });
+  }
+  const groupLabels = groupBoxes.map(({ g, b }) => {
+    // Top left of the group, just above its outline (b holds the 4 % margin of planBox; undo it).
+    const m = (Math.max(b.w, b.h) / 1.08) * 0.04;
+    const [x, y] = scr.at(b.x + m, -(b.y + m));
+    const w = textWidth(g.name, 13) + 12;
+    return { g, box: { x: Math.max(0, Math.min(W - w, x)), y: Math.max(0, y - 26), w, h: 22 } };
+  });
+  const spots = placeLabels(
+    order.map((z) => {
+      const t = textOf(z);
+      const muted = z.emphasis === 'muted' || noData(z);
+      const warn = !!z.tone && z.tone !== 'normal';
+      const bb = bounds(z.outline);
+      const ratio = Math.max(bb.w, bb.h) / Math.max(1e-9, Math.min(bb.w, bb.h));
+      const unitW = z.unit ? textWidth(' ' + z.unit, muted ? 13 : 16) : 0;
+      const head = noData(z) ? tr('沒有資料') : t.state;
+      const full: [number, number] = muted
+        ? [Math.max(textWidth((warn ? '⚠ ' : '') + z.name, 13), textWidth(noData(z) ? head : t.figure, 16, !noData(z)) + unitW) + 12, 46]
+        : [Math.max(textWidth(z.name, 16), textWidth(t.figure, 25, true) + unitW, textWidth(head, 13)) + 16, 80];
+      const pillText = (warn ? '⚠ ' : '') + z.name + ' ';
+      const pill: [number, number] = [
+        textWidth(pillText, 13) + (noData(z) ? textWidth(tr('沒有資料'), 13) : textWidth(t.figure, 13, true) + (z.unit ? textWidth(' ' + z.unit, 13) : 0)) + 18,
+        24,
+      ];
+      return { id: z.id, outline: z.outline, label: z.label, muted, slender: ratio > 4, full, pill };
+    }),
+    view,
+    W,
+    H,
+    groupLabels.map((l) => l.box),
+  );
+
+  const u = (px: number) => px / s; // px in user units (metres) at the current zoom
+  const all = { x: view.x - view.w, y: view.y - view.h, w: view.w * 3, h: view.h * 3 };
+  const selected = p.value != null ? ids.get(p.value) : undefined;
+  const ring = (zid: string, inner: number, width: number, color: string, key: string) => (
+    <React.Fragment key={key}>
+      <mask id={`${id}-${key}`} maskUnits="userSpaceOnUse" x={all.x} y={all.y} width={all.w} height={all.h}>
+        <path d={paths.get(zid)} fill="#fff" stroke="#fff" strokeWidth={u(2 * (inner + width))} strokeLinejoin="round" fillRule="evenodd" />
+        <path d={paths.get(zid)} fill="#000" stroke="#000" strokeWidth={u(2 * inner)} strokeLinejoin="round" fillRule="evenodd" />
+      </mask>
+      <rect x={all.x} y={all.y} width={all.w} height={all.h} style={{ fill: color }} mask={`url(#${id}-${key})`} pointerEvents="none" />
+    </React.Fragment>
+  );
+  const hasMuted = zones.some((z) => z.emphasis === 'muted');
+  const unit = zones.find((z) => z.unit)?.unit;
+  const tipZone = tip ? ids.get(tip.id) : undefined;
+  const tipAt = tip ?? { x: 0, y: 0 };
+  const tipText = tipZone ? texts.get(tipZone.id) : undefined;
+  const hint = `${id}-hint`;
+
+  return (
+    <div className={cx('ui-floorplan', fill && 'is-fill', className)} role="group" aria-label={label} aria-describedby={hint} onKeyDown={onKeyDown}>
+      <span id={hint} className="ui-visually-hidden">
+        {tr('+ − 縮放，方向鍵平移')}
+      </span>
+      <div
+        ref={box}
+        className="ui-fp-box"
+        style={fill ? undefined : ({ aspectRatio: `${base.w} / ${base.h}` } as React.CSSProperties)}
+        onPointerLeave={() => setTip((t) => (t && focused === t.id ? t : null))}
+      >
+        <svg
+          ref={svg}
+          className="ui-fp-svg"
+          viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
+          preserveAspectRatio="xMidYMid meet"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <defs>
+            <pattern id={`${id}-stripes`} patternUnits="userSpaceOnUse" width={u(9)} height={u(9)} patternTransform="rotate(45)">
+              <rect width={u(4)} height={u(9)} className="ui-fp-stripe" />
+            </pattern>
+            {zones.map((z) =>
+              z.tone && z.tone !== 'normal' && !noData(z) ? (
+                <clipPath key={z.id} id={`${id}-clip-${z.id}`}>
+                  <path d={paths.get(z.id)} clipRule="evenodd" />
+                </clipPath>
+              ) : null,
+            )}
+          </defs>
+          {shell ? <path className="ui-fp-shell" d={polygonPath(shell)} fillRule="evenodd" /> : null}
+          {order.map((z) => {
+            const d = paths.get(z.id) ?? '';
+            if (noData(z)) return <path key={z.id} className="ui-fp-empty" d={d} fillRule="evenodd" />;
+            const t = textOf(z);
+            const muted = z.emphasis === 'muted';
+            const on = p.value === z.id;
+            return (
+              <g
+                key={z.id}
+                role="button"
+                tabIndex={0}
+                aria-pressed={on}
+                aria-label={t.label}
+                className={cx('ui-fp-zone', 'is-' + t.tone, muted && 'is-muted', on && 'is-selected')}
+                data-id={z.id}
+                onClick={() => pick(z)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    p.onChange?.(z.id, z);
+                  }
+                }}
+                onPointerEnter={(e) => {
+                  const r = box.current?.getBoundingClientRect();
+                  if (r && e.pointerType === 'mouse') setTip({ id: z.id, x: e.clientX - r.left, y: e.clientY - r.top });
+                }}
+                onPointerMove={(e) => {
+                  const r = box.current?.getBoundingClientRect();
+                  if (r && e.pointerType === 'mouse' && pointers.current.size === 0) setTip({ id: z.id, x: e.clientX - r.left, y: e.clientY - r.top });
+                }}
+                onPointerLeave={() => setTip((v) => (v?.id === z.id && focused !== z.id ? null : v))}
+                onFocus={(e) => {
+                  setFocused(z.id);
+                  if ((e.target as Element).matches?.(':focus-visible')) {
+                    setFocusRing(z.id);
+                    const [x, y] = scr.at(z.label[0], z.label[1]);
+                    setTip({ id: z.id, x, y });
+                  }
+                }}
+                onBlur={() => {
+                  setFocused(null);
+                  setFocusRing(null);
+                  setTip((v) => (v?.id === z.id ? null : v));
+                }}
+              >
+                <path className="ui-fp-fill" d={d} fillRule="evenodd" style={{ fill: muted ? `color-mix(in srgb, ${t.bg} 40%, var(--surface))` : t.bg }} />
+                {z.forecast ? <path d={d} fillRule="evenodd" fill={`url(#${id}-stripes)`} pointerEvents="none" /> : null}
+                {t.tone !== 'normal' ? (
+                  <path className="ui-fp-tone" d={d} fill="none" strokeWidth={u(8)} clipPath={`url(#${id}-clip-${z.id})`} pointerEvents="none" />
+                ) : null}
+                {/* Small zones on touch screens get a 48 px round target at their label point. */}
+                {(narrow || coarse) && (Math.min(bounds(z.outline).w, bounds(z.outline).h) / 1.08) * s < 48 ? (
+                  <circle cx={z.label[0]} cy={-z.label[1]} r={u(24)} fill="transparent" />
+                ) : null}
+              </g>
+            );
+          })}
+          {edges.map((e, i) =>
+            e.segs.map((seg, k) => (
+              <polyline
+                key={i + '-' + k}
+                className="ui-fp-edge"
+                points={seg.map(([x, y]) => `${fmt(x)},${fmt(-y)}`).join(' ')}
+                vectorEffect="non-scaling-stroke"
+              />
+            )),
+          )}
+          {groupBoxes.map(({ g, members }) => (
+            <React.Fragment key={g.id}>
+              <mask id={`${id}-g-${g.id}`} maskUnits="userSpaceOnUse" x={all.x} y={all.y} width={all.w} height={all.h}>
+                {members.map((m) => (
+                  <path key={m.id} d={paths.get(m.id)} fill="#fff" stroke="#fff" strokeWidth={u(2 * 3.5)} strokeLinejoin="round" fillRule="evenodd" />
+                ))}
+                {members.map((m) => (
+                  <path key={m.id} d={paths.get(m.id)} fill="#000" stroke="#000" strokeWidth={u(2 * 2)} strokeLinejoin="round" fillRule="evenodd" />
+                ))}
+              </mask>
+              <rect x={all.x} y={all.y} width={all.w} height={all.h} className="ui-fp-group" mask={`url(#${id}-g-${g.id})`} />
+            </React.Fragment>
+          ))}
+          {selected && !noData(selected) ? ring(selected.id, 4, 2, 'var(--ink)', 'sel') : null}
+          {focusRing ? ring(focusRing, 1, 2, 'var(--focus)', 'focus') : null}
+        </svg>
+        <div className="ui-fp-labels" aria-hidden="true">
+          {groupLabels.map(({ g, box: b }) => (
+            <span key={g.id} className="ui-fp-group-name" style={{ left: b.x, top: b.y, width: b.w }}>
+              {g.name}
+            </span>
+          ))}
+          {order.map((z) => {
+            const spot = spots.get(z.id);
+            if (!spot?.kind) return null;
+            const t = textOf(z);
+            const empty = noData(z);
+            const muted = z.emphasis === 'muted' || empty;
+            const warn = t.tone !== 'normal' && !empty;
+            const pos = { left: spot.x, top: spot.y, width: spot.w, height: spot.h };
+            const unitEl = z.unit && !empty ? <span className="ui-fp-unit">{' ' + z.unit}</span> : null;
+            if (spot.kind === 'pill')
+              return (
+                <span key={z.id} className={cx('ui-fp-pill', empty && 'is-empty')} style={pos}>
+                  {(warn ? '⚠ ' : '') + z.name + ' '}
+                  <span className={empty ? undefined : 'ui-fp-num'}>{empty ? tr('沒有資料') : t.figure}</span>
+                  {unitEl}
+                </span>
+              );
+            return (
+              <span
+                key={z.id}
+                className={cx('ui-fp-label', muted && 'is-muted', empty && 'is-empty')}
+                data-fill={muted ? undefined : t.fill}
+                style={{ ...pos, color: muted ? undefined : t.color }}
+              >
+                <span className="ui-fp-name">{(muted && warn ? '⚠ ' : '') + z.name}</span>
+                {empty ? (
+                  <span className="ui-fp-state">{tr('沒有資料')}</span>
+                ) : (
+                  <span className="ui-fp-value">
+                    {t.figure}
+                    {unitEl}
+                  </span>
+                )}
+                {muted ? null : <span className="ui-fp-state">{t.state}</span>}
+              </span>
+            );
+          })}
+        </div>
+        {tipZone && tipText ? (
+          <div className="ui-fp-tip" aria-hidden="true" style={tipStyle(tipAt.x, tipAt.y, W, H)}>
+            <span className="ui-fp-tip-name">{tipZone.name}</span>
+            <span>
+              <span className="ui-fp-num">{tipText.figure}</span>
+              {tipZone.unit ? ' ' + tipZone.unit : ''}
+              {tr('，') + tipText.state}
+              {tipZone.emphasis === 'muted' ? tr('，') + tr('次要') : ''}
+            </span>
+            {tipZone.detail ? <span>{tipZone.detail}</span> : null}
+          </div>
+        ) : null}
+        <div className="ui-fp-controls">
+          <IconButton
+            icon="plus"
+            label={tr('放大')}
+            tooltip={false}
+            onClick={() => zoomAt(1.5, undefined, undefined, true)}
+            disabled={view.w <= base.w / MAX_ZOOM + 1e-9}
+          />
+          <IconButton icon="minus" label={tr('縮小')} tooltip={false} onClick={() => zoomAt(1 / 1.5, undefined, undefined, true)} disabled={!zoomed} />
+          <IconButton icon="corners-out" label={tr('重設視角')} tooltip={false} onClick={() => goTo(base, true)} disabled={!zoomed} />
+        </div>
+      </div>
+      {legend ? (
+        <Legend
+          min={min}
+          max={max}
+          unit={unit}
+          warn={p.warn}
+          limit={p.limit}
+          decimals={zones.find((z) => z.decimals != null)?.decimals ?? 1}
+          muted={hasMuted}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** The tooltip beside the point, kept inside the drawing. */
+function tipStyle(x: number, y: number, W: number, H: number): React.CSSProperties {
+  const right = x > W - 240;
+  const below = y < 90;
+  return {
+    left: right ? undefined : Math.max(4, x + 14),
+    right: right ? Math.max(4, W - x + 14) : undefined,
+    top: below ? Math.min(H - 4, y + 18) : undefined,
+    bottom: below ? undefined : Math.max(4, H - y + 10),
+  };
+}
+
+function Legend({
+  min,
+  max,
+  unit,
+  warn,
+  limit,
+  decimals,
+  muted,
+}: {
+  min: number;
+  max: number;
+  unit?: string;
+  warn?: number;
+  limit?: number;
+  decimals: number;
+  muted: boolean;
+}) {
+  const pct = (v: number) => `${Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))}%`;
+  const num = (v: number) => format.number(v, decimals) + (unit ? ' ' + unit : '');
+  return (
+    <div className="ui-fp-legend">
+      <span className="ui-fp-scale">
+        <span className="ui-fp-num">{format.number(min, decimals)}</span>
+        <span className="ui-fp-bar">
+          {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+            <span key={n} style={{ background: `var(--heat-${n})` }} />
+          ))}
+          {warn != null ? <span className="ui-fp-tick is-warning" style={{ left: pct(warn) }} /> : null}
+          {limit != null ? <span className="ui-fp-tick is-danger" style={{ left: pct(limit) }} /> : null}
+        </span>
+        <span>
+          <span className="ui-fp-num">{format.number(max, decimals)}</span>
+          {unit ? ' ' + unit : ''}
+        </span>
+      </span>
+      {warn != null ? <span className="ui-fp-key is-warning">{tr('注意 {v}', { v: num(warn) })}</span> : null}
+      {limit != null ? <span className="ui-fp-key is-danger">{tr('上限 {v}', { v: num(limit) })}</span> : null}
+      {muted ? <span className="ui-fp-key is-muted">{tr('淡色＝次要區域')}</span> : null}
+    </div>
+  );
+}

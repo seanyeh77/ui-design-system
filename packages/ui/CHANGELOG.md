@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.49.0
+
+### Minor Changes
+
+- 3008ab7: 新元件 FloorPlan：多邊形平面圖。分區是任意外框（MultiPolygon，公尺，y 向上；L 形、凹形、分成好幾塊、有洞），欄位沿用 ZoneMap 的 `Zone`（`area` 換成 `outline` 和 `label`），另有 `emphasis: 'muted'`、`groups`、`shell`、`edges`、圖例的 `warn` 和 `limit`。標籤依優先序放置，放不下改用膠囊或只在提示裡；可以用滾輪、雙指、拖曳、按鈕和鍵盤縮放平移；支援 `fill`。ZoneMap 的熱度範圍與文字改由共用的程式算出，畫面不變。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.49.0
+
 ## 0.48.3
 
 ### Patch Changes

@@ -1,0 +1,265 @@
+/* FloorPlan: zones with any outline in an SVG, labels as HTML on top (the same size at every zoom). Fills, the 4 px
+   attention border, the forecast stripes, the selection outline (ink, 2 px, 4 px outside) and the label type follow
+   ZoneMap. */
+.ui-floorplan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.ui-floorplan.is-fill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ui-fp-box {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  max-height: 640px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+.ui-floorplan.is-fill .ui-fp-box {
+  flex: 1 1 auto;
+  max-height: none;
+}
+.ui-fp-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ui-fp-shell {
+  fill: var(--surface-sub);
+  stroke: var(--line-strong);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.ui-fp-zone {
+  cursor: pointer;
+  outline: none;
+}
+.ui-fp-fill {
+  stroke: var(--surface);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ui-fp-zone.is-warning .ui-fp-tone {
+  stroke: var(--warning);
+}
+.ui-fp-zone.is-danger .ui-fp-tone {
+  stroke: var(--danger);
+}
+.ui-fp-stripe {
+  fill: var(--forecast-stripe);
+}
+.ui-fp-empty {
+  fill: transparent;
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+.ui-fp-edge {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.ui-fp-group {
+  fill: var(--ink-muted);
+  pointer-events: none;
+}
+
+/* Labels: centred on the zone's label point, sized by FloorPlan (width and height set inline). */
+.ui-fp-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ui-fp-labels > * {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ui-fp-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  text-align: center;
+}
+.ui-fp-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 22px;
+}
+.ui-fp-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-h3);
+  font-weight: 700;
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+.ui-fp-unit {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+.ui-fp-state {
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 20px;
+}
+.ui-fp-label.is-muted .ui-fp-name {
+  font-size: var(--text-small);
+  line-height: 20px;
+}
+.ui-fp-label.is-muted .ui-fp-value {
+  font-size: var(--text-body);
+  line-height: 22px;
+}
+.ui-fp-label.is-muted .ui-fp-unit {
+  font-size: var(--text-small);
+}
+.ui-fp-label.is-empty .ui-fp-state {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+/* One line on a pill of its own ground: slender zones, and zones too small for the full label. */
+.ui-fp-pill {
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+.ui-fp-pill.is-empty {
+  color: var(--ink-muted);
+}
+.ui-fp-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.ui-fp-group-name {
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 22px;
+}
+
+/* Tooltip: the look of Tooltip, beside the pointer (or the label point, for keyboard focus). */
+.ui-fp-tip {
+  position: absolute;
+  z-index: var(--z-raised);
+  display: flex;
+  flex-direction: column;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: var(--radius-chip);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--text-small);
+  line-height: 20px;
+  pointer-events: none;
+}
+.ui-fp-tip-name {
+  font-weight: 600;
+}
+
+.ui-fp-controls {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  gap: var(--space-1);
+}
+.ui-fp-controls > * {
+  background: var(--surface);
+}
+
+/* Legend: the heat scale with its ends, the watch and limit marks, and a note when there are muted zones. */
+.ui-fp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  line-height: 20px;
+}
+.ui-fp-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ui-fp-bar {
+  position: relative;
+  display: inline-flex;
+  width: 168px;
+  height: 12px;
+  border-radius: var(--radius-xs);
+}
+.ui-fp-bar > span:not(.ui-fp-tick) {
+  flex: 1;
+}
+.ui-fp-bar > span:first-child {
+  border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+}
+.ui-fp-bar > span:nth-child(7) {
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+}
+.ui-fp-tick {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 20px;
+  margin-left: -1px;
+}
+.ui-fp-tick.is-warning,
+.ui-fp-key.is-warning::before {
+  background: var(--warning);
+}
+.ui-fp-tick.is-danger,
+.ui-fp-key.is-danger::before {
+  background: var(--danger);
+}
+.ui-fp-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ui-fp-key::before {
+  content: '';
+  width: 2px;
+  height: 14px;
+}
+.ui-fp-key.is-muted::before {
+  width: 14px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--heat-4) 40%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ui-fp-pill .ui-fp-unit {
+  font-size: inherit;
+  font-weight: inherit;
+}

@@ -1,0 +1,191 @@
+import { expect, test } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import * as React from 'react';
+import { FloorPlan, type FloorPlanZone } from '../../index';
+import { insidePolygon, placeLabels, planBox, polygonArea, polygonPath, screenOf, zoneOrder } from './FloorPlan';
+import { EDGES, GROUPS, SHELL, ZONES } from './sample';
+
+const sq = (x0: number, y0: number, x1: number, y1: number) => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+];
+
+test('a MultiPolygon becomes one path, y flipped, each ring closed; holes are inner rings drawn even-odd', () => {
+  expect(polygonPath([[sq(0, 0, 2, 1)]])).toBe('M0 0L2 0L2 -1L0 -1Z');
+  const holed = [[sq(0, 0, 10, 10), sq(4, 4, 6, 6)]];
+  expect(polygonPath(holed).match(/M/g)?.length).toBe(2);
+  expect(insidePolygon(2, 2, holed)).toBe(true);
+  expect(insidePolygon(5, 5, holed)).toBe(false); // in the hole
+  expect(polygonArea(holed)).toBe(96);
+  const pieces = [[sq(0, 0, 1, 1)], [sq(3, 0, 4, 1)]];
+  expect(insidePolygon(3.5, 0.5, pieces)).toBe(true);
+  expect(insidePolygon(2, 0.5, pieces)).toBe(false);
+  expect(polygonArea(pieces)).toBe(2);
+});
+
+test('the viewBox holds every shape with a 4 % margin, in flipped coordinates (north up)', () => {
+  const b = planBox([[[sq(0, 0, 50, 20)]], [[sq(10, 10, 20, 30)]]]);
+  // x 0…50, y 0…30 → flipped y −30…0; margin 4 % of 50 = 2
+  expect(b).toEqual({ x: -2, y: -32, w: 54, h: 34 });
+  // North (y = 30) is at the top of the screen, south (y = 0) further down.
+  const { at } = screenOf(b, 540, 340);
+  expect(at(0, 30)[1]).toBeCloseTo(20);
+  expect(at(0, 0)[1]).toBeCloseTo(320);
+  expect(at(0, 0)[0]).toBeCloseTo(20);
+});
+
+test('Tab order and label order: primary before muted, each from the smallest area up', () => {
+  const zones = [
+    { id: 'big', outline: [[sq(0, 0, 10, 10)]] },
+    { id: 'mutedSmall', emphasis: 'muted' as const, outline: [[sq(0, 0, 1, 1)]] },
+    { id: 'small', outline: [[sq(0, 0, 2, 2)]] },
+    { id: 'mutedBig', emphasis: 'muted' as const, outline: [[sq(0, 0, 5, 5)]] },
+  ];
+  expect(zoneOrder(zones).map((z) => z.id)).toEqual(['small', 'big', 'mutedSmall', 'mutedBig']);
+});
+
+test('labels: the full label where it fits, a pill where it does not or the zone is slender, none where it would overlap', () => {
+  const view = planBox([[[sq(0, 0, 100, 100)]]]);
+  const item = (id: string, x0: number, x1: number, slender = false) => ({
+    id,
+    outline: [[sq(x0, 40, x1, 60)]],
+    label: [(x0 + x1) / 2, 50] as [number, number],
+    muted: false,
+    slender,
+    full: [100, 80] as [number, number],
+    pill: [90, 24] as [number, number],
+  });
+  const spots = placeLabels([item('wide', 0, 40), item('narrow', 45, 50), item('corridor', 60, 100, true), item('crowded', 46, 49)], view, 1000, 1000);
+  expect(spots.get('wide')?.kind).toBe('full');
+  expect(spots.get('narrow')?.kind).toBe('pill');
+  expect(spots.get('corridor')?.kind).toBe('pill');
+  // Same spot as 「narrow」, which came first in the order: dropped.
+  expect(spots.get('crowded')?.kind).toBe(null);
+});
+
+function Plan(props: { zones?: FloorPlanZone[] }) {
+  const [sel, setSel] = React.useState<string | null>(null);
+  return (
+    <div style={{ width: 900 }}>
+      <FloorPlan
+        label="機房平面圖"
+        zones={props.zones ?? ZONES}
+        groups={GROUPS}
+        shell={SHELL}
+        edges={EDGES}
+        min={20}
+        max={30}
+        warn={27}
+        limit={30}
+        value={sel}
+        onChange={setSel}
+      />
+    </div>
+  );
+}
+
+test('zones are buttons in Tab order, named with figure and state (muted adds 次要); Enter or Space selects (controlled)', async () => {
+  render(<Plan />);
+  const zones = screen.getAllByRole('button').filter((b) => b.closest('svg'));
+  // H has no data: not a button. Primary by area (D 50 m², F 52.5, G 57.5, C 75, B 88, A 108), then muted (I 11.25, E 44).
+  const names = zones.map((z) => (z.getAttribute('aria-label') ?? '').split('，')[0]);
+  expect(names).toEqual(['儲電區 D', '機櫃區 F', '機櫃區 G', 'UPS 室', '機櫃區 B', '冷通道 A', '管道間 I', '走道 E']);
+  expect(zones[1].getAttribute('aria-label')).toBe('機櫃區 F，29.6 °C，超過上限，進氣 27.9 °C');
+  expect(zones[6].getAttribute('aria-label')).toBe('管道間 I，21.9 °C，注意，次要');
+  const user = userEvent.setup();
+  await user.tab();
+  expect(document.activeElement).toBe(zones[0]);
+  await user.keyboard('{Enter}');
+  expect(zones[0].getAttribute('aria-pressed')).toBe('true');
+  await user.tab();
+  await user.keyboard(' ');
+  expect(zones[1].getAttribute('aria-pressed')).toBe('true');
+  expect(zones[0].getAttribute('aria-pressed')).toBe('false');
+  await user.click(zones[4]);
+  expect(zones[4].getAttribute('aria-pressed')).toBe('true');
+});
+
+test('attention, forecast, no data and the legend', () => {
+  const { container } = render(<Plan />);
+  expect(container.querySelector('.ui-fp-zone.is-danger .ui-fp-tone')).not.toBeNull();
+  expect(container.querySelector('.ui-fp-zone[data-id="d"] path[fill^="url("]')).not.toBeNull();
+  expect(container.querySelector('.ui-fp-empty')).not.toBeNull();
+  expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('注意 27.0 °C');
+  expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('上限 30.0 °C');
+  expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('淡色＝次要區域');
+  const labels = [...container.querySelectorAll('.ui-fp-label, .ui-fp-pill')].map((l) => l.textContent);
+  expect(labels.some((t) => t?.includes('⚠ 超過上限'))).toBe(true);
+  // The corridor is slender: a pill.
+  expect([...container.querySelectorAll('.ui-fp-pill')].some((p) => p.textContent?.startsWith('走道 E'))).toBe(true);
+});
+
+test('+ − zoom and 重設視角 shows the whole plan again', async () => {
+  const { container } = render(<Plan />);
+  const svg = container.querySelector('svg') as SVGSVGElement;
+  const before = svg.getAttribute('viewBox');
+  const reset = screen.getByRole('button', { name: '重設視角' });
+  expect(reset.hasAttribute('disabled')).toBe(true);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: '放大' }));
+  await expect.poll(() => svg.getAttribute('viewBox')).not.toBe(before);
+  await user.click(reset);
+  await expect.poll(() => svg.getAttribute('viewBox')).toBe(before);
+});
+
+test('label text on every heat step and chart-1 reaches 4.5:1 in light, dark and teaching, muted labels too', () => {
+  const zones: FloorPlanZone[] = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => [
+    { id: 'p' + n, name: 'P' + n, value: n, fill: n === 8 ? 'chart-1' : undefined, outline: [[sq(n * 30, 0, n * 30 + 28, 40)]], label: [n * 30 + 14, 20] },
+    {
+      id: 'm' + n,
+      name: 'M' + n,
+      value: n,
+      fill: n === 8 ? 'chart-1' : undefined,
+      emphasis: 'muted' as const,
+      outline: [[sq(n * 30, 50, n * 30 + 28, 90)]],
+      label: [n * 30 + 14, 70],
+    },
+  ]);
+  const { container } = render(
+    <div style={{ width: 2700 }}>
+      <FloorPlan label="色階" zones={zones} min={1} max={7} />
+    </div>,
+  );
+  const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+  const lum = (c: number[]) =>
+    c
+      .map((v) => v / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const theme of ['light', 'dark', 'teaching']) {
+    document.documentElement.setAttribute('data-theme', theme);
+    for (const z of zones) {
+      const fill = container.querySelector(`.ui-fp-zone[data-id="${z.id}"] .ui-fp-fill`) as Element;
+      const label = [...container.querySelectorAll('.ui-fp-label')].find((l) => l.textContent?.startsWith(z.name)) as Element;
+      expect(label, z.id).toBeTruthy();
+      // color-mix() resolves to color(srgb r g b) in 0…1; plain fills to rgb() in 0…255.
+      const raw = getComputedStyle(fill).fill;
+      const bg = raw.startsWith('color(') ? rgb(raw.replace('srgb', '')).map((v) => v * 255) : rgb(raw);
+      const [x, y] = [lum(rgb(getComputedStyle(label).color)), lum(bg)];
+      expect((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05), `${theme} ${z.id}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+  document.documentElement.removeAttribute('data-theme');
+});
+
+test('the selection and focus outlines do not catch the pointer: hovering and clicking another zone still reach it', async () => {
+  const { container } = render(<Plan />);
+  const user = userEvent.setup();
+  const b = container.querySelector('.ui-fp-zone[data-id="b"]') as Element;
+  await user.click(b);
+  expect(b.getAttribute('aria-pressed')).toBe('true');
+  // The middle of zone A's lower arm, hit-tested like a real pointer.
+  const fill = container.querySelector('.ui-fp-zone[data-id="a"] .ui-fp-fill') as SVGGraphicsElement;
+  fill.scrollIntoView({ block: 'center', inline: 'center' });
+  const r = fill.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width * 0.25, r.top + r.height * 0.75);
+  const zone = hit?.closest('.ui-fp-zone');
+  expect(zone?.getAttribute('data-id')).toBe('a');
+});

@@ -89,6 +89,8 @@ export type { StatusBandProps, StatusSegment } from './components/StatusBand/Sta
 export { Meter } from './components/Meter/Meter';
 export { ZoneMap } from './components/ZoneMap/ZoneMap';
 export type { ZoneMapProps, Zone } from './components/ZoneMap/ZoneMap';
+export { FloorPlan } from './components/FloorPlan/FloorPlan';
+export type { FloorPlanProps, FloorPlanZone, FloorPlanGroup, FloorPlanEdge, MultiPolygon } from './components/FloorPlan/FloorPlan';
 export { EventTimeline } from './components/EventTimeline/EventTimeline';
 export type { EventTimelineProps, TimelineEvent, TimelineKind, EventKind } from './components/EventTimeline/EventTimeline';
 export { ConsoleLayout } from './components/ConsoleLayout/ConsoleLayout';

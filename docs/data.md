@@ -16,7 +16,8 @@
 | 類別比較 | `BarChart` |
 | 知道進度 | `ProgressBar`；不知道要多久用 `LoadingBar`；達成率用 `ProgressRing` |
 | 數值和它的界線 | `Meter` |
-| 依數值上色的平面圖 | `ZoneMap` |
+| 依數值上色的平面圖，分區在格線上 | `ZoneMap` |
+| 依數值上色的平面圖，分區是任意多邊形 | `FloorPlan`（何時用哪個見 [monitoring.md](monitoring.md)） |
 | 元件架構 | `LayerGraph`；其他方框與箭頭的圖用 Graph 的 class |
 
 ## 表格與結果清單

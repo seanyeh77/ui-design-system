@@ -85,6 +85,7 @@
 @import './components/StatusBand/StatusBand.css' layer(ui.components);
 @import './components/Meter/Meter.css' layer(ui.components);
 @import './components/ZoneMap/ZoneMap.css' layer(ui.components);
+@import './components/FloorPlan/FloorPlan.css' layer(ui.components);
 @import './components/EventTimeline/EventTimeline.css' layer(ui.components);
 @import './components/TimeControl/TimeControl.css' layer(ui.components);
 @import './components/ConsoleLayout/ConsoleLayout.css' layer(ui.components);
