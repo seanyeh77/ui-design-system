@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.50.1
+
+### Patch Changes
+
+- ConsoleLayout：沒有 `bottom` 時不再留一列空的底列和它上方 12 px 的間距，主視覺一直到底，和側欄對齊。
+- @seanyeh77/tokens@0.50.1
+
 ## 0.50.0
 
 ### Minor Changes

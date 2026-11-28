@@ -17,6 +17,13 @@
   gap: 12px;
   padding: 12px;
 }
+/* Without a bottom row there is no third row, and so no gap above it: the main view reaches the bottom. */
+.ui-console-frame.no-bottom {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.ui-console-frame.no-bottom .ui-console-side {
+  grid-row: 2;
+}
 @container (max-width: 1279px) {
   .ui-console-frame {
     grid-template-columns: minmax(0, 1fr) 360px;

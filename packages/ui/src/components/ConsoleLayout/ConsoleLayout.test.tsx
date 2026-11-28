@@ -258,3 +258,14 @@ test('responsive guarantees from 360 × 640 to 2560 × 1440', async () => {
   expect(problems).toEqual([]);
   await page.viewport(1280, 800);
 }, 120_000);
+
+test('without a bottom row the main view reaches the bottom, level with the side panel (no empty row or gap)', async () => {
+  await page.viewport(1280, 900);
+  render(<Sized w={1280} h={900} bottom={undefined} />);
+  const mainCard = document.querySelector('.ui-console-main') as HTMLElement;
+  const side = document.querySelector('.ui-console-side') as HTMLElement;
+  await expect.poll(() => Math.round(side.getBoundingClientRect().bottom - mainCard.getBoundingClientRect().bottom)).toBe(12);
+  // 12 px: the side panel's own padding below its cards (the shadow room), the same as the frame's padding.
+  const frame = document.querySelector('.ui-console-frame') as HTMLElement;
+  expect(Math.round(frame.getBoundingClientRect().bottom - mainCard.getBoundingClientRect().bottom)).toBe(12);
+});

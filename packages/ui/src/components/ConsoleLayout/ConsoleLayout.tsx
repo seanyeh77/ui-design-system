@@ -152,7 +152,7 @@ export function ConsoleLayout({
 
   return (
     <div ref={ref} className={cx('ui-console', stacked && 'is-stacked', className)}>
-      <div className="ui-console-frame" style={frameStyle}>
+      <div className={cx('ui-console-frame', bottom == null && 'no-bottom')} style={frameStyle}>
         {top}
         {/* The main landmark draws no box (display: contents): the main view and the bottom row stay grid cells, and
             stacked, the whole column after the top bar is in it. */}
