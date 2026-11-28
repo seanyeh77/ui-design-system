@@ -110,6 +110,7 @@
    as its content. */
 .ui-console-kpis > .ui-kpi {
   flex: 1 1 0;
+  /* At least as wide as its content; the row wraps (the top bar's next line) when they do not all fit. */
   min-width: max-content;
   padding: 6px var(--space-4);
   border-radius: 0;
@@ -120,10 +121,10 @@
 .ui-console-kpis > .ui-kpi:last-child {
   border-right: 1px solid var(--line);
 }
-.ui-console.is-stacked .ui-console-kpis > .ui-kpi:first-child {
+/* Stacked, the KPIs are a grid under the title line: no lines between them, each starting at its column's edge. */
+.ui-console.is-stacked .ui-console-kpis > .ui-kpi {
+  min-width: 0;
+  padding: 0;
   border-left: 0;
-  padding-left: 0;
-}
-.ui-console.is-stacked .ui-console-kpis > .ui-kpi:last-child {
   border-right: 0;
 }

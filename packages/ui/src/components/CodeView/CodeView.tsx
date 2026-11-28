@@ -3,7 +3,7 @@ import { PreviewCard } from '@base-ui/react/preview-card';
 import { InlineCode, type OnRef, type RefHref } from '../InlineCode/InlineCode';
 import { announce } from '../../announce';
 import { tr } from '../../i18n';
-import { copyText, cx, monoNums, useNarrow } from '../../internal/util';
+import { copyText, cssZoom, cx, monoNums, useNarrow } from '../../internal/util';
 import { devWarn } from '../../internal/dev';
 import { CHECK } from '../../icons/Icon';
 import { IconButton } from '../IconButton/IconButton';
@@ -308,11 +308,13 @@ function scroller(el: HTMLElement): HTMLElement | null {
  *  line goes to the top. Nothing moves when they are already in view. */
 function showRange(first: HTMLElement, last: HTMLElement, pre: HTMLElement) {
   const box = scroller(pre);
+  // Rects are in screen px; clientTop, clientHeight and scrollTop in CSS px (they differ under CSS zoom).
+  const z = cssZoom(box ?? pre);
   const view = box
     ? (() => {
         const r = box.getBoundingClientRect();
-        const top = r.top + box.clientTop;
-        return { top, bottom: top + box.clientHeight };
+        const top = r.top + box.clientTop * z;
+        return { top, bottom: top + box.clientHeight * z };
       })()
     : { top: 0, bottom: window.innerHeight };
   const top = first.getBoundingClientRect().top;
@@ -321,7 +323,7 @@ function showRange(first: HTMLElement, last: HTMLElement, pre: HTMLElement) {
   if (bottom - top > view.bottom - view.top) by = top - view.top;
   else if (top < view.top) by = top - view.top;
   else if (bottom > view.bottom) by = bottom - view.bottom;
-  by = Math.round(by);
+  by = Math.round(by / z);
   if (!by) return;
   if (box) box.scrollTop += by;
   else window.scrollBy(0, by);
@@ -534,7 +536,7 @@ export function CodeView<L extends CodeLink = CodeLink>({
     const el = b?.querySelector<HTMLElement>('.is-target');
     // Text the reader selected stays where it is: no scrolling under it.
     if (b && el && b.scrollHeight > b.clientHeight && !selectedIn(b))
-      b.scrollTop += el.getBoundingClientRect().top - b.getBoundingClientRect().top - b.clientHeight / 2 + el.offsetHeight / 2;
+      b.scrollTop += (el.getBoundingClientRect().top - b.getBoundingClientRect().top) / cssZoom(b) - b.clientHeight / 2 + el.offsetHeight / 2;
   }, [ta, code]);
   const [pFrom, pTo] = peek == null ? [NaN, NaN] : typeof peek === 'number' ? [peek, peek] : [Math.min(peek.from, peek.to), Math.max(peek.from, peek.to)];
   React.useEffect(() => {

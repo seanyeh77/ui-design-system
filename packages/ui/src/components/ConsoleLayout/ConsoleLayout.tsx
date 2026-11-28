@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { IconButton } from '../IconButton/IconButton';
+import { devWarn } from '../../internal/dev';
 import { cx } from '../../internal/util';
 import { tr } from '../../i18n';
 import { includeIcons } from '../../icons/store';
@@ -12,9 +13,9 @@ includeIcons(phCornersIn, phCornersOut);
 export interface ConsoleExtra {
   /** Stable key for the card. */
   id: string;
-  /** The card shows when the layout's logical height (the screen height divided by the zoom) is at least this many
-   *  px, e.g. 1040. */
-  minHeight: number;
+  /** Optional: also needs the layout's logical height (the screen height divided by the zoom) to be at least this
+   *  many px. Without it, the card shows whenever it fits under the side cards at its own height. */
+  minHeight?: number;
   /** The card: usually a Card. */
   node: React.ReactNode;
 }
@@ -42,8 +43,14 @@ export interface ConsoleLayoutProps {
   /** The bottom row under the main view, as tall as its content: e.g. a LineChart in a Card. The main view takes the
    *  height that is left. */
   bottom?: React.ReactNode;
-  /** Cards added at the end of the side panel on tall screens: `[{ id, minHeight: 1040, node }]`. */
+  /** Cards added at the end of the side panel when they fit there at their own height, in order (the first that does
+   *  not fit and every one after it stay out): `[{ id, node }]`. Stacked, all of them show. */
   extras?: ConsoleExtra[];
+  /** Below this width of the layout (px) everything is one scrolling column (stacked). Default 1100: narrower, the main
+   *  view beside the side panel would be under 700 px wide. */
+  stackedBelow?: number;
+  /** 'auto' (default): stacked below `stackedBelow`. 'console': never stacked. 'stacked': always stacked. */
+  mode?: 'auto' | 'console' | 'stacked';
   /** Extra class on the root element. */
   className?: string;
 }
@@ -52,6 +59,7 @@ export interface ConsoleLayoutProps {
 const BASE_W = 1440;
 const BASE_H = 900;
 const MAX_ZOOM = 1.5;
+const STACKED_BELOW = 1100;
 const PHONE = 600;
 
 const noSubscribe = () => () => {};
@@ -66,8 +74,23 @@ export function consoleZoom(w: number, h: number): number {
 /** A full-screen monitoring layout: a top bar (title, tags, then status, KPIs, clock and full screen on the right),
  *  the main view with a side panel beside it and a bottom row under it, filling the screen without scrolling. From
  *  1440 × 900 up everything zooms with the screen (at most 1.5×). Phones (under 600 px) get one scrolling column. */
-export function ConsoleLayout({ title, tags, status, kpis, clock, fullscreen = true, main, side, bottom, extras, className }: ConsoleLayoutProps) {
+export function ConsoleLayout({
+  title,
+  tags,
+  status,
+  kpis,
+  clock,
+  fullscreen = true,
+  main,
+  side,
+  bottom,
+  extras,
+  stackedBelow = STACKED_BELOW,
+  mode = 'auto',
+  className,
+}: ConsoleLayoutProps) {
   const ref = React.useRef<HTMLDivElement>(null);
+  const sideRef = React.useRef<HTMLElement>(null);
   const [size, setSize] = React.useState<{ w: number; h: number } | null>(null);
   const [full, setFull] = React.useState(false);
   // false on the server and the first browser render, so the markup matches; then whether full screen is allowed.
@@ -97,12 +120,18 @@ export function ConsoleLayout({ title, tags, status, kpis, clock, fullscreen = t
     else void el.requestFullscreen().catch(() => undefined);
   };
 
+  const stacked = mode === 'stacked' || (mode === 'auto' && size != null && size.w < stackedBelow);
   const phone = size != null && size.w < PHONE;
-  const zoom = size && !phone ? consoleZoom(size.w, size.h) : 1;
+  // Stacked, the column scrolls and never zooms.
+  // The zoom takes at most the window's height: a layout an app lets grow with its content would otherwise zoom in on
+  // its own height.
+  const zoomH = size ? Math.min(size.h, (typeof window !== 'undefined' && window.innerHeight) || size.h) : 0;
+  const zoom = size && !stacked ? consoleZoom(size.w, zoomH) : 1;
   const logicalH = size ? size.h / zoom : 0;
-  const shown = (extras ?? []).filter((x) => phone || logicalH >= x.minHeight);
+  const allowed = (extras ?? []).filter((x) => stacked || x.minHeight == null || logicalH >= x.minHeight);
+  const fit = useExtrasFit(sideRef, stacked ? -1 : allowed.length, `${allowed.map((x) => x.id).join('|')}|${size?.w}|${size?.h}|${zoom}`);
   const frameStyle: React.CSSProperties | undefined =
-    size && !phone && zoom !== 1 ? ({ zoom, width: size.w / zoom, height: size.h / zoom } as React.CSSProperties) : undefined;
+    size && !stacked && zoom !== 1 ? ({ zoom, width: size.w / zoom, height: size.h / zoom } as React.CSSProperties) : undefined;
 
   const top = (
     <header className="ui-console-top">
@@ -122,34 +151,89 @@ export function ConsoleLayout({ title, tags, status, kpis, clock, fullscreen = t
   );
 
   return (
-    <div ref={ref} className={cx('ui-console', phone && 'is-stacked', className)}>
+    <div ref={ref} className={cx('ui-console', stacked && 'is-stacked', className)}>
       <div className="ui-console-frame" style={frameStyle}>
         {top}
         {/* The main landmark draws no box (display: contents): the main view and the bottom row stay grid cells, and
-            on phones the whole column after the top bar is in it. */}
+            stacked, the whole column after the top bar is in it. */}
         <main className="ui-console-content">
           <div className="ui-console-main">{main}</div>
-          {phone ? (
+          {stacked ? (
             <>
-              {side}
+              {side != null ? <div className="ui-console-cards">{side}</div> : null}
               {bottom}
-              {shown.map((x) => (
-                <React.Fragment key={x.id}>{x.node}</React.Fragment>
-              ))}
+              {allowed.length ? (
+                <div className="ui-console-cards">
+                  {allowed.map((x) => (
+                    <React.Fragment key={x.id}>{x.node}</React.Fragment>
+                  ))}
+                </div>
+              ) : null}
             </>
           ) : bottom != null ? (
             <div className="ui-console-bottom">{bottom}</div>
           ) : null}
         </main>
-        {phone ? null : (
-          <aside className="ui-console-side" aria-label={tr('側欄')}>
+        {stacked ? null : (
+          <aside ref={sideRef} className="ui-console-side" aria-label={tr('側欄')}>
             {side}
-            {shown.map((x) => (
-              <React.Fragment key={x.id}>{x.node}</React.Fragment>
-            ))}
+            {/* Each extra in a wrapper that is measured; one that does not fit is laid out out of sight, at no height,
+                so it is measured again when the panel grows. */}
+            {allowed.map((x, i) => {
+              const out = i >= fit;
+              return (
+                <div key={x.id} className={cx('ui-console-extra', out && 'is-out')} data-extra="" aria-hidden={out || undefined} inert={out || undefined}>
+                  {x.node}
+                </div>
+              );
+            })}
           </aside>
         )}
       </div>
     </div>
   );
+}
+
+/** How many extras fit in the side panel under its other cards, each at its own height, in order. n is how many there
+ *  are (-1: none are measured, stacked). Measured again when the panel or any card changes size. */
+function useExtrasFit(sideRef: React.RefObject<HTMLElement | null>, n: number, key: string): number {
+  const [fit, setFit] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const side = sideRef.current;
+    if (!side || n <= 0) return setFit(0);
+    const measure = () => {
+      const cs = getComputedStyle(side);
+      const gap = parseFloat(cs.rowGap) || 0;
+      const room = side.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+      const kids = [...side.children] as HTMLElement[];
+      const cards = kids.filter((k) => !k.hasAttribute('data-extra'));
+      const extraEls = kids.filter((k) => k.hasAttribute('data-extra'));
+      devWarn(
+        cards.some((k) => k.scrollHeight > k.clientHeight + 1 && !/auto|scroll/.test(getComputedStyle(k).overflowY)),
+        'ConsoleLayout',
+        'a side card is shorter than its content, so the content is cut. Keep side cards at their own height: do not give them flex: 1 or min-height: 0; the side panel scrolls when they do not fit.',
+      );
+      let used = cards.reduce((t, k, i) => t + k.offsetHeight + (i ? gap : 0), 0);
+      let count = 0;
+      for (const ex of extraEls) {
+        // An extra out of sight has no height of its own: its card's height counts.
+        const h = ex.classList.contains('is-out') ? ((ex.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0) : ex.offsetHeight;
+        const need = h + (used > 0 ? gap : 0);
+        if (used + need > room + 0.5) break;
+        used += need;
+        count++;
+      }
+      setFit((f) => (f === count ? f : count));
+    };
+    measure();
+    if (typeof ResizeObserver !== 'function') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(side);
+    for (const k of side.children) {
+      ro.observe(k);
+      if (k.firstElementChild) ro.observe(k.firstElementChild);
+    }
+    return () => ro.disconnect();
+  }, [sideRef, n, key]);
+  return n < 0 ? 0 : fit;
 }

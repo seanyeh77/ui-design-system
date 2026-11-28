@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Alert, type AlertTone } from '../Alert/Alert';
 import { Icon } from '../../icons/Icon';
 import { ColResize, TableDialog, ZoomButton } from '../../internal/tableTools';
-import { cx, resizeObserver } from '../../internal/util';
+import { cssZoom, cx, resizeObserver } from '../../internal/util';
 import { devWarn } from '../../internal/dev';
 import { CodeView } from '../CodeView/CodeView';
 import { languageOf } from '../CodeView/tokens';
@@ -743,14 +743,15 @@ function MdTable(p: {
   const [dragging, setDragging] = React.useState(false);
   const table = React.useRef<HTMLTableElement>(null);
   // Rounded up: a fixed column a fraction of a pixel narrower than it was drawn would wrap its longest word.
-  const measure = () => [...(table.current?.querySelectorAll<HTMLElement>('thead th') ?? [])].map((th) => Math.ceil(th.getBoundingClientRect().width));
+  const measure = () =>
+    [...(table.current?.querySelectorAll<HTMLElement>('thead th') ?? [])].map((th) => Math.ceil(th.getBoundingClientRect().width / cssZoom(th)));
   // The drawn widths, kept for the borders' aria-valuenow (refs are not read while rendering).
   const [measured, setMeasured] = React.useState<number[]>([]);
   React.useLayoutEffect(() => {
     const el = table.current;
     if (!el) return;
     const update = () => {
-      const m = [...el.querySelectorAll<HTMLElement>('thead th')].map((th) => Math.ceil(th.getBoundingClientRect().width));
+      const m = [...el.querySelectorAll<HTMLElement>('thead th')].map((th) => Math.ceil(th.getBoundingClientRect().width / cssZoom(th)));
       setMeasured((old) => (old.length === m.length && old.every((v, i) => v === m[i]) ? old : m));
     };
     update();

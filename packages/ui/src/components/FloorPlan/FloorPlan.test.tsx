@@ -189,3 +189,34 @@ test('the selection and focus outlines do not catch the pointer: hovering and cl
   const zone = hit?.closest('.ui-fp-zone');
   expect(zone?.getAttribute('data-id')).toBe('a');
 });
+
+test('under CSS zoom (ConsoleLayout on a large screen) labels sit where they do without zoom, inside the plan', async () => {
+  const { container } = render(
+    <>
+      <div style={{ width: 600 }}>
+        <FloorPlan label="機房平面圖" zones={ZONES} min={20} max={30} />
+      </div>
+      <div style={{ width: 600, zoom: 1.5 }}>
+        <FloorPlan label="機房平面圖" zones={ZONES} min={20} max={30} />
+      </div>
+    </>,
+  );
+  // Each label's centre as a fraction of its plan's box: the same with and without zoom.
+  const spots = (i: number) => {
+    const root = container.querySelectorAll('.ui-floorplan')[i];
+    const box = (root.querySelector('.ui-fp-box') as HTMLElement).getBoundingClientRect();
+    return [...root.querySelectorAll('.ui-fp-label, .ui-fp-pill')].map((l) => {
+      const r = l.getBoundingClientRect();
+      expect(r.right, l.textContent ?? '').toBeLessThanOrEqual(box.right + 1);
+      expect(r.bottom, l.textContent ?? '').toBeLessThanOrEqual(box.bottom + 1);
+      return [l.textContent, ((r.left + r.right) / 2 - box.left) / box.width, ((r.top + r.bottom) / 2 - box.top) / box.height] as const;
+    });
+  };
+  const plain = spots(0);
+  const zoomed = spots(1);
+  expect(zoomed.map((s) => s[0])).toEqual(plain.map((s) => s[0]));
+  zoomed.forEach((s, k) => {
+    expect(s[1], String(s[0])).toBeCloseTo(plain[k][1], 2);
+    expect(s[2], String(s[0])).toBeCloseTo(plain[k][2], 2);
+  });
+});

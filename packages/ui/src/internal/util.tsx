@@ -51,6 +51,14 @@ export function store(key: string, value?: string): string | null {
   return null;
 }
 
+/** The CSS zoom in effect on an element (ConsoleLayout zooms large screens up to 1.5×): 1 where there is none or the
+ *  browser cannot tell. getBoundingClientRect() and pointer positions are in screen px; divide a length taken from them
+ *  by this to get the CSS px that widths, positions and scrollTop inside the element use. */
+export function cssZoom(el: Element | null | undefined): number {
+  const z = (el as (Element & { currentCSSZoom?: number }) | null | undefined)?.currentCSSZoom;
+  return typeof z === 'number' && z > 0 ? z : 1;
+}
+
 export function reduced(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

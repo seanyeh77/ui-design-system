@@ -6,7 +6,7 @@ import { Tabs } from '../Tabs/Tabs';
 import { format } from '../../format';
 import { tr, unitFor, type CountUnit } from '../../i18n';
 import { Icon, type CustomIcon } from '../../icons/Icon';
-import { TOUCH_ONLY, copyText, cx, idPart, monoNums, reduced, resizeObserver, seenOnly, useMedia, useNarrow } from '../../internal/util';
+import { TOUCH_ONLY, copyText, cssZoom, cx, idPart, monoNums, reduced, resizeObserver, seenOnly, useMedia, useNarrow } from '../../internal/util';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { RelativeTime } from '../RelativeTime/RelativeTime';
@@ -183,7 +183,7 @@ function contentWidth(el: Element): number | null {
       right = Math.max(right, r.right);
     }
   }
-  return right > left ? right - left : 0;
+  return right > left ? (right - left) / cssZoom(el) : 0;
 }
 
 // 「/」 focuses the search field of the first table on the page that has one (in page order) and that is shown: a table

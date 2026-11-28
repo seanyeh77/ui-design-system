@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { tr } from '../../i18n';
-import { browserKey, cx, resizeObserver } from '../../internal/util';
+import { browserKey, cssZoom, cx, resizeObserver } from '../../internal/util';
 import { devWarn } from '../../internal/dev';
 import { announce } from '../../announce';
 import { DRAG_MIN, nextPreset } from '../../internal/clickSteps';
@@ -126,7 +126,7 @@ export function SplitPane({ a, b, defaultB = 420, minA = 360, minB = 280, storag
     if (!d.moved && Math.abs(e.clientX - d.x) < DRAG_MIN) return;
     d.moved = true;
     const r = root.current.getBoundingClientRect();
-    set(r.right - e.clientX - HANDLE / 2, false);
+    set((r.right - e.clientX) / cssZoom(root.current) - HANDLE / 2, false);
   };
   // A click without dragging (WCAG 2.5.7): the next preset width of the panel, announced.
   const presets = [minB, defaultB, defaultB * 1.5];

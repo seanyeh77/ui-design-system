@@ -2,6 +2,9 @@
    attention border, the forecast stripes, the selection outline (ink, 2 px, 4 px outside) and the label type follow
    ZoneMap. */
 .ui-floorplan {
+  /* The containing block of the visually hidden hint: without it the hint escapes a scrolling card and makes the page
+     scroll. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

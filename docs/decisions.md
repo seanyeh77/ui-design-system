@@ -1659,6 +1659,24 @@ LayerGraph 預覽 1280 px 深色的整頁截圖在 Update visual baselines 和 C
 - 圖例：色階條 168 px，兩端寫 `min`、`max`（和第一個有 `decimals` 的分區同樣小數位，預設 1），注意與上限是條上 2 px 的 `warning`／`danger` 刻度，旁邊用文字「注意 27.0 °C」「上限 30.0 °C」說明；`legend={false}` 可以關掉。
 - 預覽用虛構的 40 × 24 m 樓層，分區名稱虛構。
 
+## 2026-11-29 ConsoleLayout 的響應式
+
+另一個 Claude session（AEO Dashboard 原型）在 0.49.0 用 60 種視窗大小（寬 360～1920、高 640～1400）自動檢查 ConsoleLayout，回報：600～1099 px 寬時主視覺只剩 204～434 px；側欄卡片被壓扁時內容疊到下一張；`extras` 的 `minHeight` 讓放不下的卡片出現；頂列在 870 px 以下超出版面；FloorPlan 在放大（zoom > 1）時標籤位置錯、被裁切；捲動的側欄裡只給螢幕閱讀器的文字讓整頁多捲 125 px；版面被頁面撐高時依自己的高度放大。在目前的 main 重現了頂列超出（600、700 px）、主視覺過窄（600～830 px）、FloorPlan 放大後標籤裁切（1.33 倍 33 px、1.5 倍 97 px）；側欄卡片被壓扁是頁面自己設了 `flex: 1 1 0`，設計系統本身維持卡片高度。
+
+使用者確認過的「100dvh 不捲動的全螢幕監控版面」「依螢幕高度多顯示卡片」維持：寬度夠時仍是不捲動的全螢幕版面，`extras` 仍是螢幕越高顯示越多。
+
+### AI 定的細節（待確認）
+
+- 排成一欄的寬度從 600 px 改成 1100 px（新 prop `stackedBelow`，預設 1100）：再窄，主視覺在 360 px 側欄旁不到 700 px 寬。平板（含 1024 px 橫向）因此是可以捲動的長頁，不是全螢幕版面。另加 `mode: 'auto' | 'console' | 'stacked'` 可以固定。
+- 排成一欄時：頂列第一行是標題、`tags`、`status`、`clock`、全螢幕按鈕（600 px 以下仍不顯示），KPI 全部排在下面（每格至少 190 px，不再左右捲動、不藏任何一張，KPI 之間不畫線）；側欄卡片和 `extras` 每張至少 340 px 寬，放得下就並排；排成一欄時不放大。
+- 全螢幕版面的頂列：右邊整組放不下時換到第二行，KPI 再放不下時自己換行；主視覺讓出高度。
+- `extras` 改成「放得下才顯示」：依序量每張卡片自己的高度，第一張放不下的和後面的都不顯示；`minHeight` 改成選用，給了時兩個條件都要符合。沒顯示的卡片在畫面外排版（高度 0、`visibility: hidden`、`inert`），側欄變高時才量得到。
+- 放大倍數的高度取版面高度和視窗高度的較小者（版面被頁面撐高時不放大）。
+- 側欄、主視覺卡片、底列加 `position: relative`；FloorPlan 根元素也是，讓 `.ui-visually-hidden` 跟著捲動區裁切。沒有改 `.ui-visually-hidden` 本身（改成 `top: 0` 會讓藏起來的可聚焦元素在聚焦時跳動）。
+- 放大後的量測：新的共用函式 `cssZoom(el)`（`currentCSSZoom`），FloorPlan、LineChart 等圖表的 y 軸寬度、DataTable 的欄寬、Markdown 表格欄寬、SplitPane 拖曳、SideNav 和 CodeView 的捲動位置、EmptyState 的行數改成用 CSS px。
+- 開發模式警告：側欄卡片比內容矮（內容被切）時，提醒不要給 `flex: 1` 或 `min-height: 0`。
+- README 新增「響應式的保證」，元件測試在 27 種視窗大小（寬 360～2560、高 640～1440）逐一檢查。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2261,3 +2279,13 @@ LayerGraph 預覽 1280 px 深色的整頁截圖在 Update visual baselines 和 C
 - FloorPlan：選取與焦點外框的位置，群組外框與組名的樣子
 - FloorPlan：「放大」「縮小」按鈕、最多 8 倍、每次 1.5 倍、200 ms 動畫、滾輪一律縮放
 - FloorPlan：viewBox 邊距 4 %、高度 240～640 px、觸控的 48 px 圓形範圍、圖例的樣子
+
+### 2026-11-29 ConsoleLayout 的響應式
+
+- ConsoleLayout：排成一欄的寬度改成 1100 px（`stackedBelow`），平板是可以捲動的長頁；`mode` 可以固定
+- ConsoleLayout：排成一欄時頂列與 KPI 的排法（190 px 格、不捲動、不畫線）、側欄與 extras 卡片並排（340 px）
+- ConsoleLayout：全螢幕版面的頂列放不下時換行
+- ConsoleLayout：`extras` 放得下才顯示，`minHeight` 改成選用
+- ConsoleLayout：放大倍數的高度取版面和視窗的較小者；排成一欄不放大
+- ConsoleLayout、FloorPlan：捲動區加 `position: relative`，不改 `.ui-visually-hidden`
+- 共用 `cssZoom(el)`：放大後各元件的量測改用 CSS px

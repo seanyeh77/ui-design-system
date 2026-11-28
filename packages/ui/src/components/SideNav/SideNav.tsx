@@ -3,7 +3,7 @@ import { tr } from '../../i18n';
 import { Icon, IconOf, type IconSource } from '../../icons/Icon';
 import { dropTransition, useMoving } from '../../motion';
 import { announce } from '../../announce';
-import { cx } from '../../internal/util';
+import { cssZoom, cx } from '../../internal/util';
 import { devWarn } from '../../internal/dev';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { includeIcons } from '../../icons/store';
@@ -154,7 +154,7 @@ export function SideNav({
     }
     const box = wrap.current;
     if (!el || !box) return;
-    const y = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    const y = (el.getBoundingClientRect().top - box.getBoundingClientRect().top) / cssZoom(box);
     const top = Math.round(y) + 8;
     const bottom = Math.round(box.clientHeight - y - el.offsetHeight) + 8;
     const prev = last.current;

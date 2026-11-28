@@ -128,3 +128,16 @@ test('reading points: role application and a data table; the last x label stays 
   // ticks: whole steps, the top near the largest value (500,000 for 410,000)
   expect([...container.querySelectorAll('.ui-chart-tick')].map((t) => t.textContent)).toEqual(['0', '100,000', '200,000', '300,000', '400,000', '500,000']);
 });
+
+test('under CSS zoom the y axis keeps the width its labels need, not their zoomed width', async () => {
+  const chart = <LineChart label="溫度" unit="°C" labels={['1', '2', '3']} series={[{ name: '實際', values: [21.5, 24.25, 22.75] }]} />;
+  const { container } = render(
+    <>
+      <div style={{ width: 600 }}>{chart}</div>
+      <div style={{ width: 400, zoom: 1.5 }}>{chart}</div>
+    </>,
+  );
+  const left = (i: number) => Number(container.querySelectorAll('svg .ui-chart-axis')[i]?.getAttribute('x1'));
+  await expect.poll(() => left(1)).toBeGreaterThan(0);
+  await expect.poll(() => Math.abs(left(1) - left(0))).toBeLessThanOrEqual(1);
+});

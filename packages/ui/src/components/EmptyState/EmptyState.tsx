@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { codeText } from '../InlineCode/InlineCode';
-import { cx, resizeObserver } from '../../internal/util';
+import { cssZoom, cx, resizeObserver } from '../../internal/util';
 
 export interface EmptyStateProps {
   /** What is empty, stated: 「還沒有專案」. */
@@ -25,7 +25,7 @@ export function EmptyState({ title, description, steps = [], current = 0, action
     if (!el) return;
     const measure = () => {
       const line = parseFloat(getComputedStyle(el).lineHeight);
-      const h = el.getBoundingClientRect().height;
+      const h = el.getBoundingClientRect().height / cssZoom(el);
       setLong(line > 0 && h > 0 && Math.round(h / line) > 2);
     };
     measure();

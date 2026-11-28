@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { format } from '../format';
-import { reduced, useMedia } from './util';
+import { cssZoom, reduced, useMedia } from './util';
 import type { KpiCardProps } from '../components/KpiCard/KpiCard';
 
 /** 0 → 1 with an ease-out over ms, restarted when target changes; 1 at once with reduced motion. */
@@ -156,7 +156,7 @@ export function useAxisWidth(ref: React.RefObject<HTMLElement | null>, labels: s
       for (const el of root.querySelectorAll<Element>('.ui-chart-tick')) m = Math.max(m, el.getBoundingClientRect().width);
       // Always the last reading, never kept from an earlier one: the width depends only on the labels as drawn, not
       // on whether the fonts were ready at the first reading (the plot's width does not change the labels').
-      setW(m > 0 ? Math.ceil(m) : guess);
+      setW(m > 0 ? Math.ceil(m / cssZoom(root)) : guess);
     };
     read();
     const probe = root.querySelector('.ui-chart-tick');

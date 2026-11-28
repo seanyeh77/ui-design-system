@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { devWarn } from '../../internal/dev';
-import { cx, reduced, resizeObserver, useMedia, useNarrow } from '../../internal/util';
+import { cssZoom, cx, reduced, resizeObserver, useMedia, useNarrow } from '../../internal/util';
 import { heatRange, noData, zoneText } from '../../internal/zone';
 import { format } from '../../format';
 import { tr } from '../../i18n';
@@ -243,6 +243,13 @@ export function placeLabels(items: readonly LabelInput[], view: Box, W: number, 
 
 /* ---------- Component ---------- */
 
+/** A pointer position in CSS px from an element's top left corner (screen px divided by any CSS zoom). */
+function localPoint(el: Element, e: { clientX: number; clientY: number }): [number, number] {
+  const r = el.getBoundingClientRect();
+  const z = cssZoom(el);
+  return [(e.clientX - r.left) / z, (e.clientY - r.top) / z];
+}
+
 const MIN_H = 240;
 const MAX_H = 640;
 const MAX_ZOOM = 8;
@@ -285,8 +292,9 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
     const el = box.current;
     if (!el) return;
     const measure = () => {
-      const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) setSize((s) => (Math.abs(s[0] - r.width) < 0.5 && Math.abs(s[1] - r.height) < 0.5 ? s : [r.width, r.height]));
+      // CSS px (clientWidth), not screen px: labels are placed in CSS px, which differ under CSS zoom (ConsoleLayout).
+      const [w, h] = [el.clientWidth, el.clientHeight];
+      if (w > 0 && h > 0) setSize((s) => (Math.abs(s[0] - w) < 0.5 && Math.abs(s[1] - h) < 0.5 ? s : [w, h]));
     };
     measure();
     const ro = resizeObserver(measure);
@@ -364,8 +372,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const r = el.getBoundingClientRect();
-      zoomAt(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+      zoomAt(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), ...localPoint(el, e));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -375,8 +382,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
   const pointers = React.useRef(new Map<number, [number, number]>());
   const gesture = React.useRef<{ moved: boolean; start: [number, number]; dist?: number }>({ moved: false, start: [0, 0] });
   const local = (e: React.PointerEvent): [number, number] => {
-    const r = svg.current?.getBoundingClientRect();
-    return r ? [e.clientX - r.left, e.clientY - r.top] : [0, 0];
+    return svg.current ? localPoint(svg.current, e) : [0, 0];
   };
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
@@ -555,12 +561,16 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
                   }
                 }}
                 onPointerEnter={(e) => {
-                  const r = box.current?.getBoundingClientRect();
-                  if (r && e.pointerType === 'mouse') setTip({ id: z.id, x: e.clientX - r.left, y: e.clientY - r.top });
+                  if (box.current && e.pointerType === 'mouse') {
+                    const [x, y] = localPoint(box.current, e);
+                    setTip({ id: z.id, x, y });
+                  }
                 }}
                 onPointerMove={(e) => {
-                  const r = box.current?.getBoundingClientRect();
-                  if (r && e.pointerType === 'mouse' && pointers.current.size === 0) setTip({ id: z.id, x: e.clientX - r.left, y: e.clientY - r.top });
+                  if (box.current && e.pointerType === 'mouse' && pointers.current.size === 0) {
+                    const [x, y] = localPoint(box.current, e);
+                    setTip({ id: z.id, x, y });
+                  }
                 }}
                 onPointerLeave={() => setTip((v) => (v?.id === z.id && focused !== z.id ? null : v))}
                 onFocus={(e) => {

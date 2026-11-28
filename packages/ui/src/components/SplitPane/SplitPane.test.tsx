@@ -141,3 +141,21 @@ test('SplitPane: a small handle sits in the middle of the line and turns accent 
   await userEvent.setup().keyboard('{ArrowLeft}');
   await waitFor(() => expect(getComputedStyle(grip).borderTopColor).not.toBe(before));
 });
+
+test('SplitPane under CSS zoom (ConsoleLayout on a large screen): the panel ends where the pointer is', async () => {
+  await page.viewport(1920, 900);
+  const { container } = render(
+    <div style={{ zoom: 1.5 }}>
+      <Split width={1200} />
+    </div>,
+  );
+  const sep = await screen.findByRole('separator');
+  const r = (container.querySelector('.ui-split') as HTMLElement).getBoundingClientRect();
+  // 600 CSS px of panel and 8 of half the handle are 912 screen px at 1.5×.
+  const x = r.right - 912;
+  sep.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, clientX: r.right - 642 }));
+  sep.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientX: x }));
+  sep.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, clientX: x }));
+  await waitFor(() => expect(panel(container)).toBe(900));
+  await page.viewport(1280, 800);
+});

@@ -25,6 +25,9 @@
 .ui-console-top {
   grid-column: 1 / -1;
   display: flex;
+  /* Never wider than the layout: what does not fit goes to a second line (the main view gives up the height). */
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
@@ -43,6 +46,11 @@
   gap: var(--space-3);
   min-width: 0;
 }
+.ui-console-end {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
 .ui-console-title {
   margin: 0;
   font-size: inherit;
@@ -56,7 +64,9 @@
 }
 .ui-console-kpis {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
+  max-width: 100%;
 }
 .ui-console-content {
   display: contents;
@@ -70,6 +80,9 @@
   flex-direction: column;
 }
 .ui-console-main > * {
+  /* Scroll containers are positioned, so visually hidden text inside them is clipped with them instead of making the
+     page scroll. */
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
@@ -78,6 +91,7 @@
   flex-direction: column;
 }
 .ui-console-side {
+  position: relative;
   grid-column: 2;
   grid-row: 2 / 4;
   min-height: 0;
@@ -90,9 +104,22 @@
   padding: 12px;
 }
 .ui-console-side > * {
+  /* Side cards keep their own height; the panel scrolls when they do not fit. */
   flex: none;
 }
+/* An extra card that does not fit: laid out at the panel's width, out of sight and at no height, so it is measured
+   again when the panel grows. */
+.ui-console-extra.is-out {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
 .ui-console-bottom {
+  position: relative;
   grid-column: 1;
   grid-row: 3;
   min-width: 0;
@@ -100,7 +127,9 @@
   display: flex;
   flex-direction: column;
 }
-/* Phones: one scrolling column, top bar first, then the main view, side cards, bottom row and extra cards. */
+/* Stacked (narrower than stackedBelow, 1100 px by default): one scrolling column. The top bar keeps the title, status,
+   clock and full screen on its first line and puts every KPI on the next ones; the main view; the side cards side by
+   side where there is room; the bottom row; the extra cards the same way as the side cards. */
 .ui-console.is-stacked {
   height: auto;
   min-height: 100dvh;
@@ -112,18 +141,27 @@
   height: auto;
 }
 .ui-console.is-stacked .ui-console-top {
-  flex-wrap: wrap;
   padding: var(--space-3) var(--space-4);
 }
+.ui-console.is-stacked .ui-console-start {
+  margin-right: auto;
+}
 .ui-console.is-stacked .ui-console-end {
-  flex-wrap: wrap;
-  row-gap: var(--space-2);
+  display: contents;
 }
 .ui-console.is-stacked .ui-console-kpis {
   order: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+  gap: var(--space-2) var(--space-4);
   width: 100%;
-  overflow-x: auto;
 }
 .ui-console.is-stacked .ui-console-main {
   min-height: 320px;
+}
+.ui-console-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  align-items: start;
+  gap: 12px;
 }

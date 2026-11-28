@@ -1,5 +1,19 @@
 # @seanyeh77/ui
 
+## 0.50.0
+
+### Minor Changes
+
+- ConsoleLayout：版面寬度小於 1100 px 時排成一欄可以捲動的長頁（原本是 600 px）；新 prop `stackedBelow`（預設 1100）和 `mode`（`'auto'`、`'console'`、`'stacked'`）。排成一欄時 KPI 全部排在標題下面、側欄卡片放得下就並排、不放大。全螢幕版面的頂列放不下時換行，不再超出版面。`extras` 改成側欄放得下才顯示，`minHeight` 改成選用。放大倍數的高度不超過視窗高度。側欄、主視覺卡片和底列裡只給螢幕閱讀器的文字不再讓整頁多捲動。
+  
+  FloorPlan、LineChart 等圖表、DataTable、Markdown 表格、SplitPane、SideNav、CodeView、EmptyState 在 ConsoleLayout 放大後照常量尺寸（FloorPlan 的標籤不再錯位、被裁切）。
+  
+  遷移：想維持 600 px 才排成一欄的頁面傳 `stackedBelow={600}`。`extras` 的 `minHeight` 可以拿掉，改由卡片的實際高度決定；留著也可以。側欄卡片不要設 `flex: 1` 或 `min-height: 0`。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.50.0
+
 ## 0.49.0
 
 ### Minor Changes
