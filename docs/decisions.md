@@ -1769,6 +1769,14 @@ Kura 的小型 API 需求：`format.money(v, { currency: 'USD' })` 要寫成 `US
 - DataTable 欄位 `phoneSecondary`：只在手機卡片顯示的第二行，可以和 `secondary` 並存；桌面不顯示，也不讓列變高；手機上可以在 InfoLine 的段落之間換行。
 - 新元件 `InfoLine`（`items`）：每段 `nowrap`，「·」跟在前一段後面同一個不換行的範圍裡、後面接一般空格，所以只在「·」之後換行；前一段以全形標點（）」』】〉》、，。：；！？）結尾時分隔是「·」加空格，否則是不換行空格加「·」；「·」用 `ink-muted`。分組放在 Text。
 
+## 2026-11-30 區塊間距縮成一半
+
+Kura 轉達使用者要把卡片之間的距離縮小（至少一半），我直接向使用者確認，使用者選（原話）：「16 / 8, columns 16 (Recommended)」。這取代了已確認的「區塊間距 32 px」。
+
+- `block-gap` 16 px，手機（600 px 以下）8 px。
+- Grid 左右的欄距也改用 `block-gap`（原本 24 px），卡片上下左右的距離一樣。
+- Page、Grid 的列與欄、Grid 裡的 Page、SettingsLayout 都跟著 token；`ui check` 的區塊距離規則和回歸測試不用改（看的是「同一頁只有一種距離」）。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2396,7 +2404,7 @@ Kura 的小型 API 需求：`format.money(v, { currency: 'USD' })` 要寫成 `US
 
 ### 2026-11-30 區塊之間的距離一致
 
-- `block-gap` 32 px、手機 16 px；Grid 欄距維持 24 px
+- （已由 2026-11-30「區塊間距縮成一半」取代：16 px、手機 8 px、欄距相同）
 - tokens 的手機值（`phone`）寫成 600 px 以下的 media query
 - `ui check` 的區塊距離規則：哪些算區塊、哪些地方不算、96 px 以上不算相鄰
 - `no-custom-block-gap` 是 error，擋哪些寫法

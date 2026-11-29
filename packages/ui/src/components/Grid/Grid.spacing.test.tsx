@@ -43,7 +43,7 @@ test.each([390, 412, 1280])('%i px: every vertical gap between neighbouring bloc
   const g = gaps();
   expect(g.length).toBeGreaterThan(5);
   expect([...new Set(g)], `gaps ${g.join(', ')}`).toHaveLength(1);
-  expect(g[0]).toBe(w < 600 ? 16 : 32);
+  expect(g[0]).toBe(w < 600 ? 8 : 16);
   unmount();
   await page.viewport(1280, 800);
 });
@@ -68,6 +68,6 @@ test('a stretched Grid: a Page beside a tall card fills its column, so the next 
     </Page>,
   );
   const g = gaps();
-  expect([...new Set(g)], `gaps ${g.join(', ')}`).toEqual([32]);
+  expect([...new Set(g)], `gaps ${g.join(', ')}`).toEqual([16]);
   unmount();
 });

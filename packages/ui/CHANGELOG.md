@@ -1,5 +1,16 @@
 # @seanyeh77/ui
 
+## 0.58.0
+
+### Minor Changes
+
+- cf2ae50: 區塊間距縮成一半：`block-gap` 從 32 px 改成 16 px，手機從 16 px 改成 8 px；Grid 左右的欄距也改用 `block-gap`（原本 24 px），卡片上下左右的距離一樣。Page、Grid、SettingsLayout 都跟著改。
+
+### Patch Changes
+
+- Updated dependencies [cf2ae50]
+  - @seanyeh77/tokens@0.58.0
+
 ## 0.57.1
 
 ### Patch Changes

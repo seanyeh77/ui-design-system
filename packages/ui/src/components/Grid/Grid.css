@@ -7,9 +7,8 @@
 }
 .ui-grid {
   display: grid;
-  /* Columns 24 px apart; rows (and a Grid folded into one column) the block distance. */
-  column-gap: var(--space-6);
-  row-gap: var(--block-gap);
+  /* Rows and columns the block distance apart: neighbouring cards are as far apart side by side as up and down. */
+  gap: var(--block-gap);
   grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
 }
 .ui-grid.is-1 {

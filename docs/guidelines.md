@@ -17,7 +17,7 @@
 - 暖灰中性色；主題有自動（跟隨系統）、淺色、深色。強調色預設 `#2457d6`，使用者可以自訂；中量使用：主要按鈕、連結、圖示、標籤與選取狀態。
 - 卡片用陰影分層。卡片裡不放卡片：區塊用 `Card`，卡片裡再分區用 `surface-sub` 底色或分隔線。
 - 自己的 CSS 只用 token（`var(--surface)`、`var(--space-4)`；Tailwind 用 `bg-surface`、`text-ink-muted`），不用 Tailwind 內建的顏色、圓角和陰影。強調色的文字讀 `accent-text`，不讀 `accent`。
-- 密度緊密：區塊間距 `block-gap` 32 px（手機 16 px）；圓角 `radius-xs` 4 px 到 `radius-lg` 12 px（數值見 [theme.md](theme.md)）。
+- 密度緊密：區塊間距 `block-gap` 16 px（手機 8 px），上下左右都一樣；圓角 `radius-xs` 4 px 到 `radius-lg` 12 px（數值見 [theme.md](theme.md)）。
 
 ## 字體與圖示
 

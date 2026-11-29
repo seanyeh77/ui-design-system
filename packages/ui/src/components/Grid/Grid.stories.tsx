@@ -14,8 +14,8 @@ export const Default = {
         </UI.Grid>
         <UI.Grid columns={[2, 1]}>
           <UI.Page>
-            <UI.Card title="主要內容">上下相鄰的區塊之間一律 32 px（手機 16 px），左右 24 px。</UI.Card>
-            <UI.Card title="同一欄的第二張">一欄裡的卡片包在 Page 裡，上下也是 32 px（手機 16 px）。</UI.Card>
+            <UI.Card title="主要內容">相鄰的區塊之間上下左右一律 16 px（手機 8 px）。</UI.Card>
+            <UI.Card title="同一欄的第二張">一欄裡的卡片包在 Page 裡，上下也是 16 px（手機 8 px）。</UI.Card>
           </UI.Page>
           <UI.Card title="側欄">2 比 1，寬度小於 960 px 時排在主要內容下方。</UI.Card>
         </UI.Grid>
