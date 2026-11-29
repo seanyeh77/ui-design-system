@@ -2,7 +2,7 @@
 
 ## 用法
 
-頁面上的區塊容器：`surface` 底、`shadow-card` 陰影、12 px 圓角，內距 16 px。每個區塊一張 Card，用 `Grid` 排。
+頁面上的區塊容器：每個區塊一張 Card，用 `Page`、`Grid` 排。放在 Page 或 Grid 裡時，桌面上沒有框（標題、上方一條線、區塊間距分組），手機上是貼齊螢幕左右的區段；其他地方是 `surface` 底、`shadow-card` 陰影、12 px 圓角的卡片。內距是 `card-padding`（依密度 12～24 px）。
 
 ```tsx
 <Card title="每個程式的耗時" actions={<Button icon="download-simple">匯出</Button>} padding={false}>

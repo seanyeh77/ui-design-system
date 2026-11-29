@@ -5,12 +5,18 @@
 方框與箭頭的圖的樣式：自己畫 SVG，套用 `ui-graph-*` class，再加 `GraphDefs` 和 `GraphLegend`。元件架構圖請直接用 LayerGraph，它會自己排版和畫線。
 
 ```js
-h('div', { className: 'ui-graph' },
-  h('svg', { viewBox: '0 0 640 300', width: 640, height: 300 },
+h(
+  'div',
+  { className: 'ui-graph' },
+  h(
+    'svg',
+    { viewBox: '0 0 640 300', width: 640, height: 300 },
     h(UI.GraphDefs),
     h('path', { d: 'M320 56 V118', className: 'ui-graph-edge', markerEnd: 'url(#ui-arrow)' }),
-    h('rect', { x: 230, y: 120, width: 180, height: 40, rx: 10, className: 'ui-graph-node' })),
-  h(UI.GraphLegend));
+    h('rect', { x: 230, y: 120, width: 180, height: 40, rx: 10, className: 'ui-graph-node' }),
+  ),
+  h(UI.GraphLegend),
+);
 ```
 
 - 線直角轉彎；推測的關係加 `is-inferred`（虛線），專案宣告的關係加 `is-declared`（長短交替的虛線）。

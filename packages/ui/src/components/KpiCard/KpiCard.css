@@ -5,7 +5,7 @@
   min-width: 0;
   box-sizing: border-box;
   /* The Card padding: a KPI row and the Cards under it share one left edge. */
-  padding: var(--space-4);
+  padding: var(--card-padding);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-card);

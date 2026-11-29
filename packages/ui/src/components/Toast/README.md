@@ -6,7 +6,7 @@
 
 ```tsx
 // AppShell 已經放好 Toaster；沒有 AppShell 的頁面在 app 的最外層放一次
-<Toaster />
+<Toaster />;
 
 toast('已儲存變更');
 toast('已刪除 3 筆', { action: { label: '復原', undo: true, onAction: restore } });

@@ -1777,6 +1777,29 @@ Kura 轉達使用者要把卡片之間的距離縮小（至少一半），我直
 - Grid 左右的欄距也改用 `block-gap`（原本 24 px），卡片上下左右的距離一樣。
 - Page、Grid 的列與欄、Grid 裡的 Page、SettingsLayout 都跟著 token；`ui check` 的區塊距離規則和回歸測試不用改（看的是「同一頁只有一種距離」）。
 
+## 2026-11-30 密度、手機區段、桌面少用卡片框
+
+Kura 轉達使用者要從根本解決間距（單一基準單位、密度、比例規則、手機區段、流體間距、預設密度、資訊佔比、桌面少用卡片框），我直接向使用者確認後做 option lab（https://claude.ai/artifact/8uajJiqvUK4P97gWLAqz1D）。使用者選（原話）：「1A / 2B / 3C / 4A / 5B / 6B」。
+
+- 1A：4 px 為單位；卡片內距／區塊間距／標題到內容：寬鬆 24／24／12、標準 16／16／8、緊湊 12／8／4。
+- 2B：手機（600 px 以下）頁面的區塊是貼齊螢幕左右的區段，沒有陰影和圓角，中間 8 px 頁面底色。
+- 3C：桌面 KPI 是卡片，其他區塊沒有框。
+- 4A：間距固定，只在 600 px 切換（不依容器寬度連續變化）。
+- 5B：沒選過時依裝置：觸控標準、滑鼠緊湊；使用者選過以使用者為準。
+- 6B：`ui check` 的資訊佔比：手機第一屏內容 ≥ 50 %，低於就失敗（下一版做）。
+
+### AI 定的細節（待確認）
+
+- token：新增 `card-padding`（16 px）、`title-gap`（8 px），`block-gap` 標準 16 px；寬鬆和緊湊的值寫在 `<html data-density>` 的規則裡；手機區塊間距不論密度一律 8 px。
+- API：`setDensity('auto' | 'comfortable' | 'standard' | 'compact', quiet?)`、`storedDensity()`、型別 `DensitySetting`；`'auto'` 不存；`initTheme` 套用並在 pointer 改變時跟著換；`themeScript` 在第一次繪製前套用。沒有另外做 DensityPicker：設定頁用 SegmentedControl。
+- 只有「頁面的區塊」受影響：直接放在 Page、Grid（和設定頁內容）裡的 Card、KpiCard、SettingsSection；對話框、抽屜、ConsoleLayout 和元件裡的卡片不變。
+- 手機區段：左右伸到螢幕邊（AppShell 主區的 `--page-gutter`，桌面 24 px、手機 16 px），內距取 `card-padding` 和 `--page-gutter` 的較大者，讓文字和頁面左右對齊。
+- 桌面無框：區塊上方一條 1 px `line`、左右內距 0；lab 的選項 C 用的是並排區塊之間的直線，實作改成每個區塊上方一條橫線（並排的區塊換列時直線會斷在奇怪的地方）。
+- 卡片標題到內容從 12 px 改成 `title-gap`（標準 8 px）。
+- Kura 用 0.59.0 回報：桌面同一個 Grid 列一邊無框一邊是 KPI 卡片不整齊。使用者選（原話）：「Both」（自動規則現在做，KpiCard `size="hero"` 之後經 option lab 再做）。自動規則：Grid 裡有 KpiCard（直接放或在欄裡的 Page）時，同一個 Grid 的 Card 保留卡片框。
+- 手機區段也包含 Alert 和 DangerZone（Kura 回報 Alert 在一串區段中間仍是浮動卡片）。
+- `width: 100%` 加左右內距卻沒有 `box-sizing: border-box` 的規則會比外層寬（DonutChart 圖例在無框卡片超出 8 px）：補上 8 個元件，`check-css-tokens` 之後擋下這種寫法。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2443,3 +2466,12 @@ Kura 轉達使用者要把卡片之間的距離縮小（至少一半），我直
 
 - 總數比中間的洞寬時字從 16 px 縮到最小 12 px，再放不下改成縮寫（`format.money` 的 compact）；洞的可用寬度取直徑的 84%
 - 無障礙表格最後加一列「合計」（中間的總數對螢幕閱讀器隱藏）
+
+### 2026-11-30 密度、手機區段、桌面少用卡片框
+
+- `card-padding`、`title-gap` token；手機區塊間距不論密度 8 px
+- `setDensity` 的 API、`'auto'` 不存、沒有 DensityPicker
+- 只影響 Page、Grid、設定頁裡的區塊
+- 手機區段的內距與 `--page-gutter`
+- 桌面無框改用區塊上方的橫線（不是 lab 的並排直線）
+- 卡片標題到內容改成 `title-gap`

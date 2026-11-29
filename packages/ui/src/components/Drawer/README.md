@@ -5,13 +5,20 @@
 側邊抽屜：從右邊滑出的編輯面板，用來編輯一筆資料而不離開列表。只要使用者決定一件事用 Dialog；少量設定用 Popover。
 
 ```tsx
-<Drawer open={open} dirty={dirty} onOpenChange={(o) => !o && close()} title="編輯專案"
+<Drawer
+  open={open}
+  dirty={dirty}
+  onOpenChange={(o) => !o && close()}
+  title="編輯專案"
   actions={(requestClose) => (
     <>
       <Button onClick={requestClose}>取消</Button>
-      <Button variant="primary" onClick={save}>儲存</Button>
+      <Button variant="primary" onClick={save}>
+        儲存
+      </Button>
     </>
-  )}>
+  )}
+>
   …
 </Drawer>
 ```

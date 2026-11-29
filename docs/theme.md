@@ -124,6 +124,7 @@ import './ui.css';
 ## 外觀設定
 
 - 主題：自動、淺色、深色三張預覽卡片（`ThemePicker`）。
+- 密度：`UI.setDensity('auto' | 'comfortable' | 'standard' | 'compact')`，存起來、`initTheme` 和 `themeScript` 在第一次繪製前套用，和主題一樣；`'auto'`（預設）在觸控螢幕是標準（點擊範圍維持 48 px）、用滑鼠是緊湊。設定頁可以用 `SegmentedControl` 讓使用者選，`UI.storedDensity()` 讀目前的選擇。
 - 強調色：8 個推薦色票，加上可以輸入任何色碼的欄位（`AccentPicker`）。每個推薦色在淺色主題本身就能當文字：在 `bg`、`surface`、`surface-sub`、`surface-chrome` 和它自己的 `accent-soft` 上都至少 4.5:1，白字放在它上面也至少 4.5:1，所以淺色主題的 `accent-text` 就是色票本身；預設色一定是其中之一。色票：藍 `#2457d6`、靛 `#5b4fd6`、紫 `#864ad1`、桃紅 `#ba3873`、紅 `#c53228`、橘 `#ab5101`、綠 `#077b42`、青 `#027874`。
 - 切換主題時，所有顏色用 300 ms 漸變。
 

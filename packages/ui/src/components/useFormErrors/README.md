@@ -12,11 +12,26 @@ const form = useFormErrors(values, (v) => ({
 }));
 
 <form onSubmit={form.submit(save)} noValidate>
-  <TextField label="名稱" name="name" required value={values.name} onChange={(name) => setValues({ ...values, name })}
-    onBlur={() => form.onBlur('name')} error={form.errors.name} />
-  <TextField label="Email" name="email" value={values.email} onChange={(email) => setValues({ ...values, email })}
-    onBlur={() => form.onBlur('email')} error={form.errors.email} />
-  <Button variant="primary" type="submit">儲存</Button>
+  <TextField
+    label="名稱"
+    name="name"
+    required
+    value={values.name}
+    onChange={(name) => setValues({ ...values, name })}
+    onBlur={() => form.onBlur('name')}
+    error={form.errors.name}
+  />
+  <TextField
+    label="Email"
+    name="email"
+    value={values.email}
+    onChange={(email) => setValues({ ...values, email })}
+    onBlur={() => form.onBlur('email')}
+    error={form.errors.email}
+  />
+  <Button variant="primary" type="submit">
+    儲存
+  </Button>
 </form>;
 ```
 

@@ -6,8 +6,12 @@
 
 ```tsx
 <SectionGroup>
-  <Section title="元件" summary="6 個元件、138 個函式" defaultOpen>…</Section>
-  <Section id="external" title="外部指令" summary="29 個指令、4 個 namespace" lazy>…</Section>
+  <Section title="元件" summary="6 個元件、138 個函式" defaultOpen>
+    …
+  </Section>
+  <Section id="external" title="外部指令" summary="29 個指令、4 個 namespace" lazy>
+    …
+  </Section>
 </SectionGroup>
 ```
 
@@ -34,7 +38,7 @@
 | `lazy`                 | 收合時完全不渲染內容。預設 `false`：內容留在頁面上但隱藏（`hidden="until-found"`），瀏覽器的頁內搜尋（Ctrl+F）找到裡面的字時自動展開。很長的段落（例如上百筆的表格）再設 `lazy`。 |
 | `storageKey`           | 用這個 key 把開合狀態存在 localStorage（`ui-section:<key>`）。讀寫失敗時照常運作，只是不記住。                                                                                    |
 | `level`                | 標題的 heading 層級，預設 3。                                                                                                                                                     |
-| `actions`              | 標題列右邊的按鈕，例如「複製」。Section 寬度不到 480 px 時，摘要移到標題下一行。 |
+| `actions`              | 標題列右邊的按鈕，例如「複製」。Section 寬度不到 480 px 時，摘要移到標題下一行。                                                                                                  |
 
 ## SectionGroup
 

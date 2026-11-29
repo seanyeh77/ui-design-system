@@ -37,6 +37,17 @@ if (!process.argv[2]) {
   for (const p of onDisk) if (!listed.includes(p)) problems.push(`src/${p}: not in src/styles.css, so it is not built`);
 }
 for (const file of files) checkFile(file);
+// A rule that sets width: 100% and side padding without box-sizing: border-box is wider than its parent by its padding
+// (DonutChart's legend ran 8 px past a frameless card). Checked in every listed style file.
+if (!process.argv[2])
+  for (const f of listed) {
+    const css = readFileSync(new URL(`src/${f}`, root), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const body = m[2];
+      if (/(^|[;\s])width:\s*100%/.test(body) && /padding(-inline|-left|-right)?:\s*(?!0[;\s])[^;]+/.test(body) && !/box-sizing:\s*border-box/.test(body))
+        problems.push(`src/${f}: ${m[1].trim()} sets width: 100% with padding but no box-sizing: border-box, so it is wider than its parent`);
+    }
+  }
 // The built files, when there are any (pnpm check builds before it tests).
 const css = new URL('dist/css/', root);
 if (!process.argv[2] && existsSync(css))

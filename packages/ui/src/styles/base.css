@@ -108,3 +108,69 @@ html.ui-theme-fade * {
   --market-up: var(--market-green);
   --market-down: var(--market-red);
 }
+
+/* Density (setDensity, data-density on <html>): one 4 px unit, so the padding in a block, the distance between blocks and
+   a title's distance to its content change together. Between blocks is never more than the padding in a block. The
+   standard values are the tokens; phones keep 8 px between blocks (sections, see Grid.css) at every density. */
+:root[data-density='comfortable'] {
+  --card-padding: 24px;
+  --block-gap: 24px;
+  --title-gap: 12px;
+}
+:root[data-density='compact'] {
+  --card-padding: 12px;
+  --block-gap: 8px;
+  --title-gap: 4px;
+}
+@media (max-width: 599px) {
+  :root[data-density] {
+    --block-gap: 8px;
+  }
+}
+
+/* Blocks of a page (Card, KpiCard, SettingsSection, Alert, DangerZone placed in a Page, a Grid or the settings content; not cards inside
+   components, dialogs or ConsoleLayout). */
+/* Phones: sections, not floating cards. Edge to edge (past the page's side padding, --page-gutter, set by AppShell), no
+   radius or shadow; the 8 px block-gap shows the page ground between them as a band. */
+@media (max-width: 599px) {
+  :is(.ui-page, .ui-grid, .ui-settings-content) > :is(.ui-card, .ui-kpi, .ui-settings-section, .ui-alert, .ui-danger) {
+    margin-inline: calc(-1 * var(--page-gutter, 0px));
+    padding-inline: max(var(--card-padding), var(--page-gutter, 0px));
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :is(.ui-page, .ui-grid, .ui-settings-content) > .ui-card.is-flush {
+    padding-inline: 0;
+  }
+  :is(.ui-page, .ui-grid, .ui-settings-content) > .ui-card.is-flush > .ui-card-head {
+    padding-inline: max(var(--card-padding), var(--page-gutter, 0px));
+  }
+}
+/* Desktop: KPI cards stay cards; the other blocks lose their frame and are grouped by their title, the space between
+   blocks and a line above each. */
+@media (min-width: 600px) {
+  :is(.ui-page, .ui-grid) > .ui-card {
+    padding-inline: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  :is(.ui-page, .ui-grid) > .ui-card.is-flush > .ui-card-head {
+    padding-inline: 0;
+  }
+  /* A Grid that holds KPI cards (in a cell, or in a column's Page) keeps its Cards framed too: one row, one look. */
+  :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card) {
+    padding-inline: var(--card-padding);
+    border-top: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card).is-flush {
+    padding-inline: 0;
+  }
+  :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card).is-flush > .ui-card-head {
+    padding-inline: var(--card-padding);
+  }
+}

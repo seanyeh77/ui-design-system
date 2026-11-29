@@ -64,11 +64,29 @@
       }
       var JOBS = [
         { id: 't1', title: '第 12 次週會錄音', status: 'doing', source: 'YouTube', secs: 2802, words: 6120, created: ago(0.4), note: '處理中 42%' },
-        { id: 't2', title: '產品訪談：物流業者', status: 'fail', source: '上傳', secs: 6889, words: 0, created: ago(3), note: '音訊格式不支援，請轉成 MP3 後重試' },
+        {
+          id: 't2',
+          title: '產品訪談：物流業者',
+          status: 'fail',
+          source: '上傳',
+          secs: 6889,
+          words: 0,
+          created: ago(3),
+          note: '音訊格式不支援，請轉成 MP3 後重試',
+        },
         { id: 't3', title: '課程錄影 第 3 週：作業系統排程', status: 'done', source: 'Google Drive', secs: 5410, words: 21980, created: ago(26) },
         { id: 't4', title: '客服通話抽樣', status: 'done', source: '上傳', secs: 1530, words: 5210, created: ago(50) },
         { id: 't5', title: 'Podcast 第 48 集', status: 'done', source: 'YouTube', secs: 3725, words: 15402, created: ago(120) },
-        { id: 't6', title: '董事會會議（上半場）', status: 'fail', source: '上傳', secs: 90, words: 0, created: ago(180), note: '檔案只有 1:30，可能上傳不完整' },
+        {
+          id: 't6',
+          title: '董事會會議（上半場）',
+          status: 'fail',
+          source: '上傳',
+          secs: 90,
+          words: 0,
+          created: ago(180),
+          note: '檔案只有 1:30，可能上傳不完整',
+        },
         { id: 't7', title: '新人訓練：資安基礎', status: 'done', source: 'Google Drive', secs: 2210, words: 8930, created: ago(300) },
       ];
       var JSL = { doing: '進行中', fail: '失敗', done: '完成' };
@@ -259,8 +277,20 @@
           });
         };
         var rows = [
-          { id: 'L1', at: 'go_http.go:12', why: 'net/go_http.go:12 呼叫 route() 之前就回傳，路由表不會建立。', state: '錯誤', text: '筆記說 handler 會呼叫 router，程式碼裡找不到這個呼叫，只在註解出現。' },
-          { id: 'L2', at: 'tshelper.ts:44', why: 'ts/tshelper.ts:44 先讀 tsconfig 再解析 import。', state: '待確認', text: '待確認：讀設定檔和建立 import 圖的順序，和筆記寫的相反。' },
+          {
+            id: 'L1',
+            at: 'go_http.go:12',
+            why: 'net/go_http.go:12 呼叫 route() 之前就回傳，路由表不會建立。',
+            state: '錯誤',
+            text: '筆記說 handler 會呼叫 router，程式碼裡找不到這個呼叫，只在註解出現。',
+          },
+          {
+            id: 'L2',
+            at: 'tshelper.ts:44',
+            why: 'ts/tshelper.ts:44 先讀 tsconfig 再解析 import。',
+            state: '待確認',
+            text: '待確認：讀設定檔和建立 import 圖的順序，和筆記寫的相反。',
+          },
           { id: 'L3', at: 'ring.c:12', why: '相同。', state: '正確', text: '相同。' },
         ];
         return h(
@@ -272,8 +302,28 @@
             urlSync: false,
             search: false,
             columns: [
-              { key: 'at', label: '位置', width: 120, grow: 0, render: function (r) { return loc(r.at); } },
-              { key: 'why', label: '原因', long: true, width: 90, grow: 0, render: function (r) { return refs(r.why); }, searchText: function (r) { return r.why; } },
+              {
+                key: 'at',
+                label: '位置',
+                width: 120,
+                grow: 0,
+                render: function (r) {
+                  return loc(r.at);
+                },
+              },
+              {
+                key: 'why',
+                label: '原因',
+                long: true,
+                width: 90,
+                grow: 0,
+                render: function (r) {
+                  return refs(r.why);
+                },
+                searchText: function (r) {
+                  return r.why;
+                },
+              },
               { key: 'text', label: '筆記內容', long: true, width: 140, grow: 0 },
               { key: 'state', label: '結果' },
             ],

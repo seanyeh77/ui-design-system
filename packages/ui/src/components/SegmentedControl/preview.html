@@ -44,11 +44,7 @@
             h('span', { style: { flex: 1, color: 'var(--ink-muted)' } }, 'docs / README.md'),
             h(U.SegmentedControl, { label: '顯示方式', iconOnly: true, value: a[0], onChange: a[1], options: ITEMS }),
           ),
-          h(
-            'div',
-            null,
-            h(U.SegmentedControl, { label: '顯示方式', value: b[0], onChange: b[1], options: ITEMS }),
-          ),
+          h('div', null, h(U.SegmentedControl, { label: '顯示方式', value: b[0], onChange: b[1], options: ITEMS })),
           h('p', { style: { margin: 0, color: 'var(--ink-muted)', fontSize: 13 } }, a[0] === 'preview' ? '目前顯示預覽。' : '目前顯示原始碼。'),
         );
       }

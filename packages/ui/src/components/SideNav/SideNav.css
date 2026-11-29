@@ -117,6 +117,7 @@
   position: relative;
 }
 .ui-nav-item {
+  box-sizing: border-box;
   position: relative;
   display: flex;
   align-items: center;

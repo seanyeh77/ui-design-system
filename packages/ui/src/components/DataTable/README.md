@@ -5,7 +5,17 @@
 資料表格，有排序、勾選、篩選和頁碼；只給欄位就有合適的欄寬、工具列和列的狀態。不用原生 `<table>`。檔案和階層用 TreeList；一個項目的欄位用 DetailList。
 
 ```tsx
-type Import = { id: string; name: string; status: BadgeStatus; source: string; secs: number; records: number; created: string; error?: string; progress?: string };
+type Import = {
+  id: string;
+  name: string;
+  status: BadgeStatus;
+  source: string;
+  secs: number;
+  records: number;
+  created: string;
+  error?: string;
+  progress?: string;
+};
 
 // 欄位寫在元件外面（或 useMemo）：每次渲染同一個陣列。
 const columns: DataTableColumn<Import>[] = [
@@ -24,14 +34,27 @@ const columns: DataTableColumn<Import>[] = [
     loading={!imports}
     rowHref={(r) => `/imports/${r.id}`}
     selectable
-    summary={{ key: 'status', items: [{ value: 'fail', label: '失敗' }, { value: 'doing', label: '進行中' }, { value: 'done', label: '完成' }] }}
-    action={<Button variant="primary" icon="plus" onClick={create}>新增</Button>}
+    summary={{
+      key: 'status',
+      items: [
+        { value: 'fail', label: '失敗' },
+        { value: 'doing', label: '進行中' },
+        { value: 'done', label: '完成' },
+      ],
+    }}
+    action={
+      <Button variant="primary" icon="plus" onClick={create}>
+        新增
+      </Button>
+    }
     filters={[{ key: 'source', label: '來源' }]}
     bulkActions={(ids, clear) => <Button onClick={() => retry(ids).then(clear)}>重試</Button>}
-    rowActions={(r) => (r.status === 'fail' ? <IconButton variant="quiet" label={`重試 ${r.name}`} icon="arrows-clockwise" onClick={() => retry([r.id])} /> : null)}
+    rowActions={(r) =>
+      r.status === 'fail' ? <IconButton variant="quiet" label={`重試 ${r.name}`} icon="arrows-clockwise" onClick={() => retry([r.id])} /> : null
+    }
     columns={columns}
   />
-</Card>
+</Card>;
 ```
 
 預設就有：主要文字欄占剩下的寬度、其他欄貼合內容；一列工具列（摘要分段、搜尋、「篩選」「排序」「⋯」和 `action`，放不下時摘要自己一列）；手機上變成卡片清單。

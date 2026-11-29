@@ -7,7 +7,7 @@
 .ui-card {
   box-sizing: border-box;
   min-width: 0;
-  padding: var(--space-4);
+  padding: var(--card-padding);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-card);
@@ -23,7 +23,7 @@
   align-items: center;
   gap: var(--space-2) var(--space-3);
   min-height: 40px;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--title-gap);
 }
 .ui-card-head:only-child {
   margin-bottom: 0;
@@ -32,10 +32,10 @@
    DataTable's tools, caption, tabs and footer keep the same 16 px as a padded card. The table keeps its top and bottom
    lines and loses the side borders and rounded corners that would double the card's edge. */
 .ui-card.is-flush > .ui-card-head {
-  padding: var(--space-4) var(--space-4) 0;
+  padding: var(--card-padding) var(--card-padding) 0;
 }
 .ui-card.is-flush > .ui-card-head:only-child {
-  padding-bottom: var(--space-4);
+  padding-bottom: var(--card-padding);
 }
 /* The title keeps at least 8 characters: when the actions do not fit beside that, they move to a row of their own
    under it, right-aligned, instead of cutting the title to 「訂..」. */

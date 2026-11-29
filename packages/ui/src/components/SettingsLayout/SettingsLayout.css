@@ -61,7 +61,7 @@
   gap: var(--block-gap);
 }
 .ui-settings-section {
-  padding: var(--space-4);
+  padding: var(--card-padding);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-card);

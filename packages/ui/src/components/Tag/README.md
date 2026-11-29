@@ -22,4 +22,3 @@
 - 預測、非實測的值：`icon="trend-up" tone="info"`「預測」，`accent-text` 色。放在預測值旁邊，或疊了斜線紋理（class `ui-forecast`）的區塊裡。
 - 整頁都是示範值：`icon="info"`「示範資料」。放在頁面標題旁：AppShell 或 ConsoleLayout 的 `tags`（頂列標題旁），一頁一個。不要放進 `title` 字串，也不要自己加大或換色。
 - `tone` 其他值（`success`、`warning`、`danger`）只給這類來源標示用；分類一律灰色。
-

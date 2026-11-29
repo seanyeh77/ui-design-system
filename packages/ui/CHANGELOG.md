@@ -1,5 +1,22 @@
 # @seanyeh77/ui
 
+## 0.59.0
+
+### Minor Changes
+
+- 67a46cb: 密度：`setDensity('auto' | 'comfortable' | 'standard' | 'compact')`（存起來，`initTheme`、`themeScript` 套用），區塊內距 `card-padding`、區塊間距 `block-gap`、標題到內容 `title-gap` 一起變：標準 16／16／8 px、緊湊 12／8／4、寬鬆 24／24／12。沒選過時依裝置：觸控標準、滑鼠緊湊。
+  
+  頁面的區塊（Page、Grid 裡的 Card、KpiCard、SettingsSection）：手機上是貼齊螢幕左右的區段，沒有陰影和圓角，中間 8 px 頁面底色；桌面上 KPI 仍是卡片，其他 Card 沒有框，上方一條線。
+  
+  遷移：桌面預設變成緊湊（用滑鼠時），要維持原本的間距就呼叫 `setDensity('standard')`。Card 不在 Page 或 Grid 裡時樣子不變。
+  
+  同一個 Grid 裡有 KpiCard 時，Card 保留卡片框（同一列一種樣子）。手機上 Alert 和 DangerZone 也是區段。DonutChart 圖例、選單、Select、SideNav 等的列補上 `box-sizing: border-box`，在沒有內距的容器裡不再超出。
+
+### Patch Changes
+
+- Updated dependencies [67a46cb]
+  - @seanyeh77/tokens@0.59.0
+
 ## 0.58.0
 
 ### Minor Changes

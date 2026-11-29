@@ -91,3 +91,25 @@ test('a long total fits inside the ring: smaller first, then compact; the full v
   const small = render(<DonutChart label="本月支出" currency="TWD" data={[{ label: 'a', value: 4200 }]} />);
   expect(getComputedStyle(small.container.querySelector('.ui-donut-total') as HTMLElement).fontSize).toBe('16px');
 });
+
+test('in a narrow page column (frameless Card in a Grid [2, 1]), the legend stays inside the card', async () => {
+  await page.viewport(1280, 800);
+  const { Card, Grid, Page } = await import('../../index');
+  const { container } = render(
+    <div style={{ width: 1000 }}>
+      <Page>
+        <Grid columns={[2, 1]}>
+          <Card title="淨資產">
+            <div style={{ height: 200 }} />
+          </Card>
+          <Card title="分類">
+            <DonutChart label="分類" currency="TWD" data={SPEND.slice(0, 5)} />
+          </Card>
+        </Grid>
+      </Page>
+    </div>,
+  );
+  const card = container.querySelectorAll('.ui-card')[1].getBoundingClientRect();
+  for (const el of container.querySelectorAll('.ui-donut-share, .ui-donut-amount'))
+    expect(el.getBoundingClientRect().right, el.textContent ?? '').toBeLessThanOrEqual(card.right + 0.5);
+});

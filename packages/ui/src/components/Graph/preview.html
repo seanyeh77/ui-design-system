@@ -69,59 +69,59 @@
           h(
             'div',
             { ref: box, tabIndex: 0, role: 'region', 'aria-label': '架構圖', style: { overflowX: 'auto' } },
-          h(
-            'svg',
-            { viewBox: '0 0 640 300', width: 640, height: 300, role: 'img', 'aria-label': '架構圖' },
-            h(U.GraphDefs),
-            EDGES.map(function (e, i) {
-              var a = node(e[0]),
-                b = node(e[1]),
-                sx = a.x + a.w / 2,
-                sy = a.y + 40,
-                tx = b.x + b.w / 2,
-                ty = b.y - 2,
-                my = sy + 24,
-                on = sel && related(e);
-              return h(
-                'g',
-                { key: i, className: related(e) ? '' : 'is-dim' },
-                h('path', {
-                  d: 'M' + sx + ' ' + sy + ' V' + my + ' H' + tx + ' V' + ty,
-                  className: 'ui-graph-edge' + (e[2] ? ' is-inferred' : '') + (on ? ' is-related' : ''),
-                  markerEnd: on ? 'url(#ui-arrow-accent)' : 'url(#ui-arrow)',
-                }),
-                e[3]
-                  ? h(
-                      'text',
-                      { x: tx + 8, y: (my + ty) / 2 + 2, dominantBaseline: 'central', className: 'ui-graph-label' + (on ? ' is-related' : '') },
-                      h('tspan', { className: 'ui-graph-code' }, e[3]),
-                    )
-                  : null,
-              );
-            }),
-            NODES.map(function (n) {
-              return h(
-                'g',
-                {
-                  key: n.id,
-                  className: near(n.id) ? '' : 'is-dim',
-                  style: { cursor: 'pointer' },
-                  onClick: function () {
-                    setSel(sel === n.id ? null : n.id);
+            h(
+              'svg',
+              { viewBox: '0 0 640 300', width: 640, height: 300, role: 'img', 'aria-label': '架構圖' },
+              h(U.GraphDefs),
+              EDGES.map(function (e, i) {
+                var a = node(e[0]),
+                  b = node(e[1]),
+                  sx = a.x + a.w / 2,
+                  sy = a.y + 40,
+                  tx = b.x + b.w / 2,
+                  ty = b.y - 2,
+                  my = sy + 24,
+                  on = sel && related(e);
+                return h(
+                  'g',
+                  { key: i, className: related(e) ? '' : 'is-dim' },
+                  h('path', {
+                    d: 'M' + sx + ' ' + sy + ' V' + my + ' H' + tx + ' V' + ty,
+                    className: 'ui-graph-edge' + (e[2] ? ' is-inferred' : '') + (on ? ' is-related' : ''),
+                    markerEnd: on ? 'url(#ui-arrow-accent)' : 'url(#ui-arrow)',
+                  }),
+                  e[3]
+                    ? h(
+                        'text',
+                        { x: tx + 8, y: (my + ty) / 2 + 2, dominantBaseline: 'central', className: 'ui-graph-label' + (on ? ' is-related' : '') },
+                        h('tspan', { className: 'ui-graph-code' }, e[3]),
+                      )
+                    : null,
+                );
+              }),
+              NODES.map(function (n) {
+                return h(
+                  'g',
+                  {
+                    key: n.id,
+                    className: near(n.id) ? '' : 'is-dim',
+                    style: { cursor: 'pointer' },
+                    onClick: function () {
+                      setSel(sel === n.id ? null : n.id);
+                    },
                   },
-                },
-                h('rect', {
-                  x: n.x,
-                  y: n.y,
-                  width: n.w,
-                  height: 40,
-                  rx: 10,
-                  className: 'ui-graph-node' + (n.ext ? ' is-external' : '') + (n.id === sel ? ' is-selected' : ''),
-                }),
-                h('text', { x: n.x + n.w / 2, y: n.y + 20, textAnchor: 'middle', dominantBaseline: 'central', className: 'ui-graph-name' }, n.id),
-              );
-            }),
-          ),
+                  h('rect', {
+                    x: n.x,
+                    y: n.y,
+                    width: n.w,
+                    height: 40,
+                    rx: 10,
+                    className: 'ui-graph-node' + (n.ext ? ' is-external' : '') + (n.id === sel ? ' is-selected' : ''),
+                  }),
+                  h('text', { x: n.x + n.w / 2, y: n.y + 20, textAnchor: 'middle', dominantBaseline: 'central', className: 'ui-graph-name' }, n.id),
+                );
+              }),
+            ),
           ),
           h(U.GraphLegend, {
             items: [

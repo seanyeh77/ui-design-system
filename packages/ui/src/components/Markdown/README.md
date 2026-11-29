@@ -107,7 +107,6 @@ CodeView 不內建預覽：由使用的地方放一個 `SegmentedControl`（「�
 | Section 裡（Section 標題是 h3） | `#`            | 4          | `#` 是 h4   |
 | Section 裡，原文從 `###` 開始寫 | `###`          | 2          | `###` 是 h4 |
 
-
 ## 範例：用 Markdown 顯示一份結構化報告
 
 ```js

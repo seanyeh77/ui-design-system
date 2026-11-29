@@ -14,6 +14,7 @@ export type { ThemePreset };
 export { DEFAULT_ACCENT };
 
 export const THEME_KEY = 'ui-theme';
+export const DENSITY_KEY = 'ui-density';
 export const ACCENT_KEY = 'ui-accent';
 /** The picked accent's derived tokens, for themeScript. */
 const ACCENT_VARS_KEY = 'ui-accent-vars';
@@ -46,6 +47,35 @@ let fadeTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Switches the theme on <html data-theme> and remembers it. Under a preset the setting is remembered but the
  *  preset stays (the teaching preset is light only). */
+/** How much room the interface takes: 'comfortable', 'standard', 'compact', or 'auto' (the default: standard on touch
+ *  screens, where targets stay 48 px; compact with a mouse). */
+export type DensitySetting = 'auto' | 'comfortable' | 'standard' | 'compact';
+const isDensity = (d: string): d is DensitySetting => ['auto', 'comfortable', 'standard', 'compact'].includes(d);
+
+/** The density the person picked (or 'auto'), from localStorage. */
+export function storedDensity(): DensitySetting {
+  const d = hasDom() ? readStored(DENSITY_KEY) : null;
+  return d && isDensity(d) ? d : 'auto';
+}
+
+const resolveDensity = (d: DensitySetting): Exclude<DensitySetting, 'auto'> =>
+  d !== 'auto'
+    ? d
+    : typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+      ? 'standard'
+      : 'compact';
+
+/** Sets the density on <html data-density> (card padding, the distance between blocks, title to content) and remembers
+ *  it, like the theme. 'auto' follows the pointer: standard on touch screens, compact with a mouse. quiet: apply
+ *  without storing. */
+export function setDensity(d: DensitySetting, quiet = false): void {
+  if (!hasDom() || !isDensity(d)) return;
+  const root = document.documentElement;
+  root.setAttribute('data-density', resolveDensity(d));
+  root.setAttribute('data-density-setting', d);
+  if (!quiet) writeStored(DENSITY_KEY, d === 'auto' ? null : d);
+}
+
 /** Which way market colors go: 'red-up' (default; Taiwan, Japan, China: rises red, falls green) or 'green-up' (US, Europe:
  *  rises green, falls red). Sets data-market on <html>; market-up and market-down follow, in Change, KpiCard
  *  direction="market" and the charts. */
@@ -293,12 +323,17 @@ export function initTheme(options: { preset?: ThemePreset | null } = {}): void {
   if (options.preset === null) root.removeAttribute(PRESET_ATTR);
   else if (options.preset) root.setAttribute(PRESET_ATTR, options.preset);
   setTheme(storedTheme());
+  setDensity(storedDensity(), true);
   ensureAnnouncer();
   installFocusMain();
   if (following || typeof window.matchMedia !== 'function') return;
   following = true;
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (storedTheme() === 'auto') setTheme('auto');
+  });
+  // A tablet with a keyboard and trackpad attached: 'auto' density follows the pointer.
+  window.matchMedia('(pointer: coarse)').addEventListener('change', () => {
+    if (storedDensity() === 'auto') setDensity('auto', true);
   });
 }
 
@@ -338,4 +373,4 @@ export function divergeToken(
  * default accent until initTheme runs. A preset goes on <html data-theme-preset> in the server's markup; the script
  * keeps it. Still call initTheme() at startup.
  */
-export const themeScript = `(function(){try{var d=document.documentElement,s=localStorage,t=s.getItem('${THEME_KEY}');if(t!=='light'&&t!=='dark')t='auto';var p=d.getAttribute('${PRESET_ATTR}');var m=t!=='auto'?t:window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',p||m);d.setAttribute('data-theme-setting',t);var a=s.getItem('${ACCENT_KEY}'),c=JSON.parse(s.getItem('${ACCENT_VARS_KEY}')||'null'),v=a&&c&&c.hex===a&&c[p?'light':m];if(v)for(var k in v)d.style.setProperty(k,v[k])}catch(e){}})();`;
+export const themeScript = `(function(){try{var d=document.documentElement,s=localStorage,t=s.getItem('${THEME_KEY}');if(t!=='light'&&t!=='dark')t='auto';var p=d.getAttribute('${PRESET_ATTR}');var m=t!=='auto'?t:window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',p||m);d.setAttribute('data-theme-setting',t);var a=s.getItem('${ACCENT_KEY}'),c=JSON.parse(s.getItem('${ACCENT_VARS_KEY}')||'null'),v=a&&c&&c.hex===a&&c[p?'light':m];if(v)for(var k in v)d.style.setProperty(k,v[k]);var n=s.getItem('${DENSITY_KEY}');if(n!=='comfortable'&&n!=='standard'&&n!=='compact')n=window.matchMedia&&matchMedia('(pointer: coarse)').matches?'standard':'compact';d.setAttribute('data-density',n)}catch(e){}})();`;

@@ -34,7 +34,11 @@
             },
           },
           h('span', { style: { whiteSpace: 'nowrap' } }, label),
-          h('span', { style: { fontFamily: extra && extra.note ? undefined : 'var(--font-mono)', fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap' } }, (extra && extra.note) || token),
+          h(
+            'span',
+            { style: { fontFamily: extra && extra.note ? undefined : 'var(--font-mono)', fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap' } },
+            (extra && extra.note) || token,
+          ),
         );
       }
       function row(n, kids, min) {

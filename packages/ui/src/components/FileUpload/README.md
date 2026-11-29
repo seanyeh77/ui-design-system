@@ -5,13 +5,7 @@
 檔案上傳：一行拖放區，下方列出檔案與進度，上傳本身由頁面實作；只從按鈕或選單項目打開檔案選擇時改用 `useFilePicker`。
 
 ```tsx
-<FileUpload
-  files={files}
-  onAdd={(added) => upload(added)}
-  onRetry={(f) => retry(f.id)}
-  limitText="PDF，最大 20 MB"
-  accept=".pdf"
-/>
+<FileUpload files={files} onAdd={(added) => upload(added)} onRetry={(f) => retry(f.id)} limitText="PDF，最大 20 MB" accept=".pdf" />
 ```
 
 - 用 `onAdd` 收到檔案，自己上傳，再更新 `files` 裡的 `progress`、`status`（`uploading`、`done`、`danger`）。失敗時把原因和修正方式寫在 `error`。

@@ -5,8 +5,8 @@
 帶正負號、依正負上色的數字：股價、ETF 的漲跌（市場色，台灣預設紅漲綠跌），或帳目的收入、支出（收入綠、支出柔和紅）。好壞的變化（營收、錯誤率）用 KpiCard 的 `delta`；表格的欄用 DataTable 的 `sign`。
 
 ```js
-h(UI.Change, { value: 1.85, unit: '%' });                       // ▲ +1.85 %，紅色
-h(UI.Change, { value: -15, decimals: 0 });                      // ▼ −15，綠色
+h(UI.Change, { value: 1.85, unit: '%' }); // ▲ +1.85 %，紅色
+h(UI.Change, { value: -15, decimals: 0 }); // ▼ −15，綠色
 h(UI.Change, { kind: 'money', value: -2340, currency: 'TWD' }); // −NT$ 2,340，支出色
 ```
 

@@ -19,7 +19,14 @@
 `onLine(line, how)`：讀者點一行（`how` 是 `'click'`）或用鍵盤移到一行（`'key'`：↑ ↓、Home、End、PageUp、PageDown、[ ]）時呼叫。拖曳選取文字不算移動，放開時有選取的文字就不呼叫；點名稱連結（不按 Ctrl 或 ⌘）算點那一行，點路徑或名詞不算。給了 `onLine`，沒有 `links` 時 ↑ ↓ 也一行一行移動。
 
 ```js
-h(UI.CodeView, { file, code, target: line, onLine: function (n) { setLine(n); } });
+h(UI.CodeView, {
+  file,
+  code,
+  target: line,
+  onLine: function (n) {
+    setLine(n);
+  },
+});
 ```
 
 選取與複製：

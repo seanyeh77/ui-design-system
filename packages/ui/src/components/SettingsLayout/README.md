@@ -18,7 +18,11 @@
         </SettingsSection>
       ),
     },
-    { id: 'account', label: '帳號', content: <DangerZone description="刪除後無法復原。" actionLabel="刪除帳號" confirm={{ title: '刪除帳號？' }} onAction={remove} /> },
+    {
+      id: 'account',
+      label: '帳號',
+      content: <DangerZone description="刪除後無法復原。" actionLabel="刪除帳號" confirm={{ title: '刪除帳號？' }} onAction={remove} />,
+    },
   ]}
 />
 ```

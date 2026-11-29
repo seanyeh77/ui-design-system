@@ -6,7 +6,14 @@ Dashboard 類頁面的左側導覽，可以收合。AppShell 已經內建（側�
 
 ```tsx
 <SideNav
-  sections={[{ items: [{ id: 'home', label: '總覽', icon: 'house' }, { id: 'projects', label: '專案', icon: 'folder' }] }]}
+  sections={[
+    {
+      items: [
+        { id: 'home', label: '總覽', icon: 'house' },
+        { id: 'projects', label: '專案', icon: 'folder' },
+      ],
+    },
+  ]}
   value={page}
   onChange={setPage}
   brand={{ name: '專案中心', href: '/' }}
