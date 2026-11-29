@@ -45,6 +45,12 @@
 .ui-kpi-change {
   font-weight: 600;
 }
+.ui-kpi-change.is-rise {
+  color: var(--market-up);
+}
+.ui-kpi-change.is-fall {
+  color: var(--market-down);
+}
 .ui-kpi-change.is-good {
   color: var(--success-text);
 }

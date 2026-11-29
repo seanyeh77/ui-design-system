@@ -209,7 +209,7 @@ test.each(Object.keys(themes))('%s: solid status colors (fills, bars, icons) rea
 test.each(Object.keys(themes))('%s: chart series colors reach 3:1 on the grounds a chart sits on', (theme) => {
   const c = themes[theme];
   const grounds = { bg: c.bg, surface: c.surface, 'surface-sub': c['surface-sub'], 'surface-chrome': c['surface-chrome'] };
-  expect(below3(theme, ['chart-1', 'chart-2', 'chart-3', 'chart-4'], grounds)).toEqual([]);
+  expect(below3(theme, ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6', 'chart-7'], grounds)).toEqual([]);
 });
 
 test('every type style in tokens.json uses a size of the text scale', () => {
@@ -225,4 +225,15 @@ test('an old swatch value stored before the swatches changed moves to the curren
   localStorage.setItem(ACCENT_KEY, '#123456');
   expect(storedAccent()).toBe('#123456');
   localStorage.removeItem(ACCENT_KEY);
+});
+
+test.each(Object.keys(themes))('%s: income, expense and the market colors read 4.5:1 as text on the grounds they sit on', (theme) => {
+  const c = themes[theme];
+  const fails: string[] = [];
+  for (const t of ['income', 'expense', 'market-red', 'market-green'])
+    for (const g of ['bg', 'surface', 'surface-sub', 'surface-chrome']) {
+      const r = contrast(c[t], c[g]);
+      if (r < 4.5) fails.push(`${t} on ${g}: ${r.toFixed(2)}:1`);
+    }
+  expect(fails).toEqual([]);
 });

@@ -46,6 +46,15 @@ let fadeTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Switches the theme on <html data-theme> and remembers it. Under a preset the setting is remembered but the
  *  preset stays (the teaching preset is light only). */
+/** Which way market colors go: 'red-up' (default; Taiwan, Japan, China: rises red, falls green) or 'green-up' (US, Europe:
+ *  rises green, falls red). Sets data-market on <html>; market-up and market-down follow, in Change, KpiCard
+ *  direction="market" and the charts. */
+export function setMarketColors(convention: 'red-up' | 'green-up'): void {
+  if (!hasDom()) return;
+  if (convention === 'green-up') document.documentElement.setAttribute('data-market', 'green-up');
+  else document.documentElement.removeAttribute('data-market');
+}
+
 export function setTheme(t: ThemeSetting): void {
   if (!hasDom()) return;
   const root = document.documentElement;

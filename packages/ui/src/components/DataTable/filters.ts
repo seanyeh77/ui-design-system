@@ -11,7 +11,9 @@ const field = <R extends Row>(row: R, key: string): unknown => (row as Record<st
 export function cellText<R extends Row>(c: DataTableColumn<R>, v: unknown): string {
   if (v === null || v === undefined || v === '') return '—';
   const asDate = () => (v instanceof Date ? v : new Date(v as string | number));
-  if (c.format === 'money') return format.money(Number(v), { currency: c.currency });
+  // sign: a positive figure is written with 「+」 (the minus comes from format).
+  const plus = c.sign && typeof v === 'number' && Number(v.toFixed(c.format === 'money' ? 0 : (c.decimals ?? 0))) > 0 ? '+' : '';
+  if (c.format === 'money') return plus + format.money(Number(v), { currency: c.currency });
   if (c.format === 'date') return format.date(asDate());
   if (c.format === 'dateTime' || c.format === 'datetime') return format.dateTime(asDate());
   if (c.format === 'relative') return format.relative(asDate());
@@ -23,7 +25,7 @@ export function cellText<R extends Row>(c: DataTableColumn<R>, v: unknown): stri
       : c.numeric && typeof v === 'number'
         ? format.number(v, c.decimals ?? (c.unit === 'GB' || c.unit === 'MB' ? 'size' : 0))
         : String(v);
-  return c.unit ? `${n} ${c.unit}` : n;
+  return plus + (c.unit ? `${n} ${c.unit}` : n);
 }
 
 /** Date formats: shown as dates, written as <time>, sorted by time. */

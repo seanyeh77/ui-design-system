@@ -1,0 +1,29 @@
+/* Change: a signed number colored by its sign. Market moves: market-up and market-down (red up, green down by default;
+   data-market="green-up" on <html> swaps them). Money: income and expense. Figures in Geist Mono, the arrow 0.75em. */
+.ui-change {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ui-change-num {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.ui-change-arrow {
+  margin-right: 2px;
+  font-size: 0.75em;
+}
+.ui-change[data-kind='market'].is-up {
+  color: var(--market-up);
+}
+.ui-change[data-kind='market'].is-down {
+  color: var(--market-down);
+}
+.ui-change[data-kind='money'].is-up {
+  color: var(--income);
+}
+.ui-change[data-kind='money'].is-down {
+  color: var(--expense);
+}

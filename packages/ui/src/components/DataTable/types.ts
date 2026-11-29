@@ -33,6 +33,9 @@ interface ColumnBase<R extends Row> {
   currency?: string;
   /** Digits after the decimal point for numbers. */
   decimals?: number;
+  /** A signed figure: 「+」 on positives and a color by sign. 'market': a price move in the market colors with ▲ ▼ (red up,
+   *  green down by default); 'money': money in or out, in the income and expense colors. */
+  sign?: 'market' | 'money';
   /** A second line under the cell's text: smaller, muted, one line cut with …. Search finds its text; phone cards show
    *  it. E.g. the reason an import failed, or 「匯入中 42%」 for a running one. Rows grow only when a column has it. */
   secondary?: (row: R) => React.ReactNode;

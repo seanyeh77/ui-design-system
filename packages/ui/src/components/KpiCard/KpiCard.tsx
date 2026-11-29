@@ -26,8 +26,10 @@ export interface KpiCardProps {
   delta?: number;
   /** '%' (default) or 'pt' for percentage points. */
   deltaUnit?: '%' | 'pt';
-  /** Which way is better: 'up' (default; revenue, users) or 'down' (error rate, response time, cost). Sets good or bad from delta's sign. */
-  direction?: 'up' | 'down';
+  /** Which way is better: 'up' (default; revenue, users) or 'down' (error rate, response time, cost); sets good or bad
+   *  from delta's sign. 'market': neither, a price move: the change in the market colors (red up, green down by default)
+   *  and 「（上漲）」「（下跌）」 after the comparison. */
+  direction?: 'up' | 'down' | 'market';
   /** Overrides direction: whether this change is good (true) or bad (false), whatever its sign. */
   good?: boolean;
   /** Recent values for the sparkline. */
@@ -126,12 +128,15 @@ export function KpiCard(props: KpiCardProps) {
       ) : null}
       {hasDelta ? (
         <div className="ui-kpi-delta">
-          <span className={cx('ui-kpi-change', flat ? 'is-flat' : isGood ? 'is-good' : 'is-bad')}>
+          <span className={cx('ui-kpi-change', flat ? 'is-flat' : direction === 'market' ? (up ? 'is-rise' : 'is-fall') : isGood ? 'is-good' : 'is-bad')}>
             {flat ? '' : up ? '▲ ' : '▼ '}
             {digits(dTxt)}
           </span>
           {/* Good or bad is not only a colour (WCAG 1.4.1): the word follows the comparison period, muted. */}
-          <span className="ui-kpi-note">{(compareLabel || tr('較上週')) + (flat ? '' : isGood ? tr('（改善）') : tr('（變差）'))}</span>
+          <span className="ui-kpi-note">
+            {(compareLabel || tr('較上週')) +
+              (flat ? '' : direction === 'market' ? (up ? tr('（上漲）') : tr('（下跌）')) : isGood ? tr('（改善）') : tr('（變差）'))}
+          </span>
         </div>
       ) : null}
       {verdict || target ? (

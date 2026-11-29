@@ -98,3 +98,13 @@ html.ui-theme-fade * {
 .ui-link-btn:focus-visible {
   border-radius: var(--radius-xs);
 }
+
+/* Market moves: red up and green down (Taiwan's convention) unless the page asks for green up (setMarketColors). */
+:root {
+  --market-up: var(--market-red);
+  --market-down: var(--market-green);
+}
+:root[data-market='green-up'] {
+  --market-up: var(--market-green);
+  --market-down: var(--market-red);
+}

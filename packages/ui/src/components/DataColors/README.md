@@ -14,7 +14,13 @@ h('div', { style: { background: 'var(--' + UI.heatToken(24.6, 20, 30) + ')', col
 
 ## 類別色
 
-`chart-1` 藍、`chart-2` 青、`chart-3` 橘、`chart-4` 暖灰，依序使用；只有一組時用 `chart-1`。`chart-4` 給「其他」「人工」這類次要的一類。類別超過 3 時，圖例一定有文字，色帶旁有標籤。
+`chart-1` 藍、`chart-2` 青、`chart-3` 橘、`chart-4` 暖灰，依序使用；只有一組時用 `chart-1`。`chart-4` 給「其他」「人工」這類次要的一類。類別超過 3 時，圖例一定有文字，色帶旁有標籤。超過 4 類時接著用 `chart-5` 紫、`chart-6` 玫瑰、`chart-7` 橄欖；超過 7 類，其餘併成「其他」（`chart-4`）。
+
+## 收入、支出與市場漲跌
+
+- 收入 `income`（綠）、支出 `expense`（柔和的紅，比 `danger` 淡：支出不是錯誤），用在帳目的金額，一定帶正負號。
+- 市場漲跌 `market-up`、`market-down`：只看方向、和好壞無關；預設紅漲綠跌（台灣），`UI.setMarketColors('green-up')` 改成綠漲紅跌。底下是 `market-red`、`market-green`，不要直接用。
+- 元件：`Change`（一個數字）、DataTable 欄位的 `sign`、KpiCard 的 `direction="market"`。
 
 ## 熱度色階
 

@@ -53,6 +53,7 @@
 @import './components/NotificationBell/NotificationBell.css' layer(ui.components);
 @import './components/Calendar/Calendar.css' layer(ui.components);
 @import './components/DatePicker/DatePicker.css' layer(ui.components);
+@import './components/Change/Change.css' layer(ui.components);
 @import './components/DataTable/DataTable.css' layer(ui.components);
 @import './components/ProjectSwitcher/ProjectSwitcher.css' layer(ui.components);
 @import './components/DateRangePicker/DateRangePicker.css' layer(ui.components);

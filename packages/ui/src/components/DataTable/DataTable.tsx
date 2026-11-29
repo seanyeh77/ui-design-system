@@ -4,6 +4,7 @@ import { Button } from '../Button/Button';
 import { SearchField } from '../SearchField/SearchField';
 import { Tabs } from '../Tabs/Tabs';
 import { format, plainMinus } from '../../format';
+import { changeDir } from '../Change/Change';
 import { tr, unitFor, type CountUnit } from '../../i18n';
 import { Icon, type CustomIcon } from '../../icons/Icon';
 import { TOUCH_ONLY, copyText, cssZoom, cx, idPart, monoNums, reduced, resizeObserver, seenOnly, useMedia, useNarrow } from '../../internal/util';
@@ -1077,6 +1078,20 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       // Nothing to show: a quiet dash, so an empty cell does not read as content.
       v = <span className="ui-dt-none">{cellText(c, raw)}</span>;
     else v = markMatch(cellText(c, raw), mark);
+    // sign: a signed figure in the market or income / expense color (as Change); 「+」 comes from cellText.
+    if (c.sign && typeof raw === 'number') {
+      const dir = changeDir(raw, c.format === 'money' ? 0 : (c.decimals ?? 0));
+      v = (
+        <span className={cx('ui-change', 'is-' + dir)} data-kind={c.sign}>
+          {c.sign === 'market' && dir !== 'flat' ? (
+            <span className="ui-change-arrow" aria-hidden="true">
+              {dir === 'up' ? '▲' : '▼'}
+            </span>
+          ) : null}
+          {v}
+        </span>
+      );
+    }
     return v;
   };
   // A click on the row itself: not on one of its own controls, and not the end of a text selection.

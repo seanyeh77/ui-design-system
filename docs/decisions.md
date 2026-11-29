@@ -1732,6 +1732,22 @@ Kura（個人財務 App）轉來的視覺評論：深色卡片陰影偏重，改
 - 手機上 TopBar 的頁面標題維持 20 px：24 px 在 390 px 寬時被專案切換和搜尋擠到截斷。
 - `radius-xs` 4 px 不變：只用在行內程式碼、鍵帽、分段控制這些很小的元素，不是卡片或元件外框。
 
+## 2026-11-30 新色票：圖表 chart-5～7、收入支出、市場漲跌
+
+Kura 需要甜甜圈第 5～7 塊的顏色、記帳的收入支出色、台股紅漲綠跌的市場色。option lab（https://claude.ai/artifact/QW3zNFu7YeFn55zSeoDiBP）每組三個選項，使用者選（原話）：「1-A + 2-B + 3-B」。
+
+- `chart-5` #7a4fd6／#b39cf0（紫）、`chart-6` #c2417a／#ec8fb6（玫瑰）、`chart-7` #7c8a1c／#b9c65b（橄欖）。
+- `income` #1d7a45／#80cba5、`expense` #a8433a／#e69292。
+- `market-red` #c8102e／#ff8f8f、`market-green` #0a7d44／#5fd394。
+
+### AI 定的細節（待確認）
+
+- 市場色的方向：`market-up`、`market-down` 是 CSS 變數，預設指向紅、綠（紅漲綠跌）；`UI.setMarketColors('green-up')` 在 `<html>` 加 `data-market="green-up"` 交換。預設不依語系自動切換：頁面自己決定。
+- 新元件 `Change`：`value`、`kind: 'market' | 'money'`、`decimals`（market 2、money 0）、`unit`、`currency`。市場：▲ ▼ 加帶正負號的數字，螢幕閱讀器念「上漲 1.85 %」（不念「加」）；收支：只有帶正負號的金額、不加箭頭。四捨五入成 0 不加符號、不上色，念「持平」。
+- KpiCard 的 `direction` 加 `'market'`：變化用市場色，後面寫「（上漲）」「（下跌）」。
+- DataTable 欄位加 `sign: 'market' | 'money'`：正數加「+」（搜尋和複製也有），顏色和箭頭同 Change。
+- 圖表（LineChart、BarChart）的市場色在下一版和多組 BarChart 一起做。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2373,3 +2389,10 @@ Kura（個人財務 App）轉來的視覺評論：深色卡片陰影偏重，改
 - 深色斑馬列、滑過列往頁面底色變暗
 - 手機 TopBar 標題維持 20 px
 - `radius-xs` 4 px 不變
+
+### 2026-11-30 新色票：圖表 chart-5～7、收入支出、市場漲跌
+
+- 市場色預設紅漲綠跌，不依語系自動切換；`setMarketColors` 的寫法
+- `Change` 的 API、預設小數、螢幕閱讀器的念法、0 不上色
+- KpiCard `direction="market"` 的寫法與「（上漲）」「（下跌）」
+- DataTable 欄位 `sign` 的寫法
