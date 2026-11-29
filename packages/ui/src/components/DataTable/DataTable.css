@@ -973,6 +973,12 @@
   .ui-dt-body .ui-dt-cell.is-num {
     white-space: normal;
   }
+  /* A number with a second line starts at the left like every value in the card, on its name's line: the table's
+     right alignment and the stack's 6 px padding are for rows, not cards. */
+  .ui-dt-body .ui-dt-cell.is-num .ui-dt-stack {
+    align-items: flex-start;
+    padding-block: 0;
+  }
   .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status)::before {
     content: attr(data-label);
     position: absolute;

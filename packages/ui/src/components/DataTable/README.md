@@ -36,7 +36,7 @@ const columns: DataTableColumn<Import>[] = [
 
 預設就有：主要文字欄占剩下的寬度、其他欄貼合內容；一列工具列（摘要分段、搜尋、「篩選」「排序」「⋯」和 `action`，放不下時摘要自己一列）；手機上變成卡片清單。
 
-- 清單頁的「新增」（一個 `primary`）給 `action`，在工具列最右端；Card 的 `title`、`label` 怎麼給見 guidelines 的「常見頁面」。
+- 清單頁的「新增」（一個 `primary`）給 `action`，在工具列最右端；Card 的 `title`、`label` 怎麼給見 guidelines 的「常見頁面」。`action` 的字用短的動詞（「新增」，不寫「新增手動帳戶」）：表格寬度小於 480 px 時工具列只有一列、不換行，長字會把按鈕擠出畫面；要說是什麼，寫在頁面標題或 `label`。
 - 主要的文字欄放第一欄：它占剩下的寬度，也是手機卡片的標題和列的名稱。每列給 `id`。
 - 數字給 `numeric: true` 加 `unit`（傳數字 `1234`，不傳 `'1,234 筆'`）；金額用 `format: 'money'`；長度（秒）用 `format: 'duration'`；日期用 `format: 'date' | 'dateTime' | 'relative'`。ID、代碼、雜湊和路徑的欄位給 `mono: true`。
 - 失敗的列：原因寫在 `secondary`（第二行），「重試」放 `rowActions`，可勾選時 `bulkActions` 也放。進行中的列：`doing` 的 Badge，進度文字（「匯入中 42%」）寫在 `secondary`，格子裡不放 ProgressBar。

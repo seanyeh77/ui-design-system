@@ -85,8 +85,9 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
    *  links, buttons or checkbox, nor a click that ends a text selection) opens it. Like a link, Ctrl, ⌘ or Shift + click
    *  and a middle click open it in a new tab. */
   rowHref?: (row: R) => string;
-  /** With rowHref: called instead of following the link on a plain click (on the row or its first cell's link), so an
-   *  app router can push the route. Ctrl, ⌘, Shift and middle clicks still open the href in a new tab. */
+  /** With rowHref (alone it does nothing, and development warns): called instead of following the link on a plain
+   *  click (on the row or its first cell's link), so an app router can push the route. Ctrl, ⌘, Shift and middle clicks
+   *  still open the href in a new tab. */
   onRowOpen?: (row: R, event: React.MouseEvent) => void;
   /** Write search and filters into the URL. Default true. */
   urlSync?: boolean;
@@ -422,6 +423,11 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     if (urlSync && filters.length) writeUrl(urlKey, filters, values, q);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- written when the conditions change, not when the filter list is rebuilt
   }, [valuesKey, q]);
+  devWarn(
+    p.onRowOpen !== undefined && p.rowHref === undefined,
+    'DataTable',
+    'onRowOpen is only called with rowHref, so clicking a row does nothing. Pass rowHref too: it gives each row a link that keyboard users can open, and onRowOpen still takes the plain click (e.g. for a router).',
+  );
   devWarn(
     p.widthKey !== undefined,
     'DataTable',

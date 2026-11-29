@@ -1458,3 +1458,38 @@ test('negative numbers show 「−」 (U+2212); text copied from the table carri
   expect(data.getData('text/plain')).not.toContain('−');
   sel?.removeAllRanges();
 });
+
+test('phone cards: a number with a second line starts where a number without one does, level with its name', async () => {
+  await page.viewport(390, 844);
+  render(
+    <DataTable
+      label="帳戶"
+      rows={[{ id: 1, name: '活存', a: 12800, b: 5400 }]}
+      columns={[
+        { key: 'name', label: '名稱' },
+        { key: 'a', label: '餘額', numeric: true, unit: '元' },
+        { key: 'b', label: '本月', numeric: true, unit: '元', secondary: () => '比上月多 3%' },
+      ]}
+    />,
+  );
+  const cellOf = (label: string) => document.querySelector(`.ui-dt-body .ui-dt-cell[data-label="${label}"]`) as HTMLElement;
+  await expect.poll(() => cellOf('本月') != null).toBe(true);
+  const first = (c: HTMLElement) => {
+    const walker = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (/\d/.test(n.textContent ?? '') ? 1 : 3) });
+    const range = document.createRange();
+    range.selectNodeContents(walker.nextNode() as Node);
+    return range.getBoundingClientRect();
+  };
+  const [plain, stacked] = [first(cellOf('餘額')), first(cellOf('本月'))];
+  expect(Math.round(stacked.left)).toBe(Math.round(plain.left));
+  // The figure's top is the cell's top, as for the plain one (the name sits on the same line).
+  expect(Math.round(stacked.top - cellOf('本月').getBoundingClientRect().top)).toBe(Math.round(plain.top - cellOf('餘額').getBoundingClientRect().top));
+  await page.viewport(1280, 800);
+});
+
+test('onRowOpen without rowHref warns in development: rows would not open', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  render(<DataTable label="帳戶" rows={[{ id: 1, name: '活存' }]} columns={[{ key: 'name', label: '名稱' }]} onRowOpen={() => {}} />);
+  expect(warn.mock.calls.some((c) => String(c[0]).includes('onRowOpen is only called with rowHref'))).toBe(true);
+  warn.mockRestore();
+});

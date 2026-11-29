@@ -118,7 +118,15 @@
               },
               { key: 'source', label: '來源' },
               { key: 'secs', label: '長度', format: 'duration' },
-              { key: 'words', label: '字數', numeric: true, unit: '字' },
+              {
+                key: 'words',
+                label: '字數',
+                numeric: true,
+                unit: '字',
+                secondary: function (r) {
+                  return r.words ? '約 ' + Math.max(1, Math.round(r.words / 300)) + ' 分鐘' : null;
+                },
+              },
               { key: 'created', label: '建立時間', format: 'relative' },
             ],
           }),

@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.52.1
+
+### Patch Changes
+
+- DataTable：手機卡片裡有第二行（`secondary`）的數字欄改成靠左、和欄名同一行，和其他數字對齊（原本靠右、往下偏）。只給 `onRowOpen` 沒給 `rowHref` 時，開發模式警告列點不開，請一起給 `rowHref`。README 補上 `action` 用短的動詞。
+- @seanyeh77/tokens@0.52.1
+
 ## 0.52.0
 
 ### Minor Changes
