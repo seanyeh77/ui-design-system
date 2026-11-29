@@ -109,7 +109,7 @@ test('Grid: columns={[2, 1]} is a main column twice the aside from 960 px, one c
   expect(cols(grid)).toBe(1);
 });
 
-test('Grid: a Page as one cell stacks its cards 24 px apart, the same as the columns', async () => {
+test('Grid: a Page as one cell stacks its cards block-gap (32 px) apart like every stack; columns stay 24 px apart', async () => {
   await page.viewport(1280, 900);
   const { container } = render(
     <Grid columns={[2, 1]}>
@@ -121,7 +121,7 @@ test('Grid: a Page as one cell stacks its cards 24 px apart, the same as the col
     </Grid>,
   );
   const [a, b] = [...container.querySelectorAll('.ui-page > div')].map((e) => e.getBoundingClientRect());
-  expect(b.top - a.bottom).toBe(24);
+  expect(b.top - a.bottom).toBe(32);
   const side = (container.querySelector('.ui-grid > div:last-child') as HTMLElement).getBoundingClientRect();
   expect(side.left - a.right).toBe(24);
 });

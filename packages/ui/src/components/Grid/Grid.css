@@ -1,11 +1,15 @@
+/* Blocks stacked on a page are block-gap apart (32 px, 16 px on phones), whether a Page, the rows of a Grid or a Page
+   inside a Grid stacks them: two neighbouring blocks are always the same distance apart. */
 .ui-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--block-gap);
 }
 .ui-grid {
   display: grid;
-  gap: var(--space-6);
+  /* Columns 24 px apart; rows (and a Grid folded into one column) the block distance. */
+  column-gap: var(--space-6);
+  row-gap: var(--block-gap);
   grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
 }
 .ui-grid.is-1 {
@@ -35,9 +39,8 @@
 .ui-grid.is-start {
   align-items: start;
 }
-/* A Page as one cell: several cards stacked in one column, 24 px apart like the columns (16 px on phones). */
+/* A Page as one cell: several cards stacked in one column, the block distance apart like every other stack. */
 .ui-grid > .ui-page {
-  gap: var(--space-6);
   min-width: 0;
 }
 @media (max-width: 1279px) {
@@ -59,9 +62,5 @@
 @media (max-width: 599px) {
   .ui-grid {
     --cols: 1 !important;
-    gap: var(--space-4);
-  }
-  .ui-grid > .ui-page {
-    gap: var(--space-4);
   }
 }

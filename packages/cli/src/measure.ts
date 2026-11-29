@@ -29,6 +29,9 @@ export interface Findings {
   centered: string[];
   /** An AppShell page whose document scrolls as well as its own main area: scrollHeight against the window height. */
   docScroll: string;
+  /** Vertical gaps between neighbouring blocks (cards, KPIs, alerts, settings sections) in one column, when a page has
+   *  more than one: each distinct gap in px with how often it occurs and one example. Empty when they are all equal. */
+  blockGaps: string[];
 }
 
 export function measure(): Findings {
@@ -51,6 +54,7 @@ export function measure(): Findings {
     formMixed: [],
     centered: [],
     docScroll: '',
+    blockGaps: [],
   };
   const describe = (el: Element) => {
     let s = el.tagName.toLowerCase();
@@ -576,6 +580,38 @@ export function measure(): Findings {
     out.unlayered.push(
       `${rule.selector} { ${props.slice(0, 4).join(', ')}${props.length > 4 ? ', …' : ''} } in ${rule.sheet} overrides ${[...new Set(hits.values())].slice(0, 2).join(', ')}`,
     );
+  }
+  // 8. Block rhythm: blocks one under the other in the same column are all the same distance apart (block-gap), however
+  // they are stacked. A pair counts only when nothing lies between them (the middle of the gap shows their container)
+  // and the gap is under 96 px; blocks inside ConsoleLayout (its own 12 px grid), dialogs, drawers, popovers and
+  // other blocks are left out.
+  {
+    const BLOCKS = '.ui-card, .ui-kpi, .ui-alert, .ui-settings-section, .ui-dangerzone';
+    const blocks = [...document.querySelectorAll<HTMLElement>(BLOCKS)].filter(
+      (el) =>
+        visible(el) &&
+        !el.parentElement?.closest(BLOCKS) &&
+        !el.closest('.ui-console, [role=dialog], [role=alertdialog], [popover], .ui-console-kpis, .ui-tour'),
+    );
+    const rects = blocks.map((el) => ({ el, r: el.getBoundingClientRect() }));
+    const seen = new Map<number, { n: number; ex: string }>();
+    for (const a of rects) {
+      const below = rects
+        .filter(
+          (b) => b !== a && b.r.top >= a.r.bottom - 1 && Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > Math.min(a.r.width, b.r.width) / 2,
+        )
+        .sort((x, y) => x.r.top - y.r.top)[0];
+      if (!below) continue;
+      const gap = Math.round(below.r.top - a.r.bottom);
+      if (gap < 1 || gap >= 96) continue;
+      const x = (Math.max(a.r.left, below.r.left) + Math.min(a.r.right, below.r.right)) / 2;
+      const hit = document.elementFromPoint(x, (a.r.bottom + below.r.top) / 2);
+      if (hit && !(hit.contains(a.el) && hit.contains(below.el))) continue;
+      const cur = seen.get(gap);
+      if (cur) cur.n++;
+      else seen.set(gap, { n: 1, ex: `${describe(a.el)} → ${describe(below.el)}` });
+    }
+    if (seen.size > 1) out.blockGaps = [...seen].sort((x, y) => y[1].n - x[1].n).map(([gap, v]) => `${gap} px ×${v.n} (${v.ex})`);
   }
   return out;
 }

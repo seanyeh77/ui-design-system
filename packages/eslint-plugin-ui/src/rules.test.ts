@@ -206,3 +206,19 @@ describe('configs.recommended includes no-raw-size', () => {
     if (out.length !== 1 || out[0].ruleId !== 'ui/no-raw-size' || out[0].severity !== 1) throw new Error(JSON.stringify(out));
   });
 });
+
+tester.run('no-custom-block-gap', rules['no-custom-block-gap'], {
+  valid: [
+    '<Page><Card title="a" /><Card title="b" /></Page>',
+    '<Grid columns={[2, 1]}><Page><Card /><Card /></Page><Card /></Grid>',
+    '<Page><div className="ui-row" /></Page>',
+    '<Card><div style={{ display: "flex", gap: 8 }} /></Card>',
+    '<Page><div style={{ padding: 0 }} /></Page>',
+  ],
+  invalid: [
+    { code: '<Page><div style={{ display: "flex", flexDirection: "column", gap: 16 }}><Card /><Card /></div></Page>', errors: 1 },
+    { code: '<Grid columns={2}><div className="flex flex-col gap-4"><Card /></div></Grid>', errors: 1 },
+    { code: '<Page><Card style={{ marginTop: 24 }} /></Page>', errors: 1 },
+    { code: '<Page>{items.map((x) => <div key={x} className="mt-6"><Card /></div>)}</Page>', errors: 1 },
+  ],
+});

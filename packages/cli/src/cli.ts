@@ -354,6 +354,12 @@ function problemsOf(res: Findings, phone: boolean, strict: boolean): string[] {
         res.formMixed.join('; ') +
         '. Use the system fields (TextField, Select, MultiSelect, DatePicker: 40 px) without your own height or padding.',
     );
+  if (res.blockGaps.length)
+    problems.push(
+      'blocks stacked at different distances: ' +
+        res.blockGaps.join('; ') +
+        '. Stack cards with Page (a Page inside a Grid for one column of a Grid), with no wrapper div adding its own gap or margin: blocks are then always block-gap apart.',
+    );
   if (res.docScroll)
     problems.push(
       `the document scrolls around AppShell (${res.docScroll}): AppShell scrolls its own main area. Remove page margin or padding around the frame and keep content inside it.`,

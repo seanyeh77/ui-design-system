@@ -1703,6 +1703,17 @@ AEO session 轉達使用者選了改成 U+2212，我直接向使用者確認，�
 - 換的方式：`format` 算出的字串裡，每個「-」都換成「−」（數字格式裡沒有別的連字號）；英文和其他語系也一樣。
 - 只有 DataTable 和表格工具的複製會換回「-」；其他地方（例如頁面自己的複製按鈕）要自己呼叫 `plainMinus`。
 
+## 2026-11-30 區塊之間的距離一致
+
+Kura（個人財務 App）回報同一頁上下相鄰的卡片距離不一致：手機上 Page 是 32 px、Grid 收成一欄是 16 px，桌面 Page 32 px、Grid 24 px 混在一起；要求從根本解決並防止再犯（單一 token、`ui check` 規則、lint 規則、guidelines、視覺回歸測試）。Grid 的 24 px 和「Grid 裡的 Page 24 px」都是待確認清單上的 AI 決定（第 145、1489 行），不是已確認的規則；已確認的是「區塊間距 32 px」。
+
+### AI 定的細節（待確認）
+
+- 新 token `block-gap`：32 px，手機（600 px 以下）16 px。tokens 新增「手機值」（`phone`），build 寫成 `tokens.css` 裡一段 600 px 以下的 media query；Tailwind 是 `gap-block-gap`。
+- Page、Grid 的列距（含收成一欄）、Grid 裡的 Page、SettingsLayout 的區塊都用 `block-gap`；Grid 左右的欄距維持 24 px。手機選 16 px（原本 Grid 的手機值），不是 32 px：手機上卡片一張接一張，32 px 會讓一頁變得很長。
+- `ui check` 新規則：同一欄上下相鄰、中間沒有別的東西的區塊（Card、KpiCard、Alert、SettingsSection、DangerZone），距離不只一種就失敗；ConsoleLayout（自己的 12 px）、對話框、抽屜、浮層裡的不算，96 px 以上不算相鄰。
+- eslint 新規則 `no-custom-block-gap`（error）：Page 或 Grid 的直接子元素是自己設 `gap`、`margin` 的包裝元素，或自己加 margin 的 Card、Alert、KpiCard、DataTable、SettingsSection。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2327,3 +2338,10 @@ AEO session 轉達使用者選了改成 U+2212，我直接向使用者確認，�
 
 - `format` 把每個「-」換成「−」，所有語系都換
 - 只有 DataTable 和表格工具的複製自動換回「-」，其他複製由頁面呼叫 `plainMinus`
+
+### 2026-11-30 區塊之間的距離一致
+
+- `block-gap` 32 px、手機 16 px；Grid 欄距維持 24 px
+- tokens 的手機值（`phone`）寫成 600 px 以下的 media query
+- `ui check` 的區塊距離規則：哪些算區塊、哪些地方不算、96 px 以上不算相鄰
+- `no-custom-block-gap` 是 error，擋哪些寫法

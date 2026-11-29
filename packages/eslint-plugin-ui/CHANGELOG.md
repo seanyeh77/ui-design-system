@@ -1,5 +1,15 @@
 # @seanyeh77/eslint-plugin-ui
 
+## 0.53.0
+
+### Minor Changes
+
+- 區塊之間的距離一致：新 token `block-gap`（32 px，手機 16 px），Page、Grid 的列距（含手機上收成一欄）、Grid 裡的 Page、SettingsLayout 都用它，同一頁上下相鄰的兩個區塊距離一定一樣。手機上 Page 從 32 px 改成 16 px，桌面 Grid 的列距和 Grid 裡的 Page 從 24 px 改成 32 px；Grid 左右的欄距維持 24 px。token 可以有手機值（tokens.json 的 `phone`）。
+  
+  `ui check` 新增檢查：同一欄上下相鄰的區塊距離不只一種時失敗。eslint 新規則 `ui/no-custom-block-gap`（recommended 裡是 error）：Page 或 Grid 裡自己設 `gap`、`margin` 的包裝元素。
+  
+  遷移：拿掉在 Page、Grid 之間自己加的 `gap`、`margin`，多張卡片上下排改用 Page（Grid 的一欄放一個 Page）。
+
 ## 0.52.1
 
 No changes in this release.

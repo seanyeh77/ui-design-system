@@ -1,6 +1,6 @@
 # @seanyeh77/eslint-plugin-ui
 
-讓用 `@seanyeh77/ui` 寫的程式碼守住設計系統規則的 ESLint 規則：只用 token 顏色（`no-raw-color`、`no-tailwind-defaults`）、用元件取代原生控制項（`no-native-controls`）、卡片裡不再放卡片（`no-nested-card`）、每區最多一個主要按鈕（`one-primary-button`）、按鈕文字用動詞（`verb-labels`）、危險動作要確認（`danger-confirm`）、間距、字級、字體、圓角和陰影用 token（`no-raw-size`）。
+讓用 `@seanyeh77/ui` 寫的程式碼守住設計系統規則的 ESLint 規則：只用 token 顏色（`no-raw-color`、`no-tailwind-defaults`）、用元件取代原生控制項（`no-native-controls`）、卡片裡不再放卡片（`no-nested-card`）、區塊之間的距離由 Page 和 Grid 決定（`no-custom-block-gap`）、每區最多一個主要按鈕（`one-primary-button`）、按鈕文字用動詞（`verb-labels`）、危險動作要確認（`danger-confirm`）、間距、字級、字體、圓角和陰影用 token（`no-raw-size`）。
 
 ## 安裝
 
@@ -25,6 +25,7 @@ export default [ui.configs.recommended];
 | `no-tailwind-defaults` | error | Tailwind 自己的色盤、圓角和陰影（`bg-gray-100`、`rounded-xl`、`shadow-lg`） |
 | `no-native-controls` | error | 系統有元件取代的原生元素：`<select>`、`<table>`、`<dialog>`、`<progress>`、`<textarea>`、`<button>`（用 Button 或 IconButton）、`<a>`（用 Link），以及沒有 type 或 type 為 text、search、email、password、number、range、checkbox、radio、date、file、color、submit 的 `<input>`。帶 `ui-` 開頭 class 的原生元素（`<button className="ui-link-btn">`）和有 `hidden` 屬性的 `<input>`（看不到，例如由按鈕打開的檔案選擇）不算；檔案選擇改用 FileUpload 或 `useFilePicker` |
 | `no-nested-card` | error | Card 裡再放 Card |
+| `no-custom-block-gap` | error | Page 或 Grid 裡自己設 `gap`、`margin` 的包裝 `div`（或 Card、Alert 自己的 margin），讓區塊之間的距離和頁面其他地方不同；改用 Page（Grid 的一欄放一個 Page），區塊之間一律是 `block-gap` |
 | `danger-confirm` | error | 沒有 `confirm` 的危險按鈕，`variant={x ? 'danger' : 'quiet'}` 也算 |
 | `one-primary-button` | warn | 同一區第二個主要按鈕，條件式的 `variant` 也算 |
 | `verb-labels` | warn | 「確定」「OK」「是」這類只回答對話框、不說明動作的按鈕文字；「送出」「儲存」這類動詞可以 |

@@ -9,6 +9,8 @@ interface Token {
   value: Value;
   /** text tokens only: the line height that goes with the size (Tailwind's text-* utilities set it too). */
   lineHeight?: string;
+  /** The value on phones (under 600 px wide), when it differs: written in a media query after the themes. */
+  phone?: string;
   usage?: string;
 }
 interface Preset {
@@ -68,6 +70,9 @@ for (const preset of file.presets ?? []) {
   if (unknown.length) throw new Error(`preset ${preset.id}: unknown tokens ${unknown.join(', ')}`);
   blocks += block(`[data-theme="${preset.id}"]`, preset.values, light, preset.scheme ?? 'light');
 }
+// Values that change on phones (under 600 px, the phone breakpoint): one media query after the themes.
+const phone = GROUPS.flatMap((g) => file[g].tokens.filter((t) => t.phone).map((t) => `  --${t.name}: ${t.phone};`));
+if (phone.length) blocks += `@media (max-width: 599px) {\n:root {\n${phone.join('\n')}\n}\n}\n`;
 // In the system's layer (ui.tokens, below the component styles): a page's own unlayered :root { --accent: … } always
 // wins, whatever the order of the files. The first statement places Tailwind's layers around it when loaded first.
 const css = `${HEADER}@layer theme, base, ui, components, utilities;\n@layer ui.tokens, ui.components;\n@layer ui.tokens {\n${blocks}}\n`;

@@ -508,6 +508,48 @@ const noRawSize: Rule.RuleModule = {
   },
 };
 
+/** Keys of a style={{ … }} object literal, and the classes of a className="…" string. */
+function styleKeys(el: JSXOpening): string[] {
+  const a = attr(el, 'style');
+  const obj =
+    a?.value?.type === 'JSXExpressionContainer'
+      ? (a.value.expression as unknown as { type: string; properties?: { key?: { name?: string; value?: unknown } }[] })
+      : undefined;
+  return obj?.type === 'ObjectExpression' ? (obj.properties ?? []).map((pr) => String(pr.key?.name ?? pr.key?.value ?? '')) : [];
+}
+const GAP_KEY = /^(gap|rowGap|margin|marginTop|marginBottom|marginBlock|marginBlockStart|marginBlockEnd)$/;
+const GAP_CLASS = /^(gap|gap-y|space-y|m|my|mt|mb)-/;
+const BLOCK = new Set(['Card', 'Alert', 'KpiCard', 'DataTable', 'SettingsSection']);
+
+const noCustomBlockGap: Rule.RuleModule = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Blocks on a page are stacked by Page and Grid, not by a wrapper or margin of their own.' },
+    schema: [],
+  },
+  create(context) {
+    return {
+      JSXElement(node: Node) {
+        const el = node as unknown as JSXElementNode;
+        let parent = el.parent;
+        while (parent && parent.type !== 'JSXElement') parent = parent.parent;
+        if (!parent || !['Page', 'Grid'].includes(tagName(parent.openingElement))) return;
+        const name = tagName(el.openingElement);
+        if (!(/^[a-z]/.test(name) || BLOCK.has(name))) return;
+        const cls = attrValues(attr(el.openingElement, 'className')).filter((v): v is string => typeof v === 'string');
+        const bad = [...styleKeys(el.openingElement).filter((k) => GAP_KEY.test(k)), ...cls.flatMap((c) => c.split(/\s+/)).filter((c) => GAP_CLASS.test(c))];
+        if (!bad.length) return;
+        context.report({
+          node,
+          message:
+            '{{what}} sets its own spacing ({{bad}}) between blocks in a {{parent}}, so these blocks sit at a different distance from the rest of the page. Stack them with Page (a Page per column inside a Grid): blocks are then always block-gap apart.',
+          data: { what: /^[a-z]/.test(name) ? `A <${name}> wrapper` : name, bad: bad.slice(0, 3).join(', '), parent: tagName(parent.openingElement) },
+        });
+      },
+    };
+  },
+};
+
 const rules = {
   'no-raw-color': noRawColor,
   'no-tailwind-defaults': noTailwindDefaults,
@@ -517,6 +559,7 @@ const rules = {
   'verb-labels': verbLabels,
   'danger-confirm': dangerConfirm,
   'no-raw-size': noRawSize,
+  'no-custom-block-gap': noCustomBlockGap,
 };
 
 const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config> } = {
@@ -537,6 +580,7 @@ plugin.configs.recommended = {
     'ui/no-native-controls': 'error',
     'ui/no-nested-card': 'error',
     'ui/danger-confirm': 'error',
+    'ui/no-custom-block-gap': 'error',
     'ui/no-raw-size': 'warn',
     'ui/one-primary-button': 'warn',
     'ui/verb-labels': 'warn',

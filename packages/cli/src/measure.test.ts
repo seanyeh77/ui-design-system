@@ -299,3 +299,26 @@ test('a term in a sentence is exempt from the touch checks, also when the text a
   assert.deepEqual(res.small24, []);
   assert.equal(res.inline.length, 1);
 });
+
+const card = (h = 60) => `<div class="ui-card" style="height:${h}px;background:#eee"></div>`;
+
+test('blocks one under the other at two different distances fail; one distance passes', async (t) => {
+  if (skip) return t.skip(skip);
+  const mixed = await run(
+    `<div style="display:flex;flex-direction:column;gap:32px">${card()}<div style="display:flex;flex-direction:column;gap:16px">${card()}${card()}</div>${card()}</div>`,
+  );
+  assert.equal(mixed.blockGaps.length, 2);
+  assert.match(mixed.blockGaps.join(' '), /32 px/);
+  assert.match(mixed.blockGaps.join(' '), /16 px/);
+  const even = await run(`<div style="display:flex;flex-direction:column;gap:32px">${card()}${card()}${card()}</div>`);
+  assert.deepEqual(even.blockGaps, []);
+});
+
+test('block gaps: a heading between two cards, and blocks side by side, do not count', async (t) => {
+  if (skip) return t.skip(skip);
+  const res = await run(
+    `<div style="display:flex;flex-direction:column;gap:32px">${card()}<h2 style="margin:0">最近交易</h2>${card()}</div>` +
+      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px">${card()}${card()}</div>`,
+  );
+  assert.deepEqual(res.blockGaps, []);
+});

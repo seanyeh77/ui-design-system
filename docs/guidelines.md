@@ -17,7 +17,7 @@
 - 暖灰中性色；主題有自動（跟隨系統）、淺色、深色。強調色預設 `#2457d6`，使用者可以自訂；中量使用：主要按鈕、連結、圖示、標籤與選取狀態。
 - 卡片用陰影分層。卡片裡不放卡片：區塊用 `Card`，卡片裡再分區用 `surface-sub` 底色或分隔線。
 - 自己的 CSS 只用 token（`var(--surface)`、`var(--space-4)`；Tailwind 用 `bg-surface`、`text-ink-muted`），不用 Tailwind 內建的顏色、圓角和陰影。強調色的文字讀 `accent-text`，不讀 `accent`。
-- 密度緊密：區塊間距 `space-8` 32 px；圓角 `radius-xs` 4 px 到 `radius-lg` 14 px（數值見 [theme.md](theme.md)）。
+- 密度緊密：區塊間距 `block-gap` 32 px（手機 16 px）；圓角 `radius-xs` 4 px 到 `radius-lg` 14 px（數值見 [theme.md](theme.md)）。
 
 ## 字體與圖示
 
@@ -38,7 +38,7 @@
 ## 版面
 
 - Dashboard 類用 `AppShell`；監控畫面用 `ConsoleLayout`；程式碼工具用 `Workbench`；展示類（產品介紹、說明網站）只用頂部導覽，見 [layout.md](layout.md)。
-- 內容滿版，`Page` 上下排區塊，`Grid` 排卡片：等寬 `columns={3}`，不等寬給比例 `columns={[2, 1]}`（主要內容加側欄）。每個區塊一張 `Card`。
+- 內容滿版，`Page` 上下排區塊，`Grid` 排卡片；多張卡片上下排一律用 Page（Grid 的一欄放一個 Page），不自己包 `div` 加 `gap` 或 `margin`，區塊之間才都是 `block-gap`。`Grid` 排卡片：等寬 `columns={3}`，不等寬給比例 `columns={[2, 1]}`（主要內容加側欄）。每個區塊一張 `Card`。
 - 頁面標題只出現一次：清單頁、Dashboard、設定頁寫在頂部列（AppShell `title`）；詳細頁是那筆資料的名稱，寫在 `PageHeader`，AppShell 不給 `title`。麵包屑放在內容最上方（`Breadcrumb`），不放頂部列。
 - 斷點：手機小於 600 px、平板 600 到 959 px、桌面 960 px 以上（大螢幕 1280 px 以上）。AppShell 的導覽另以 1024 px 為界：600 到 1024 px（含 1024 px）改成導覽抽屜，大於 1024 px 有側邊欄，小於 600 px 改成底部分頁列。手機上長文字靠左。
 
