@@ -43,6 +43,15 @@
 .ui-grid > .ui-page {
   min-width: 0;
 }
+/* A Page in a Grid that stretches its cells (equal columns by default, or align="stretch"): its cards share the extra
+   height, so the column ends level with the one beside it and the next block is block-gap below both. Not on phones,
+   where the Grid is one column. */
+@media (min-width: 600px) {
+  .ui-grid:not(.is-ratio):not(.is-start) > .ui-page > *,
+  .ui-grid.is-stretch > .ui-page > * {
+    flex-grow: 1;
+  }
+}
 @media (max-width: 1279px) {
   .ui-grid.is-4 {
     --cols: 2;

@@ -47,3 +47,27 @@ test.each([390, 412, 1280])('%i px: every vertical gap between neighbouring bloc
   unmount();
   await page.viewport(1280, 800);
 });
+
+test('a stretched Grid: a Page beside a tall card fills its column, so the next block is block-gap below both', async () => {
+  await page.viewport(1280, 900);
+  const { unmount } = render(
+    <Page>
+      <Grid columns={[2, 1]} align="stretch">
+        <Card title="淨資產">
+          <div style={{ height: 420 }} />
+        </Card>
+        <Page>
+          {['本月收入', '本月支出', '結餘'].map((t) => (
+            <Card key={t} title={t}>
+              <div style={{ height: 40 }} />
+            </Card>
+          ))}
+        </Page>
+      </Grid>
+      <Alert tone="info">這個月還有 3 筆未分類。</Alert>
+    </Page>,
+  );
+  const g = gaps();
+  expect([...new Set(g)], `gaps ${g.join(', ')}`).toEqual([32]);
+  unmount();
+});

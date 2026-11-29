@@ -26,7 +26,7 @@
 - `Page`：區塊之間 `block-gap`（32 px，手機 16 px）。
 - 主要內容加側欄（詳細頁的內容和摘要）：`<Grid columns={[2, 1]}>`，第一張卡片是主要內容；寬度小於 960 px 時變成一欄，側欄排到下方。各欄靠上對齊，不拉成一樣高。
 - 一欄放好幾張卡片：把那一欄的卡片包在 `<Page>` 裡當成一格，卡片間距和頁面上其他上下相鄰的區塊一樣（`block-gap`）。不要用 Page 以外的元素自己排間距：不包 `div` 加 `gap` 或 `margin`（lint 規則 `ui/no-custom-block-gap`、`ui check` 都會擋）。
-- 同一排卡片的高度：等寬的 Grid 一排拉成一樣高（`height="fill"` 的圖表撐滿剩下的高度），比例 Grid 靠上；要反過來時給 `align="stretch"` 或 `align="start"`。
+- 同一排卡片的高度：等寬的 Grid 一排拉成一樣高（`height="fill"` 的圖表撐滿剩下的高度），比例 Grid 靠上；要反過來時給 `align="stretch"` 或 `align="start"`。拉成一樣高時，一欄裡用 Page 疊的卡片平分多出來的高度（600 px 以上），那一欄和旁邊一樣高，下一個區塊離兩欄都是 `block-gap`：「左邊一張主卡、右邊一疊小卡」用 `Grid columns={[2, 1]} align="stretch"`，右欄包一個 Page。
 - 沒有 12 欄或跨欄：等寬用數字，不等寬用比例。
 - `Grid`：左右 24 px（`space-6`），上下一列和下一列之間 `block-gap`（32 px，手機 16 px）；收成一欄時也是 `block-gap`。`columns` 是 1280 px 以上的欄數（1、2、3、4、6），較窄時：
 

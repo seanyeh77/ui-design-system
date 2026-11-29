@@ -1747,6 +1747,7 @@ Kura 需要甜甜圈第 5～7 塊的顏色、記帳的收入支出色、台股�
 - KpiCard 的 `direction` 加 `'market'`：變化用市場色，後面寫「（上漲）」「（下跌）」。
 - DataTable 欄位加 `sign: 'market' | 'money'`：正數加「+」（搜尋和複製也有），顏色和箭頭同 Change。
 - 圖表（LineChart、BarChart）的市場色在下一版和多組 BarChart 一起做。
+- Grid 拉成一樣高時（等寬 Grid 預設、或 `align="stretch"`），一欄裡的 Page 的卡片 `flex-grow: 1` 平分多出的高度（不是 `flex: 1 1 0` 的等高），600 px 以下不作用。Kura 回報右欄最後一張卡到下一個區塊 55 px、其他 32 px。
 
 ## 待確認清單（2026-11-25 整理）
 
@@ -2396,3 +2397,4 @@ Kura 需要甜甜圈第 5～7 塊的顏色、記帳的收入支出色、台股�
 - `Change` 的 API、預設小數、螢幕閱讀器的念法、0 不上色
 - KpiCard `direction="market"` 的寫法與「（上漲）」「（下跌）」
 - DataTable 欄位 `sign` 的寫法
+- Grid 拉成一樣高時，欄裡 Page 的卡片平分多出的高度（按內容比例長，不是一樣高）
