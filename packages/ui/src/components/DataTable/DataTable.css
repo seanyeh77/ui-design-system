@@ -1050,6 +1050,13 @@
     margin: 0 0 0 var(--space-2);
   }
   .ui-dt-body .ui-dt-cell.is-m-title::before,
+  /* The status sits on the title row, one line: its secondary line (a share, a note) is left for the desktop row. */
+  .ui-dt-body .ui-dt-cell.is-m-status .ui-dt-sub {
+    display: none;
+  }
+  .ui-dt-body .ui-dt-cell.is-m-status .ui-dt-stack {
+    padding-block: 0;
+  }
   .ui-dt-body .ui-dt-cell.is-m-status::before {
     display: none;
   }

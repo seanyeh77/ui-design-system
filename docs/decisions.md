@@ -1800,6 +1800,26 @@ Kura 轉達使用者要從根本解決間距（單一基準單位、密度、比
 - 手機區段也包含 Alert 和 DangerZone（Kura 回報 Alert 在一串區段中間仍是浮動卡片）。
 - `width: 100%` 加左右內距卻沒有 `box-sizing: border-box` 的規則會比外層寬（DonutChart 圖例在無框卡片超出 8 px）：補上 8 個元件，`check-css-tokens` 之後擋下這種寫法。
 
+## 2026-11-30 Kura 需求第一批：寫程式時擋下、點了沒反應、手機狀態欄
+
+Kura 送出 30 項需求（`docs/design-system-requests-2026-11-30.md`，在 Kura repo），目的是讓同一類錯之後做不出來。使用者選（原話）：「Kura's order (Recommended)」：先做 A1–A3、B1、C3。
+
+- C3：DataTable `mobile: 'status'` 的欄在手機卡片只顯示值，不顯示 `secondary`。
+- A3：DataTable 只給 `onRowOpen`、沒有 `rowHref` 時 TypeScript 編譯不過；另有 eslint `row-open-needs-href` 給 `.jsx` 和 `h()` 寫法，開發時的警告保留給沒有型別的頁面。
+- A2：`no-native-controls` 也檢查 `createElement('button', …)`、`h('button', …)`。
+- A1：eslint `use-format`。
+- B1：`ui check --clicks`。
+
+### AI 定的細節（待確認）
+
+- C3 用 CSS 直接藏，不加 `phoneHideSecondary` prop：狀態欄在標題右邊只有一行，沒有放第二行的位置。
+- A3 從根本擋：型別讓 `onRowOpen` 一定要和 `rowHref` 一起給；沒有做「只有 `onRowOpen` 時整列變成按鈕」，因為列要能用鍵盤打開和開新分頁，Drawer 也給網址（`?id=…`）。
+- A2：`document.createElement` 不算（產生的是 DOM，例如下載連結），`jsx()`、`jsxs()` 也檢查；recommended 仍只套用 `.jsx`、`.tsx`。
+- A1 擋的範圍：`toFixed`（包在 `Number()`、`parseFloat()` 或 `+` 裡的取整數不算）、`toLocale*String`、`Intl.*Format`、字串裡的 `NT$`、`US$`、`HK$`、`AU$`、`CA$`、`SG$`、`¥ €  £` 加數字（`prefix`、`suffix`、`unit` 屬性只有符號時不算）、用日期 getter 拼的模板、模板裡寫死的正負號。等級 error。手寫的 `'11/27'` 這類日期字串沒有擋（和版本號、分數分不開），交給 B3。
+- B1 是選用的 `--clicks`，不是預設：元件預覽有很多故意沒有動作的示範按鈕。只在 1280 px 淺色跑一次，最多 40 個；點「看起來能點」的：按鈕、`role` 為 button、tab、link、menuitem、option、checkbox、switch、radio，頁內連結（`#…`），以及最外層 `cursor: pointer` 的元素（列、卡片、圖例）。不點：連到其他頁的連結、已選的分頁或選項、停用的、名稱像「刪除、移除、登出、清除、重設、停用、封存、取消訂閱」的和 danger 按鈕。「有反應」：內容或 `aria-expanded`、`aria-pressed`、`aria-checked`、`aria-selected`、`aria-sort`、`aria-current` 改變，網址改變，開了新頁、下載、選檔或 `alert`；hover、focus 的樣式和 Tooltip 不算。點完按 Esc，還開著或換了網址就重新載入。
+- 頁面範本 list-detail 和 settings 的側邊欄原本 `onNavigate={() => {}}`，`--clicks` 抓到點了沒反應，改成和 dashboard 一樣用 state。
+- 修正 repo 裡 stories 被新規則抓到的地方：EventTimeline、DataColors、FileUpload 改用 `format`，ProjectSwitcher 的頁尾連結改用 Link。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2475,3 +2495,10 @@ Kura 轉達使用者要從根本解決間距（單一基準單位、密度、比
 - 手機區段的內距與 `--page-gutter`
 - 桌面無框改用區塊上方的橫線（不是 lab 的並排直線）
 - 卡片標題到內容改成 `title-gap`
+
+### 2026-11-30 Kura 需求第一批
+
+- C3 用 CSS 藏狀態欄的 `secondary`，不加 prop
+- `onRowOpen` 沒有 `rowHref` 編譯不過，不改成整列按鈕
+- `use-format` 擋的範圍與 error 等級；手寫日期字串沒擋
+- `ui check --clicks` 是選用、只跑 1280 px 淺色、最多 40 個、跳過的名稱、什麼算「有反應」

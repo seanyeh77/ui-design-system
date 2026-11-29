@@ -27,7 +27,7 @@ Then:
 - Your own CSS uses tokens only: `var(--surface)` in CSS, `cssVar('ink-muted')` from `@seanyeh77/tokens` in style props, `bg-surface text-ink-muted` with the Tailwind theme.
 - TypeScript enforces most rules: fix type errors instead of casting them away. In development the components warn in the console with the cause and the fix.
 - Items marked 看情況 ("situational") are not fixed rules: choose per context and say which way you chose.
-- Before you finish: `npx @seanyeh77/ui-cli check <file or URL>`. It opens the page at 390 px and 1280 px, light and dark, opens its tabs and menus, and fails on what the rules forbid and on axe-core WCAG 2.2 AA; each problem says what to fix. `--open <selector>` also checks a dialog or drawer. Add `--shots shots/` and check the screenshots against the last section of `guidelines.md`.
+- Before you finish: `npx @seanyeh77/ui-cli check <file or URL>`. It opens the page at 390 px and 1280 px, light and dark, opens its tabs and menus, and fails on what the rules forbid and on axe-core WCAG 2.2 AA; each problem says what to fix. `--open <selector>` also checks a dialog or drawer; `--clicks` clicks everything that looks clickable and fails on clicks that do nothing. Add `--shots shots/` and check the screenshots against the last section of `guidelines.md`.
 
 ## Projects with a build step (Vite, Next.js and similar)
 
@@ -65,11 +65,11 @@ export default [ui.configs.recommended];
 ```html
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.59.0/fonts.css">
-<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.59.0/tokens.css">
-<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.59.0/styles.css">
+<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.60.0/fonts.css">
+<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.60.0/tokens.css">
+<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.60.0/styles.css">
 <div id="root"></div>
-<script src="https://seanyeh77.github.io/ui-design-system/dist/0.59.0/bundle.js"></script>
+<script src="https://seanyeh77.github.io/ui-design-system/dist/0.60.0/bundle.js"></script>
 <script>
   const h = React.createElement;
   UI.initTheme();
@@ -77,6 +77,6 @@ export default [ui.configs.recommended];
 </script>
 ```
 
-Pin a version as above: `/dist/<version>/` never changes; `/dist/` always serves the latest release. jsDelivr has the same files (`https://cdn.jsdelivr.net/npm/@seanyeh77/ui@0.59.0/dist/bundle.js`, `…/dist/styles.css`; the fonts at `https://cdn.jsdelivr.net/npm/@seanyeh77/tokens@0.59.0/fonts.css`). Without a bundler, `@seanyeh77/ui/dist/fonts.css` cannot resolve its import: load the tokens package's `fonts.css` or the pinned site URL.
+Pin a version as above: `/dist/<version>/` never changes; `/dist/` always serves the latest release. jsDelivr has the same files (`https://cdn.jsdelivr.net/npm/@seanyeh77/ui@0.60.0/dist/bundle.js`, `…/dist/styles.css`; the fonts at `https://cdn.jsdelivr.net/npm/@seanyeh77/tokens@0.60.0/fonts.css`). Without a bundler, `@seanyeh77/ui/dist/fonts.css` cannot resolve its import: load the tokens package's `fonts.css` or the pinned site URL.
 
 Scope: web UI, and the tokens of SeanYeh's Slidev decks (`initTheme({ preset: 'teaching' })`, see `theme.md`). Slide layout, Notion documents and teaching diagrams follow the separate `teaching-materials-style` skill.

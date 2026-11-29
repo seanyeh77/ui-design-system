@@ -323,7 +323,10 @@ interface Snapshot {
 }
 
 /** The table for records: sort, search, filters, page numbers, selection with a bulk bar, row actions; cards on phones. */
-export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableProps<R>) {
+/** onRowOpen without rowHref leaves the rows unclickable, so it does not compile: the row needs its link first. */
+type RowOpenNeedsHref<R> = { rowHref: (row: R) => string } | { rowHref?: undefined; onRowOpen?: undefined };
+
+export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableProps<R> & RowOpenNeedsHref<R>) {
   const { columns: cols, rows, pageSize = 10, urlSync = true, urlKey, search = {}, selectable = false, stickyFirst: sticky = false } = p;
   // Columns, filters and views are often written inline (a new array every render): the memos below follow what they
   // say (keys, formats, options), read through refs, not the arrays' identity, so a render does not sort and filter again.

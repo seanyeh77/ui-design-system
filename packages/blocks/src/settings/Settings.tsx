@@ -46,6 +46,8 @@ const NAV: NavSection[] = [
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Settings({ values, onChange, onDeleteAccount }: SettingsProps) {
+  // The sidebar's current page: replace with the app's router.
+  const [nav, setNav] = React.useState('settings');
   const save = (next: Partial<SettingsValues>) => {
     onChange({ ...values, ...next });
     // One 「已儲存」 that restarts its 3 s on every change, not a new one per key.
@@ -62,7 +64,7 @@ export function Settings({ values, onChange, onDeleteAccount }: SettingsProps) {
   }));
 
   return (
-    <AppShell nav={NAV} value="settings" onNavigate={() => {}} brand="專案中心" title="設定">
+    <AppShell nav={NAV} value={nav} onNavigate={setNav} brand="專案中心" title="設定">
       <SettingsLayout
         categories={[
           {

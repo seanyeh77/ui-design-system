@@ -13,6 +13,10 @@ type Node = Rule.Node;
 const valueOf = (n: Node): unknown => (n as unknown as { value?: unknown }).value;
 type JSXAttr = { type: string; name: { name: string }; value: null | { type: string; value?: unknown; expression?: { type: string; value?: unknown } } };
 type JSXOpening = { name: { type: string; name?: string; property?: { name: string } }; attributes: JSXAttr[] };
+type CallNode = {
+  callee: { type: string; name?: string; property?: { name?: string }; object?: { type: string; name?: string } };
+  arguments: { type: string; value?: unknown; properties?: { type: string; key?: { type: string; name?: string; value?: unknown }; value?: unknown }[] }[];
+};
 type JSXElementNode = { type: 'JSXElement'; openingElement: JSXOpening; children: unknown[]; parent?: JSXElementNode };
 
 const COLOR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/;
@@ -282,32 +286,63 @@ const noNativeControls: Rule.RuleModule = {
   },
   create(context) {
     const allow = new Set(((context.options[0] as { allow?: string[] } | undefined)?.allow ?? []).map((t) => t.toLowerCase()));
+    const check = (node: Node, el: JSXOpening) => {
+      const name = tagName(el);
+      if (allow.has(name)) return;
+      // A native element that wears a design-system class (<button className="ui-link-btn">) is styled by the system.
+      const cls = attrValues(attr(el, 'className'));
+      if (cls.some((c) => typeof c === 'string' && /(^|\s)ui-[a-z]/.test(c))) return;
+      if (REPLACE[name]) context.report({ node, message: 'Native <{{n}}>: use {{c}} from @seanyeh77/ui.', data: { n: name, c: REPLACE[name] } });
+      if (name === 'input') {
+        // <input hidden> shows nothing: a file input that a button opens (as useFilePicker keeps) or form data.
+        const hid = attr(el, 'hidden');
+        if (hid && attrValues(hid).length && attrValues(hid).every((v) => v === true || v === '' || v === 'hidden')) return;
+        const typeAttr = attr(el, 'type');
+        // type={kind}: unknown at lint time; hidden inputs carry form data and show nothing.
+        const types = typeAttr ? attrValues(typeAttr) : [''];
+        for (const t of new Set(types))
+          if (typeof t === 'string' && INPUT_REPLACE[t.toLowerCase()] && !allow.has(`input[type=${t || 'text'}]`))
+            context.report({
+              node,
+              message: '<input{{t}}>: use {{c}} from @seanyeh77/ui.',
+              data: { t: t ? ` type="${t}"` : '', c: INPUT_REPLACE[t.toLowerCase()] },
+            });
+      }
+    };
     return {
       JSXOpeningElement(node: Node) {
         const el = node as unknown as JSXOpening;
         // Only lower-case names are HTML elements: <Button>, <Link> and <ui.Button> are components.
         if (el.name.type !== 'JSXIdentifier') return;
-        const name = tagName(el);
-        if (allow.has(name)) return;
-        // A native element that wears a design-system class (<button className="ui-link-btn">) is styled by the system.
-        const cls = attrValues(attr(el, 'className'));
-        if (cls.some((c) => typeof c === 'string' && /(^|\s)ui-[a-z]/.test(c))) return;
-        if (REPLACE[name]) context.report({ node, message: 'Native <{{n}}>: use {{c}} from @seanyeh77/ui.', data: { n: name, c: REPLACE[name] } });
-        if (name === 'input') {
-          // <input hidden> shows nothing: a file input that a button opens (as useFilePicker keeps) or form data.
-          const hid = attr(el, 'hidden');
-          if (hid && attrValues(hid).length && attrValues(hid).every((v) => v === true || v === '' || v === 'hidden')) return;
-          const typeAttr = attr(el, 'type');
-          // type={kind}: unknown at lint time; hidden inputs carry form data and show nothing.
-          const types = typeAttr ? attrValues(typeAttr) : [''];
-          for (const t of new Set(types))
-            if (typeof t === 'string' && INPUT_REPLACE[t.toLowerCase()] && !allow.has(`input[type=${t || 'text'}]`))
-              context.report({
-                node,
-                message: '<input{{t}}>: use {{c}} from @seanyeh77/ui.',
-                data: { t: t ? ` type="${t}"` : '', c: INPUT_REPLACE[t.toLowerCase()] },
-              });
-        }
+        check(node, el);
+      },
+      // createElement('button', props) and h('button', props), as pages without JSX write them. document.createElement
+      // builds a DOM node (a download link, say), not a React element, so it is left alone.
+      CallExpression(node: Node) {
+        const call = node as unknown as CallNode;
+        const c = call.callee;
+        const isCreate =
+          (c.type === 'Identifier' && (c.name === 'createElement' || c.name === 'h' || c.name === 'jsx' || c.name === 'jsxs')) ||
+          (c.type === 'MemberExpression' && c.property?.name === 'createElement' && !(c.object?.type === 'Identifier' && c.object.name === 'document'));
+        const tag = call.arguments[0];
+        if (!isCreate || tag?.type !== 'Literal' || typeof tag.value !== 'string' || !/^[a-z]/.test(tag.value)) return;
+        const props = call.arguments[1];
+        const attributes: JSXAttr[] =
+          props?.type === 'ObjectExpression'
+            ? (props.properties ?? []).flatMap((pr) => {
+                const key = pr.key?.type === 'Identifier' ? pr.key.name : pr.key?.type === 'Literal' ? String(pr.key.value) : undefined;
+                return pr.type === 'Property' && key
+                  ? [
+                      {
+                        type: 'JSXAttribute',
+                        name: { name: key },
+                        value: { type: 'JSXExpressionContainer', expression: pr.value as { type: string; value?: unknown } },
+                      },
+                    ]
+                  : [];
+              })
+            : [];
+        check(node, { name: { type: 'JSXIdentifier', name: tag.value }, attributes });
       },
     };
   },
@@ -550,6 +585,131 @@ const noCustomBlockGap: Rule.RuleModule = {
   },
 };
 
+// Hand-made number and date text: each spelling drifts from the system's (a year left out, 「-」 for 「−」, 「US$」 added twice).
+const CURRENCY = /(?:^|[^A-Za-z])(?:NT|US|HK|AU|CA|SG)\$|[¥€£]\s?\d/;
+const DATE_GETTER = /^(getFullYear|getMonth|getDate|getDay|getHours|getMinutes|toISOString)$/;
+const SIGNS = new Set(['+', '-', '−']);
+type Tpl = { type: string; quasis: { value: { cooked?: string | null; raw: string } }[]; expressions: Expr[] };
+type Call = { type: string; callee: { type: string; name?: string; object?: unknown; property?: { name?: string } }; arguments: unknown[] };
+const useFormat: Rule.RuleModule = {
+  meta: { type: 'problem', docs: { description: 'Dates, money and signed numbers go through format, not hand-written text.' }, schema: [] },
+  create(context) {
+    const report = (node: Node, message: string) => context.report({ node, message });
+    const isDateGetter = (e: unknown): boolean => {
+      const c = e as Call | undefined;
+      if (!c) return false;
+      if (c.type === 'CallExpression' && c.callee.type === 'MemberExpression' && DATE_GETTER.test(c.callee.property?.name ?? '')) return true;
+      // String(d.getMonth() + 1).padStart(2, '0') and d.getMonth() + 1.
+      if (c.type === 'CallExpression' && c.callee.type === 'MemberExpression') return isDateGetter(c.callee.object) || c.arguments.some(isDateGetter);
+      const b = e as { type: string; left?: unknown; right?: unknown };
+      if (b.type === 'BinaryExpression') return isDateGetter(b.left) || isDateGetter(b.right);
+      return false;
+    };
+    const signLiteral = (e: Expr | undefined) => literalsOf(e).some((v) => typeof v === 'string' && SIGNS.has(v));
+    return {
+      'CallExpression, NewExpression'(node: Node) {
+        const c = node as unknown as Call & { parent?: { type: string; callee?: { name?: string }; operator?: string } };
+        const name = c.callee.type === 'MemberExpression' ? c.callee.property?.name : c.callee.name;
+        const intl = c.callee.type === 'MemberExpression' && (c.callee.object as { name?: string } | undefined)?.name === 'Intl';
+        if (intl && /^(NumberFormat|DateTimeFormat|RelativeTimeFormat)$/.test(name ?? ''))
+          return report(
+            node,
+            'Intl.{{n}} by hand: use format (format.number, format.money, format.percent, format.date, format.dateTime, format.relative) from @seanyeh77/ui, which follows setLocale and the minus sign 「−」.'.replace(
+              '{{n}}',
+              name ?? '',
+            ),
+          );
+        if (c.callee.type !== 'MemberExpression') return;
+        if (name === 'toLocaleString' || name === 'toLocaleDateString' || name === 'toLocaleTimeString')
+          return report(node, `${name}() shows browser-dependent text: use format.number / format.money / format.date / format.dateTime from @seanyeh77/ui.`);
+        if (name === 'toFixed') {
+          // Number(x.toFixed(2)) and +x.toFixed(2) round a number; they show nothing.
+          const p = c.parent;
+          if (
+            p &&
+            ((p.type === 'CallExpression' && /^(Number|parseFloat)$/.test(p.callee?.name ?? '')) || (p.type === 'UnaryExpression' && p.operator === '+'))
+          )
+            return;
+          return report(
+            node,
+            'toFixed() writes the number by hand (no thousands separator, 「-」 instead of 「−」): use format.number(v, decimals), format.percent or format.money from @seanyeh77/ui. To round a value, use Math.round.',
+          );
+        }
+      },
+      Literal(node: Node) {
+        const v = valueOf(node);
+        if (typeof v !== 'string') return;
+        const parent = (node as unknown as { parent?: { type: string; source?: unknown } }).parent;
+        if (parent?.type === 'ImportDeclaration' || parent?.type === 'ExportNamedDeclaration') return;
+        // <TextField prefix="NT$">: the field's unit, not an amount.
+        const attrName = (parent as { name?: { name?: string } } | undefined)?.name?.name;
+        if (parent?.type === 'JSXAttribute' && /^(prefix|suffix|unit)$/.test(attrName ?? '') && /^\s*(?:[A-Z]{0,2}\$|[¥€£])\s*$/.test(v)) return;
+        if (CURRENCY.test(v))
+          report(
+            node,
+            "Money written by hand ({{v}}): use format.money(amount, currency) from @seanyeh77/ui (「NT$ 1,280」, 「−NT$ 1,280」), or a DataTable column with format: 'money'.".replace(
+              '{{v}}',
+              v.slice(0, 24),
+            ),
+          );
+      },
+      JSXText(node: Node) {
+        const v = valueOf(node);
+        if (typeof v === 'string' && CURRENCY.test(v))
+          report(node, 'Money written by hand in JSX text: use format.money(amount, currency) from @seanyeh77/ui.');
+      },
+      TemplateLiteral(node: Node) {
+        const t = node as unknown as Tpl;
+        const text = t.quasis.map((q) => q.value.cooked ?? q.value.raw).join('');
+        if (CURRENCY.test(text)) return report(node, 'Money written by hand in a template: use format.money(amount, currency) from @seanyeh77/ui.');
+        if (t.expressions.some(isDateGetter))
+          return report(
+            node,
+            'A date assembled by hand from getMonth()/getDate(): use format.date(d) (「2026/11/04（三）」, with the year) or format.dateTime from @seanyeh77/ui.',
+          );
+        const first = t.quasis[0]?.value.cooked ?? '';
+        if (t.expressions.length && (SIGNS.has(first) || t.expressions.some(signLiteral)))
+          report(
+            node,
+            'A sign written by hand: format.number gives negatives 「−」 (U+2212), and Change shows a signed change with its color and icon. Use those from @seanyeh77/ui.',
+          );
+      },
+    };
+  },
+};
+
+const ROW_OPEN_MSG =
+  'DataTable has onRowOpen but no rowHref, so clicking a row does nothing: onRowOpen only takes the click on a row that has a link. Add rowHref={(row) => url} (each row gets a link keyboard users can open; for a Drawer, a URL such as ?id=…), and keep onRowOpen for the router.';
+const rowOpenNeedsHref: Rule.RuleModule = {
+  meta: { type: 'problem', docs: { description: 'DataTable onRowOpen needs rowHref, or rows never open.' }, schema: [] },
+  create(context) {
+    return {
+      JSXOpeningElement(node: Node) {
+        const el = node as unknown as JSXOpening & { attributes: { type: string }[] };
+        if (tagName(el) !== 'DataTable') return;
+        // {...props} may carry rowHref: unknown at lint time.
+        if (el.attributes.some((a) => a.type === 'JSXSpreadAttribute')) return;
+        if (attr(el, 'onRowOpen') && !attr(el, 'rowHref')) context.report({ node, message: ROW_OPEN_MSG });
+      },
+      // createElement(DataTable, { onRowOpen }) and h(UI.DataTable, { onRowOpen }).
+      CallExpression(node: Node) {
+        const call = node as unknown as CallNode;
+        const [comp, props] = call.arguments as unknown as [
+          { type: string; name?: string; property?: { name?: string } } | undefined,
+          { type: string; properties?: { type: string; key?: { type: string; name?: string } }[] } | undefined,
+        ];
+        const isTable =
+          comp && (comp.type === 'Identifier' ? comp.name === 'DataTable' : comp.type === 'MemberExpression' && comp.property?.name === 'DataTable');
+        if (!isTable || props?.type !== 'ObjectExpression') return;
+        const items = props.properties ?? [];
+        if (items.some((p) => p.type !== 'Property')) return;
+        const keys = new Set(items.map((p) => p.key?.name));
+        if (keys.has('onRowOpen') && !keys.has('rowHref')) context.report({ node, message: ROW_OPEN_MSG });
+      },
+    };
+  },
+};
+
 const rules = {
   'no-raw-color': noRawColor,
   'no-tailwind-defaults': noTailwindDefaults,
@@ -560,6 +720,8 @@ const rules = {
   'danger-confirm': dangerConfirm,
   'no-raw-size': noRawSize,
   'no-custom-block-gap': noCustomBlockGap,
+  'row-open-needs-href': rowOpenNeedsHref,
+  'use-format': useFormat,
 };
 
 const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config> } = {
@@ -581,6 +743,8 @@ plugin.configs.recommended = {
     'ui/no-nested-card': 'error',
     'ui/danger-confirm': 'error',
     'ui/no-custom-block-gap': 'error',
+    'ui/row-open-needs-href': 'error',
+    'ui/use-format': 'error',
     'ui/no-raw-size': 'warn',
     'ui/one-primary-button': 'warn',
     'ui/verb-labels': 'warn',

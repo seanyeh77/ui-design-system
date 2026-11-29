@@ -1,5 +1,13 @@
 # @seanyeh77/eslint-plugin-ui
 
+## 0.60.0
+
+### Minor Changes
+
+- - DataTable：`mobile: 'status'` 的欄在手機卡片不顯示 `secondary`；只給 `onRowOpen`、沒有 `rowHref` 時編譯不過（加上 `rowHref`，用 Drawer 編輯時給 `?id=…` 這種網址）。
+  - eslint：新規則 `use-format`（`toFixed`、`toLocaleString`、`Intl.*Format`、手寫的 `NT$`、`US$`、用 `getMonth()` 拼的日期、手寫正負號，改用 `format`）和 `row-open-needs-href`；`no-native-controls` 也檢查 `createElement('button', …)`、`h('button', …)`。升級後先跑一次 lint，把抓到的地方改用 `format`。
+  - `ui check --clicks`：點每個看起來能點的元素，列出點了沒反應的和點了出錯的。
+
 ## 0.59.0
 
 No changes in this release.

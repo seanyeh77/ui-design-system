@@ -29,7 +29,7 @@ export const Scales = {
   render: () => (
     <div style={{ display: 'grid', gap: 12, maxWidth: 720 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
-        {[1, 2, 3, 4, 5, 6, 7].map((n) => cell('heat-' + n, (20 + ((n - 1) * 10) / 6).toFixed(1) + ' °C'))}
+        {[1, 2, 3, 4, 5, 6, 7].map((n) => cell('heat-' + n, UI.format.number(20 + ((n - 1) * 10) / 6, 1) + ' °C'))}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4 }}>
         {(

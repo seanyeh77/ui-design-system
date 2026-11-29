@@ -36,6 +36,11 @@ tester.run('no-native-controls', rules['no-native-controls'], {
     '<TextField label="名稱" />',
     '<Link href="/docs">文件</Link>',
     '<ui.Button>儲存</ui.Button>',
+    "h(UI.Button, { onClick: go }, '刪除')",
+    "createElement('div', { className: 'row' })",
+    "const a = document.createElement('a')",
+    "h('button', { className: 'ui-link-btn' }, '重看導覽')",
+    "h('input', { type: 'file', hidden: true })",
     '<input type="hidden" name="id" value="1" />',
     '<input type={kind} />',
     '<input type="file" hidden accept=".json" onChange={read} />',
@@ -46,6 +51,13 @@ tester.run('no-native-controls', rules['no-native-controls'], {
   ],
   invalid: [
     { code: '<select />', errors: 1 },
+    {
+      code: "createElement('button', { onClick: go }, '刪除')",
+      errors: [{ message: 'Native <button>: use Button (or IconButton for an icon alone) from @seanyeh77/ui.' }],
+    },
+    { code: "React.createElement('table', null)", errors: 1 },
+    { code: "h('input', { type: 'checkbox' })", errors: 1 },
+    { code: "h('a', { href: '/x' }, '文件')", errors: 1 },
     { code: '<input type="checkbox" />', errors: 1 },
     { code: '<table />', errors: 1 },
     { code: '<textarea />', errors: 1 },
@@ -220,5 +232,46 @@ tester.run('no-custom-block-gap', rules['no-custom-block-gap'], {
     { code: '<Grid columns={2}><div className="flex flex-col gap-4"><Card /></div></Grid>', errors: 1 },
     { code: '<Page><Card style={{ marginTop: 24 }} /></Page>', errors: 1 },
     { code: '<Page>{items.map((x) => <div key={x} className="mt-6"><Card /></div>)}</Page>', errors: 1 },
+  ],
+});
+
+tester.run('row-open-needs-href', rules['row-open-needs-href'], {
+  valid: [
+    '<DataTable rows={rows} columns={cols} rowHref={(r) => `/a/${r.id}`} onRowOpen={go} />',
+    '<DataTable rows={rows} columns={cols} />',
+    '<DataTable {...props} onRowOpen={go} />',
+    'h(UI.DataTable, { rows, columns, rowHref: (r) => `/a/${r.id}`, onRowOpen: go })',
+    'h(UI.DataTable, { ...props, onRowOpen: go })',
+  ],
+  invalid: [
+    { code: '<DataTable rows={rows} columns={cols} onRowOpen={(r) => setOpen(r.id)} />', errors: 1 },
+    { code: '<ui.DataTable rows={rows} columns={cols} onRowOpen={go} />', errors: 1 },
+    { code: 'h(UI.DataTable, { rows, columns, onRowOpen: go })', errors: 1 },
+  ],
+});
+
+tester.run('use-format', rules['use-format'], {
+  valid: [
+    '<span>{format.money(v, "TWD")}</span>',
+    'const r = Number(x.toFixed(2))',
+    'const r = +x.toFixed(2)',
+    'const cls = `ui-${tone}`',
+    'const w = `calc(-${x}px)`',
+    '<Change value={d} />',
+    'const k = `${a}-${b}`',
+    "import x from 'NT$-lib'",
+    '<TextField label="月預算" prefix="NT$" />',
+  ],
+  invalid: [
+    { code: '<span>{v.toFixed(1)}%</span>', errors: 1 },
+    { code: '<span>{v.toLocaleString()}</span>', errors: 1 },
+    { code: 'const f = new Intl.NumberFormat("zh-TW")', errors: 1 },
+    { code: '<KpiCard value={"NT$ " + total} />', errors: 1 },
+    { code: '<span>US$ {amount}</span>', errors: 1 },
+    { code: 'const s = `US$ ${amount}`', errors: 1 },
+    { code: 'const d = `${d.getMonth() + 1}/${d.getDate()}`', errors: 1 },
+    { code: "const d = `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getDate()}`", errors: 1 },
+    { code: "const s = `${v > 0 ? '+' : ''}${v}%`", errors: 1 },
+    { code: 'const s = `-${v}`', errors: 1 },
   ],
 });

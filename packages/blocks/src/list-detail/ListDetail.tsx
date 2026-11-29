@@ -68,6 +68,8 @@ const COLUMNS: DataTableColumn<Item>[] = [
 ];
 
 export function ListDetail({ items, owners, onSave }: ListDetailProps) {
+  // The sidebar's current page: replace with the app's router.
+  const [nav, setNav] = React.useState('items');
   const [editing, setEditing] = React.useState<Item | null>(null);
   const [draft, setDraft] = React.useState<Item | null>(null);
   // Errors show once a field is left (blur) or on 儲存, not on every key; 儲存 with an error moves focus to the field.
@@ -87,7 +89,7 @@ export function ListDetail({ items, owners, onSave }: ListDetailProps) {
   const create = () => open({ id: '', name: '', owner: owners[0] ?? '', status: 'draft', note: '', updated: new Date() });
   const set = <K extends keyof Item>(k: K, v: Item[K]) => setDraft((d) => (d ? { ...d, [k]: v } : d));
   return (
-    <AppShell nav={NAV} value="items" onNavigate={() => {}} brand="專案中心" title="項目">
+    <AppShell nav={NAV} value={nav} onNavigate={setNav} brand="專案中心" title="項目">
       <Page>
         <Card padding={false}>
           <DataTable

@@ -1,5 +1,9 @@
 # @seanyeh77/tokens
 
+## 0.60.0
+
+No changes in this release.
+
 ## 0.59.0
 
 ### Minor Changes

@@ -1492,7 +1492,12 @@ test('phone cards: a number with a second line starts where a number without one
 
 test('onRowOpen without rowHref warns in development: rows would not open', () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  // @ts-expect-error onRowOpen without rowHref does not compile: the rows would have no link to open
   render(<DataTable label="帳戶" rows={[{ id: 1, name: '活存' }]} columns={[{ key: 'name', label: '名稱' }]} onRowOpen={() => {}} />);
+  // With rowHref it compiles.
+  void (
+    <DataTable label="帳戶" rows={[{ id: 1, name: '活存' }]} columns={[{ key: 'name', label: '名稱' }]} rowHref={(r) => `/a/${r.id}`} onRowOpen={() => {}} />
+  );
   expect(warn.mock.calls.some((c) => String(c[0]).includes('onRowOpen is only called with rowHref'))).toBe(true);
   warn.mockRestore();
 });
@@ -1567,4 +1572,23 @@ test('a filter panel taller than the room below it scrolls inside itself; the do
   await expect.poll(() => pop.getBoundingClientRect().bottom).toBeLessThanOrEqual(400 + 1);
   expect((document.scrollingElement as HTMLElement).scrollHeight).toBeLessThanOrEqual(Math.max(before, 400));
   await page.viewport(1280, 800);
+});
+
+test("phone cards: a mobile: 'status' column shows its value on the title row without its secondary line", async () => {
+  await page.viewport(390, 844);
+  render(
+    <DataTable
+      label="帳單"
+      urlSync={false}
+      rows={[{ id: 1, name: '信用卡', due: 12300 }]}
+      columns={[
+        { key: 'name', label: '名稱' },
+        { key: 'due', label: '應繳', numeric: true, mobile: 'status', secondary: () => '佔 32%' },
+      ]}
+    />,
+  );
+  const sub = [...document.querySelectorAll<HTMLElement>('.ui-dt-body .ui-dt-sub')].find((s) => s.textContent === '佔 32%') as HTMLElement;
+  await expect.poll(() => getComputedStyle(sub).display).toBe('none');
+  await page.viewport(1280, 800);
+  await expect.poll(() => getComputedStyle(sub).display).not.toBe('none');
 });

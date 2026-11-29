@@ -34,8 +34,9 @@ import {
   FIXED_TIME,
   type ShotResult,
 } from './shots';
+import { clickSmoke } from './clicks';
 
-const HELP_CHECK = `ui check <file or URL>... [--shots DIR] [--strict] [--wait MS] [--open SELECTOR]... [--no-interact] [--no-axe]
+const HELP_CHECK = `ui check <file or URL>... [--shots DIR] [--strict] [--wait MS] [--open SELECTOR]... [--clicks] [--no-interact] [--no-axe]
   Opens each page at 390 px and 1280 px, light and dark, and fails (exit 1) on:
   console errors, horizontal overflow at 390 px, touch targets under 48 px at 390 px and targets under 24 px that
   crowd another target at 1280 px (WCAG 2.5.8), touch areas that spill past their control, a card inside a card, raw
@@ -54,6 +55,9 @@ const HELP_CHECK = `ui check <file or URL>... [--shots DIR] [--strict] [--wait M
   states a page), and checks every state for the problems the page did not already have. The line of each width and
   theme counts the problems of the page and of its opened states; each state's problems follow under its name.
   --open SELECTOR  clicks the first match and checks the state it opens (a dialog, a drawer); repeat for more.
+  --clicks         also clicks everything that looks clickable (buttons, tabs, links within the page, rows and cards
+                   with a pointer cursor; up to 40, at 1280 px light, skipping ones named like 刪除 or 登出) and fails
+                   on each click that changes nothing (no dialog, menu, new content, URL or page) or logs an error.
   --no-interact    skips the automatic tabs, categories and toolbar menus (--open still runs).
   --no-axe         skips the axe-core pass.
   --shots DIR      saves a full-page screenshot of each width and theme in DIR (<name>-<width>-<theme>.png, <name> as
@@ -285,6 +289,8 @@ interface CheckOptions {
   open: string[];
   /** Go through tabs, SettingsLayout categories and toolbar menus by themselves. */
   interact: boolean;
+  /** Click everything that looks clickable and report what does nothing (--clicks). */
+  clicks: boolean;
   axe: boolean;
 }
 
@@ -604,6 +610,32 @@ async function check(targets: string[], opts: CheckOptions) {
         }
       }
     }
+    if (opts.clicks) {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
+      try {
+        const page = await ctx.newPage();
+        const load = async () => {
+          await page.goto(url, { waitUntil: 'load' });
+          await page.waitForTimeout(opts.wait);
+          await waitForAnimations(page).catch(() => undefined);
+        };
+        await load();
+        const { dead, errors } = await clickSmoke(page, load);
+        const problems = [
+          ...(dead.length
+            ? [
+                `clicks with no effect (${dead.length}): ${dead.slice(0, 12).join(', ')}${dead.length > 12 ? ' …' : ''}. Each looks clickable, but clicking it changed nothing (no dialog, menu, new content, URL or page): give it a handler (a DataTable row: rowHref), or make it plain text.`,
+              ]
+            : []),
+          ...errors.map((e) => 'console errors ' + e),
+        ];
+        out.push(`  clicks (1280 px light): ${problems.length ? `${problems.length} problem${problems.length === 1 ? '' : 's'}` : 'ok'}`);
+        for (const p of problems) out.push('    - ' + p);
+        bad ||= problems.length > 0;
+      } finally {
+        await ctx.close();
+      }
+    }
     if (fontCors) out.push('  note: fonts were blocked by CORS because the page is a file:// URL; serve the page over http to load fonts');
     return { out, bad };
   };
@@ -658,6 +690,7 @@ if (cmd === 'check') {
       wait: { type: 'string', default: '800' },
       open: { type: 'string', multiple: true, default: [] },
       'no-interact': { type: 'boolean', default: false },
+      clicks: { type: 'boolean', default: false },
       'no-axe': { type: 'boolean', default: false },
     },
     HELP_CHECK,
@@ -685,6 +718,7 @@ if (cmd === 'check') {
     wait,
     open: values.open ?? [],
     interact: !values['no-interact'],
+    clicks: !!values.clicks,
     axe: !values['no-axe'],
   });
 } else if (cmd === 'shots') {

@@ -18,7 +18,7 @@ function Demo() {
           { id: 'web-rt', label: 'web-app', detail: 'runtime 環境' },
           { id: 'api', label: 'api-server', detail: 'build 環境' },
         ]}
-        footer={React.createElement('a', { href: '#', style: { color: 'var(--accent-text)' } }, '所有資料來源設定')}
+        footer={<UI.Link href="#">所有資料來源設定</UI.Link>}
       />
     </div>
   );

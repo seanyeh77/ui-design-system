@@ -10,7 +10,7 @@ function D() {
       return {
         id: Date.now() + i,
         name: f.name,
-        size: (f.size / 1048576).toFixed(1) + ' MB',
+        size: UI.format.fileSize(f.size),
         progress: 0,
         status: f.size > 104857600 ? 'danger' : 'uploading',
         error: f.size > 104857600 ? '超過 100 MB 上限，請壓縮後再試。' : undefined,

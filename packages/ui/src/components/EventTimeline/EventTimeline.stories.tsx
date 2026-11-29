@@ -37,8 +37,8 @@ export const Activity = {
           refund: { icon: 'arrow-u-up-left', label: '退款', tone: 'warning' },
         }}
         events={[
-          { time: new Date(2026, 10, 24, 15, 2), kind: 'refund', text: '退回 1 件商品 NT$ 320', actor: '客服 林小姐' },
-          { time: new Date(2026, 10, 24, 9, 12), kind: 'paid', text: '信用卡付款 NT$ 1,280', actor: '王小明' },
+          { time: new Date(2026, 10, 24, 15, 2), kind: 'refund', text: `退回 1 件商品 ${UI.format.money(320)}`, actor: '客服 林小姐' },
+          { time: new Date(2026, 10, 24, 9, 12), kind: 'paid', text: `信用卡付款 ${UI.format.money(1280)}`, actor: '王小明' },
           { time: new Date(2026, 10, 23, 18, 40), kind: 'created', text: '建立訂單', actor: '王小明' },
         ]}
       />
