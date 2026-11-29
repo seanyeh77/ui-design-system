@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.56.0
+
+### Minor Changes
+
+- 新元件 DonutChart：一個總數分成幾部分，最多 6 塊加「其他」，中間寫總數，圖例寫金額和比例；給 `value` 和 `onChange` 時可以點一塊或圖例下鑽。BarChart 支援多組資料：`labels` 加 `series` 並排，`stacked` 堆疊，`line` 疊一條線（可以是負的），負數畫在 0 下面，`signColors: 'market' | 'money'` 依正負上色；原本的 `data` 寫法不變。LineChart 一組資料的 `color` 可以是 1 到 7，或 `'market'`（依期初期末用市場漲跌色）。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.56.0
+
 ## 0.55.0
 
 ### Minor Changes

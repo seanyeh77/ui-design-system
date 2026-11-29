@@ -141,3 +141,19 @@ test('under CSS zoom the y axis keeps the width its labels need, not their zoome
   await expect.poll(() => left(1)).toBeGreaterThan(0);
   await expect.poll(() => Math.abs(left(1) - left(0))).toBeLessThanOrEqual(1);
 });
+
+test("color 'market': a series that ended higher is drawn in market-up, lower in market-down", () => {
+  const { container } = render(
+    <LineChart
+      label="0050"
+      labels={['1', '2', '3']}
+      series={[
+        { name: '上漲', values: [190, 193, 196], color: 'market' },
+        { name: '下跌', values: [1100, 1095, 1085], color: 'market' },
+      ]}
+    />,
+  );
+  const lines = [...container.querySelectorAll<SVGPathElement>('svg path')].map((p) => p.style.stroke);
+  expect(lines).toContain('var(--market-up)');
+  expect(lines).toContain('var(--market-down)');
+});

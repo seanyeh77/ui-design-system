@@ -1,0 +1,45 @@
+<!-- @dsCard group="Data" height=420 -->
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>DonutChart — preview</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      var U = window.UI,
+        h = React.createElement;
+      var SPEND = [
+        { label: '居住', value: 18000 },
+        { label: '餐飲', value: 12800 },
+        { label: '購物', value: 5400 },
+        { label: '交通', value: 3200 },
+        { label: '教育', value: 3000 },
+        { label: '娛樂', value: 2600 },
+        { label: '保險', value: 2000 },
+        { label: '醫療', value: 1200 },
+      ];
+      function D() {
+        var sel = React.useState('居住');
+        return h(
+          'div',
+          { style: { padding: 20, maxWidth: 720 } },
+          h(
+            U.Card,
+            { title: '本月支出' },
+            h(U.DonutChart, {
+              label: '本月支出',
+              centerLabel: '本月支出',
+              currency: 'TWD',
+              data: SPEND,
+              value: sel[0],
+              onChange: sel[1],
+            }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(D));
+    </script>
+  </body>
+</html>

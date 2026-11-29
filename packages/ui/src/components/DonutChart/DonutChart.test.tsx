@@ -1,0 +1,71 @@
+import { expect, test } from 'vitest';
+import { page } from 'vitest/browser';
+import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import * as React from 'react';
+import { DonutChart } from '../../index';
+import { donutParts } from './DonutChart';
+
+const SPEND = [
+  { label: '餐飲', value: 12800 },
+  { label: '居住', value: 18000 },
+  { label: '交通', value: 3200 },
+  { label: '購物', value: 5400 },
+  { label: '娛樂', value: 2600 },
+  { label: '醫療', value: 1200 },
+  { label: '教育', value: 3000 },
+  { label: '保險', value: 2000 },
+];
+
+test('over seven parts: the first six and 「其他」 (the rest summed) in chart-4; slices in chart-1, 2, 3, 5, 6, 7', () => {
+  const parts = donutParts(SPEND);
+  expect(parts.map((p) => p.label)).toEqual(['餐飲', '居住', '交通', '購物', '娛樂', '醫療', '其他']);
+  expect(parts[6].value).toBe(5000);
+  expect(parts.map((p) => p.color)).toEqual([
+    'var(--chart-1)',
+    'var(--chart-2)',
+    'var(--chart-3)',
+    'var(--chart-5)',
+    'var(--chart-6)',
+    'var(--chart-7)',
+    'var(--chart-4)',
+  ]);
+  expect(donutParts(SPEND.slice(0, 7)).map((p) => p.label)).toEqual(SPEND.slice(0, 7).map((d) => d.label));
+});
+
+test('the total in the middle; each legend row has its amount and share; a table for screen readers', () => {
+  const { container } = render(<DonutChart label="本月支出" centerLabel="本月支出" currency="TWD" data={SPEND.slice(0, 3)} />);
+  expect(container.querySelector('.ui-donut-total')?.textContent).toBe('NT$ 34,000');
+  const rows = [...container.querySelectorAll('.ui-donut-row')].map((r) => r.textContent);
+  expect(rows[1]).toBe('居住NT$ 18,00052.9%');
+  expect(screen.getByRole('table', { name: '本月支出' })).toBeTruthy();
+  // Without onChange nothing is a button.
+  expect(container.querySelectorAll('button').length).toBe(0);
+});
+
+test('onChange: a legend row is a button (Enter picks it, aria-pressed follows value); a click on a slice picks too', async () => {
+  function Pick() {
+    const [sel, setSel] = React.useState<string | null>(null);
+    return <DonutChart label="本月支出" currency="TWD" data={SPEND.slice(0, 4)} value={sel} onChange={setSel} />;
+  }
+  const { container } = render(<Pick />);
+  const user = userEvent.setup();
+  await user.tab();
+  await user.tab();
+  await user.keyboard('{Enter}');
+  expect(screen.getByRole('button', { name: /居住/ }).getAttribute('aria-pressed')).toBe('true');
+  await user.click(container.querySelectorAll('.ui-donut-slice')[2]);
+  expect(screen.getByRole('button', { name: /交通/ }).getAttribute('aria-pressed')).toBe('true');
+});
+
+test('narrow (under 480 px of its own width): the legend goes under the ring', async () => {
+  await page.viewport(1280, 800);
+  const { container } = render(
+    <div style={{ width: 360 }}>
+      <DonutChart label="本月支出" data={SPEND.slice(0, 3)} />
+    </div>,
+  );
+  const ring = (container.querySelector('.ui-donut-ring') as HTMLElement).getBoundingClientRect();
+  const legend = (container.querySelector('.ui-donut-legend') as HTMLElement).getBoundingClientRect();
+  expect(legend.top).toBeGreaterThanOrEqual(ring.bottom - 1);
+});

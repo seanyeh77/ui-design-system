@@ -24,8 +24,10 @@ export interface LineSeries {
   values: (number | null)[];
   /** A dashed line, e.g. a forecast or a baseline; the legend shows it dashed too. */
   dashed?: boolean;
-  /** Which chart color (chart-1 to chart-4) instead of the series' place, e.g. 3 for a forecast, 4 for a baseline. */
-  color?: 1 | 2 | 3 | 4;
+  /** Which chart color (chart-1 to chart-7) instead of the series' place, e.g. 3 for a forecast, 4 for a baseline.
+   *  'market': a price over the period, in market-up when it ended higher than it began and market-down when lower
+   *  (red up, green down by default). */
+  color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'market';
 }
 
 export interface LineBand {
@@ -112,7 +114,13 @@ function runs(values: (number | null)[], X: (i: number) => number, Y: (v: number
 
 /** A trend over time: smooth lines, 5 grid lines, a guide and tooltip on hover. For monitoring it can also compare a
  *  forecast with what happened (band, now, thresholds, marker) and replay with a playhead. */
-const colorOf = (s: LineSeries | undefined, i: number) => (s?.color ? seriesColor(s.color - 1) : seriesColor(i));
+/** A market series: up when its last value is at or above its first. */
+function marketColor(values: (number | null)[]): string {
+  const vs = values.filter((v): v is number => v != null);
+  return vs.length > 1 && vs[vs.length - 1] < vs[0] ? 'var(--market-down)' : 'var(--market-up)';
+}
+const colorOf = (s: LineSeries | undefined, i: number) =>
+  s?.color === 'market' ? marketColor(s.values) : s?.color ? seriesColor(s.color - 1) : seriesColor(i);
 
 export function LineChart({
   series,

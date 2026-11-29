@@ -19,13 +19,24 @@
       function D() {
         return h(
           'div',
-          { style: { padding: '20px 20px 20px 8px', maxWidth: 560 } },
+          { style: { display: 'grid', gap: 32, padding: '20px 20px 20px 8px', maxWidth: 560 } },
           h(U.BarChart, {
             label: '每月新增專案',
             unit: '個',
             data: V.map(function (v, i) {
               return { label: i + 1 + ' 月', short: String(i + 1), value: v };
             }),
+          }),
+          h(U.BarChart, {
+            label: '每月收支',
+            unit: '元',
+            format: 'compact',
+            labels: ['7 月', '8 月', '9 月', '10 月', '11 月'],
+            series: [
+              { name: '收入', values: [52000, 54000, 53000, 51000, 56000] },
+              { name: '支出', values: [41000, 48000, 39000, 58000, 44000] },
+            ],
+            line: { name: '結餘', values: [11000, 6000, 14000, -7000, 12000] },
           }),
         );
       }

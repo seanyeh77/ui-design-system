@@ -14,7 +14,8 @@
 | 重點數字 | `KpiCard` |
 | 帶正負號、依正負上色的數字（漲跌、收支） | `Change`；表格的欄用 DataTable 的 `sign` |
 | 趨勢 | `LineChart` |
-| 類別比較 | `BarChart` |
+| 類別比較 | `BarChart`（一組、幾組並排或堆疊，可再疊一條線） |
+| 一個總數分成幾部分 | `DonutChart` |
 | 知道進度 | `ProgressBar`；不知道要多久用 `LoadingBar`；達成率用 `ProgressRing` |
 | 數值和它的界線 | `Meter` |
 | 依數值上色的平面圖，分區在格線上 | `ZoneMap` |

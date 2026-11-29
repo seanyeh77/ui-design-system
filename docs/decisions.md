@@ -1749,6 +1749,16 @@ Kura 需要甜甜圈第 5～7 塊的顏色、記帳的收入支出色、台股�
 - 圖表（LineChart、BarChart）的市場色在下一版和多組 BarChart 一起做。
 - Grid 拉成一樣高時（等寬 Grid 預設、或 `align="stretch"`），一欄裡的 Page 的卡片 `flex-grow: 1` 平分多出的高度（不是 `flex: 1 1 0` 的等高），600 px 以下不作用。Kura 回報右欄最後一張卡到下一個區塊 55 px、其他 32 px。
 
+## 2026-11-30 DonutChart、多組 BarChart、圖表的市場色
+
+Kura 的分析頁需要甜甜圈圖（最多 6 塊加「其他」、中間總額、圖例金額與比例、可點選下鑽、鍵盤可操作、無障礙表格、手機圖在上圖例在下）和多組 BarChart（並排、堆疊、疊一條可為負的線），以及圖表的市場色。使用者的決定：先做、細節記為待確認。
+
+### AI 定的細節（待確認）
+
+- DonutChart：超過 7 部分時前 6 個保留、其餘加總成「其他」；顏色依序 chart-1、2、3、5、6、7，「其他」固定 chart-4。選取用 `value`／`onChange(label, datum)`（系統的「值一律是 value 加 onChange」，不是 Kura 建議的 `onSelect`）；有 `onChange` 時圖例每列是按鈕（`aria-pressed`），也可以點那一塊。直徑預設 180 px、環寬是半徑的 24%（中間的洞 114 px，放得下 16 px 的「NT$ 48,200」）、塊之間 1.5 px `surface` 分隔；滑過或選取時只有其他塊變淡，圖例的字不變淡；中間 `centerLabel` 12 px 灰字、總數 16 px Geist Mono 粗體；圖例：色塊、名稱、金額、比例（1 位小數），觸控 48 px；元件寬度不到 480 px 時圖例排到圓圈下面。
+- BarChart：`labels` 加 `series` 多組；並排時同一類的柱子之間 2 px；`stacked` 時只有最外面一段有圓角；負數畫在 0 下面、y 軸兩邊同樣格距；`line` 是 2 px `ink` 線加 8 px 圓點（滑過時 12 px）；`signColors: 'market' | 'money'` 只用在一組資料。原本的 `data` 寫法不變。圖表色延伸到 chart-1～7。
+- LineChart：一組資料的 `color: 'market'`：期末大於等於期初用 `market-up`，否則 `market-down`（整條線一個顏色，不分段）。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2398,3 +2408,9 @@ Kura 需要甜甜圈第 5～7 塊的顏色、記帳的收入支出色、台股�
 - KpiCard `direction="market"` 的寫法與「（上漲）」「（下跌）」
 - DataTable 欄位 `sign` 的寫法
 - Grid 拉成一樣高時，欄裡 Page 的卡片平分多出的高度（按內容比例長，不是一樣高）
+
+### 2026-11-30 DonutChart、多組 BarChart、圖表的市場色
+
+- DonutChart：7 部分以上併成「其他」、配色順序、`value`／`onChange` 的選取、尺寸與排版、480 px 斷點
+- BarChart：並排間距 2 px、堆疊圓角、負數軸、`line` 的樣子、`signColors` 只用在一組
+- LineChart：`color: 'market'` 整條線依期初期末上色

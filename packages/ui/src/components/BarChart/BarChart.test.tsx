@@ -38,3 +38,64 @@ test('large values: the y labels fit inside the chart; compact writes 萬; the u
   expect([...b.container.querySelectorAll('.ui-chart-tick')].map((t) => t.textContent)).toEqual(['0', '50\u00a0萬', '100\u00a0萬', '150\u00a0萬']);
   await page.viewport(1280, 900);
 });
+
+test('series side by side: one bar per series in each category, the colors in order, a legend and a table column each', () => {
+  const { container } = render(
+    <BarChart
+      label="每月收支"
+      labels={['9 月', '10 月', '11 月']}
+      series={[
+        { name: '收入', values: [52000, 54000, 53000] },
+        { name: '支出', values: [41000, 48000, 39000] },
+      ]}
+    />,
+  );
+  const slot = container.querySelectorAll('.ui-bar-slot')[0];
+  const bars = [...slot.querySelectorAll<HTMLElement>('.ui-bar')];
+  expect(bars.length).toBe(2);
+  expect(bars.map((b) => b.style.background)).toEqual(['var(--chart-1)', 'var(--chart-2)']);
+  expect(bars[1].getBoundingClientRect().left).toBeGreaterThan(bars[0].getBoundingClientRect().left);
+  expect(container.querySelector('.ui-chart-legend')?.textContent).toBe('收入支出');
+  expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['項目', '收入', '支出']);
+});
+
+test('stacked: segments one on another from 0; a negative value goes below the axis', () => {
+  const { container } = render(
+    <BarChart
+      label="每月支出"
+      stacked
+      labels={['10 月']}
+      series={[
+        { name: '餐飲', values: [12000] },
+        { name: '居住', values: [18000] },
+        { name: '退款', values: [-3000] },
+      ]}
+    />,
+  );
+  // Positions in % of the plot (the bars grow in with a transform, so their boxes are measured from the styles).
+  const pct = (e: HTMLElement) => [parseFloat(e.style.bottom), parseFloat(e.style.bottom) + parseFloat(e.style.height)];
+  const [a, b, c] = [...container.querySelectorAll<HTMLElement>('.ui-bar')].map(pct);
+  const axis = parseFloat((container.querySelector('.ui-bars-grid.is-axis') as HTMLElement).style.bottom);
+  expect(a[0]).toBeCloseTo(axis);
+  expect(b[0]).toBeCloseTo(a[1]);
+  expect(c[1]).toBeCloseTo(axis);
+  expect(c[0]).toBeLessThan(axis);
+});
+
+test('a line over the bars (may be negative) and signColors on one series', () => {
+  const { container } = render(
+    <BarChart
+      label="每月結餘"
+      signColors="money"
+      data={[
+        { label: '9 月', value: 11000 },
+        { label: '10 月', value: -4000 },
+      ]}
+      line={{ name: '累計', values: [11000, 7000] }}
+    />,
+  );
+  const bars = [...container.querySelectorAll<HTMLElement>('.ui-bar')];
+  expect(bars.map((b) => b.style.background)).toEqual(['var(--income)', 'var(--expense)']);
+  expect(container.querySelector('.ui-bars-line polyline')?.getAttribute('points')?.split(' ').length).toBe(2);
+  expect(container.querySelectorAll('.ui-bars-dot').length).toBe(2);
+});

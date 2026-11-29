@@ -1,0 +1,124 @@
+/* DonutChart: the ring with the total in its middle, and the legend (name, amount, share) beside it; under it when the
+   chart is narrower than 480 px (its own width, a container query). Slices are 2 px apart (a surface stroke). */
+.ui-donut {
+  container-type: inline-size;
+  min-width: 0;
+}
+.ui-donut-body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+@container (max-width: 479px) {
+  .ui-donut-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ui-donut-ring {
+    align-self: center;
+  }
+}
+.ui-donut-ring {
+  position: relative;
+  flex: none;
+}
+.ui-donut-ring svg {
+  display: block;
+}
+.ui-donut-slice {
+  stroke: var(--surface);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  transition: opacity var(--dur-hover) var(--ease-standard);
+}
+.ui-donut-slice.is-pickable {
+  cursor: pointer;
+}
+/* Only the other slices fade on hover or selection; the legend text stays at full contrast. */
+.ui-donut-slice.is-dim {
+  opacity: 0.45;
+}
+.ui-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.ui-donut-center-label {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  line-height: 20px;
+}
+.ui-donut-total {
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ui-donut-legend {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.ui-donut-row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto 4.5em;
+  align-items: center;
+  column-gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-compact);
+  text-align: left;
+}
+button.ui-donut-row {
+  cursor: pointer;
+}
+button.ui-donut-row:hover,
+button.ui-donut-row[aria-pressed='true'] {
+  background: var(--surface-sub);
+}
+.ui-donut-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.ui-donut-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-donut-amount,
+.ui-donut-share {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.ui-donut-share {
+  color: var(--ink-muted);
+}
+@media (pointer: coarse) {
+  .ui-donut-row {
+    min-height: var(--touch-target);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-donut-slice {
+    transition: none;
+  }
+}
