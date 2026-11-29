@@ -15,6 +15,9 @@ export interface Zone {
   unit?: string;
   /** Decimals of the figure. Default 1. */
   decimals?: number;
+  /** A difference (e.g. forecast minus measured): a positive figure gets 「+」, so 「+1.1 °C」 reads as more, not as a
+   *  level; screen readers read the sign too. */
+  signed?: boolean;
   /** The fill: a token name such as 'heat-5' or a color. Default: from the value on the heat scale (min, max). */
   fill?: string;
   /** `warning` or `danger`: a 4 px border in that color, and 「⚠」 before the state. Default normal. */

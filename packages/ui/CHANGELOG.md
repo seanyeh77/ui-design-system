@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.51.0
+
+### Minor Changes
+
+- ZoneMap、FloorPlan：分區的 `signed` 讓差值的正數寫成「+1.1 °C」，螢幕閱讀器也念出正負；四捨五入成 0 的不加符號。FloorPlan：分區的 `labelPriority` 決定誰先拿到標籤的位置，選取中的分區一律最先；`defaultView` 和 `onViewChange`（`{ x, y, zoom }`）讓重新掛載的平面圖停在原來的視角；分區的 `tooltip` 是提示裡多出的幾行，螢幕閱讀器也會念。文件寫明 `label` 點和外框同一個座標，建議用 polylabel 算。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.51.0
+
 ## 0.50.1
 
 ### Patch Changes

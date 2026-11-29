@@ -1677,6 +1677,20 @@ LayerGraph 預覽 1280 px 深色的整頁截圖在 Update visual baselines 和 C
 - 開發模式警告：側欄卡片比內容矮（內容被切）時，提醒不要給 `flex: 1` 或 `min-height: 0`。
 - README 新增「響應式的保證」，元件測試在 27 種視窗大小（寬 360～2560、高 640～1440）逐一檢查。
 
+## 2026-11-29 FloorPlan 的正負號、標籤優先、視角與提示
+
+另一個 Claude session（AEO Dashboard）把手繪平面圖換成 FloorPlan 0.50.1 後提出：差值（預測減實際）沒有正號、螢幕閱讀器念不出正負，並建議減號改用 U+2212；標籤只依面積排，不能指定優先；重新掛載（切到清單再切回）時視角重設；`label` 點的座標空間要寫清楚；提示框想多放幾行（濕度）。
+
+減號沒有改：已確認的規則是「負數用減號」，例子是 `-NT$ 1,280`（半形），`format` 和表格全部用同一個字；只把分區改成 U+2212 會和同一頁其他數字不一致，全部改成 U+2212 會改到已確認的寫法，這點要你決定。
+
+### AI 定的細節（待確認）
+
+- 正負號用 Zone 的 `signed`（ZoneMap、FloorPlan 共用），沒有另外開 `valueFormat`：格式仍經過 `format`，兩個元件寫法一致。正數加「+」，四捨五入成 0 的不加符號，也不會寫成「-0.0」；圖例的兩端、注意線、上限在全部有值的分區都是 `signed` 時也加「+」。
+- 標籤優先：FloorPlan 分區的 `labelPriority`（數字，預設 0，大的先），排在「選取中的分區」之後、「primary 在前、面積小的先」之前；選取中的分區一律最先放，所以它的標籤不會被別的膠囊擠掉。只排選取，不排鍵盤聚焦（聚焦時已有提示，且 Tab 時標籤不跟著重排）。Tab 順序不受影響。
+- 視角：非受控的 `defaultView` 加 `onViewChange`（`{ x, y, zoom }`，中心點公尺座標、y 向上，zoom 1～8），沒有做受控的 `view`：動畫和手勢中每一格都要經過頁面會比較慢，而重新掛載時停在原處只需要開始的視角。`onViewChange` 在視角停下來時才呼叫（拖曳、雙指放開、滾輪一格、按鍵或按鈕的動畫結束），動畫中間不呼叫。
+- 提示的多行：FloorPlan 分區的 `tooltip: string[]`，每行一行，接在 `detail` 後面；螢幕閱讀器的名稱也接在 `detail` 後面。
+- 文件：`label` 和 `outline` 同一個座標（公尺，y 向上），建議用 polylabel，分成好幾塊時取面積最大的那塊。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2289,3 +2303,11 @@ LayerGraph 預覽 1280 px 深色的整頁截圖在 Update visual baselines 和 C
 - ConsoleLayout：放大倍數的高度取版面和視窗的較小者；排成一欄不放大
 - ConsoleLayout、FloorPlan：捲動區加 `position: relative`，不改 `.ui-visually-hidden`
 - 共用 `cssZoom(el)`：放大後各元件的量測改用 CSS px
+
+### 2026-11-29 FloorPlan 的正負號、標籤優先、視角與提示
+
+- 減號維持半形「-」，是否改成 U+2212（全系統或只有分區）待你決定
+- ZoneMap、FloorPlan：`signed` 的寫法（只加「+」，0 不加符號，圖例跟著）
+- FloorPlan：`labelPriority` 和「選取中的分區最先」的排序，不含鍵盤聚焦
+- FloorPlan：非受控的 `defaultView`／`onViewChange`，停下來時才通知
+- FloorPlan：`tooltip` 多行，螢幕閱讀器接在 `detail` 後面

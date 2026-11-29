@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { devWarn } from '../../internal/dev';
 import { cssZoom, cx, reduced, resizeObserver, useMedia, useNarrow } from '../../internal/util';
-import { heatRange, noData, zoneText } from '../../internal/zone';
-import { format } from '../../format';
+import { heatRange, noData, signedNumber, zoneText } from '../../internal/zone';
 import { tr } from '../../i18n';
 import phCornersOut from '../../icons/ph/corners-out';
 import phMinus from '../../icons/ph/minus';
@@ -27,6 +26,21 @@ export interface FloorPlanZone extends Omit<Zone, 'area'> {
   emphasis?: 'primary' | 'muted';
   /** The id of the group it belongs to (`groups`). */
   group?: string;
+  /** Higher numbers get label room first (default 0); among equals, primary zones and then smaller ones first. The
+   *  selected zone always gets room first. */
+  labelPriority?: number;
+  /** More lines in the tooltip after `detail`, e.g. 「濕度 48 %」; screen readers read them too. */
+  tooltip?: string[];
+}
+
+/** Where the plan is looked at: the centre in metres (y up) and the zoom (1 is the whole plan, at most 8). */
+export interface FloorPlanView {
+  /** Centre, east–west, in metres. */
+  x: number;
+  /** Centre, south–north, in metres (y up). */
+  y: number;
+  /** 1: the whole plan; up to 8. */
+  zoom: number;
 }
 
 export interface FloorPlanGroup {
@@ -73,6 +87,12 @@ export interface FloorPlanProps {
   /** The plan grows to fill the height it is given (in ConsoleLayout's main view, or any flex column), never below
    *  240 px. Without it the plan keeps the outline's proportions, 240 to 640 px high. */
   fill?: boolean;
+  /** The view to start from (e.g. the one onViewChange last gave, when the plan is shown again). Default: the whole
+   *  plan. */
+  defaultView?: FloorPlanView;
+  /** The view changed and settled (after a drag, a pinch, a wheel step, a key or a button): keep it to start from it
+   *  next time. */
+  onViewChange?: (view: FloorPlanView) => void;
   /** Extra class on the root element. */
   className?: string;
 }
@@ -155,6 +175,30 @@ function bounds(mp: MultiPolygon) {
 export function zoneOrder<T extends Pick<FloorPlanZone, 'outline' | 'emphasis'>>(zones: readonly T[]): T[] {
   const area = new Map(zones.map((z) => [z, polygonArea(z.outline)]));
   return [...zones].sort((a, b) => Number(a.emphasis === 'muted') - Number(b.emphasis === 'muted') || (area.get(a) ?? 0) - (area.get(b) ?? 0));
+}
+
+/** The order labels get room in: the selected zone, then higher `labelPriority`, then primary before muted, then the
+ *  smaller area first. */
+export function labelOrder<T extends Pick<FloorPlanZone, 'id' | 'outline' | 'emphasis' | 'labelPriority'>>(zones: readonly T[], selected?: string | null): T[] {
+  const area = new Map(zones.map((z) => [z, polygonArea(z.outline)]));
+  return [...zones].sort(
+    (a, b) =>
+      Number(b.id === selected) - Number(a.id === selected) ||
+      (b.labelPriority ?? 0) - (a.labelPriority ?? 0) ||
+      Number(a.emphasis === 'muted') - Number(b.emphasis === 'muted') ||
+      (area.get(a) ?? 0) - (area.get(b) ?? 0),
+  );
+}
+
+/** A view as a viewBox of the plan's box (base), and back. */
+export function viewBoxOf(v: FloorPlanView, base: Box): Box {
+  const zoom = Math.min(8, Math.max(1, v.zoom));
+  const w = base.w / zoom;
+  const h = base.h / zoom;
+  return { x: v.x - w / 2, y: -v.y - h / 2, w, h };
+}
+export function viewOf(b: Box, base: Box): FloorPlanView {
+  return { x: b.x + b.w / 2, y: -(b.y + b.h / 2), zoom: base.w / b.w };
 }
 
 /** The screen transform for a viewBox shown in W × H px (preserveAspectRatio xMidYMid meet): px per metre, and the
@@ -243,6 +287,16 @@ export function placeLabels(items: readonly LabelInput[], view: Box, W: number, 
 
 /* ---------- Component ---------- */
 
+/** A view kept inside the plan: zoom 1 to MAX_ZOOM, the centre on the plan; the whole plan does not pan. */
+function clampTo(v: Box, base: Box): Box {
+  if (v.w >= base.w * 0.999) return base;
+  const w = Math.max(base.w / MAX_ZOOM, v.w);
+  const h = (w * base.h) / base.w;
+  const cx = Math.min(base.x + base.w, Math.max(base.x, v.x + v.w / 2));
+  const cy = Math.min(base.y + base.h, Math.max(base.y, v.y + v.h / 2));
+  return { x: cx - w / 2, y: cy - h / 2, w, h };
+}
+
 /** A pointer position in CSS px from an element's top left corner (screen px divided by any CSS zoom). */
 function localPoint(el: Element, e: { clientX: number; clientY: number }): [number, number] {
   const r = el.getBoundingClientRect();
@@ -306,37 +360,40 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
   // The view: a viewBox inside (or around) the whole plan. Zoom is base.w / view.w, from 1 to MAX_ZOOM.
   // Kept with the plan it was made for: a new outline shows the whole plan again.
   const baseKey = `${base.x},${base.y},${base.w},${base.h}`;
-  const [viewState, setViewState] = React.useState<{ key: string; view: Box }>({ key: baseKey, view: base });
+  const [viewState, setViewState] = React.useState<{ key: string; view: Box }>(() => ({
+    key: baseKey,
+    view: p.defaultView ? clampTo(viewBoxOf(p.defaultView, base), base) : base,
+  }));
   const view = viewState.key === baseKey ? viewState.view : base;
   const setView = React.useCallback((v: Box) => setViewState({ key: baseKey, view: v }), [baseKey]);
-  const clampView = React.useCallback(
-    (v: Box): Box => {
-      // The whole plan: nothing to pan.
-      if (v.w >= base.w * 0.999) return base;
-      const w = Math.max(base.w / MAX_ZOOM, v.w);
-      const h = (w * base.h) / base.w;
-      const cx = Math.min(base.x + base.w, Math.max(base.x, v.x + v.w / 2));
-      const cy = Math.min(base.y + base.h, Math.max(base.y, v.y + v.h / 2));
-      return { x: cx - w / 2, y: cy - h / 2, w, h };
-    },
-    [base],
-  );
+  const clampView = React.useCallback((v: Box): Box => clampTo(v, base), [base]);
+  // Tells onViewChange about a view that has settled.
+  const onViewChange = p.onViewChange;
+  const settle = React.useCallback((b: Box) => onViewChange?.(viewOf(b, base)), [onViewChange, base]);
   const viewRef = React.useRef(view);
   React.useLayoutEffect(() => {
     viewRef.current = view;
   });
   const anim = React.useRef(0);
   const goTo = React.useCallback(
-    (to: Box, animate: boolean) => {
+    (to: Box, animate: boolean, notify = true) => {
       cancelAnimationFrame(anim.current);
       const target = clampView(to);
-      if (!animate || reduced() || typeof requestAnimationFrame !== 'function') return setView(target);
+      if (!animate || reduced() || typeof requestAnimationFrame !== 'function') {
+        setView(target);
+        if (notify) settle(target);
+        return;
+      }
       const from = viewRef.current;
       const t0 = performance.now();
       const step = (now: number) => {
         const t = Math.min(1, (now - t0) / 200);
         const e = 1 - (1 - t) ** 3;
-        if (t >= 1) return setView(target);
+        if (t >= 1) {
+          setView(target);
+          settle(target);
+          return;
+        }
         setView({
           x: from.x + (target.x - from.x) * e,
           y: from.y + (target.y - from.y) * e,
@@ -347,19 +404,19 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
       };
       anim.current = requestAnimationFrame(step);
     },
-    [clampView, setView],
+    [clampView, setView, settle],
   );
   React.useEffect(() => () => cancelAnimationFrame(anim.current), []);
   /** Zoom by factor around a screen point (px in the drawing); default its middle. */
   const zoomAt = React.useCallback(
-    (factor: number, px = W / 2, py = H / 2, animate = false) => {
+    (factor: number, px = W / 2, py = H / 2, animate = false, notify = true) => {
       const v = viewRef.current;
       const { back } = screenOf(v, W, H);
       const [mx, my] = back(px, py);
       const fy = -my;
       const w = v.w / factor;
       const h = v.h / factor;
-      goTo({ x: mx - ((mx - v.x) / v.w) * w, y: fy - ((fy - v.y) / v.h) * h, w, h }, animate);
+      goTo({ x: mx - ((mx - v.x) / v.w) * w, y: fy - ((fy - v.y) / v.h) * h, w, h }, animate, notify);
     },
     [W, H, goTo],
   );
@@ -405,16 +462,18 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
     }
     const v = viewRef.current;
     const s = Math.min(W / v.w, H / v.h);
-    if (pointers.current.size === 1) goTo({ ...v, x: v.x - (now[0] - prev[0]) / s, y: v.y - (now[1] - prev[1]) / s }, false);
+    if (pointers.current.size === 1) goTo({ ...v, x: v.x - (now[0] - prev[0]) / s, y: v.y - (now[1] - prev[1]) / s }, false, false);
     pointers.current.set(e.pointerId, now);
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (g.dist) zoomAt(d / g.dist, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      if (g.dist) zoomAt(d / g.dist, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, false, false);
       g.dist = d;
     }
   };
   const onPointerUp = (e: React.PointerEvent) => {
+    // A drag or a pinch ends: the view it left settles.
+    if (pointers.current.has(e.pointerId) && pointers.current.size === 1 && gesture.current.moved) settle(viewRef.current);
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) gesture.current.dist = undefined;
   };
@@ -446,7 +505,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
   const s = scr.s;
 
   // Labels: sizes in px, then placed for the current view.
-  const texts = new Map(zones.map((z) => [z.id, zoneText(z, min, max, z.emphasis === 'muted' ? [tr('次要')] : [])]));
+  const texts = new Map(zones.map((z) => [z.id, zoneText(z, min, max, z.emphasis === 'muted' ? [tr('次要')] : [], z.tooltip)]));
   const textOf = (z: FloorPlanZone) => texts.get(z.id) ?? zoneText(z, min, max);
   const groupBoxes: { g: FloorPlanGroup; members: FloorPlanZone[]; b: Box }[] = [];
   for (const g of groups) {
@@ -461,7 +520,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
     return { g, box: { x: Math.max(0, Math.min(W - w, x)), y: Math.max(0, y - 26), w, h: 22 } };
   });
   const spots = placeLabels(
-    order.map((z) => {
+    labelOrder(zones, p.value).map((z) => {
       const t = textOf(z);
       const muted = z.emphasis === 'muted' || noData(z);
       const warn = !!z.tone && z.tone !== 'normal';
@@ -679,6 +738,9 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
               {tipZone.emphasis === 'muted' ? tr('，') + tr('次要') : ''}
             </span>
             {tipZone.detail ? <span>{tipZone.detail}</span> : null}
+            {(tipZone.tooltip ?? []).map((line, k) => (
+              <span key={k}>{line}</span>
+            ))}
           </div>
         ) : null}
         <div className="ui-fp-controls">
@@ -702,6 +764,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
           limit={p.limit}
           decimals={zones.find((z) => z.decimals != null)?.decimals ?? 1}
           muted={hasMuted}
+          signed={zones.some((z) => z.value != null) && zones.every((z) => z.value == null || z.signed)}
         />
       ) : null}
     </div>
@@ -728,6 +791,7 @@ function Legend({
   limit,
   decimals,
   muted,
+  signed = false,
 }: {
   min: number;
   max: number;
@@ -735,14 +799,16 @@ function Legend({
   warn?: number;
   limit?: number;
   decimals: number;
+  signed?: boolean;
   muted: boolean;
 }) {
   const pct = (v: number) => `${Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))}%`;
-  const num = (v: number) => format.number(v, decimals) + (unit ? ' ' + unit : '');
+  const fmt = (v: number) => signedNumber(v, decimals, signed);
+  const num = (v: number) => fmt(v) + (unit ? ' ' + unit : '');
   return (
     <div className="ui-fp-legend">
       <span className="ui-fp-scale">
-        <span className="ui-fp-num">{format.number(min, decimals)}</span>
+        <span className="ui-fp-num">{fmt(min)}</span>
         <span className="ui-fp-bar">
           {[1, 2, 3, 4, 5, 6, 7].map((n) => (
             <span key={n} style={{ background: `var(--heat-${n})` }} />
@@ -751,7 +817,7 @@ function Legend({
           {limit != null ? <span className="ui-fp-tick is-danger" style={{ left: pct(limit) }} /> : null}
         </span>
         <span>
-          <span className="ui-fp-num">{format.number(max, decimals)}</span>
+          <span className="ui-fp-num">{fmt(max)}</span>
           {unit ? ' ' + unit : ''}
         </span>
       </span>

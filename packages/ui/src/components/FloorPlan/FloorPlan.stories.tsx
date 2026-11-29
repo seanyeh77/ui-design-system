@@ -34,3 +34,30 @@ export const ZonesOnly = {
     return <UI.FloorPlan label="機房平面圖" zones={ZONES} value={sel} onChange={setSel} />;
   },
 };
+
+/** Differences (forecast minus measured) with `signed`, on the diverging scale; the view is kept across remounts
+ *  (`defaultView` and `onViewChange`); B's label gets room first (`labelPriority`); humidity in the tooltip. */
+export const Differences = {
+  render: function Render() {
+    const [shown, setShown] = React.useState(true);
+    const [view, setView] = React.useState<UI.FloorPlanView | undefined>(undefined);
+    const diffs = [1.1, -0.2, 0.6, -1.4, 0.3, 2.1, -0.8, 0, 0.4];
+    const zones: UI.FloorPlanZone[] = ZONES.map((z, i) => ({
+      ...z,
+      value: z.value == null ? null : diffs[i],
+      signed: true,
+      tone: 'normal',
+      state: undefined,
+      forecast: false,
+      fill: z.value == null ? undefined : UI.divergeToken(diffs[i], { zero: 0.2, strong: 1.5 }),
+      labelPriority: z.id === 'b' ? 1 : 0,
+      tooltip: ['濕度 ' + (40 + i) + ' %'],
+    }));
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <UI.Button onClick={() => setShown((v) => !v)}>{shown ? '清單' : '平面圖'}</UI.Button>
+        {shown ? <UI.FloorPlan label="預測落差" zones={zones} shell={SHELL} legend={false} defaultView={view} onViewChange={setView} /> : <p>（清單檢視）</p>}
+      </div>
+    );
+  },
+};

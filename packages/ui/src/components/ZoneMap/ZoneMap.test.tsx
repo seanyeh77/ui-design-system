@@ -81,3 +81,19 @@ test("the heat scale spans the zones' own values by default; the shown figure re
   expect((b.querySelector('.ui-zone-value') as HTMLElement).textContent).toBe('40.0\u00a0%');
   expect(b.getAttribute('aria-label')).toContain('40.0 %');
 });
+
+test('signed: a positive difference shows and reads 「+」', () => {
+  render(
+    <ZoneMap
+      label="落差"
+      zones={[
+        { id: 'a', name: 'A 區', value: 1.1, unit: '°C', signed: true },
+        { id: 'b', name: 'B 區', value: -0.2, unit: '°C', signed: true },
+      ]}
+    />,
+  );
+  const a = screen.getByRole('button', { name: /A 區/ });
+  expect(a.getAttribute('aria-label')).toBe('A 區，+1.1 °C，正常');
+  expect((a.querySelector('.ui-zone-value') as HTMLElement).textContent).toBe('+1.1\u00a0°C');
+  expect(screen.getByRole('button', { name: /B 區/ }).getAttribute('aria-label')).toBe('B 區，-0.2 °C，正常');
+});

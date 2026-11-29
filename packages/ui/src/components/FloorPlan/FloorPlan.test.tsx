@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as React from 'react';
 import { FloorPlan, type FloorPlanZone } from '../../index';
-import { insidePolygon, placeLabels, planBox, polygonArea, polygonPath, screenOf, zoneOrder } from './FloorPlan';
+import { insidePolygon, labelOrder, placeLabels, planBox, polygonArea, polygonPath, screenOf, zoneOrder, type FloorPlanView } from './FloorPlan';
 import { EDGES, GROUPS, SHELL, ZONES } from './sample';
 
 const sq = (x0: number, y0: number, x1: number, y1: number) => [
@@ -219,4 +219,82 @@ test('under CSS zoom (ConsoleLayout on a large screen) labels sit where they do 
     expect(s[1], String(s[0])).toBeCloseTo(plain[k][1], 2);
     expect(s[2], String(s[0])).toBeCloseTo(plain[k][2], 2);
   });
+});
+
+test('signed figures: 「+」 on positive differences in labels, the tooltip, the name and the legend; no sign on zero', async () => {
+  const zones: FloorPlanZone[] = [
+    { id: 'p', name: '機櫃區 P', value: 1.1, unit: '°C', signed: true, outline: [[sq(0, 0, 20, 10)]], label: [10, 5] },
+    { id: 'n', name: '機櫃區 N', value: -0.2, unit: '°C', signed: true, outline: [[sq(20, 0, 40, 10)]], label: [30, 5] },
+    { id: 'z', name: '機櫃區 Z', value: -0.04, unit: '°C', signed: true, outline: [[sq(0, 10, 20, 20)]], label: [10, 15] },
+  ];
+  const { container } = render(
+    <div style={{ width: 900 }}>
+      <FloorPlan label="落差" zones={zones} min={-2} max={2} />
+    </div>,
+  );
+  expect(screen.getByRole('button', { name: /機櫃區 P/ }).getAttribute('aria-label')).toBe('機櫃區 P，+1.1 °C，正常');
+  expect(screen.getByRole('button', { name: /機櫃區 N/ }).getAttribute('aria-label')).toBe('機櫃區 N，-0.2 °C，正常');
+  expect(screen.getByRole('button', { name: /機櫃區 Z/ }).getAttribute('aria-label')).toBe('機櫃區 Z，0.0 °C，正常');
+  const text = [...container.querySelectorAll('.ui-fp-label, .ui-fp-pill')].map((l) => l.textContent).join(' ');
+  expect(text).toContain('+1.1');
+  expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('+2.0');
+  await userEvent.setup().hover(container.querySelector('.ui-fp-zone[data-id="p"] .ui-fp-fill') as Element);
+  await expect.poll(() => container.querySelector('.ui-fp-tip')?.textContent).toContain('+1.1');
+});
+
+test('label room: the selected zone first, then labelPriority, then primary and smaller', () => {
+  const z = (id: string, size: number, extra: Partial<FloorPlanZone> = {}) => ({ id, outline: [[sq(0, 0, size, size)]], ...extra });
+  const zones = [z('big', 10), z('small', 1), z('vip', 20, { labelPriority: 1 }), z('muted', 0.5, { emphasis: 'muted' })];
+  expect(labelOrder(zones).map((x) => x.id)).toEqual(['vip', 'small', 'big', 'muted']);
+  expect(labelOrder(zones, 'muted').map((x) => x.id)).toEqual(['muted', 'vip', 'small', 'big']);
+  // A big zone whose label point sits beside a small zone's: with priority it keeps its label, the small one loses it.
+  const view = planBox([[[sq(0, 0, 100, 100)]]]);
+  const item = (id: string, x: number, slender = false) => ({
+    id,
+    outline: [[sq(x - 20, 40, x + 20, 60)]],
+    label: [x, 50] as [number, number],
+    muted: false,
+    slender,
+    full: [300, 80] as [number, number],
+    pill: [120, 24] as [number, number],
+  });
+  const big = item('big', 50);
+  const small = { ...item('small', 55, true), outline: [[sq(54, 49, 56, 51)]] };
+  expect(placeLabels([small, big], view, 1000, 1000).get('big')?.kind).toBe(null);
+  expect(placeLabels([big, small], view, 1000, 1000).get('big')?.kind).not.toBe(null);
+});
+
+test('defaultView starts there; onViewChange gives the settled view, so a remounted plan can start where it was', async () => {
+  const seen: FloorPlanView[] = [];
+  const plan = (v?: FloorPlanView) => (
+    <div style={{ width: 900 }}>
+      <FloorPlan label="機房平面圖" zones={ZONES} defaultView={v} onViewChange={(x) => seen.push(x)} />
+    </div>
+  );
+  const { container, unmount } = render(plan({ x: 20, y: 12, zoom: 2 }));
+  const box = () => (container.querySelector('svg') as SVGSVGElement).getAttribute('viewBox')?.split(' ').map(Number) ?? [];
+  const whole = planBox([...ZONES.map((z) => z.outline)]);
+  expect(box()[2]).toBeCloseTo(whole.w / 2, 3);
+  expect(box()[0] + box()[2] / 2).toBeCloseTo(20, 3);
+  expect(-(box()[1] + box()[3] / 2)).toBeCloseTo(12, 3);
+  await userEvent.setup().click(screen.getByRole('button', { name: '放大' }));
+  await expect.poll(() => seen.length).toBe(1);
+  expect(seen[0].zoom).toBeCloseTo(3, 3);
+  const kept = box();
+  unmount();
+  const again = render(plan(seen[0]));
+  const box2 = (again.container.querySelector('svg') as SVGSVGElement).getAttribute('viewBox')?.split(' ').map(Number) ?? [];
+  box2.forEach((v, i) => expect(v).toBeCloseTo(kept[i], 3));
+});
+
+test('tooltip lines show in the tooltip and are read after detail', async () => {
+  const zones: FloorPlanZone[] = [{ ...ZONES[0], tooltip: ['濕度 48 %', '風量 1,200 CMH'] }];
+  const { container } = render(
+    <div style={{ width: 900 }}>
+      <FloorPlan label="機房平面圖" zones={zones} />
+    </div>,
+  );
+  expect(screen.getByRole('button', { name: /冷通道 A/ }).getAttribute('aria-label')).toBe('冷通道 A，23.1 °C，正常，進氣 21.8 °C，濕度 48 %，風量 1,200 CMH');
+  await userEvent.setup().hover(container.querySelector('.ui-fp-fill') as Element);
+  await expect.poll(() => container.querySelector('.ui-fp-tip')?.textContent).toContain('風量 1,200 CMH');
 });

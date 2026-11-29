@@ -9,6 +9,7 @@ interface ZoneText {
   value?: number | null;
   unit?: string;
   decimals?: number;
+  signed?: boolean;
   fill?: string;
   tone?: 'normal' | 'warning' | 'danger';
   state?: string;
@@ -28,20 +29,28 @@ export function heatRange(zones: readonly { value?: number | null }[], min?: num
   return hi > lo ? [lo, hi] : [lo - 1, lo + 1];
 }
 
+/** A figure with its decimals; signed, a positive one gets 「+」. A value that rounds to zero has no sign (never 「-0.0」). */
+export function signedNumber(v: number, decimals: number, signed = false): string {
+  const r = Number(v.toFixed(decimals));
+  const shown = r === 0 ? 0 : v;
+  return (signed && r > 0 ? '+' : '') + format.number(shown, decimals);
+}
+
 /** True when the zone has no data: a dashed outline, not selectable. */
 export const noData = (z: ZoneText): boolean => z.value == null && !z.forecast;
 
 /** The fill (token name or color), its CSS background, the text color for a fill that is not a data token, the state
- *  with 「⚠ 」 when it needs attention, the figure, the figure with its unit, and the accessible name. */
-export function zoneText(z: ZoneText, min: number, max: number, extra: string[] = []) {
+ *  with 「⚠ 」 when it needs attention, the figure, the figure with its unit, and the accessible name: name, figure,
+ *  state, `extra`, detail, `after`. */
+export function zoneText(z: ZoneText, min: number, max: number, extra: string[] = [], after: string[] = []) {
   const tone = z.tone ?? 'normal';
   const fill = z.fill ?? (z.value != null ? heatToken(z.value, min, max) : 'surface-sub');
   const bg = /^[a-z][a-z0-9-]*$/.test(fill) ? `var(--${fill})` : fill;
   const stateWord = z.state ?? (z.forecast ? tr('預測') : tr('正常'));
   const state = (tone === 'normal' ? '' : '⚠ ') + stateWord;
-  const figure = z.value != null ? format.number(z.value, z.decimals ?? 1) : '—';
+  const figure = z.value != null ? signedNumber(z.value, z.decimals ?? 1, z.signed) : '—';
   const reading = figure + (z.unit ? ' ' + z.unit : '');
-  const label = [z.name, reading, stateWord, ...extra, z.detail].filter(Boolean).join(tr('，'));
+  const label = [z.name, reading, stateWord, ...extra, z.detail, ...after].filter(Boolean).join(tr('，'));
   const color = DATA_TOKEN.test(fill) ? undefined : textOn(fill);
   return { tone, fill, bg, color, state, figure, reading, label };
 }
