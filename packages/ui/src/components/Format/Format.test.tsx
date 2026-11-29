@@ -145,3 +145,10 @@ test('negatives show the minus sign U+2212 in every number format; plainMinus tu
   expect([format.number(-5), format.percent(-1), format.money(-1)].join(' ')).not.toContain('-');
   expect(plainMinus('−1,284 萬 與 −0.2 °C')).toBe('-1,284 萬 與 -0.2 °C');
 });
+
+test('zh-TW, another currency: its country prefix, a no-break space and its own decimals (US$ 2,980.00, ¥ 2,980)', () => {
+  expect(format.money(2980, { currency: 'USD' })).toBe('US$\u00a02,980.00');
+  expect(format.money(-12.5, { currency: 'USD' })).toBe('\u2212US$\u00a012.50');
+  expect(format.money(2980, { currency: 'JPY' })).toBe('¥\u00a02,980');
+  expect(format.money(2980, { currency: 'HKD' })).toBe('HK$\u00a02,980.00');
+});

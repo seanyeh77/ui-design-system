@@ -1,0 +1,49 @@
+<!-- @dsCard group="Text" height=360 -->
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>InfoLine — preview</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      var U = window.UI,
+        h = React.createElement;
+      var ROWS = [
+        { id: 'a', name: '買進 元大台灣50', date: '2026/11/04（三）', code: '0050', qty: 120, amount: -23562 },
+        { id: 'b', name: '賣出 國泰永續高股息', date: '2026/11/02（一）', code: '00878', qty: 1200, amount: 26892 },
+      ];
+      function D() {
+        return h(
+          'div',
+          { style: { padding: 20, maxWidth: 760 } },
+          h(
+            U.Card,
+            { title: '交易紀錄', padding: false },
+            h(U.DataTable, {
+              label: '交易紀錄',
+              urlSync: false,
+              search: false,
+              rows: ROWS,
+              columns: [
+                {
+                  key: 'name',
+                  label: '交易',
+                  phoneSecondary: function (r) {
+                    return h(U.InfoLine, { items: [r.date, r.code, r.qty.toLocaleString('en-US') + ' 股'] });
+                  },
+                },
+                { key: 'date', label: '日期', mobile: 'hide' },
+                { key: 'code', label: '代號', mobile: 'hide' },
+                { key: 'qty', label: '股數', numeric: true, unit: '股', mobile: 'hide' },
+                { key: 'amount', label: '金額', format: 'money', sign: 'money' },
+              ],
+            }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(D));
+    </script>
+  </body>
+</html>

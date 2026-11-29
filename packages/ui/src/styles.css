@@ -53,6 +53,7 @@
 @import './components/NotificationBell/NotificationBell.css' layer(ui.components);
 @import './components/Calendar/Calendar.css' layer(ui.components);
 @import './components/DatePicker/DatePicker.css' layer(ui.components);
+@import './components/InfoLine/InfoLine.css' layer(ui.components);
 @import './components/Change/Change.css' layer(ui.components);
 @import './components/DonutChart/DonutChart.css' layer(ui.components);
 @import './components/DataTable/DataTable.css' layer(ui.components);

@@ -148,12 +148,27 @@ function compact(v: number, like?: number): string {
   return minus((v < 0 && ref >= 0 ? '-' : '') + body);
 }
 
-/** zh-TW with TWD: NT$ 1,280 (a no-break space after NT$), negatives −NT$ 1,280 (U+2212). Other locales and currencies: Intl's own symbol and order. */
+/** zh-TW with TWD: NT$ 1,280 (a no-break space after NT$), negatives −NT$ 1,280 (U+2212). zh-TW with another currency:
+ *  its prefix and decimals, US$ 2,980.00. Other locales and currencies: Intl's own symbol and order. */
 function money(v: number, o: { currency?: string; compact?: boolean; like?: number } = {}): string {
   const cur = o.currency || I18N.currency;
   const body = o.compact ? compact(Math.abs(v), o.like !== undefined ? Math.abs(o.like) : undefined) : number(Math.abs(v), 'money');
   if (isZhTW() && cur === 'TWD') return `${v < 0 ? MINUS : ''}NT$\u00a0${body}`;
   if (o.compact) return `${v < 0 ? MINUS : ''}${body}\u00a0${cur}`;
+  // zh-TW, another currency: its own prefix (US$, HK$, €, ¥), a no-break space as after NT$, and the currency's own
+  // decimals (US$ 2,980.00, ¥ 2,980).
+  if (isZhTW()) {
+    const parts = new Intl.NumberFormat(I18N.locale, { style: 'currency', currency: cur, currencyDisplay: 'symbol' }).formatToParts(Math.abs(v));
+    const symbol = parts
+      .filter((x) => x.type === 'currency')
+      .map((x) => x.value)
+      .join('');
+    const num = parts
+      .filter((x) => ['integer', 'group', 'decimal', 'fraction'].includes(x.type))
+      .map((x) => x.value)
+      .join('');
+    return `${v < 0 ? MINUS : ''}${symbol}\u00a0${num}`;
+  }
   return minus(
     new Intl.NumberFormat(I18N.locale, {
       style: 'currency',

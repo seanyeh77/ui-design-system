@@ -89,6 +89,8 @@ export type { StatusBandProps, StatusSegment } from './components/StatusBand/Sta
 export { Meter } from './components/Meter/Meter';
 export { ZoneMap } from './components/ZoneMap/ZoneMap';
 export type { ZoneMapProps, Zone } from './components/ZoneMap/ZoneMap';
+export { InfoLine } from './components/InfoLine/InfoLine';
+export type { InfoLineProps } from './components/InfoLine/InfoLine';
 export { Change } from './components/Change/Change';
 export { DonutChart } from './components/DonutChart/DonutChart';
 export type { DonutChartProps, DonutDatum } from './components/DonutChart/DonutChart';

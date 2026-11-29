@@ -39,6 +39,7 @@ const columns: DataTableColumn<Import>[] = [
 - 清單頁的「新增」（一個 `primary`）給 `action`，在工具列最右端；Card 的 `title`、`label` 怎麼給見 guidelines 的「常見頁面」。`action` 的字用短的動詞（「新增」，不寫「新增手動帳戶」）：表格寬度小於 480 px 時工具列只有一列、不換行，長字會把按鈕擠出畫面；要說是什麼，寫在頁面標題或 `label`。
 - 主要的文字欄放第一欄：它占剩下的寬度，也是手機卡片的標題和列的名稱。每列給 `id`。
 - 數字給 `numeric: true` 加 `unit`（傳數字 `1234`，不傳 `'1,234 筆'`）；金額用 `format: 'money'`；長度（秒）用 `format: 'duration'`；日期用 `format: 'date' | 'dateTime' | 'relative'`。ID、代碼、雜湊和路徑的欄位給 `mono: true`。
+- 手機卡片想把日期、代號、數量併成標題下的一行、桌面仍是各自的欄時：標題欄給 `phoneSecondary: (r) => <InfoLine items={[…]} />`，那幾欄給 `mobile: 'hide'`。`phoneSecondary` 在桌面不顯示，也不讓列變高。
 - 漲跌和收支的欄加 `sign`：`'market'` 用市場色和 ▲ ▼，`'money'` 用收入、支出色；正數自動加「+」。
 - 失敗的列：原因寫在 `secondary`（第二行），「重試」放 `rowActions`，可勾選時 `bulkActions` 也放。進行中的列：`doing` 的 Badge，進度文字（「匯入中 42%」）寫在 `secondary`，格子裡不放 ProgressBar。
 - `rowActions` 最多 2 個 IconButton，不占一欄（滑過列時出現在右端）；更多操作由頁面自己放進一個「⋯」`Menu`（第 2 個按鈕的位置）。有自己頁面的列給 `rowHref`，不另加「開啟」按鈕。

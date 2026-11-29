@@ -1,0 +1,10 @@
+/* InfoLine: parts joined by 「 · 」; a part never breaks inside, the line breaks between parts. */
+.ui-infoline {
+  white-space: normal;
+}
+.ui-infoline-part {
+  white-space: nowrap;
+}
+.ui-infoline-sep {
+  color: var(--ink-muted);
+}

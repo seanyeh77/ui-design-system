@@ -1,5 +1,17 @@
 # @seanyeh77/ui
 
+## 0.57.0
+
+### Minor Changes
+
+- 7302c88: `format.money` 在繁體中文寫外幣時加國別前綴和幣別的小數位：`US$ 2,980.00`、`HK$ 120.50`、`¥ 2,980`（原本是 `$2,980`）。DataTable 欄位加 `phoneSecondary`：只在手機卡片顯示的第二行。新元件 `InfoLine`：一行用「 · 」隔開的短資訊，每段不從中間斷行。
+  
+  遷移：比對外幣金額字串的地方，改成新的寫法。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.57.0
+
 ## 0.56.0
 
 ### Minor Changes

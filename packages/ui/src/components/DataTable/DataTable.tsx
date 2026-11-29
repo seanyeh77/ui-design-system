@@ -1132,12 +1132,15 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
           {v}
         </a>
       );
+    const given = (x: React.ReactNode) => x != null && x !== '' && x !== false;
     const sub = c.secondary?.(r);
-    if (sub == null || sub === '' || sub === false) return v;
+    const phone = c.phoneSecondary?.(r);
+    if (!given(sub) && !given(phone)) return v;
     return (
-      <span className="ui-dt-stack">
+      <span className={cx('ui-dt-stack', !given(sub) && 'is-phone-only')}>
         <span className="ui-dt-main">{v}</span>
-        <span className="ui-dt-sub">{sub}</span>
+        {given(sub) ? <span className="ui-dt-sub">{sub}</span> : null}
+        {given(phone) ? <span className="ui-dt-sub is-phone">{phone}</span> : null}
       </span>
     );
   };

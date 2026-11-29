@@ -408,6 +408,13 @@
 .ui-dt-cell.is-num .ui-dt-stack {
   align-items: flex-end;
 }
+/* phoneSecondary: phone cards only. On desktop it is not shown, and a stack holding only it adds no height. */
+.ui-dt-sub.is-phone {
+  display: none;
+}
+.ui-dt-stack.is-phone-only {
+  padding-block: 0;
+}
 .ui-dt-main {
   display: flex;
   align-items: center;
@@ -981,6 +988,11 @@
   .ui-dt-body .ui-dt-cell.is-num .ui-dt-stack {
     align-items: flex-start;
     padding-block: 0;
+  }
+  /* It may wrap, between the parts of an InfoLine. */
+  .ui-dt-body .ui-dt-sub.is-phone {
+    display: block;
+    white-space: normal;
   }
   .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status)::before {
     content: attr(data-label);
