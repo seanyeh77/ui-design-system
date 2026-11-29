@@ -62,7 +62,7 @@ export function Menu({ items, label, icon = 'dots-three', align = 'end', trigger
           <IconOf icon={icon} size={20} />
         </Base.Trigger>
         <Base.Portal>
-          <Base.Positioner className="ui-float" side="bottom" align={align} sideOffset={4}>
+          <Base.Positioner className="ui-float is-panel" positionMethod="fixed" side="bottom" align={align} sideOffset={4}>
             <Base.Popup className="ui-menu">
               {normal.map((it, i) => (
                 <Base.Item key={i} disabled={it.disabled} className="ui-menu-item" onClick={() => it.onSelect?.()}>

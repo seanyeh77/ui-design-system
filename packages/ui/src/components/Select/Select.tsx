@@ -105,7 +105,7 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
             {trigger}
           </Combobox.Trigger>
           <Combobox.Portal>
-            <Combobox.Positioner className="ui-select-positioner" align="start" sideOffset={6}>
+            <Combobox.Positioner className="ui-select-positioner" positionMethod="fixed" align="start" sideOffset={6}>
               <Combobox.Popup className="ui-select-menu" aria-label={label || props['aria-label']}>
                 <div className="ui-select-search">
                   <Icon name="magnifying-glass" size={14} />
@@ -142,7 +142,7 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
           {trigger}
         </BaseSelect.Trigger>
         <BaseSelect.Portal>
-          <BaseSelect.Positioner className="ui-select-positioner" alignItemWithTrigger={false} align="start" sideOffset={6}>
+          <BaseSelect.Positioner className="ui-select-positioner" positionMethod="fixed" alignItemWithTrigger={false} align="start" sideOffset={6}>
             <BaseSelect.Popup className="ui-select-menu">
               <BaseSelect.List>
                 {options.map((o) => (

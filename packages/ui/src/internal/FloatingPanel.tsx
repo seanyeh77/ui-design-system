@@ -57,8 +57,11 @@ export function FloatingPanel({
     <Popover.Root open={open} onOpenChange={(next, details) => onOpenChange(next, baseReason(details?.reason))}>
       <Popover.Trigger render={trigger} openOnHover={openOnHover} delay={delay} closeDelay={150} />
       <Popover.Portal>
+        {/* Fixed, and no taller than the room left (floating.css): a tall panel scrolls inside itself instead of making the
+            document taller than the window (AppShell scrolls its own main area). */}
         <Popover.Positioner
-          className="ui-float"
+          className="ui-float is-panel"
+          positionMethod="fixed"
           side={side}
           align={align}
           sideOffset={sideOffset}

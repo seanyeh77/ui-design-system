@@ -56,7 +56,7 @@ export function MoreMenu<R extends Row>({
         </BaseMenu.Trigger>
       </Tooltip>
       <BaseMenu.Portal>
-        <BaseMenu.Positioner className="ui-float" side="bottom" align="end" sideOffset={4}>
+        <BaseMenu.Positioner className="ui-float is-panel" positionMethod="fixed" side="bottom" align="end" sideOffset={4}>
           <BaseMenu.Popup className="ui-menu ui-dt-moremenu">
             {columns ? (
               <BaseMenu.SubmenuRoot>
@@ -66,7 +66,7 @@ export function MoreMenu<R extends Row>({
                   <Icon name="caret-right" size={16} className="ui-dt-subcaret" />
                 </BaseMenu.SubmenuTrigger>
                 <BaseMenu.Portal>
-                  <BaseMenu.Positioner className="ui-float" side="left" align="start" sideOffset={4} alignOffset={-6}>
+                  <BaseMenu.Positioner className="ui-float is-panel" positionMethod="fixed" side="left" align="start" sideOffset={4} alignOffset={-6}>
                     <BaseMenu.Popup className="ui-menu ui-dt-colmenu" aria-label={tr('顯示的欄位')}>
                       <BaseMenu.Group>
                         <BaseMenu.GroupLabel className="ui-noti-group">{tr('顯示的欄位')}</BaseMenu.GroupLabel>

@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { page, userEvent as browserUser } from 'vitest/browser';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { Button, Card, DataTable, InlineCode, type DataTableColumn } from '../../index';
+import { Button, Card, DataTable, InlineCode, SettingsSection, type DataTableColumn } from '../../index';
 
 const cols = [{ key: 'name' as const, label: '名稱' }];
 type User = ReturnType<typeof userEvent.setup>;
@@ -1495,4 +1495,76 @@ test('onRowOpen without rowHref warns in development: rows would not open', () =
   render(<DataTable label="帳戶" rows={[{ id: 1, name: '活存' }]} columns={[{ key: 'name', label: '名稱' }]} onRowOpen={() => {}} />);
   expect(warn.mock.calls.some((c) => String(c[0]).includes('onRowOpen is only called with rowHref'))).toBe(true);
   warn.mockRestore();
+});
+
+const kuraRows = Array.from({ length: 6 }, (_, i) => ({ id: String(i), name: `帳戶 ${i + 1}`, kind: i % 2 ? '信用卡' : '活存', bal: 1000 * (i + 1) }));
+const kuraCols: DataTableColumn<(typeof kuraRows)[number]>[] = [
+  { key: 'name', label: '名稱' },
+  { key: 'kind', label: '類型' },
+  { key: 'bal', label: '餘額', numeric: true, unit: '元' },
+];
+
+test('phone: a DataTable in a SettingsSection draws no second card (no shadow of its own)', async () => {
+  await page.viewport(390, 844);
+  const { container } = render(
+    <SettingsSection title="分類預算">
+      <DataTable label="分類預算" columns={kuraCols} rows={kuraRows} urlSync={false} />
+    </SettingsSection>,
+  );
+  const scroll = container.querySelector('.ui-dt-scroll') as HTMLElement;
+  await expect.poll(() => getComputedStyle(scroll).boxShadow).toBe('none');
+  await page.viewport(1280, 800);
+});
+
+test('phone: the view tabs are 48 px tall (touch target)', async () => {
+  await page.viewport(390, 844);
+  const { container } = render(
+    <DataTable
+      label="帳戶"
+      columns={kuraCols}
+      rows={kuraRows}
+      urlSync={false}
+      views={[
+        { id: 'on', label: '使用中', filter: (r) => r.kind === '活存' },
+        { id: 'all', label: '全部' },
+      ]}
+    />,
+  );
+  for (const tab of container.querySelectorAll<HTMLElement>('.ui-dt-view')) expect(Math.round(tab.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
+  await page.viewport(1280, 800);
+});
+
+test('sort panel: the direction choices are system controls, and 「清除全部」 is a 24 px target', async () => {
+  await page.viewport(1280, 800);
+  render(<DataTable label="帳戶" columns={kuraCols} rows={kuraRows} urlSync={false} defaultSort={[{ key: 'bal', dir: 'desc' }]} />);
+  await userEvent.setup().click(screen.getByRole('button', { name: /^排序/ }));
+  const radios = await screen.findAllByRole('radio');
+  for (const r of radios)
+    expect(
+      [...r.classList].some((c) => c.startsWith('ui-')),
+      r.textContent ?? '',
+    ).toBe(true);
+  const clear = screen.getByRole('button', { name: '清除全部' });
+  // As ui check measures it: under 23.5 px is too small.
+  expect(clear.getBoundingClientRect().height).toBeGreaterThanOrEqual(23.5);
+});
+
+test('a filter panel taller than the room below it scrolls inside itself; the document does not grow', async () => {
+  await page.viewport(1280, 400);
+  const many = Array.from({ length: 30 }, (_, i) => ({ id: String(i), name: `項目 ${i}`, kind: `類型 ${i}`, bal: i }));
+  render(
+    <div style={{ paddingTop: 220 }}>
+      <DataTable label="交易" columns={kuraCols} rows={many} urlSync={false} filters={[{ key: 'kind', label: '類型' }]} />
+    </div>,
+  );
+  const before = (document.scrollingElement as HTMLElement).scrollHeight;
+  await userEvent.setup().click(screen.getByRole('button', { name: /篩選/ }));
+  const pop = await waitFor(() => {
+    const el = document.querySelector<HTMLElement>('.ui-dt-filterpop');
+    if (!el) throw new Error('no panel');
+    return el;
+  });
+  await expect.poll(() => pop.getBoundingClientRect().bottom).toBeLessThanOrEqual(400 + 1);
+  expect((document.scrollingElement as HTMLElement).scrollHeight).toBeLessThanOrEqual(Math.max(before, 400));
+  await page.viewport(1280, 800);
 });

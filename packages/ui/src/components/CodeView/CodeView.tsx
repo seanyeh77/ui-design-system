@@ -938,7 +938,7 @@ export function CodeView<L extends CodeLink = CodeLink>({
       {preview && pv && links?.[pv.i] ? (
         <PreviewCard.Root open onOpenChange={(o) => (o ? undefined : setPv(null))}>
           <PreviewCard.Portal>
-            <PreviewCard.Positioner anchor={pv.el} side="bottom" align="start" sideOffset={6} className="ui-float">
+            <PreviewCard.Positioner anchor={pv.el} side="bottom" align="start" sideOffset={6} className="ui-float is-panel" positionMethod="fixed">
               <PreviewCard.Popup id={pvId} className="ui-popover ui-cv-preview" onPointerEnter={pvKeep} onPointerLeave={pvLater}>
                 {preview(links[pv.i])}
               </PreviewCard.Popup>

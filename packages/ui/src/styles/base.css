@@ -81,6 +81,10 @@ html.ui-theme-fade * {
 .ui-link-btn {
   border: 0;
   padding: 0;
+  /* At least 24 px tall to point at (WCAG 2.5.8) without changing the line: padding grows the box, margin takes it
+     back. */
+  padding-block: max(0px, calc((24px - 1lh) / 2));
+  margin-block: min(0px, calc((1lh - 24px) / 2));
   background: transparent;
   color: var(--accent-text);
   font: inherit;

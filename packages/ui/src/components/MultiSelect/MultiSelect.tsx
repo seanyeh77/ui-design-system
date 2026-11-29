@@ -148,7 +148,7 @@ export function MultiSelect({
           ) : null}
         </Combobox.InputGroup>
         <Combobox.Portal>
-          <Combobox.Positioner className="ui-float is-match" align="start" sideOffset={6}>
+          <Combobox.Positioner className="ui-float is-match" positionMethod="fixed" align="start" sideOffset={6}>
             <Combobox.Popup className="ui-select-menu ui-ms-menu">
               <Combobox.Empty className="ui-select-empty">{emptyText || tr('找不到符合的選項')}</Combobox.Empty>
               <Combobox.List>

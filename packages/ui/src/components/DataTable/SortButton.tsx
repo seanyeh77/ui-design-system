@@ -164,7 +164,7 @@ export function SortButton({ cols, levels, max, onChange, boundary }: SortButton
                     aria-checked={l.dir === d}
                     tabIndex={l.dir === d ? 0 : -1}
                     data-dir={d}
-                    className={cx(l.dir === d && 'is-on')}
+                    className={cx('ui-dt-dirbtn', l.dir === d && 'is-on')}
                     onClick={() => onChange(levels.map((x, j) => (j === i ? { key: x.key, dir: d } : x)))}
                     onKeyDown={(e) => dirKey(e, i, l.dir)}
                   >

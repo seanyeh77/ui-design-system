@@ -531,7 +531,7 @@ function TabRow(p: {
             <Icon name="caret-down" size={14} />
           </Base.Trigger>
           <Base.Portal>
-            <Base.Positioner className="ui-menu-pos" align="end" sideOffset={4}>
+            <Base.Positioner className="ui-menu-pos" positionMethod="fixed" align="end" sideOffset={4}>
               <Base.Popup className="ui-menu">
                 {hidden.map((id) => (
                   <Base.Item key={id} className="ui-menu-item" onClick={() => p.onPick(id)}>

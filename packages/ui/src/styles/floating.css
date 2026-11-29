@@ -5,6 +5,10 @@
   z-index: var(--z-popover);
   outline: none;
 }
+.ui-float.is-panel > * {
+  max-height: var(--available-height);
+  overflow-y: auto;
+}
 .ui-float.is-match > * {
   width: var(--anchor-width);
   box-sizing: border-box;

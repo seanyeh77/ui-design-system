@@ -898,8 +898,9 @@
   .ui-dt-scroller::after {
     display: none;
   }
-  /* In a Card the cards' box is the Card itself: no second shadow, a line between the toolbar and the first row. */
-  .ui-card .ui-dt-scroll {
+  /* In a Card (or a SettingsSection, also a card) the cards' box is that card: no second shadow, a line between the
+     toolbar and the first row. */
+  :is(.ui-card, .ui-settings-section) .ui-dt-scroll {
     box-shadow: none;
     border-radius: 0;
   }
@@ -1139,6 +1140,13 @@
 .ui-dt-view.is-on {
   color: var(--ink);
   font-weight: 700;
+}
+/* Phones and touch screens: the tabs are 48 px tall themselves (their ::after is the underline, so the shared touch
+   area in touch.css cannot be used). */
+@media (max-width: 599px), (pointer: coarse) {
+  .ui-dt-view {
+    height: var(--touch-target);
+  }
 }
 .ui-dt-view.is-on::after {
   content: '';

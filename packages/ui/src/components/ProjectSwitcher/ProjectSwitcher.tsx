@@ -85,7 +85,7 @@ export function ProjectSwitcher({ project, status = 'live', statusLabel, options
         <Icon name="caret-down" size={14} className="ui-projsw-caret" />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Positioner className="ui-float" side="bottom" align="end" sideOffset={6}>
+        <Menu.Positioner className="ui-float is-panel" positionMethod="fixed" side="bottom" align="end" sideOffset={6}>
           <Menu.Popup className="ui-projsw-pop" aria-label={tr('切換專案')}>
             <div className="ui-projsw-title">{tr('切換專案')}</div>
             <Menu.RadioGroup value={value} onValueChange={(id: string) => id !== value && onChange(id)}>

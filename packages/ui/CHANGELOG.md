@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.54.1
+
+### Patch Changes
+
+- 73a3a67: DataTable：在 SettingsSection 裡的表格，手機上不再多一層卡片陰影；`views` 的分頁在手機和觸控螢幕上 48 px 高；排序面板的方向選項改成系統的按鈕（`ui check` 不再當成原生控制項）；「清除全部」這類連結按鈕至少 24 px 高（WCAG 2.5.8）。篩選、排序、選單、選擇器這些浮出的面板改成固定定位、最高到視窗剩下的空間，太高時在面板裡捲動，不會讓整個頁面變長（AppShell 自己捲動主區）。
+- @seanyeh77/tokens@0.54.1
+
 ## 0.54.0
 
 ### Minor Changes
