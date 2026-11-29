@@ -160,7 +160,7 @@ test('sidebar not pinned by default: a 72 px strip that opens over the content w
   expect(screen.getByRole('button', { name: '釘選側邊欄' }).getAttribute('aria-pressed')).toBe('false');
   expect(screen.queryByRole('button', { name: '收合側邊欄' })).toBeNull();
   await user.hover(rail);
-  await waitFor(() => expect(sideWidth(container)).toBe(240));
+  await waitFor(() => expect(sideWidth(container)).toBe(208));
   expect(rail.classList.contains('is-open')).toBe(true);
   // over the content: the content does not move
   expect(mainLeft(container)).toBe(72);
@@ -195,8 +195,8 @@ test('pinning: the sidebar sits beside the content as before, collapses to 72 px
   const first = render(shell());
   await user.click(screen.getByRole('button', { name: '釘選側邊欄' }));
   expect(first.container.querySelector('.ui-shell-rail')).toBeNull();
-  await waitFor(() => expect(sideWidth(first.container)).toBe(240));
-  expect(mainLeft(first.container)).toBe(240);
+  await waitFor(() => expect(sideWidth(first.container)).toBe(208));
+  expect(mainLeft(first.container)).toBe(208);
   expect(screen.getByRole('button', { name: '取消釘選' }).getAttribute('aria-pressed')).toBe('true');
   await user.click(screen.getByRole('button', { name: '收合側邊欄' }));
   await waitFor(() => expect(sideWidth(first.container)).toBe(72));
@@ -221,7 +221,7 @@ test('pinning: someone who chose collapsed before keeps a pinned, collapsed side
   resetStore();
   const b = render(shell({ defaultPinned: true }));
   expect(b.container.querySelector('.ui-shell-rail')).toBeNull();
-  await waitFor(() => expect(sideWidth(b.container)).toBe(240));
+  await waitFor(() => expect(sideWidth(b.container)).toBe(208));
   b.unmount();
   resetStore();
 });
@@ -245,7 +245,7 @@ test('brand { mark, name, href }: collapsed the mark alone, a link named by the 
   expect(Math.abs(centre(markBox) - centre(icon))).toBeLessThan(0.5);
   const before = centre(markBox);
   await user.hover(rail);
-  await waitFor(() => expect(sideWidth(container)).toBe(240));
+  await waitFor(() => expect(sideWidth(container)).toBe(208));
   await waitFor(() => expect(getComputedStyle(name).opacity).toBe('1'));
   expect(link.getAttribute('aria-label')).toBeNull();
   expect(link.textContent).toBe('codemap');

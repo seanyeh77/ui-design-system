@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent as browserUser } from 'vitest/browser';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { Button, Card, DataTable, InlineCode, type DataTableColumn } from '../../index';
@@ -1109,6 +1109,7 @@ test('row actions take no column: drawn over the row end on hover or keyboard fo
   expect(head.querySelectorAll('[role="columnheader"]').length).toBe(2);
   const row = container.querySelector('.ui-dt-body .ui-dt-row') as HTMLElement;
   const acts = row.querySelector('.ui-dt-acts') as HTMLElement;
+  await browserUser.unhover(row);
   expect(getComputedStyle(acts).position).toBe('absolute');
   expect(getComputedStyle(acts).opacity).toBe('0');
   // Keyboard focus shows it.
@@ -1155,6 +1156,8 @@ test('selectable: the header checkbox is always shown, a row checkbox on hover; 
   );
   const headBox = container.querySelector('.ui-dt-head .ui-dt-check') as HTMLElement;
   const rowBox = container.querySelector('.ui-dt-body .ui-dt-check') as HTMLElement;
+  // The real pointer may rest where an earlier test left it: move it off the row first.
+  await browserUser.unhover(container.querySelector('.ui-dt-body .ui-dt-row') as HTMLElement);
   expect(getComputedStyle(headBox).opacity).toBe('1');
   expect(getComputedStyle(rowBox).opacity).toBe('0');
   expect(Math.round((container.querySelector('.ui-dt-head .ui-dt-sel') as HTMLElement).getBoundingClientRect().width)).toBe(40);

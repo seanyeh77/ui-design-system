@@ -96,7 +96,7 @@ test('Markdown inline: one line, no paragraphs; size small', () => {
   expect(root.tagName).toBe('SPAN');
   expect(root.querySelector('p')).toBeNull();
   expect(root.textContent).toBe('先跑 make，再用 run.sh 啟動。第二段');
-  expect(getComputedStyle(root).fontSize).toBe('13px');
+  expect(getComputedStyle(root).fontSize).toBe('12px');
 });
 
 test('Markdown: code blocks have a small copy icon that copies the code', async () => {

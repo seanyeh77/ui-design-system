@@ -43,7 +43,7 @@
   flex: 1 1 8em;
   min-width: min(8em, 100%);
   margin: 0;
-  font-size: var(--text-title);
+  font-size: var(--text-lead);
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;

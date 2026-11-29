@@ -14,8 +14,8 @@
 }
 .ui-topbar-title {
   margin: 0;
-  font-size: var(--text-h4);
-  line-height: 28px;
+  font-size: var(--text-h3);
+  line-height: 32px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -99,4 +99,11 @@
 .ui-topbar-menu {
   flex: 0 0 auto;
   margin-left: calc(-1 * var(--space-2));
+}
+/* Phones: the page title stays 20 px beside the project switcher and search (24 px leaves the title no room). */
+@media (max-width: 599px) {
+  .ui-topbar-title {
+    font-size: var(--text-h4);
+    line-height: 28px;
+  }
 }

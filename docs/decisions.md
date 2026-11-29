@@ -1714,6 +1714,24 @@ Kura（個人財務 App）回報同一頁上下相鄰的卡片距離不一致：
 - `ui check` 新規則：同一欄上下相鄰、中間沒有別的東西的區塊（Card、KpiCard、Alert、SettingsSection、DangerZone），距離不只一種就失敗；ConsoleLayout（自己的 12 px）、對話框、抽屜、浮層裡的不算，96 px 以上不算相鄰。
 - eslint 新規則 `no-custom-block-gap`（error）：Page 或 Grid 的直接子元素是自己設 `gap`、`margin` 的包裝元素，或自己加 margin 的 Card、Alert、KpiCard、DataTable、SettingsSection。
 
+## 2026-11-30 深色主題、圓角、字級與側邊欄（Kura 的視覺評論）
+
+Kura（個人財務 App）轉來的視覺評論：深色卡片陰影偏重，改用不同亮度的 surface 分層；深色各層 surface 太接近（起點：背景 #292725、側邊欄 #34312E、卡片 #393632、浮起卡片 #413D38、次要文字 #AAA49C；Primary #88A9F2、Success #80CBA5、Warning #E6B66D、Danger #E58D8D，須再驗對比）；圓角統一在 8–12 px；表格分隔線對比降低；側邊欄寬度縮 10–15%；字級：頁面標題 24、區塊標題 18、KPI 30–36、表格主文 14、次要 12、說明 12 px。使用者的決定（原話）：「全部照著他的說明做」。這取代了之前的「監控畫面最小字 13 px」「次要文字 13 px」「頁面標題 20 px」「卡片圓角 14 px」「側邊欄 240 px」。
+
+- 深色：`bg` #292725、`surface-chrome` #34312e、`surface` #393632、`surface-sub` #413d38；`success`／`success-text` #80cba5、`warning`／`warning-text` #e6b66d、`danger` #e58d8d。
+- 圓角 `radius-sm` 8 px、`radius-lg` 12 px（`radius-md` 10 px、`radius-chip` 8 px 不變）；`sidebar-width` 208 px；`text-small` 12 px、`text-h3` 24 px。
+- 頁面標題（TopBar、PageHeader）24 px（`text-h3`）；Card 和 Section 的標題 18 px（`text-lead`）；DataTable 的表格文字 14 px（`text-compact`）；KPI 數字維持 31 px（已在 30–36 之間）。
+
+### AI 定的細節（待確認）
+
+- 為了 4.5:1：`ink-muted` 從 #AAA49C 調成 #ada8a0、`danger-text` 從 #E58D8D 調成 #e69292（在 #413D38 上原本 4.36、4.37:1）。
+- 強調色：深色改成只有一個強調色，按鈕的底色和文字色相同（setAccent 的換算也改了），預設是 #92abeb（換算出來的值，比 #88A9F2 淺一點，因為也要在浮起卡片和選取列上達 4.5:1）；選取列的底色 `accent-soft` 改成強調色 18% 混進頁面底色（#283045），次要文字在上面才有 4.5:1。
+- 深色陰影：`shadow-card` 只剩一層 1 px 2 px 24%，`shadow-sm`、`shadow-chip`、`shadow-card-hover` 也減輕；`shadow-overlay` 不變（浮層仍要和底下分開）。
+- 表格分隔線：新 token `line-soft`（淺色 #f1efed、深色 #433f3b，`line` 和卡片底色的中間），DataTable 的列和 Markdown 表格用它。
+- 深色表格的斑馬列和滑過列改成往頁面底色變暗（30%、60%），所有文字色都還有 4.5:1。
+- 手機上 TopBar 的頁面標題維持 20 px：24 px 在 390 px 寬時被專案切換和搜尋擠到截斷。
+- `radius-xs` 4 px 不變：只用在行內程式碼、鍵帽、分段控制這些很小的元素，不是卡片或元件外框。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2345,3 +2363,13 @@ Kura（個人財務 App）回報同一頁上下相鄰的卡片距離不一致：
 - tokens 的手機值（`phone`）寫成 600 px 以下的 media query
 - `ui check` 的區塊距離規則：哪些算區塊、哪些地方不算、96 px 以上不算相鄰
 - `no-custom-block-gap` 是 error，擋哪些寫法
+
+### 2026-11-30 深色主題、圓角、字級與側邊欄
+
+- `ink-muted` #ada8a0、`danger-text` #e69292（為了 4.5:1 調亮）
+- 深色只有一個強調色（#92abeb），`accent-soft` 改成混進頁面底色
+- 深色陰影減輕的數值；`shadow-overlay` 不變
+- `line-soft` 的數值，只用在表格列
+- 深色斑馬列、滑過列往頁面底色變暗
+- 手機 TopBar 標題維持 20 px
+- `radius-xs` 4 px 不變

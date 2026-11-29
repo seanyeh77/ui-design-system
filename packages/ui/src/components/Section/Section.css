@@ -61,7 +61,7 @@
 .ui-sec-title {
   flex: none;
   max-width: 100%;
-  font-size: var(--text-h4);
+  font-size: var(--text-lead);
   line-height: 28px;
   font-weight: 700;
   white-space: nowrap;

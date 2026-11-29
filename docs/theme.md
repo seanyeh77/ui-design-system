@@ -103,7 +103,7 @@ import './ui.css';
 
 ## 間距、圓角與陰影
 
-區塊間距 `block-gap` 32 px（手機 16 px，Page、Grid 的列、設定頁的區塊都用它）；圓角 `radius-xs` 4 px（行內程式碼、鍵帽、分段控制）、`radius-sm` 6 px、`radius-md` 10 px、`radius-lg` 14 px；表面用柔和陰影 `shadow-card`。每個 token 的數值與用途在 `tokens.json`（`usage`）。
+區塊間距 `block-gap` 32 px（手機 16 px，Page、Grid 的列、設定頁的區塊都用它）；圓角 `radius-xs` 4 px（行內程式碼、鍵帽、分段控制）、`radius-sm` 8 px、`radius-md` 10 px、`radius-lg` 12 px；表面用柔和陰影 `shadow-card`。每個 token 的數值與用途在 `tokens.json`（`usage`）。
 
 ## 字型
 

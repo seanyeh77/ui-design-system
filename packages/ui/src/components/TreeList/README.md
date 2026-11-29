@@ -80,7 +80,7 @@ h(UI.TreeList, {
 
 ## 緊密模式（density="compact"）
 
-給檔案總管或側欄裡的大綱用：`kind="plain"` 加 `density="compact"`，每列 28 px、13 px 字、圖示 16 px，`meta` 放在名稱右邊同一行。觸控螢幕上每列仍是 48 px。通常再加 `bare`，放進沒有卡片的面板。
+給檔案總管或側欄裡的大綱用：`kind="plain"` 加 `density="compact"`，每列 28 px、12 px 字、圖示 16 px，`meta` 放在名稱右邊同一行。觸控螢幕上每列仍是 48 px。通常再加 `bare`，放進沒有卡片的面板。
 
 ```tsx
 <TreeList kind="plain" density="compact" bare label="檔案" items={tree} value={sel} onChange={setSel} />

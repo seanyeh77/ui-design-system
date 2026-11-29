@@ -209,7 +209,7 @@ test('secondary: a muted second line under the cell, found by search, also on ph
   const { container, unmount } = render(jobs());
   const sub = container.querySelector('.ui-dt-sub') as HTMLElement;
   expect(sub.textContent).toBe('音訊格式不支援，請轉成 MP3 後重試');
-  expect(getComputedStyle(sub).fontSize).toBe('13px');
+  expect(getComputedStyle(sub).fontSize).toBe('12px');
   expect(getComputedStyle(sub).textOverflow).toBe('ellipsis');
   const rows = [...container.querySelectorAll<HTMLElement>('.ui-dt-body .ui-dt-row')];
   // Only the row with a second line grows.

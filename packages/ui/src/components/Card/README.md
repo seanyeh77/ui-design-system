@@ -2,7 +2,7 @@
 
 ## 用法
 
-頁面上的區塊容器：`surface` 底、`shadow-card` 陰影、14 px 圓角，內距 16 px。每個區塊一張 Card，用 `Grid` 排。
+頁面上的區塊容器：`surface` 底、`shadow-card` 陰影、12 px 圓角，內距 16 px。每個區塊一張 Card，用 `Grid` 排。
 
 ```tsx
 <Card title="每個程式的耗時" actions={<Button icon="download-simple">匯出</Button>} padding={false}>

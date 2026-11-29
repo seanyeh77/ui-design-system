@@ -1,5 +1,17 @@
 # @seanyeh77/ui-cli
 
+## 0.54.0
+
+### Patch Changes
+
+- 視覺調整：深色主題的底色分層更清楚（頁面 #292725、側邊欄 #34312e、卡片 #393632、浮起 #413d38），陰影減輕；深色的強調色、成功、注意、危險色改成較柔和的色（強調色 #92abeb，按鈕底色和文字色相同）。圓角 `radius-sm` 8 px、`radius-lg` 12 px；側邊欄 208 px；次要文字 `text-small` 12 px；頁面標題 24 px（`text-h3`，手機 20 px），卡片和區段標題 18 px，表格文字 14 px。新 token `line-soft`：表格列之間較淡的分隔線。
+  
+  遷移：依賴固定尺寸的地方（240 px 側邊欄、13 px 小字、14 px 卡片圓角）改成讀 token；自己用 `setAccent` 的頁面在深色會得到和文字同色的按鈕底色。
+  
+  `ui check`：工具提示、圖表和平面圖的游標提示有陰影，不再被當成卡片裡的卡片。
+- Updated dependencies
+  - @seanyeh77/ui@0.54.0
+
 ## 0.53.0
 
 ### Minor Changes

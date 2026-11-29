@@ -322,3 +322,14 @@ test('block gaps: a heading between two cards, and blocks side by side, do not c
   );
   assert.deepEqual(res.blockGaps, []);
 });
+
+test('a tooltip with a shadow inside a card is no nested card; a real card inside a card is', async (t) => {
+  if (skip) return t.skip(skip);
+  const shadow = 'box-shadow:0 8px 24px rgba(0,0,0,.2)';
+  const tip = await run(
+    `<section class="ui-card" style="${shadow};padding:16px"><div class="ui-chart-tip" style="${shadow};position:absolute">11/10 完成 4 個</div></section>`,
+  );
+  assert.deepEqual(tip.nested, []);
+  const card = await run(`<section class="ui-card" style="${shadow};padding:16px"><div class="ui-card" style="${shadow}">內層</div></section>`);
+  assert.equal(card.nested.length, 1);
+});

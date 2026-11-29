@@ -238,6 +238,8 @@ export function measure(): Findings {
   for (const el of document.body.querySelectorAll('*')) {
     if (out.nested.length >= 6) break;
     if (!cardLike(el) || !visible(el)) continue;
+    // A floating hint (a tooltip, a chart's or plan's pointer tip) has a shadow but is no card.
+    if (el.matches('[role=tooltip], [popover], .ui-chart-tip, .ui-fp-tip')) continue;
     for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
       if (getComputedStyle(a).position === 'fixed') break;
       if (cardLike(a)) {

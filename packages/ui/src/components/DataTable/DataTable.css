@@ -12,11 +12,11 @@
   --dt-zebra: var(--surface-sub);
   --dt-hover: color-mix(in srgb, var(--surface), var(--ink) 6%);
 }
-/* Dark: surface-sub rows stood out too much; half-way between surface and surface-sub. A 5 % wash keeps
-   accent-text, danger-text and info-text above 4.5:1 (6 % gave 4.4:1). */
+/* Dark: rows go darker, toward the page ground, not lighter. Text colors are made to read on both the surface and the
+   page ground, so every row between them keeps 4.5:1 for ink-muted and every accent and *-text color. */
 [data-theme='dark'] .ui-dt {
-  --dt-zebra: color-mix(in srgb, var(--surface), var(--surface-sub) 50%);
-  --dt-hover: color-mix(in srgb, var(--surface), var(--ink) 5%);
+  --dt-zebra: color-mix(in srgb, var(--surface), var(--bg) 30%);
+  --dt-hover: color-mix(in srgb, var(--surface), var(--bg) 60%);
 }
 .ui-dt-caption {
   /* The same size as a Card title: a table's heading is a block heading whether or not it sits in a card. */
@@ -346,7 +346,7 @@
   display: grid;
   align-items: center;
   min-height: 48px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-soft);
   background: var(--dt-row-bg);
 }
 .ui-dt-body .ui-dt-row.is-even {
@@ -354,6 +354,8 @@
 }
 .ui-dt-body {
   position: relative;
+  /* Table text 14 px; headings, toolbar and secondary lines keep their own sizes. */
+  font-size: var(--text-compact);
 }
 .ui-dt-body .ui-dt-row {
   transition: background-color 0.12s ease;
@@ -853,7 +855,7 @@
 }
 .ui-dt-detail {
   background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-soft);
 }
 .ui-dt-detail.is-even {
   background: var(--dt-zebra);

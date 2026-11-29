@@ -35,7 +35,7 @@ test('DetailList: under 600 px labels go above the values, whatever labelWidth',
     const dt = container.querySelector('dt') as HTMLElement;
     const dd = container.querySelector('dd') as HTMLElement;
     expect(dd.getBoundingClientRect().top).toBeGreaterThanOrEqual(dt.getBoundingClientRect().bottom - 1);
-    expect(getComputedStyle(dt).fontSize).toBe('13px');
+    expect(getComputedStyle(dt).fontSize).toBe('12px');
     unmount();
   }
 });

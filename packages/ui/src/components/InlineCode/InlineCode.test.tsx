@@ -63,7 +63,7 @@ test.each(['light', 'dark'])('a name and a location reach 4.5:1 on the page and 
   expect(contrast(getComputedStyle(cell).color, root.getPropertyValue('--surface-sub'))).toBeGreaterThanOrEqual(4.5);
   // No chip: the name sits on the text's own background.
   expect(getComputedStyle(name).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-  expect(getComputedStyle(loc).fontSize).toBe('13px');
+  expect(getComputedStyle(loc).fontSize).toBe('12px');
 });
 
 test('look needs a target: text that points nowhere keeps the chip', () => {

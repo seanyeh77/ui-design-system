@@ -64,8 +64,10 @@ test('setAccent: the fill reaches 3:1 and its text 4.5:1; a fill that does not i
   expect(varOf('--accent')).toBe('#ffe066');
   expect(varOf('--accent-text')).toBe('#ffe066');
   setAccent('#1a1a6e', true);
-  // Mixed with white 5 % at a time until 3:1 on surface, surface-sub, surface-chrome and accent-soft.
-  expect(varOf('--accent')).toBe('#8d8db7');
+  // Dark uses one accent color: the text color, mixed with white 5 % at a time until 4.5:1 on every ground; the fill
+  // is the same.
+  expect(varOf('--accent')).toBe('#afafcc');
+  expect(varOf('--accent')).toBe(varOf('--accent-text'));
   expect(varOf('--on-accent')).toBe('#171512');
   // Hover and press go lighter in dark, so they keep 3:1 on the page.
   expect(contrast(varOf('--accent-hover'), DARK.surface)).toBeGreaterThan(contrast(varOf('--accent'), DARK.surface));

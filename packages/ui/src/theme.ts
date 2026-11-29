@@ -204,12 +204,15 @@ const ACCENT_VARS = ['--accent', '--accent-hover', '--accent-press', '--accent-s
 
 /** Every accent token for one color on one theme's grounds. */
 function accentVars(hex: string, dark: boolean, surface: string, bg: string, sub: string, chrome: string): Record<string, string> {
-  const soft = dark ? mixHex(surface, hex, 0.22) : mixHex('#ffffff', hex, 0.12);
+  // Dark: the accent 18 % into the page ground, so muted and status text still read 4.5:1 on a selected row.
+  const soft = dark ? mixHex(bg, hex, 0.18) : mixHex('#ffffff', hex, 0.12);
   // Text in the accent also sits on zebra rows, code blocks, the top bar and its own soft fill (a selected row).
   const text = accentText(hex, dark, bg, surface, sub, chrome, soft);
   // The fill reaches 3:1 on the same grounds (a checked box in a selected row); hover and press go away from the page:
   // darker in light, lighter in dark, so they keep 3:1 and their text.
-  const fill = accentFill(hex, dark, bg, surface, sub, chrome, soft);
+  // Dark uses one accent color: the fill is the text color (lighter than a 3:1 fill would need), so buttons, links and
+  // marks read as the same blue.
+  const fill = dark ? text : accentFill(hex, dark, bg, surface, sub, chrome, soft);
   const away = dark ? '#ffffff' : '#000000';
   return {
     '--accent': fill,
