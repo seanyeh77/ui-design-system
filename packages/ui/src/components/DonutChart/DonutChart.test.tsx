@@ -69,3 +69,25 @@ test('narrow (under 480 px of its own width): the legend goes under the ring', a
   const legend = (container.querySelector('.ui-donut-legend') as HTMLElement).getBoundingClientRect();
   expect(legend.top).toBeGreaterThanOrEqual(ring.bottom - 1);
 });
+
+test('a long total fits inside the ring: smaller first, then compact; the full value stays in the legend and table', async () => {
+  await page.viewport(1280, 800);
+  const big = [
+    { label: '股票', value: 845789 },
+    { label: '現金', value: 400000 },
+  ];
+  const { container } = render(
+    <div style={{ width: 340 }}>
+      <DonutChart label="資產配置" centerLabel="總資產" currency="TWD" data={big} />
+    </div>,
+  );
+  const total = container.querySelector('.ui-donut-total') as HTMLElement;
+  const svg = (container.querySelector('.ui-donut-ring svg') as SVGElement).getBoundingClientRect();
+  // The hole: the inner radius is 38 of 120.
+  const hole = (svg.width * 76) / 120;
+  await expect.poll(() => total.getBoundingClientRect().width).toBeLessThanOrEqual(hole);
+  expect(screen.getByRole('table', { name: '資產配置' }).textContent).toContain('NT$ 1,245,789');
+  // A total that fits keeps 16 px.
+  const small = render(<DonutChart label="本月支出" currency="TWD" data={[{ label: 'a', value: 4200 }]} />);
+  expect(getComputedStyle(small.container.querySelector('.ui-donut-total') as HTMLElement).fontSize).toBe('16px');
+});

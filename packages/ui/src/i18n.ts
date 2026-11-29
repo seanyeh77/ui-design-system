@@ -87,6 +87,7 @@ export const I18N: I18nState = {
       '上限 {v}': 'Limit {v}',
       放大: 'Zoom in',
       其他: 'Other',
+      合計: 'Total',
       比例: 'Share',
       上漲: 'Up',
       下跌: 'Down',

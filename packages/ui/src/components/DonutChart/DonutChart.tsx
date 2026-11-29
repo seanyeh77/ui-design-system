@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ChartTable } from '../../internal/chart';
-import { cx } from '../../internal/util';
+import { cx, useFontLoads } from '../../internal/util';
 import { format } from '../../format';
 import { tr } from '../../i18n';
 
@@ -53,6 +53,18 @@ export function donutParts(data: DonutDatum[]): (DonutDatum & { color: string; o
   return parts;
 }
 
+/** 「NT$ 124.6 萬」: the figure in Geist Mono, the Chinese unit (萬, 億) in the text font. */
+function CjkUnit({ text }: { text: string }) {
+  const m = /^(.*?)([\u2e80-\u9fff]+)$/.exec(text);
+  if (!m) return <>{text}</>;
+  return (
+    <>
+      {m[1]}
+      <span className="ui-donut-unit">{m[2]}</span>
+    </>
+  );
+}
+
 /** A part of a whole as a ring: up to six slices and 「其他」, the total in the middle, and a legend with each amount
  *  and share. With onChange the slices and legend rows can be picked (to drill down). */
 export function DonutChart({ data, label, centerLabel, currency, unit, decimals = 0, value, onChange, size = 180, className }: DonutChartProps) {
@@ -78,6 +90,28 @@ export function DonutChart({ data, label, centerLabel, currency, unit, decimals 
   });
   const pick = (d: (typeof parts)[number]) => onChange?.(d.label, { label: d.label, value: d.value });
   const lit = hover ?? value ?? null;
+  // The total fits the hole: 16 px when it can, down to 12 px, then the compact form (「NT$ 124.6 萬」); the full value
+  // stays in the legend and the table. The hole is 76 of 120 across; its text row is about 84 % of that.
+  const holeW = Math.floor(((size * 2 * r) / 120) * 0.84);
+  const full = amount(total);
+  const short = currency ? format.money(total, { currency, compact: true }) : format.compact(total) + (unit ? '\u00a0' + unit : '');
+  const totalRef = React.useRef<HTMLSpanElement>(null);
+  const fonts = useFontLoads();
+  const [fit, setFit] = React.useState<{ key: string; px: number | null; compact: boolean }>({ key: '', px: null, compact: false });
+  const key = `${full}|${size}`;
+  const compact = fit.key === key && fit.compact;
+  React.useLayoutEffect(() => {
+    const el = totalRef.current;
+    if (!el) return;
+    el.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(el).fontSize) || 16;
+    const need = el.scrollWidth;
+    if (need <= holeW) return setFit((f) => (f.key === key && f.px === null && f.compact === compact ? f : { key, px: null, compact }));
+    const px = Math.floor((base * holeW) / need);
+    if (px < 12 && !compact) return setFit({ key, px: null, compact: true });
+    setFit({ key, px: Math.max(px, 12), compact });
+  }, [key, compact, holeW, fonts]);
+  const totalPx = fit.key === key ? fit.px : null;
   return (
     <div className={cx('ui-donut', className)}>
       {/* The root is the size container; the ring and legend sit in the body, which the container query lays out. */}
@@ -100,7 +134,9 @@ export function DonutChart({ data, label, centerLabel, currency, unit, decimals 
           </svg>
           <div className="ui-donut-center" aria-hidden="true">
             {centerLabel ? <span className="ui-donut-center-label">{centerLabel}</span> : null}
-            <span className="ui-donut-total">{amount(total)}</span>
+            <span ref={totalRef} className="ui-donut-total" style={totalPx ? { fontSize: totalPx + 'px' } : undefined}>
+              {compact ? <CjkUnit text={short} /> : full}
+            </span>
           </div>
         </div>
         <ul className="ui-donut-legend" aria-label={label}>
@@ -127,7 +163,12 @@ export function DonutChart({ data, label, centerLabel, currency, unit, decimals 
           })}
         </ul>
       </div>
-      <ChartTable caption={label} head={[tr('項目'), tr('數值'), tr('比例')]} rows={parts.map((d) => [d.label, amount(d.value), share(d.value)])} />
+      {/* The total in the middle is hidden from screen readers: it is the table's last row. */}
+      <ChartTable
+        caption={label}
+        head={[tr('項目'), tr('數值'), tr('比例')]}
+        rows={[...parts.map((d) => [d.label, amount(d.value), share(d.value)]), [tr('合計'), full, total > 0 ? format.percent(100, 1) : '—']]}
+      />
     </div>
   );
 }

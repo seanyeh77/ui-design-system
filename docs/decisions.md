@@ -2430,3 +2430,8 @@ Kura 的小型 API 需求：`format.money(v, { currency: 'USD' })` 要寫成 `US
 - 外幣只在 zh-TW 改寫法、小數位照幣別、其他語系不變
 - `phoneSecondary` 的名稱與行為（桌面不顯示、不讓列變高）
 - `InfoLine` 的換行方式、全形標點清單、「·」的顏色
+
+### 2026-11-30 DonutChart 中間的總數
+
+- 總數比中間的洞寬時字從 16 px 縮到最小 12 px，再放不下改成縮寫（`format.money` 的 compact）；洞的可用寬度取直徑的 84%
+- 無障礙表格最後加一列「合計」（中間的總數對螢幕閱讀器隱藏）

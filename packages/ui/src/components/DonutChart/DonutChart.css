@@ -60,6 +60,9 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.ui-donut-unit {
+  font-family: var(--font-sans);
+}
 .ui-donut-legend {
   flex: 1 1 auto;
   min-width: 0;

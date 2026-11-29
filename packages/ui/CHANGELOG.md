@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.57.1
+
+### Patch Changes
+
+- 3a12ead: DonutChart：中間的總數比圓圈的洞寬時，字縮小（最小 12 px），還是放不下就寫成縮寫（「NT$ 124.6 萬」），不再壓到圓環上；無障礙表格最後多一列「合計」。
+- @seanyeh77/tokens@0.57.1
+
 ## 0.57.0
 
 ### Minor Changes
