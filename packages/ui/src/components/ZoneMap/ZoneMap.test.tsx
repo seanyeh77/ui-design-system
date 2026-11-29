@@ -95,5 +95,5 @@ test('signed: a positive difference shows and reads 「+」', () => {
   const a = screen.getByRole('button', { name: /A 區/ });
   expect(a.getAttribute('aria-label')).toBe('A 區，+1.1 °C，正常');
   expect((a.querySelector('.ui-zone-value') as HTMLElement).textContent).toBe('+1.1\u00a0°C');
-  expect(screen.getByRole('button', { name: /B 區/ }).getAttribute('aria-label')).toBe('B 區，-0.2 °C，正常');
+  expect(screen.getByRole('button', { name: /B 區/ }).getAttribute('aria-label')).toBe('B 區，\u22120.2 °C，正常');
 });

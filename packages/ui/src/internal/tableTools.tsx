@@ -5,6 +5,7 @@ import { Dialog } from '../components/Dialog/Dialog';
 import { IconButton } from '../components/IconButton/IconButton';
 import { announce } from '../announce';
 import { copyText, cx } from './util';
+import { plainMinus } from '../format';
 import { includeIcons } from '../icons/store';
 import phCopy from '../icons/ph/copy';
 import phCornersOut from '../icons/ph/corners-out';
@@ -165,7 +166,7 @@ export function CopyMarkdownButton(p: { text: () => string; onCopyError?: () => 
       icon={done ? CHECK : 'copy'}
       label={done ? tr('已複製') : tr('複製成 Markdown')}
       onClick={() =>
-        copyText(p.text()).then(
+        copyText(plainMinus(p.text())).then(
           () => {
             setDone(true);
             announce(tr('已複製'));

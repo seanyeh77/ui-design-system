@@ -27,7 +27,8 @@ t('已選 {n} 筆', { n: 3 });
 - 檔案大小：未滿 1 MB 寫整數 KB（「186 KB」），以上寫一位小數的 MB 或 GB（「54.9 MB」）。`UI.format.fileSize(bytes)`。
 - 數字和單位之間是不換行空格（U+00A0）：`fileSize`、`compact`（萬、億）和 `money`（「NT$」後面）都是，窄畫面不會斷成「100」「MB」兩行。元件收的字串（說明、提示、事件文字）也自動把「數字 單位」之間的空格換成不換行空格；比對字串的測試用 `\u00a0`。
 - 長度（影片、錄音、工作耗時）：未滿 1 小時寫 `46:42`、`1:30`（分鐘不補 0），1 小時以上寫 `1:54:49`；傳入秒數，四捨五入到秒；負數、`NaN` 或沒有值時寫「—」。`UI.format.duration(seconds)`。表格欄位用 `format: 'duration'`。
-- 金額：`NT$ 1,280`，負數用減號 `-NT$ 1,280`。`UI.format.money(v)`。
+- 金額：`NT$ 1,280`，負數 `−NT$ 1,280`。`UI.format.money(v)`。
+- 負數：所有數字格式（`number`、`percent`、`compact`、`money`）的負號都是減號「−」（U+2212），不是連字號「-」；螢幕閱讀器念「負」或「minus」。放到剪貼簿、檔案或給程式讀的文字先經過 `UI.plainMinus(text)` 換回「-」，試算表才認得是數字（DataTable 的複製和選取後複製會自己換）。
 - 小數位數依單位：金額 0 位、百分比 1 位、容量（GB、MB）1 位、數量 0 位。`UI.format.number(v, 'money' | 'percent' | 'size' | 'count')`。
 - 分數和進度：畫面上寫「1 / 1 個」「6 / 6 筆」，`UI.format.fraction(n, total, unit?)`；螢幕閱讀器會把「/」念成「斜線」，所以同時給 `UI.format.fractionLabel(n, total, unit?)`，念「1 個中的 1 個」「6 筆中的 6 筆」（沒有單位時「5 中的 1」，英文「1 of 5」）。用法：顯示的文字加 `aria-hidden="true"`，旁邊放一個 `ui-visually-hidden` 的 `fractionLabel`；或整個元素用 `aria-label={fractionLabel(...)}`。
 

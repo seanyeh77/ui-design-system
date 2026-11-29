@@ -1691,6 +1691,18 @@ LayerGraph 預覽 1280 px 深色的整頁截圖在 Update visual baselines 和 C
 - 提示的多行：FloorPlan 分區的 `tooltip: string[]`，每行一行，接在 `detail` 後面；螢幕閱讀器的名稱也接在 `detail` 後面。
 - 文件：`label` 和 `outline` 同一個座標（公尺，y 向上），建議用 polylabel，分成好幾塊時取面積最大的那塊。
 
+## 2026-11-29 負數用減號 U+2212
+
+AEO session 轉達使用者選了改成 U+2212，我直接向使用者確認，使用者的選擇（原話）：「U+2212, copy stays ASCII (Recommended)」（畫面和 aria 都用「−」，DataTable 複製或匯出時換回「-」，讓試算表和程式能解析；文件寫 `−NT$ 1,280`）。
+
+- `format` 的 `number`、`percent`、`compact`、`money` 的負號都是「−」（U+2212）；ZoneMap、FloorPlan、DataTable、KpiCard、圖表等經過 `format` 的數字跟著改。
+- 新的 `plainMinus(text)` 把「−」換回「-」：DataTable 的「複製成 Markdown」、表格工具的複製、在 DataTable 裡選取文字後複製都會自己換。
+
+### AI 定的細節（待確認）
+
+- 換的方式：`format` 算出的字串裡，每個「-」都換成「−」（數字格式裡沒有別的連字號）；英文和其他語系也一樣。
+- 只有 DataTable 和表格工具的複製會換回「-」；其他地方（例如頁面自己的複製按鈕）要自己呼叫 `plainMinus`。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2306,8 +2318,12 @@ LayerGraph 預覽 1280 px 深色的整頁截圖在 Update visual baselines 和 C
 
 ### 2026-11-29 FloorPlan 的正負號、標籤優先、視角與提示
 
-- 減號維持半形「-」，是否改成 U+2212（全系統或只有分區）待你決定
 - ZoneMap、FloorPlan：`signed` 的寫法（只加「+」，0 不加符號，圖例跟著）
 - FloorPlan：`labelPriority` 和「選取中的分區最先」的排序，不含鍵盤聚焦
 - FloorPlan：非受控的 `defaultView`／`onViewChange`，停下來時才通知
 - FloorPlan：`tooltip` 多行，螢幕閱讀器接在 `detail` 後面
+
+### 2026-11-29 負數用減號 U+2212
+
+- `format` 把每個「-」換成「−」，所有語系都換
+- 只有 DataTable 和表格工具的複製自動換回「-」，其他複製由頁面呼叫 `plainMinus`

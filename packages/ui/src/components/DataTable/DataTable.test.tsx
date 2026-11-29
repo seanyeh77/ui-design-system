@@ -1441,3 +1441,20 @@ test('phone cards: a mono ID in the first column is a field; the first non-mono 
   );
   expect(second.container.querySelector('.ui-dt-body [data-col="fn"]')?.classList.contains('is-m-title')).toBe(true);
 });
+
+test('negative numbers show 「−」 (U+2212); text copied from the table carries 「-」, so spreadsheets read numbers', async () => {
+  await page.viewport(1280, 800);
+  render(<DataTable label="落差" rows={[{ id: 1, d: -0.2 }]} columns={[{ key: 'd', label: '落差', numeric: true, unit: '°C', decimals: 1 }]} />);
+  const cell = screen.getAllByRole('cell').find((td) => td.textContent?.includes('0.2')) as HTMLElement;
+  expect(cell.textContent).toContain('−0.2');
+  const range = document.createRange();
+  range.selectNodeContents(cell);
+  const sel = window.getSelection();
+  sel?.removeAllRanges();
+  sel?.addRange(range);
+  const data = new DataTransfer();
+  cell.dispatchEvent(new ClipboardEvent('copy', { bubbles: true, cancelable: true, clipboardData: data }));
+  expect(data.getData('text/plain')).toContain('-0.2');
+  expect(data.getData('text/plain')).not.toContain('−');
+  sel?.removeAllRanges();
+});

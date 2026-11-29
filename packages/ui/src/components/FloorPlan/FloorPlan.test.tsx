@@ -233,7 +233,7 @@ test('signed figures: 「+」 on positive differences in labels, the tooltip, th
     </div>,
   );
   expect(screen.getByRole('button', { name: /機櫃區 P/ }).getAttribute('aria-label')).toBe('機櫃區 P，+1.1 °C，正常');
-  expect(screen.getByRole('button', { name: /機櫃區 N/ }).getAttribute('aria-label')).toBe('機櫃區 N，-0.2 °C，正常');
+  expect(screen.getByRole('button', { name: /機櫃區 N/ }).getAttribute('aria-label')).toBe('機櫃區 N，\u22120.2 °C，正常');
   expect(screen.getByRole('button', { name: /機櫃區 Z/ }).getAttribute('aria-label')).toBe('機櫃區 Z，0.0 °C，正常');
   const text = [...container.querySelectorAll('.ui-fp-label, .ui-fp-pill')].map((l) => l.textContent).join(' ');
   expect(text).toContain('+1.1');

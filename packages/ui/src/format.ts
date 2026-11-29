@@ -86,14 +86,22 @@ function weekdays(): string[] {
   return Array.from({ length: 7 }, (_, i) => f.format(new Date(2026, 10, 1 + ((fd + i) % 7))));
 }
 
+/** The minus sign of shown numbers: U+2212 「−」, not the hyphen 「-」 (it reads as 「minus」 and lines up with 「+」).
+ *  A formatted number has no other hyphen, so every one is the sign. Copied text goes back to 「-」 (plainMinus), so
+ *  spreadsheets and scripts still read it as a number. */
+export const MINUS = '\u2212';
+const minus = (s: string): string => s.replace(/[-\u2212]/g, MINUS);
+/** Text for the clipboard: 「−」 back to the hyphen 「-」, which spreadsheets and scripts parse as a minus sign. */
+export const plainMinus = (s: string): string => s.replace(/\u2212/g, '-');
+
 /** Decimals by unit: money 0, percent 1, size 1, count 0; pass a number to force it. */
 function number(v: number, dec?: Decimals): string {
   const dd = typeof dec === 'number' ? dec : dec ? DECIMALS[dec] : 0;
-  return new Intl.NumberFormat(I18N.locale, { minimumFractionDigits: dd, maximumFractionDigits: dd }).format(v);
+  return minus(new Intl.NumberFormat(I18N.locale, { minimumFractionDigits: dd, maximumFractionDigits: dd }).format(v));
 }
 
 function percent(v: number, dec = 1): string {
-  return new Intl.NumberFormat(I18N.locale, { style: 'percent', minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v / 100);
+  return minus(new Intl.NumberFormat(I18N.locale, { style: 'percent', minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v / 100));
 }
 
 /** Only KPI cards abbreviate: 1,284 萬 in zh-TW (萬、億), 12.8M in English.
@@ -106,13 +114,13 @@ function compact(v: number, like?: number): string {
     // 99,999,999 rounds to 10,000.0 萬: write it as 1 億.
     const [unit, div, maxDec] = Math.round(a / 1e3) >= 1e5 ? (['億', 1e8, 2] as const) : (['萬', 1e4, 1] as const);
     const finalStr = new Intl.NumberFormat(I18N.locale, { maximumFractionDigits: maxDec }).format(a / div);
-    const sign = v < 0 ? '-' : '';
+    const sign = v < 0 ? MINUS : '';
     if (like === undefined) return `${sign}${finalStr}\u00a0${unit}`;
     const digits = (finalStr.split('.')[1] || '').length;
     return `${sign}${new Intl.NumberFormat(I18N.locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Math.abs(v) / div)}\u00a0${unit}`;
   }
   const nf = new Intl.NumberFormat(I18N.locale, { notation: 'compact', maximumFractionDigits: 1 });
-  if (like === undefined) return nf.format(v);
+  if (like === undefined) return minus(nf.format(v));
   const parts = nf.formatToParts(ref);
   let num = '';
   let dec = '';
@@ -137,23 +145,25 @@ function compact(v: number, like?: number): string {
       return pt.value;
     })
     .join('');
-  return (v < 0 && ref >= 0 ? '-' : '') + body;
+  return minus((v < 0 && ref >= 0 ? '-' : '') + body);
 }
 
-/** zh-TW with TWD: NT$ 1,280 (a no-break space after NT$), negatives -NT$ 1,280. Other locales and currencies: Intl's own symbol and order. */
+/** zh-TW with TWD: NT$ 1,280 (a no-break space after NT$), negatives −NT$ 1,280 (U+2212). Other locales and currencies: Intl's own symbol and order. */
 function money(v: number, o: { currency?: string; compact?: boolean; like?: number } = {}): string {
   const cur = o.currency || I18N.currency;
   const body = o.compact ? compact(Math.abs(v), o.like !== undefined ? Math.abs(o.like) : undefined) : number(Math.abs(v), 'money');
-  if (isZhTW() && cur === 'TWD') return `${v < 0 ? '-' : ''}NT$\u00a0${body}`;
-  if (o.compact) return `${v < 0 ? '-' : ''}${body}\u00a0${cur}`;
-  return new Intl.NumberFormat(I18N.locale, {
-    style: 'currency',
-    currency: cur,
-    // narrowSymbol writes TWD as a bare 「$」, which reads as dollars: keep 「NT$」 (docs: 英文介面顯示 NT$486,000).
-    currencyDisplay: cur === 'TWD' ? 'symbol' : 'narrowSymbol',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: cur === 'TWD' || cur === 'JPY' ? 0 : 2,
-  }).format(v);
+  if (isZhTW() && cur === 'TWD') return `${v < 0 ? MINUS : ''}NT$\u00a0${body}`;
+  if (o.compact) return `${v < 0 ? MINUS : ''}${body}\u00a0${cur}`;
+  return minus(
+    new Intl.NumberFormat(I18N.locale, {
+      style: 'currency',
+      currency: cur,
+      // narrowSymbol writes TWD as a bare 「$」, which reads as dollars: keep 「NT$」 (docs: 英文介面顯示 NT$486,000).
+      currencyDisplay: cur === 'TWD' ? 'symbol' : 'narrowSymbol',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: cur === 'TWD' || cur === 'JPY' ? 0 : 2,
+    }).format(v),
+  );
 }
 
 /** Bytes to 「186 KB」「54.9 MB」「1.2 GB」, with a no-break space (U+00A0) so the unit never wraps away. */

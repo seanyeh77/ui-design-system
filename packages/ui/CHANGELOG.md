@@ -1,5 +1,17 @@
 # @seanyeh77/ui
 
+## 0.52.0
+
+### Minor Changes
+
+- 負數改用減號「−」（U+2212）：`format.number`、`percent`、`compact`、`money` 和經過它們的元件（DataTable、KpiCard、圖表、ZoneMap、FloorPlan 等）都顯示「−0.2」「−NT$ 1,280」，螢幕閱讀器念「負」。新的 `plainMinus(text)` 把它換回「-」：DataTable 的複製和在表格裡選取後複製會自己換，試算表和程式照樣讀得到數字。
+  
+  遷移：頁面或測試裡比對 `format` 輸出的地方，把「-」改成「−」；自己把數字放到剪貼簿或檔案時，先經過 `plainMinus`。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.52.0
+
 ## 0.51.0
 
 ### Minor Changes

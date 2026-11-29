@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import { format, setLocale } from '../../index';
+import { format, plainMinus, setLocale } from '../../index';
 
 afterEach(() => setLocale('zh-TW', { currency: 'TWD' }));
 
@@ -54,7 +54,7 @@ test('format.relative: across midnight it counts calendar days, not 24-hour span
 
 test('format.money: NT$ 1,280 with a space, minus before NT$, no decimals', () => {
   expect(format.money(1280)).toBe('NT$\u00a01,280');
-  expect(format.money(-1280)).toBe('-NT$\u00a01,280');
+  expect(format.money(-1280)).toBe('\u2212NT$\u00a01,280');
   expect(format.money(1280.6)).toBe('NT$\u00a01,281');
   expect(format.money(0)).toBe('NT$\u00a00');
   expect(format.money(12_840_000, { compact: true })).toBe('NT$\u00a01,284\u00a0萬');
@@ -65,7 +65,7 @@ test('format.number: decimals by unit (money 0, percent 1, size 1, count 0)', ()
   expect(format.number(12.345, 'percent')).toBe('12.3');
   expect(format.number(54.92, 'size')).toBe('54.9');
   expect(format.number(3, 'count')).toBe('3');
-  expect(format.number(-5)).toBe('-5');
+  expect(format.number(-5)).toBe('\u22125');
   expect(format.percent(12.345)).toBe('12.3%');
 });
 
@@ -89,7 +89,7 @@ test('format.compact: KPI abbreviations 萬 and 億; under 10,000 the full numbe
   expect(format.compact(12_840_000)).toBe('1,284\u00a0萬');
   expect(format.compact(12_345)).toBe('1.2\u00a0萬');
   expect(format.compact(123_456_789)).toBe('1.23\u00a0億');
-  expect(format.compact(-12_840_000)).toBe('-1,284\u00a0萬');
+  expect(format.compact(-12_840_000)).toBe('\u22121,284\u00a0萬');
   // like keeps the decimals of the final value while counting up.
   expect(format.compact(10_000, 12_345)).toBe('1.0\u00a0萬');
 });
@@ -135,4 +135,13 @@ test('format.duration: m:ss under an hour (minutes not padded), h:mm:ss from an 
   expect(format.duration(Number.NaN)).toBe('—');
   expect(format.duration(null)).toBe('—');
   expect(format.duration(Number.POSITIVE_INFINITY)).toBe('—');
+});
+
+test('negatives show the minus sign U+2212 in every number format; plainMinus turns it back into 「-」 for copying', () => {
+  expect(format.number(-0.25, 2)).toBe('−0.25');
+  expect(format.percent(-12.5)).toBe('−12.5%');
+  expect(format.money(-1280, { compact: true })).toBe('−NT$ 1,280');
+  expect(format.compact(-12_840_000, 99_000_000)).toMatch(/^−/);
+  expect([format.number(-5), format.percent(-1), format.money(-1)].join(' ')).not.toContain('-');
+  expect(plainMinus('−1,284 萬 與 −0.2 °C')).toBe('-1,284 萬 與 -0.2 °C');
 });

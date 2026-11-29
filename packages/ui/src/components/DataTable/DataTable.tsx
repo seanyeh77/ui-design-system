@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Button } from '../Button/Button';
 import { SearchField } from '../SearchField/SearchField';
 import { Tabs } from '../Tabs/Tabs';
-import { format } from '../../format';
+import { format, plainMinus } from '../../format';
 import { tr, unitFor, type CountUnit } from '../../i18n';
 import { Icon, type CustomIcon } from '../../icons/Icon';
 import { TOUCH_ONLY, copyText, cssZoom, cx, idPart, monoNums, reduced, resizeObserver, seenOnly, useMedia, useNarrow } from '../../internal/util';
@@ -1167,7 +1167,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const copiedTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   React.useEffect(() => () => clearTimeout(copiedTimer.current), []);
   const doCopy = () =>
-    copyText(copyMarkdown()).then(
+    copyText(plainMinus(copyMarkdown())).then(
       () => {
         setCopied(true);
         announce(tr('已複製'));
@@ -1608,6 +1608,13 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       ref={rootRef}
       className={cx('ui-dt', search === false && 'is-nosearch', selIds.length && 'has-sel', hasAct && 'has-acts', p.className)}
       style={hasAct ? ({ '--dt-acts-w': (p.actionsWidth ?? actsW ?? 72) + 'px' } as React.CSSProperties) : undefined}
+      // Selected text copied with the keyboard or the menu: 「−」 goes out as 「-」, so a spreadsheet reads the number.
+      onCopy={(e) => {
+        const text = typeof window !== 'undefined' ? (window.getSelection()?.toString() ?? '') : '';
+        if (!text.includes('\u2212') || !e.clipboardData) return;
+        e.preventDefault();
+        e.clipboardData.setData('text/plain', plainMinus(text));
+      }}
     >
       {p.caption && search !== false ? <div className="ui-dt-caption">{p.caption}</div> : null}
       {p.views ? (
