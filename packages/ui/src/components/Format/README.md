@@ -5,7 +5,7 @@
 日期、時間、數字、金額的格式，以及介面文字的語系。所有元件都透過 `UI.format` 和 `UI.t` 輸出；頁面自己顯示的日期和數字也經過 `format`，不要自己拼字串。
 
 ```tsx
-format.date(d); // 2026/11/04（三）
+format.date(d); // 2026/11/04（三），也收 '2026-11-04' 和 ISO 字串
 format.relative(d); // 2 小時前
 format.money(1280); // NT$ 1,280
 format.fileSize(57586237); // 54.9 MB
@@ -17,6 +17,8 @@ t('已選 {n} 筆', { n: 3 });
 - 大數字只有 KPI 卡片縮寫；表格和明細寫完整數字。
 - 有變數的句子用整句加佔位符，不要把句子拆開拼。
 - 伺服器端只格式化時從 `@seanyeh77/ui/format` 匯入（沒有 `'use client'`）。
+- 日期一律以某個時區顯示時（例如交易日期以台北為準），啟動時呼叫一次 `setTimeZone('Asia/Taipei')`，在第一次渲染之前；`format`、DataTable、DatePicker、DateRangePicker、Calendar、RelativeTime、TreeList 都跟著它。沒有設定時用瀏覽器的時區。
+- 只有日期的資料傳 `'2026-11-30'` 字串（或 `toDate('2026-11-30')`），任何時區都是 11/30；不要用 `new Date('2026-11-30')`（那是 UTC 午夜，在美洲顯示成前一天）。設了時區時，自己做的日期用 `dayOf(2026, 10, 30)`，不用 `new Date(2026, 10, 30)`。
 
 ## 規則（zh-TW）
 

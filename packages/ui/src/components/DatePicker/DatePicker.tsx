@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { fmtDate, parseDate, sameDay } from '../../format';
+import { fmtDate, isoDay, parseDate, sameDay, today } from '../../format';
 import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { cx } from '../../internal/util';
@@ -11,8 +11,8 @@ import phCalendarBlank from '../../icons/ph/calendar-blank';
 
 includeIcons(phCalendarBlank);
 
-/** 2026-11-14: the date a form sends, in the local calendar. */
-export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** 2026-11-14: the date a form sends, in the time zone's calendar (setTimeZone). */
+export { isoDay };
 
 export interface DatePickerProps extends FieldProps {
   /** The date, or null for none. */
@@ -90,7 +90,7 @@ export function DatePicker({ label, hideLabel, value, onChange, hint, required, 
         >
           <Calendar month={value} dayState={(d) => ({ selected: sameDay(d, value) })} onPick={commit} />
           <div className="ui-datepop-foot">
-            <button type="button" className="ui-link-btn" onClick={() => commit(new Date(new Date().setHours(0, 0, 0, 0)))}>
+            <button type="button" className="ui-link-btn" onClick={() => commit(today())}>
               {tr('今天')}
             </button>
             <button type="button" className="ui-link-btn is-muted" onClick={() => commit(null)}>

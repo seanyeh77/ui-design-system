@@ -1820,6 +1820,21 @@ Kura 送出 30 項需求（`docs/design-system-requests-2026-11-30.md`，在 Kur
 - 頁面範本 list-detail 和 settings 的側邊欄原本 `onNavigate={() => {}}`，`--clicks` 抓到點了沒反應，改成和 dashboard 一樣用 state。
 - 修正 repo 裡 stories 被新規則抓到的地方：EventTimeline、DataColors、FileUpload 改用 `format`，ProjectSwitcher 的頁尾連結改用 Link。
 
+## 2026-11-30 時區
+
+Kura 回報：`use-format` 禁止手寫 `Intl.DateTimeFormat`，但 `format` 只用瀏覽器時區，Kura 規定日期以 Asia/Taipei 顯示，國外瀏覽器同一筆交易會差一天。我直接向使用者確認 API，使用者選（原話）：「setTimeZone 全站 (Recommended)」。
+
+- `setTimeZone('Asia/Taipei')` 全站一次（像 `setLocale`），`format` 的 date、time、dateTime、relative、month、weekdays 和顯示日期的元件都跟著；沒有設定時是瀏覽器時區。
+- `'YYYY-MM-DD'` 只有日期的字串在任何時區都是那一天（修正：DataTable 的日期欄、TreeList、RelativeTime 原本用 `new Date(字串)`，在 UTC−8 顯示成前一天）。
+
+### AI 定的細節（待確認）
+
+- 日曆日（DatePicker、DateRangePicker、Calendar 的值、`'2026-11-30'`）的表示：沒有時區時是本地午夜（和原本一樣，不影響現有程式），設了時區時是那一天在該時區的中午 12:00（任何瀏覽器時區都讀成同一天，也避開日光節約時間切換的時刻）。新增 `dayOf(y, m, d)` 和 `toDate(v)` 給頁面用。
+- `format.date`、`time`、`dateTime`、`relative`、`month` 也收字串和時間戳（原本只收 `Date`）。
+- `setTimeZone` 收到不是時區的名稱時丟 `RangeError`（訊息說用 IANA 名稱，例如 `'Asia/Taipei'`）。換時區不會讓已經渲染的畫面重新渲染（只有 `useLocale` 的元件會）：在第一次渲染前呼叫。
+- 圖表座標軸沒有改：圖表的 x 軸是呼叫端給的文字標籤，元件不解析日期；用 `format.date` 產生標籤就跟著時區。
+- 測試在 jsdom 跑（改 `process.env.TZ`），因為 Playwright 的頁面不能在測試中途換時區。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2502,3 +2517,9 @@ Kura 送出 30 項需求（`docs/design-system-requests-2026-11-30.md`，在 Kur
 - `onRowOpen` 沒有 `rowHref` 編譯不過，不改成整列按鈕
 - `use-format` 擋的範圍與 error 等級；手寫日期字串沒擋
 - `ui check --clicks` 是選用、只跑 1280 px 淺色、最多 40 個、跳過的名稱、什麼算「有反應」
+
+### 2026-11-30 時區
+
+- 設了時區時日曆日是該時區的中午 12:00；沒有時區時維持本地午夜
+- `format.*` 收字串；`setTimeZone` 對錯的名稱丟錯；換時區不重新渲染
+- 圖表座標軸不改（標籤由呼叫端產生）

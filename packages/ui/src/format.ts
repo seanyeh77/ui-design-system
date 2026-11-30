@@ -13,35 +13,107 @@ function locale(): string {
   return I18N.locale;
 }
 
+/* Time zone. Instants (a transaction at 23:30 Taipei time) are shown in the zone setTimeZone chose, the browser's
+   without it. A calendar day (a date picked, '2026-11-30') is dayOf(y, m, d): local midnight without a zone, noon of
+   that day in the zone with one, so it reads as that day wherever the browser is. */
+
+/** A date as the system takes it: a Date, a time stamp, an ISO string, or 'YYYY-MM-DD' for a calendar day. */
+export type DateInput = Date | string | number | null | undefined;
+
+const DAY_ONLY = /^(\d{4})-(\d{1,2})-(\d{1,2})$/;
+const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const partFormats = new Map<string, Intl.DateTimeFormat>();
+/** The zone's Intl option, for formatters: none without setTimeZone. */
+const tzOpt = (): { timeZone?: string } => (I18N.timeZone ? { timeZone: I18N.timeZone } : {});
+
+/** Year, month (0 to 11), day, hours, minutes, seconds and weekday (0 Sunday) of an instant in the time zone. */
+export function zoned(d: Date): { y: number; m: number; d: number; h: number; mi: number; s: number; wd: number } {
+  const tz = I18N.timeZone;
+  if (!tz) return { y: d.getFullYear(), m: d.getMonth(), d: d.getDate(), h: d.getHours(), mi: d.getMinutes(), s: d.getSeconds(), wd: d.getDay() };
+  let f = partFormats.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+      weekday: 'short',
+    });
+    partFormats.set(tz, f);
+  }
+  const p: Record<string, string> = {};
+  for (const x of f.formatToParts(d)) p[x.type] = x.value;
+  return { y: +p.year, m: +p.month - 1, d: +p.day, h: +p.hour % 24, mi: +p.minute, s: +p.second, wd: WEEKDAY.indexOf(p.weekday) };
+}
+
+/** A calendar day as a Date: new Date(y, m, d) without a time zone; with setTimeZone, noon of that day in the zone (it
+ *  reads as that day there from any browser). m from 0; a day or month past the end rolls over, as with new Date. */
+export function dayOf(y: number, m: number, d: number): Date {
+  if (!I18N.timeZone) return new Date(y, m, d);
+  const guess = Date.UTC(y, m, d, 12);
+  const z = zoned(new Date(guess));
+  return new Date(guess - (Date.UTC(z.y, z.m, z.d, z.h, z.mi, z.s) - guess));
+}
+
+/** Today as a calendar day (dayOf) in the time zone. */
+export const today = (): Date => {
+  const z = zoned(new Date());
+  return dayOf(z.y, z.m, z.d);
+};
+
+/** A value as a Date, or null when it is missing or not a date. 'YYYY-MM-DD' is that calendar day (dayOf): never a day
+ *  earlier or later in any time zone, unlike new Date('2026-11-30'), which is midnight UTC. */
+export function toDate(v: unknown): Date | null {
+  if (v === null || v === undefined || v === '') return null;
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v;
+  if (typeof v === 'string') {
+    const m = DAY_ONLY.exec(v.trim());
+    if (m) return dayOf(+m[1], +m[2] - 1, +m[3]);
+  } else if (typeof v !== 'number') return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 /** zh-TW: 2026/11/04（三）. Other locales: their short date with weekday. */
-function date(d: Date | null | undefined, o: { weekday?: boolean; long?: boolean } = {}): string {
+function date(input: DateInput, o: { weekday?: boolean; long?: boolean } = {}): string {
+  const d = toDate(input);
   if (!d) return '';
   const wd = o.weekday !== false;
-  if (o.long) return new Intl.DateTimeFormat(I18N.locale, { year: 'numeric', month: 'long', day: 'numeric', weekday: wd ? 'long' : undefined }).format(d);
-  if (isZhTW()) return fmtDate(d) + (wd ? `（${new Intl.DateTimeFormat('zh-TW', { weekday: 'narrow' }).format(d)}）` : '');
-  return new Intl.DateTimeFormat(I18N.locale, { year: 'numeric', month: '2-digit', day: '2-digit', weekday: wd ? 'short' : undefined }).format(d);
+  if (o.long)
+    return new Intl.DateTimeFormat(I18N.locale, { year: 'numeric', month: 'long', day: 'numeric', weekday: wd ? 'long' : undefined, ...tzOpt() }).format(d);
+  if (isZhTW()) return fmtDate(d) + (wd ? `（${new Intl.DateTimeFormat('zh-TW', { weekday: 'narrow', ...tzOpt() }).format(d)}）` : '');
+  return new Intl.DateTimeFormat(I18N.locale, { year: 'numeric', month: '2-digit', day: '2-digit', weekday: wd ? 'short' : undefined, ...tzOpt() }).format(d);
 }
 
 /** zh-TW: 24-hour 15:57. Other locales: their own clock. */
-function time(d: Date | null | undefined): string {
+function time(input: DateInput): string {
+  const d = toDate(input);
   if (!d) return '';
-  return new Intl.DateTimeFormat(
-    I18N.locale,
-    isZhTW() ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : { hour: 'numeric', minute: '2-digit' },
-  ).format(d);
+  return new Intl.DateTimeFormat(I18N.locale, {
+    ...(isZhTW() ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : { hour: 'numeric', minute: '2-digit' }),
+    ...tzOpt(),
+  }).format(d);
 }
 
-function dateTime(d: Date | null | undefined, o?: { weekday?: boolean }): string {
+function dateTime(input: DateInput, o?: { weekday?: boolean }): string {
+  const d = toDate(input);
   if (!d) return '';
   // zh-TW: the full-width 「）」 already leaves half a character of room, so no space after it: 2026/11/04（三）13:00.
   const day = date(d, o);
   return isZhTW() && day.endsWith('）') ? day + time(d) : `${day} ${time(d)}`;
 }
 
-/** Whole local calendar days from d to now: 1 for any time yesterday, whatever the hour. */
+/** Whole calendar days (in the time zone) from d to now: 1 for any time yesterday, whatever the hour. */
 function dayDiff(d: Date, now: Date): number {
-  // Through UTC dates of the local day, so a 23-hour or 25-hour day (daylight saving) still counts as one.
-  const day = (x: Date) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate());
+  // Through UTC dates of the zone's day, so a 23-hour or 25-hour day (daylight saving) still counts as one.
+  const day = (x: Date) => {
+    const z = zoned(x);
+    return Date.UTC(z.y, z.m, z.d);
+  };
   return Math.round((day(now) - day(d)) / 86400000);
 }
 
@@ -49,7 +121,8 @@ function dayDiff(d: Date, now: Date): number {
  *  for any time yesterday (also 30 minutes before midnight seen after it, once an hour has passed), 「3 天前」 up to 6
  *  days. 7 calendar days or more, or more than 60 s in the future: the full date and time. Up to 60 s in the future (one
  *  clock running a little ahead of the other) reads like the last minute. Pass now to test. */
-function relative(d: Date | null | undefined, now: Date = new Date()): string {
+function relative(input: DateInput, now: Date = new Date()): string {
+  const d = toDate(input);
   if (!d) return '';
   const s = (now.getTime() - d.getTime()) / 1000;
   const days = dayDiff(d, now);
@@ -61,8 +134,10 @@ function relative(d: Date | null | undefined, now: Date = new Date()): string {
   return rt.format(-days, 'day');
 }
 
-function month(d: Date): string {
-  return new Intl.DateTimeFormat(I18N.locale, { year: 'numeric', month: 'long' }).format(d);
+function month(input: Date | string | number): string {
+  const d = toDate(input);
+  if (!d) return '';
+  return new Intl.DateTimeFormat(I18N.locale, { year: 'numeric', month: 'long', ...tzOpt() }).format(d);
 }
 
 /** Week starts on Sunday for zh-TW; other locales use Intl's week info when the browser has it. */
@@ -81,9 +156,9 @@ function firstDay(): number {
 /** Narrow weekday names, starting from firstDay(). */
 function weekdays(): string[] {
   const fd = firstDay();
-  const f = new Intl.DateTimeFormat(I18N.locale, { weekday: 'narrow' });
+  const f = new Intl.DateTimeFormat(I18N.locale, { weekday: 'narrow', ...tzOpt() });
   // 2026/11/01 is a Sunday.
-  return Array.from({ length: 7 }, (_, i) => f.format(new Date(2026, 10, 1 + ((fd + i) % 7))));
+  return Array.from({ length: 7 }, (_, i) => f.format(dayOf(2026, 10, 1 + ((fd + i) % 7))));
 }
 
 /** The minus sign of shown numbers: U+2212 「−」, not the hyphen 「-」 (it reads as 「minus」 and lines up with 「+」).
@@ -243,17 +318,38 @@ export const format = {
   fractionLabel,
 };
 
-/* Calendar helpers (local dates, no time). */
-export const fmtDate = (d: Date | null | undefined): string => (d ? `${d.getFullYear()}/${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}` : '');
+/* Calendar helpers: calendar days (dayOf) in the time zone, no time. */
+export const fmtDate = (d: Date | null | undefined): string => {
+  if (!d) return '';
+  const z = zoned(d);
+  return `${z.y}/${pad2(z.m + 1)}/${pad2(z.d)}`;
+};
+
+/** 'YYYY-MM-DD' of a calendar day in the time zone (<time dateTime>, input values). */
+export const isoDay = (d: Date): string => {
+  const z = zoned(d);
+  return `${z.y}-${pad2(z.m + 1)}-${pad2(z.d)}`;
+};
 
 export function parseDate(s: string | null | undefined): Date | null {
   const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(s || '');
   if (!m) return null;
-  const d = new Date(+m[1], +m[2] - 1, +m[3]);
-  return d.getMonth() === +m[2] - 1 ? d : null;
+  const d = dayOf(+m[1], +m[2] - 1, +m[3]);
+  return zoned(d).m === +m[2] - 1 ? d : null;
 }
 
-export const sameDay = (a: Date | null | undefined, b: Date | null | undefined): boolean =>
-  !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+export const sameDay = (a: Date | null | undefined, b: Date | null | undefined): boolean => {
+  if (!a || !b) return false;
+  const x = zoned(a);
+  const y = zoned(b);
+  return x.y === y.y && x.m === y.m && x.d === y.d;
+};
 
-export const dayAdd = (d: Date, n: number): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+export const dayAdd = (d: Date, n: number): Date => {
+  const z = zoned(d);
+  return dayOf(z.y, z.m, z.d + n);
+};
+
+/** Days in month m (0 to 11) of year y, and the weekday (0 Sunday) of its first day: calendar math, no time zone. */
+export const daysInMonth = (y: number, m: number): number => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+export const firstWeekday = (y: number, m: number): number => new Date(Date.UTC(y, m, 1)).getUTCDay();

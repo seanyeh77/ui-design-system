@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Button } from '../Button/Button';
 import { SearchField } from '../SearchField/SearchField';
 import { Tabs } from '../Tabs/Tabs';
-import { format, plainMinus } from '../../format';
+import { format, isoDay, plainMinus } from '../../format';
 import { changeDir } from '../Change/Change';
 import { tr, unitFor, type CountUnit } from '../../i18n';
 import { Icon, type CustomIcon } from '../../icons/Icon';
@@ -161,8 +161,7 @@ const LONG_WANT_MAX = 512;
 const SEARCH_MIN = 240;
 const TOOL_GAP = 8;
 // <time dateTime>: a date alone for 'date', the moment for the others.
-const isoOf = (d: Date, dateOnly: boolean) =>
-  dateOnly ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : d.toISOString();
+const isoOf = (d: Date, dateOnly: boolean) => (dateOnly ? isoDay(d) : d.toISOString());
 
 /** The width of what an element holds (its text and children, not absolutely placed parts such as the column border).
  *  Null where text cannot be measured (jsdom has no Range#getBoundingClientRect): the column keeps its default width. */

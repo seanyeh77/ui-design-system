@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { format } from '../../format';
+import { format, toDate } from '../../format';
 import { useLocale } from '../../locale';
 
 /* One interval for every RelativeTime on the page: it runs while at least one is shown and ticks once a minute. */
@@ -40,8 +40,8 @@ export interface RelativeTimeProps extends Omit<React.ComponentPropsWithRef<'tim
 export function RelativeTime({ value, children, ...rest }: RelativeTimeProps) {
   useLocale();
   const now = React.useSyncExternalStore(subscribe, clientTick, serverTick);
-  const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return null;
+  const d = toDate(value);
+  if (!d) return null;
   // On the server and in the hydration pass (now is 0): the full date and time, which does not depend on the clock.
   const hydrating = now === 0;
   const text = hydrating ? format.dateTime(d) : format.relative(d);

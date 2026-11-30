@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.61.0
+
+### Minor Changes
+
+- 時區：新增 `setTimeZone('Asia/Taipei')`，`format` 的日期、時間、相對時間和 DataTable、DatePicker、DateRangePicker、Calendar、RelativeTime、TreeList 都以這個時區顯示（沒有設定時是瀏覽器的時區）。`'2026-11-30'` 只有日期的字串在任何時區都顯示成那一天（DataTable 的日期欄原本在 UTC−8 顯示成前一天）。`format.date` 等也收字串；新增 `toDate`、`dayOf`。設了時區時，自己做的日期用 `dayOf(2026, 10, 30)` 而不是 `new Date(2026, 10, 30)`。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.61.0
+
 ## 0.60.0
 
 ### Minor Changes

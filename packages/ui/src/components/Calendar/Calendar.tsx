@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { dayAdd, format, sameDay } from '../../format';
+import { dayAdd, dayOf, daysInMonth, firstWeekday, format, sameDay, today as todayOf, zoned } from '../../format';
 import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { browserKey, cx } from '../../internal/util';
@@ -40,18 +40,22 @@ export interface CalendarProps {
 export function Calendar({ month: monthProp, defaultMonth, onMonthChange, focus: focusProp, onPick, onHover, dayState }: CalendarProps) {
   devWarn(focusProp !== undefined, 'Calendar', 'focus is deprecated: pass month={…} (the calendar follows it) or defaultMonth={…}.');
   const focus = monthProp !== undefined ? monthProp : focusProp !== undefined ? focusProp : defaultMonth;
-  const first = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
-  const [month, setOwnMonth] = React.useState(() => first(focus || new Date()));
+  // Days are calendar days in the time zone (setTimeZone): read with zoned(), made with dayOf().
+  const first = (d: Date) => {
+    const z = zoned(d);
+    return dayOf(z.y, z.m, 1);
+  };
+  const [month, setOwnMonth] = React.useState(() => first(focus || todayOf()));
   // A new month prop (another value picked outside, a reset): move there, during render so there is no flash.
-  const followKey = monthProp ? monthProp.getFullYear() * 12 + monthProp.getMonth() : null;
+  const followKey = monthProp ? zoned(monthProp).y * 12 + zoned(monthProp).m : null;
   const [followed, setFollowed] = React.useState(followKey);
   // The day the keyboard is on: the only day in the Tab order (the focused, else the selected, else today, else the
   // 1st), always in the month shown.
-  const [active, setActive] = React.useState<Date>(() => focus || new Date());
+  const [active, setActive] = React.useState<Date>(() => focus || todayOf());
   // The keyboard's day follows too: the new value, or today once the value is cleared (null).
   if (followKey !== followed) {
     setFollowed(followKey);
-    const to = monthProp ?? (monthProp === null ? new Date() : null);
+    const to = monthProp ?? (monthProp === null ? todayOf() : null);
     if (to) {
       setOwnMonth(first(to));
       setActive(to);
@@ -61,10 +65,10 @@ export function Calendar({ month: monthProp, defaultMonth, onMonthChange, focus:
     setOwnMonth(d);
     onMonthChange?.(d);
   };
-  const today = new Date();
-  const y = month.getFullYear();
-  const m = month.getMonth();
-  const cur = active.getFullYear() === y && active.getMonth() === m ? active : new Date(y, m, Math.min(active.getDate(), new Date(y, m + 1, 0).getDate()));
+  const today = todayOf();
+  const { y, m } = zoned(month);
+  const act = zoned(active);
+  const cur = act.y === y && act.m === m ? active : dayOf(y, m, Math.min(act.d, daysInMonth(y, m)));
   const grid = React.useRef<HTMLDivElement>(null);
   const moveTo = React.useRef(false);
   React.useEffect(() => {
@@ -77,16 +81,18 @@ export function Calendar({ month: monthProp, defaultMonth, onMonthChange, focus:
     const step = d < cur ? -1 : 1;
     for (let k = 0; k < 31 && dayState?.(d)?.disabled; k++) d = dayAdd(d, step);
     setActive(d);
-    if (d.getMonth() !== m || d.getFullYear() !== y) setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+    const z = zoned(d);
+    if (z.m !== m || z.y !== y) setMonth(dayOf(z.y, z.m, 1));
     moveTo.current = true;
     onHover?.(d);
   };
   const onKey = (e: React.KeyboardEvent) => {
     if (browserKey(e)) return;
-    const wd = (cur.getDay() - format.firstDay() + 7) % 7;
+    const c = zoned(cur);
+    const wd = (c.wd - format.firstDay() + 7) % 7;
     const sameDayIn = (dm: number) => {
-      const last = new Date(cur.getFullYear(), cur.getMonth() + dm + 1, 0).getDate();
-      return new Date(cur.getFullYear(), cur.getMonth() + dm, Math.min(cur.getDate(), last));
+      const to = new Date(Date.UTC(c.y, c.m + dm, 1));
+      return dayOf(to.getUTCFullYear(), to.getUTCMonth(), Math.min(c.d, daysInMonth(to.getUTCFullYear(), to.getUTCMonth())));
     };
     const to: Record<string, () => Date> = {
       ArrowLeft: () => dayAdd(cur, -1),
@@ -102,19 +108,19 @@ export function Calendar({ month: monthProp, defaultMonth, onMonthChange, focus:
     e.preventDefault();
     go(to[e.key]());
   };
-  const start = (new Date(y, m, 1).getDay() - format.firstDay() + 7) % 7;
-  const days = new Date(y, m + 1, 0).getDate();
-  const cells: (Date | null)[] = [...Array<null>(start).fill(null), ...Array.from({ length: days }, (_, i) => new Date(y, m, i + 1))];
+  const start = (firstWeekday(y, m) - format.firstDay() + 7) % 7;
+  const days = daysInMonth(y, m);
+  const cells: (Date | null)[] = [...Array<null>(start).fill(null), ...Array.from({ length: days }, (_, i) => dayOf(y, m, i + 1))];
   return (
     <div className="ui-cal">
       <div className="ui-cal-head">
-        <button type="button" className="ui-cal-nav" aria-label={tr('上個月')} onClick={() => setMonth(new Date(y, m - 1, 1))}>
+        <button type="button" className="ui-cal-nav" aria-label={tr('上個月')} onClick={() => setMonth(dayOf(y, m - 1, 1))}>
           <Icon name="caret-left" size={16} />
         </button>
         <span className="ui-cal-title" aria-live="polite">
           {format.month(month)}
         </span>
-        <button type="button" className="ui-cal-nav" aria-label={tr('下個月')} onClick={() => setMonth(new Date(y, m + 1, 1))}>
+        <button type="button" className="ui-cal-nav" aria-label={tr('下個月')} onClick={() => setMonth(dayOf(y, m + 1, 1))}>
           <Icon name="caret-right" size={16} />
         </button>
       </div>
@@ -141,7 +147,7 @@ export function Calendar({ month: monthProp, defaultMonth, onMonthChange, focus:
               onClick={() => onPick?.(c)}
               onMouseEnter={onHover ? () => onHover(c) : undefined}
             >
-              {c.getDate()}
+              {zoned(c).d}
             </button>
           );
         })}

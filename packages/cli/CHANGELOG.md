@@ -1,5 +1,12 @@
 # @seanyeh77/ui-cli
 
+## 0.61.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @seanyeh77/ui@0.61.0
+
 ## 0.60.0
 
 ### Minor Changes

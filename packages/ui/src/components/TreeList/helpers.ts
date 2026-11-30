@@ -1,3 +1,4 @@
+import { toDate as parse } from '../../format';
 import { I18N } from '../../i18n';
 import type { TreeNode } from './TreeList';
 
@@ -61,7 +62,7 @@ export const foldersOf = (list: TreeNode[], kids: (n: TreeNode) => TreeNode[] | 
     return c ? [n, ...foldersOf(c, kids)] : n.hasChildren ? [n] : [];
   });
 
-export const toDate = (d: TreeNode['date']): Date | null => (d == null ? null : d instanceof Date ? d : new Date(d));
+export const toDate = (d: TreeNode['date']): Date | null => parse(d);
 
 /** The newest date in a node and everything under it. */
 export function latest(n: TreeNode): Date | null {

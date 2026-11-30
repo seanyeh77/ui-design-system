@@ -1,4 +1,4 @@
-import { format } from '../../format';
+import { format, toDate } from '../../format';
 import { nodeText } from '../../internal/util';
 import type { DataTableColumn, DataTableFilter, FilterValue, RangeValue, ResolvedFilter, Row } from './types';
 
@@ -10,7 +10,8 @@ const field = <R extends Row>(row: R, key: string): unknown => (row as Record<st
 /** Cell text: money as NT$ 1,280, dates as 2026/11/04（三）, numbers with their unit after them. */
 export function cellText<R extends Row>(c: DataTableColumn<R>, v: unknown): string {
   if (v === null || v === undefined || v === '') return '—';
-  const asDate = () => (v instanceof Date ? v : new Date(v as string | number));
+  // 'YYYY-MM-DD' is that calendar day in any time zone (toDate).
+  const asDate = () => toDate(v);
   // sign: a positive figure is written with 「+」 (the minus comes from format).
   const plus = c.sign && typeof v === 'number' && Number(v.toFixed(c.format === 'money' ? 0 : (c.decimals ?? 0))) > 0 ? '+' : '';
   if (c.format === 'money') return plus + format.money(Number(v), { currency: c.currency });
@@ -33,11 +34,7 @@ export const DATE_FORMATS = ['date', 'dateTime', 'datetime', 'relative'] as cons
 export const isDateCol = <R extends Row>(c: DataTableColumn<R>): boolean => (DATE_FORMATS as readonly string[]).includes(c.format ?? '');
 
 /** A cell value as a Date, or null when it is missing or not a date. */
-export function asDate(v: unknown): Date | null {
-  if (v === null || v === undefined || v === '') return null;
-  const d = v instanceof Date ? v : new Date(v as string | number);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
+export const asDate = (v: unknown): Date | null => toDate(v);
 
 /** The filters with defaults: list type, multiple, and options from the rows' distinct values. */
 export function resolveFilters<R extends Row>(filters: DataTableFilter<R>[], rows: R[]): ResolvedFilter<R>[] {

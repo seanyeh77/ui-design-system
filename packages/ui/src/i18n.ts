@@ -5,6 +5,8 @@
 interface I18nState {
   locale: string;
   currency: string;
+  /** IANA time zone for dates and times (setTimeZone); undefined: the browser's. */
+  timeZone?: string;
   messages: Record<string, Record<string, string>>;
 }
 
@@ -449,6 +451,22 @@ export function setLocale(locale: string, opts?: { currency?: string }): void {
   I18N.locale = next;
   if (opts?.currency) I18N.currency = opts.currency;
   if (typeof document !== 'undefined') document.documentElement.setAttribute('lang', I18N.locale);
+  if (changed) emitLocale();
+}
+
+/** The time zone of every date and time the system shows (format, DataTable, DatePicker, RelativeTime…), e.g.
+ *  'Asia/Taipei', so a transaction shows the same day in any browser. Call it once at startup, before the first render,
+ *  like setLocale. Without it (or with undefined), the browser's time zone. */
+export function setTimeZone(timeZone: string | undefined): void {
+  if (timeZone) {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone });
+    } catch {
+      throw new RangeError(`setTimeZone: "${timeZone}" is not a time zone. Pass an IANA name, e.g. 'Asia/Taipei'.`);
+    }
+  }
+  const changed = timeZone !== I18N.timeZone;
+  I18N.timeZone = timeZone || undefined;
   if (changed) emitLocale();
 }
 

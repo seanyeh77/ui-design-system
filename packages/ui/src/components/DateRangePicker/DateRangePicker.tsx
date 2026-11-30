@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { dayAdd, format, sameDay } from '../../format';
+import { dayAdd, dayOf, format, sameDay, today, zoned } from '../../format';
 import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { cx } from '../../internal/util';
@@ -35,14 +35,14 @@ export function DateRangePicker({ label, hideLabel, hint, error, required, disab
   const [open, setOpen] = React.useState(false);
   const [first, setFirst] = React.useState<Date | null>(null);
   const [hover, setHover] = React.useState<Date | null>(null);
-  const t0 = new Date();
-  t0.setHours(0, 0, 0, 0);
+  const t0 = today();
+  const { y, m } = zoned(t0);
   const quick: [string, [Date, Date]][] = [
     [tr('今天'), [t0, t0]],
     [tr('最近 7 天'), [dayAdd(t0, -6), t0]],
     [tr('最近 30 天'), [dayAdd(t0, -29), t0]],
-    [tr('本月'), [new Date(t0.getFullYear(), t0.getMonth(), 1), new Date(t0.getFullYear(), t0.getMonth() + 1, 0)]],
-    [tr('快選::上個月'), [new Date(t0.getFullYear(), t0.getMonth() - 1, 1), new Date(t0.getFullYear(), t0.getMonth(), 0)]],
+    [tr('本月'), [dayOf(y, m, 1), dayOf(y, m + 1, 0)]],
+    [tr('快選::上個月'), [dayOf(y, m - 1, 1), dayOf(y, m, 0)]],
   ];
   const toggle = (next: boolean) => {
     setOpen(next);

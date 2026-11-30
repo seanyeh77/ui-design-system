@@ -614,7 +614,7 @@ const useFormat: Rule.RuleModule = {
         if (intl && /^(NumberFormat|DateTimeFormat|RelativeTimeFormat)$/.test(name ?? ''))
           return report(
             node,
-            'Intl.{{n}} by hand: use format (format.number, format.money, format.percent, format.date, format.dateTime, format.relative) from @seanyeh77/ui, which follows setLocale and the minus sign 「−」.'.replace(
+            'Intl.{{n}} by hand: use format (format.number, format.money, format.percent, format.date, format.dateTime, format.relative) from @seanyeh77/ui, which follows setLocale, setTimeZone (for a fixed zone such as Asia/Taipei) and the minus sign 「−」.'.replace(
               '{{n}}',
               name ?? '',
             ),
