@@ -1,5 +1,11 @@
 # @seanyeh77/tokens
 
+## 0.62.0
+
+### Minor Changes
+
+- 收支顏色：新增 `setMoneyColors('expense-red' | 'income-red')`（預設支出紅、收入綠），會記住並由 `initTheme`、`themeScript` 在第一次繪製前套用；`income`、`expense` 跟著對調，Change `kind="money"`、DataTable `sign: 'money'`、圖表 `signColors` 和頁面自己用 `var(--income)` 的地方都會換。新 token `money-red`、`money-green`（不要直接用）。`setMarketColors` 也會記住選擇並在第一次繪製前套用；新增 `storedMoneyColors()`、`storedMarketColors()`。
+
 ## 0.61.0
 
 No changes in this release.

@@ -15,6 +15,8 @@ export { DEFAULT_ACCENT };
 
 export const THEME_KEY = 'ui-theme';
 export const DENSITY_KEY = 'ui-density';
+export const MARKET_KEY = 'ui-market';
+export const MONEY_KEY = 'ui-money';
 export const ACCENT_KEY = 'ui-accent';
 /** The picked accent's derived tokens, for themeScript. */
 const ACCENT_VARS_KEY = 'ui-accent-vars';
@@ -79,10 +81,29 @@ export function setDensity(d: DensitySetting, quiet = false): void {
 /** Which way market colors go: 'red-up' (default; Taiwan, Japan, China: rises red, falls green) or 'green-up' (US, Europe:
  *  rises green, falls red). Sets data-market on <html>; market-up and market-down follow, in Change, KpiCard
  *  direction="market" and the charts. */
-export function setMarketColors(convention: 'red-up' | 'green-up'): void {
+export function setMarketColors(convention: 'red-up' | 'green-up', quiet = false): void {
   if (!hasDom()) return;
   if (convention === 'green-up') document.documentElement.setAttribute('data-market', 'green-up');
   else document.documentElement.removeAttribute('data-market');
+  if (!quiet) writeStored(MARKET_KEY, convention === 'green-up' ? convention : null);
+}
+
+/** Which money color is red: 'expense-red' (default: expenses red, income green) or 'income-red' (income red, expenses
+ *  green). Sets data-money on <html> and remembers it, like the theme; income and expense follow, in Change
+ *  kind="money", DataTable sign: 'money' and the charts' signColors. quiet: apply without storing. */
+export function setMoneyColors(convention: 'expense-red' | 'income-red', quiet = false): void {
+  if (!hasDom()) return;
+  if (convention === 'income-red') document.documentElement.setAttribute('data-money', 'income-red');
+  else document.documentElement.removeAttribute('data-money');
+  if (!quiet) writeStored(MONEY_KEY, convention === 'income-red' ? convention : null);
+}
+
+/** The money and market colors the person picked (setMoneyColors, setMarketColors), from localStorage. */
+export function storedMoneyColors(): 'expense-red' | 'income-red' {
+  return hasDom() && readStored(MONEY_KEY) === 'income-red' ? 'income-red' : 'expense-red';
+}
+export function storedMarketColors(): 'red-up' | 'green-up' {
+  return hasDom() && readStored(MARKET_KEY) === 'green-up' ? 'green-up' : 'red-up';
 }
 
 export function setTheme(t: ThemeSetting): void {
@@ -324,6 +345,8 @@ export function initTheme(options: { preset?: ThemePreset | null } = {}): void {
   else if (options.preset) root.setAttribute(PRESET_ATTR, options.preset);
   setTheme(storedTheme());
   setDensity(storedDensity(), true);
+  if (storedMoneyColors() === 'income-red') setMoneyColors('income-red', true);
+  if (storedMarketColors() === 'green-up') setMarketColors('green-up', true);
   ensureAnnouncer();
   installFocusMain();
   if (following || typeof window.matchMedia !== 'function') return;
@@ -373,4 +396,4 @@ export function divergeToken(
  * default accent until initTheme runs. A preset goes on <html data-theme-preset> in the server's markup; the script
  * keeps it. Still call initTheme() at startup.
  */
-export const themeScript = `(function(){try{var d=document.documentElement,s=localStorage,t=s.getItem('${THEME_KEY}');if(t!=='light'&&t!=='dark')t='auto';var p=d.getAttribute('${PRESET_ATTR}');var m=t!=='auto'?t:window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',p||m);d.setAttribute('data-theme-setting',t);var a=s.getItem('${ACCENT_KEY}'),c=JSON.parse(s.getItem('${ACCENT_VARS_KEY}')||'null'),v=a&&c&&c.hex===a&&c[p?'light':m];if(v)for(var k in v)d.style.setProperty(k,v[k]);var n=s.getItem('${DENSITY_KEY}');if(n!=='comfortable'&&n!=='standard'&&n!=='compact')n=window.matchMedia&&matchMedia('(pointer: coarse)').matches?'standard':'compact';d.setAttribute('data-density',n)}catch(e){}})();`;
+export const themeScript = `(function(){try{var d=document.documentElement,s=localStorage,t=s.getItem('${THEME_KEY}');if(t!=='light'&&t!=='dark')t='auto';var p=d.getAttribute('${PRESET_ATTR}');var m=t!=='auto'?t:window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',p||m);d.setAttribute('data-theme-setting',t);var a=s.getItem('${ACCENT_KEY}'),c=JSON.parse(s.getItem('${ACCENT_VARS_KEY}')||'null'),v=a&&c&&c.hex===a&&c[p?'light':m];if(v)for(var k in v)d.style.setProperty(k,v[k]);var n=s.getItem('${DENSITY_KEY}');if(n!=='comfortable'&&n!=='standard'&&n!=='compact')n=window.matchMedia&&matchMedia('(pointer: coarse)').matches?'standard':'compact';d.setAttribute('data-density',n);if(s.getItem('${MONEY_KEY}')==='income-red')d.setAttribute('data-money','income-red');if(s.getItem('${MARKET_KEY}')==='green-up')d.setAttribute('data-market','green-up')}catch(e){}})();`;

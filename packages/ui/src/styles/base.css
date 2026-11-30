@@ -109,6 +109,13 @@ html.ui-theme-fade * {
   --market-down: var(--market-red);
 }
 
+/* Money in and out: expense red and income green unless the person picks income red (setMoneyColors). Every use of
+   income and expense follows: Change kind="money", DataTable sign: 'money', the charts' signColors, the page's own CSS. */
+:root[data-money='income-red'] {
+  --income: var(--money-red);
+  --expense: var(--money-green);
+}
+
 /* Density (setDensity, data-density on <html>): one 4 px unit, so the padding in a block, the distance between blocks and
    a title's distance to its content change together. Between blocks is never more than the padding in a block. The
    standard values are the tokens; phones keep 8 px between blocks (sections, see Grid.css) at every density. */

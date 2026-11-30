@@ -19,5 +19,5 @@ h(UI.Change, { kind: 'money', value: -2340, currency: 'TWD' }); // −NT$ 2,340�
 
 - 小數：`market` 預設 2 位，`money` 預設 0 位；`decimals` 可以改。`currency` 寫成金額（`+NT$ 52,000`），否則數字後面接 `unit`，中間一個不換行空格。
 - 字：數字 Geist Mono、等寬；箭頭是字的 0.75 倍，在數字前面。
-- 顏色 token：`market-up`、`market-down`（依 `setMarketColors` 指向 `market-red` 或 `market-green`），`income`、`expense`；淺色、深色和 teaching 主題都有 4.5:1。
+- 顏色 token：`market-up`、`market-down`（依 `setMarketColors` 指向 `market-red` 或 `market-green`），`income`、`expense`（依 `setMoneyColors` 指向 `money-green` 或 `money-red`）；淺色、深色和 teaching 主題都有 4.5:1。
 - 表格：DataTable 欄位的 `sign: 'market' | 'money'` 用同樣的顏色和箭頭，搜尋和複製的文字也帶「+」。

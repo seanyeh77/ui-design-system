@@ -1835,6 +1835,17 @@ Kura 回報：`use-format` 禁止手寫 `Intl.DateTimeFormat`，但 `format` 只
 - 圖表座標軸沒有改：圖表的 x 軸是呼叫端給的文字標籤，元件不解析日期；用 `format.date` 產生標籤就跟著時區。
 - 測試在 jsdom 跑（改 `process.env.TZ`），因為 Playwright 的頁面不能在測試中途換時區。
 
+## 2026-11-30 收支顏色
+
+Kura 要讓使用者選收入紅或支出紅（設定 → 外觀）。我直接向使用者確認，使用者選（原話）：「照 Kura 的做 (Recommended)」：`setMoneyColors('expense-red' | 'income-red')`，預設支出紅、收入綠，記住選擇並在第一次繪製前套用；Change `kind="money"`、DataTable `sign: 'money'`、圖表 `signColors` 都跟著對調。
+
+### AI 定的細節（待確認）
+
+- 做法比照市場色：新增原始 token `money-red`、`money-green`（值和原本的 `expense`、`income` 相同），`<html data-money="income-red">` 時 `income`、`expense` 改指向對方，所以頁面自己的 CSS 用 `var(--income)` 也跟著換。
+- 選擇存在 localStorage（`ui-money`），`initTheme` 和 `themeScript` 套用；`setMoneyColors(c, quiet)` 的 `quiet` 只套用不儲存；新增 `storedMoneyColors()`。
+- 推廣：`setMarketColors` 也改成會記住（`ui-market`）並由 `themeScript` 在第一次繪製前套用，新增 `storedMarketColors()`。
+- 檢查過沒有元件寫死收支顏色（都走 `income`、`expense`）。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2523,3 +2534,8 @@ Kura 回報：`use-format` 禁止手寫 `Intl.DateTimeFormat`，但 `format` 只
 - 設了時區時日曆日是該時區的中午 12:00；沒有時區時維持本地午夜
 - `format.*` 收字串；`setTimeZone` 對錯的名稱丟錯；換時區不重新渲染
 - 圖表座標軸不改（標籤由呼叫端產生）
+
+### 2026-11-30 收支顏色
+
+- `money-red`、`money-green` 原始 token，`data-money` 交換 `income`、`expense`
+- `setMarketColors` 也改成會記住、第一次繪製前套用

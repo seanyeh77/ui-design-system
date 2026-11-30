@@ -18,8 +18,8 @@ h('div', { style: { background: 'var(--' + UI.heatToken(24.6, 20, 30) + ')', col
 
 ## 收入、支出與市場漲跌
 
-- 收入 `income`（綠）、支出 `expense`（柔和的紅，比 `danger` 淡：支出不是錯誤），用在帳目的金額，一定帶正負號。
-- 市場漲跌 `market-up`、`market-down`：只看方向、和好壞無關；預設紅漲綠跌（台灣），`UI.setMarketColors('green-up')` 改成綠漲紅跌。底下是 `market-red`、`market-green`，不要直接用。
+- 收入 `income`（綠）、支出 `expense`（柔和的紅，比 `danger` 淡：支出不是錯誤），用在帳目的金額，一定帶正負號。使用者可以改成收入紅、支出綠：設定頁呼叫 `UI.setMoneyColors('income-red')`（預設 `'expense-red'`），會記住並在第一次繪製前套用；底下是 `money-red`、`money-green`，不要直接用。
+- 市場漲跌 `market-up`、`market-down`：只看方向、和好壞無關；預設紅漲綠跌（台灣），`UI.setMarketColors('green-up')` 改成綠漲紅跌（同樣會記住）。底下是 `market-red`、`market-green`，不要直接用。
 - 元件：`Change`（一個數字）、DataTable 欄位的 `sign`、KpiCard 的 `direction="market"`。
 
 ## 熱度色階
