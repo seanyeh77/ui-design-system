@@ -144,6 +144,8 @@ export function FilterChips({ chips, onClear, filterButton }: { chips: FilterChi
           type="button"
           className="ui-dt-chip"
           aria-label={tr('移除篩選：{name}', { name: c.text })}
+          // A long condition is cut to the toolbar's width: the whole text on hover.
+          title={c.text}
           onClick={() => {
             c.remove();
             focusAfter(i);

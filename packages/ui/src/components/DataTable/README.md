@@ -77,11 +77,11 @@ const columns: DataTableColumn<Import>[] = [
 - `toolbar={false}`：沒有工具列，給 3 到 5 列、不需要搜尋和篩選的小表格；點欄位標題仍可排序。
 - 排序：點欄位標題，Shift＋點加成下一層；`defaultSort`、`maxSort`，`sortValue` 給排序用的值，`sortable: false` 不能排序。
 - `selectable` 加 `bulkActions={(ids, clear) => …}`：勾選後表格上方出現「已選 n 筆」和批次按鈕；看不到的列自動取消勾選；手機卡片沒有表頭，「全選」放在這一列的最前面，和列的勾選框同一欄。
-- 使用者要自己排順序的清單（套用順序由上而下的規則）給 `onReorder={(rows, { row, from, to }) => setRows(rows)}`：每列第一格開頭有拖曳把手（滑過、聚焦時出現，觸控螢幕一直顯示，位置一直保留），拖曳或鍵盤（Tab 到把手，空白鍵拿起，↑ ↓ 移動，空白鍵放下，Esc 取消）調整順序。依欄位排序時把手停用，清除排序後恢復；不和 `defaultSort` 一起用。
+- 使用者要自己排順序的清單（套用順序由上而下的規則）給 `onReorder={(rows, { row, from, to }) => setRows(rows)}`：每列第一格開頭有拖曳把手（滑過、聚焦時出現，觸控螢幕一直顯示，位置一直保留），拖曳或鍵盤（Tab 到把手，空白鍵拿起，↑ ↓ 移動，空白鍵放下，Esc 取消）調整順序。有 `onReorder` 時沒有依欄位排序（沒有「排序」按鈕，欄標題不能點來排序）；不和 `defaultSort`、`sortable: true` 一起用。
 - `rowHref={(row) => url}`：整列是連結（中鍵、Ctrl＋點開新分頁）；SPA 另給 `onRowOpen` 推路由；只給 `onRowOpen` 編譯不過（列沒有連結就點不開），用 Drawer 編輯時 `rowHref` 給 `?id=…` 這種網址。第一欄的 `render` 裡不再放連結。
 - `totals={{ amount: 'sum', rate: 'avg' }}`：合計列，有金額或數量要加總時才開（看情況）。`stickyFirst`：欄位多、常橫向捲動時固定第一欄（看情況）。`views`：幾組固定的看法（「我負責的」）時才開（看情況）。
 - 欄位：`hidden: true` 一開始不顯示（「⋯」的「欄位」可以打開）；`width` 只是最小寬度；`grow` 改變分剩下寬度的份數；`long: true` 的長文字截斷並可展開；`fullText` 給縮短的格子完整文字；`currency`、`decimals` 調整格式。
-- 手機（小於 600 px）：每列一張卡片，第一欄是標題（第一欄是 `mono` 的 ID、表格又有主要欄時，改用主要欄，ID 變成一行欄位），`mobile: 'status'` 的欄在標題右邊（只有值，它的 `secondary` 留給桌面），`mobile: 'hide'` 不顯示，其他欄「欄名｜值」一行一欄，`rowActions` 在卡片最下面。
+- 卡片版面：手機（小於 600 px），以及表格自己的寬度小於 960 px 又放不下各欄最小寬度時（設定頁、側邊面板裡的表格），每列一張卡片；看的是表格的寬度，不是螢幕。主要文字欄最小 200 px。960 px 以上放不下時照舊左右捲動。卡片版面裡，第一欄是標題（第一欄是 `mono` 的 ID、表格又有主要欄時，改用主要欄，ID 變成一行欄位），`mobile: 'status'` 的欄在標題右邊（只有值，它的 `secondary` 留給桌面），`mobile: 'hide'` 不顯示，其他欄「欄名｜值」一行一欄，`rowActions` 在卡片最下面。
 - 記住讀者的選擇：`storageKey` 把拖出的欄寬和顯示的欄位存在 localStorage（和其他元件同名；`widthKey` 已棄用）。換成另一份資料時給新的 `resetKey`；同一頁兩個表格用 `urlKey` 分開網址參數，`urlSync={false}` 不寫網址。
 - `emptyText`：搜尋或篩選後沒有結果的一句話（預設「沒有符合的資料」）。完全沒有資料時用 EmptyState，見 guidelines。
 - 「⋯」裡的放大表格（`zoom`）、複製成 Markdown（`copy`、`copyText`、`onCopyError`）預設開；`columnMenu={false}` 拿掉「欄位」。

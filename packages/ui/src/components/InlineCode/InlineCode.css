@@ -62,33 +62,33 @@
    with 「…」 first and the file name and line stay (codemap/…/tshelper.ts:42); a file name wider than the column is
    cut at its end. InlineCode shows the whole path in a Tooltip while it is cut. Desktop tables and text keep the
    plain inline link. */
-@media (max-width: 599px) {
-  .ui-dt-body .ui-code.is-link.is-location {
-    display: inline-flex;
-    max-width: 100%;
-  }
-  .ui-dt-body .ui-code.is-link.is-location > .ui-code-dir {
-    flex: 0 1 auto;
-    min-width: 1ch;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .ui-dt-body .ui-code.is-link.is-location > .ui-code-file {
-    flex: 0 0 auto;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+/* Cards (.is-cards: under 600 px, or a table too narrow for its columns; see DataTable). */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-code.is-link.is-location {
+  display: inline-flex;
+  max-width: 100%;
 }
+:where(.ui-dt.is-cards) .ui-dt-body .ui-code.is-link.is-location > .ui-code-dir {
+  flex: 0 1 auto;
+  min-width: 1ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-code.is-link.is-location > .ui-code-file {
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* In a table cell a location is often a target on its own, beside the row's other links: its box is about 17 px of
    13 px text. Vertical padding on an inline box grows the box it is clicked by to at least 24 px (WCAG 2.5.8) and
    moves neither the line nor the row; there is no background, so nothing shows. Desktop rows only: in a phone card
    the two-line clamp of a long text would grow by the padding. */
-@media (min-width: 600px) {
-  :is(.ui-dt-body, .ui-dt-detail) .ui-code.is-link.is-location {
-    padding-block: 4px;
-  }
+/* Table rows, not cards. */
+:where(.ui-dt:not(.is-cards)) :is(.ui-dt-body, .ui-dt-detail) .ui-code.is-link.is-location {
+  padding-block: 4px;
 }
+
 .ui-code.is-link.is-name:is(:hover, :focus-visible),
 .ui-code.is-link.is-location:is(:hover, :focus-visible) {
   text-decoration: underline;

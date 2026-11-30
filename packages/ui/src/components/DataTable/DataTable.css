@@ -421,12 +421,13 @@
   min-width: 0;
   max-width: 100%;
 }
+/* The second line wraps instead of being cut: a reason, a note or a Tag is read whole (it was cut with no way to see
+   the rest). Each Tag stays whole and moves to the next line as a unit. */
 .ui-dt-sub {
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
   font-family: var(--font-sans);
   font-size: var(--text-small);
   line-height: 20px;
@@ -888,243 +889,243 @@
     transition: none;
   }
 }
-@media (max-width: 599px) {
-  .ui-dt-scroll {
-    max-height: none;
-    overflow: visible;
-    border: 0;
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-  }
-  .ui-dt-table {
-    width: auto;
-    min-width: 0;
-  }
-  /* Cards never scroll sideways: no fade on the right (useScrollHint also ignores a box that does not scroll). */
-  .ui-dt-scroller::after {
-    display: none;
-  }
-  /* In a Card (or a SettingsSection, also a card) the cards' box is that card: no second shadow, a line between the
-     toolbar and the first row. */
-  :is(.ui-card, .ui-settings-section) .ui-dt-scroll {
-    box-shadow: none;
-    border-radius: 0;
-  }
-  .ui-card.is-flush > .ui-dt > .ui-dt-scroller > .ui-dt-scroll {
-    border-top: 1px solid var(--line);
-  }
-  .ui-dt-head {
-    display: none;
-  }
-  .ui-dt-body .ui-dt-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto !important;
-    align-items: center;
-    min-width: 0 !important;
-    min-height: 0;
-    padding: var(--space-3) var(--space-4);
-    border: 0;
-    border-top: 1px solid var(--line);
-    border-radius: 0;
-    background: transparent !important;
-    box-shadow: none;
-  }
-  .ui-dt-body .ui-dt-row:first-child {
-    border-top: 0;
-  }
-  .ui-dt-body .ui-dt-row.is-selected {
-    background: var(--accent-soft) !important;
-    box-shadow: inset 3px 0 0 var(--accent);
-  }
-  .ui-dt-body .ui-dt-row > .ui-dt-cell:first-child {
-    box-shadow: none;
-  }
-  .ui-dt-kbd {
-    display: none;
-  }
+/* Cards (.is-cards: under 600 px, or a table too narrow for its columns; see DataTable). */
+:where(.ui-dt.is-cards) .ui-dt-scroll {
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+:where(.ui-dt.is-cards) .ui-dt-table {
+  width: auto;
+  min-width: 0;
+}
+/* Cards never scroll sideways: no fade on the right (useScrollHint also ignores a box that does not scroll). */
+:where(.ui-dt.is-cards) .ui-dt-scroller::after {
+  display: none;
+}
+/* In a Card (or a SettingsSection, also a card) the cards' box is that card: no second shadow, a line between the
+   toolbar and the first row. */
+:is(.ui-card, .ui-settings-section) .ui-dt.is-cards .ui-dt-scroll {
+  box-shadow: none;
+  border-radius: 0;
+}
+.ui-card.is-flush > .ui-dt.is-cards > .ui-dt-scroller > .ui-dt-scroll {
+  border-top: 1px solid var(--line);
+}
+:where(.ui-dt.is-cards) .ui-dt-head {
+  display: none;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto !important;
+  align-items: center;
+  min-width: 0 !important;
+  min-height: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-row:first-child {
+  border-top: 0;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-row.is-selected {
+  background: var(--accent-soft) !important;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-row > .ui-dt-cell:first-child {
+  box-shadow: none;
+}
+:where(.ui-dt.is-cards) .ui-dt-kbd {
+  display: none;
+}
 
-  .ui-dt-body .ui-dt-cell {
-    grid-column: 1 / -1;
-    display: block;
-    margin-top: 4px;
-    padding: 0;
-    border-right: 0;
-    text-align: left;
-    overflow: visible;
-    white-space: normal;
-    /* Break a word only when it is wider than the card: 「anywhere」 also let a name in a flex row with tags shrink
-       and break mid-word (「ucp_worker_progre / ss」). */
-    overflow-wrap: break-word;
-  }
-  /* Each field on one line: its name (small, muted) in a fixed 6 rem column (6 characters), the value in the rest,
-     wrapping there. A longer name is cut with …; the value never moves under it. A date and its time each stay whole. */
-  .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status) {
-    position: relative;
-    min-height: 20px;
-    margin-top: var(--space-1);
-    padding-left: calc(6rem + var(--space-3));
-  }
-  /* A date with its time wraps only between the two (each part is whole, see .ui-dt-nowrap). */
-  .ui-dt-body .ui-dt-cell .ui-dt-time {
-    white-space: normal;
-  }
-  .ui-dt-body .ui-dt-cell .ui-dt-time wbr {
-    display: inline;
-  }
-  /* Each part stays whole while it fits on a line; only a card narrower than the part (320 px, wide text spacing)
-     breaks inside it, rather than overflowing the card. */
-  .ui-dt-body .ui-dt-cell .ui-dt-nowrap {
-    display: inline-block;
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .ui-dt-body .ui-dt-cell.is-num {
-    white-space: normal;
-  }
-  /* A number with a second line starts at the left like every value in the card, on its name's line: the table's
-     right alignment and the stack's 6 px padding are for rows, not cards. */
-  .ui-dt-body .ui-dt-cell.is-num .ui-dt-stack {
-    align-items: flex-start;
-    padding-block: 0;
-  }
-  /* It may wrap, between the parts of an InfoLine. */
-  .ui-dt-body .ui-dt-sub.is-phone {
-    display: block;
-    white-space: normal;
-  }
-  .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status)::before {
-    content: attr(data-label);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 6rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: var(--ink-muted);
-    font-family: var(--font-sans);
-    font-size: var(--text-small);
-    /* The value's line height (1lh here is the cell's), so the smaller name sits on the value's baseline. */
-    line-height: 1lh;
-    font-weight: 400;
-    white-space: nowrap;
-  }
-  .ui-dt .ui-dt-body .ui-dt-row > .ui-dt-cell.is-lastcol,
-  .ui-dt .ui-dt-total > .ui-dt-cell.is-lastcol {
-    padding-right: 0;
-  }
-  .ui-dt-body .ui-dt-cell.ui-dt-sel {
-    grid-column: 1;
-    grid-row: 1;
-    margin: 0 var(--space-2) 0 0;
-  }
-  /* The checkbox and the status sit on the title's first line, centred on it: a box one line tall (1lh, the title's
-     line height) at the top of the row, the checkbox or Badge centred in it. As inline boxes they sat on the
-     baseline, and the title's second line (secondary) centred the row around both lines, so they stood 4 to 8 px
-     above the title. */
-  .ui-dt-body .ui-dt-cell:is(.ui-dt-sel, .is-m-status) {
-    display: flex;
-    align-items: center;
-    align-self: start;
-    height: 1lh;
-  }
-  .ui-dt-body .ui-dt-cell.is-m-title {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: start;
-    margin-top: 0;
-    font-weight: 600;
-  }
-  /* The row's padding is the card's: the title (and its secondary line) starts at the top, level with the checkbox. */
-  .ui-dt-body .ui-dt-cell.is-m-title > .ui-dt-stack {
-    padding-block: 0;
-  }
-  /* A title made of a name and tags in a row: the tags go to the next line instead of squeezing the name. */
-  .ui-dt-body .ui-dt-cell.is-m-title > :is(span, div):only-child {
-    flex-wrap: wrap;
-  }
-  .ui-dt-body .ui-dt-cell.is-m-status {
-    grid-column: 3;
-    grid-row: 1;
-    margin: 0 0 0 var(--space-2);
-  }
-  .ui-dt-body .ui-dt-cell.is-m-title::before,
-  /* The status sits on the title row, one line: its secondary line (a share, a note) is left for the desktop row. */
-  .ui-dt-body .ui-dt-cell.is-m-status .ui-dt-sub {
-    display: none;
-  }
-  .ui-dt-body .ui-dt-cell.is-m-status .ui-dt-stack {
-    padding-block: 0;
-  }
-  .ui-dt-body .ui-dt-cell.is-m-status::before {
-    display: none;
-  }
-  .ui-dt-body .ui-dt-cell.is-m-hide {
-    display: none;
-  }
-  /* Phone cards: the actions on a line of their own at the card's end, right-aligned and always shown, so the status
-     at the title row's end lines up on every card whether or not it has actions. The 32 px quiet buttons (48 px touch
-     area) pull into the card's padding. */
-  .ui-dt-body .ui-dt-cell.ui-dt-acts {
-    position: static;
-    grid-column: 1 / -1;
-    grid-row: auto;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 4px;
-    width: auto;
-    margin: 0 -8px -6px 0;
-    padding: 0;
-    background: none;
-    opacity: 1;
-  }
-  .ui-dt-body .ui-dt-cell.ui-dt-acts:empty {
-    display: none;
-  }
-  .ui-dt.has-acts .ui-dt-row > .ui-dt-cell.is-lastcol {
-    padding-right: 0;
-  }
-  .ui-dt-sel > *,
-  .ui-dt-body .ui-dt-sel > * {
-    opacity: 1;
-  }
-  .ui-dt-body .ui-dt-cell.is-long > .ui-dt-long {
-    overflow: visible;
-    white-space: normal;
-  }
-  /* Equal widths while every tab fits; else each keeps its text whole and the row scrolls. */
-  .ui-dt-summary {
-    display: grid;
-    flex: 1 1 auto;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(max-content, 1fr);
-  }
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell {
+  grid-column: 1 / -1;
+  display: block;
+  margin-top: 4px;
+  padding: 0;
+  border-right: 0;
+  text-align: left;
+  overflow: visible;
+  white-space: normal;
+  /* Break a word only when it is wider than the card: 「anywhere」 also let a name in a flex row with tags shrink
+     and break mid-word (「ucp_worker_progre / ss」). */
+  overflow-wrap: break-word;
 }
-@media (max-width: 599px) {
-  .ui-dt-body .ui-dt-cell.is-long > .ui-dt-long {
-    max-width: none;
-  }
-  .ui-dt-long-text.is-clamped {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-  .ui-dt-more {
-    display: inline;
-    margin-top: 4px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--accent-text);
-    font: inherit;
-    font-size: var(--text-small);
-    font-weight: 600;
-    cursor: pointer;
-  }
+/* Each field on one line: its name (small, muted) in a fixed 6 rem column (6 characters), the value in the rest,
+   wrapping there. A longer name is cut with …; the value never moves under it. A date and its time each stay whole. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status) {
+  position: relative;
+  min-height: 20px;
+  margin-top: var(--space-1);
+  padding-left: calc(6rem + var(--space-3));
 }
+/* A date with its time wraps only between the two (each part is whole, see .ui-dt-nowrap). */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell .ui-dt-time {
+  white-space: normal;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell .ui-dt-time wbr {
+  display: inline;
+}
+/* Each part stays whole while it fits on a line; only a card narrower than the part (320 px, wide text spacing)
+   breaks inside it, rather than overflowing the card. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell .ui-dt-nowrap {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-num {
+  white-space: normal;
+}
+/* A number with a second line starts at the left like every value in the card, on its name's line: the table's
+   right alignment and the stack's 6 px padding are for rows, not cards. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-num .ui-dt-stack {
+  align-items: flex-start;
+  padding-block: 0;
+}
+/* It may wrap, between the parts of an InfoLine. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-sub.is-phone {
+  display: block;
+  white-space: normal;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status)::before {
+  content: attr(data-label);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  /* The value's line height (1lh here is the cell's), so the smaller name sits on the value's baseline. */
+  line-height: 1lh;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.ui-dt.is-cards .ui-dt-body .ui-dt-row > .ui-dt-cell.is-lastcol,
+.ui-dt.is-cards .ui-dt-total > .ui-dt-cell.is-lastcol {
+  padding-right: 0;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.ui-dt-sel {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0 var(--space-2) 0 0;
+}
+/* The checkbox and the status sit on the title's first line, centred on it: a box one line tall (1lh, the title's
+   line height) at the top of the row, the checkbox or Badge centred in it. As inline boxes they sat on the
+   baseline, and the title's second line (secondary) centred the row around both lines, so they stood 4 to 8 px
+   above the title. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell:is(.ui-dt-sel, .is-m-status) {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  height: 1lh;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-title {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  margin-top: 0;
+  font-weight: 600;
+}
+/* The row's padding is the card's: the title (and its secondary line) starts at the top, level with the checkbox. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-title > .ui-dt-stack {
+  padding-block: 0;
+}
+/* A title made of a name and tags in a row: the tags go to the next line instead of squeezing the name. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-title > :is(span, div):only-child {
+  flex-wrap: wrap;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-status {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0 0 0 var(--space-2);
+}
+/* The status sits on the title row, one line: its secondary line (a share, a note) is left for the desktop row. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-status .ui-dt-sub {
+  display: none;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-status .ui-dt-stack {
+  padding-block: 0;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-title::before,
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-status::before {
+  display: none;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-hide {
+  display: none;
+}
+/* Phone cards: the actions on a line of their own at the card's end, right-aligned and always shown, so the status
+   at the title row's end lines up on every card whether or not it has actions. The 32 px quiet buttons (48 px touch
+   area) pull into the card's padding. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.ui-dt-acts {
+  position: static;
+  grid-column: 1 / -1;
+  grid-row: auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  margin: 0 -8px -6px 0;
+  padding: 0;
+  background: none;
+  opacity: 1;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.ui-dt-acts:empty {
+  display: none;
+}
+.ui-dt.is-cards.has-acts .ui-dt-row > .ui-dt-cell.is-lastcol {
+  padding-right: 0;
+}
+:where(.ui-dt.is-cards) .ui-dt-sel > *,
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-sel > * {
+  opacity: 1;
+}
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-long > .ui-dt-long {
+  overflow: visible;
+  white-space: normal;
+}
+/* Equal widths while every tab fits; else each keeps its text whole and the row scrolls. */
+:where(.ui-dt.is-cards) .ui-dt-summary {
+  display: grid;
+  flex: 1 1 auto;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+
+/* Cards (.is-cards: under 600 px, or a table too narrow for its columns; see DataTable). */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-long > .ui-dt-long {
+  max-width: none;
+}
+:where(.ui-dt.is-cards) .ui-dt-long-text.is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+:where(.ui-dt.is-cards) .ui-dt-more {
+  display: inline;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ui-dt-body .ui-dt-row {
     transition: none;
@@ -1465,46 +1466,46 @@
   max-height: min(420px, var(--available-height, 420px));
   overflow-y: auto;
 }
-@media (max-width: 599px) {
-  /* Phones: the totals stay, as a summary under the cards: 「合計 n 筆」, then one line per total, its column's name on
-     the left and the value on the right. Columns without a total are left out. */
-  .ui-dt-total {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-width: 0 !important;
-    min-height: 0;
-    padding: var(--space-3) var(--space-4);
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  }
-  .ui-dt-total .ui-dt-cell {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-3);
-    padding: 0;
-    border-right: 0;
-    overflow: visible;
-    white-space: normal;
-  }
-  .ui-dt-total .ui-dt-cell:empty {
-    display: none;
-  }
-  .ui-dt-total .ui-dt-cell[data-label]::before {
-    content: attr(data-label);
-    color: var(--ink-muted);
-    font-family: var(--font-sans);
-    font-weight: 400;
-  }
-  .ui-dt-cell.is-sticky {
-    position: static;
-    box-shadow: none;
-    background: none;
-  }
-  .ui-dt-facets {
-    grid-template-columns: 1fr;
-  }
+/* Cards (.is-cards: under 600 px, or a table too narrow for its columns; see DataTable). */
+/* Phones: the totals stay, as a summary under the cards: 「合計 n 筆」, then one line per total, its column's name on
+   the left and the value on the right. Columns without a total are left out. */
+:where(.ui-dt.is-cards) .ui-dt-total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0 !important;
+  min-height: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
+:where(.ui-dt.is-cards) .ui-dt-total .ui-dt-cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 0;
+  border-right: 0;
+  overflow: visible;
+  white-space: normal;
+}
+:where(.ui-dt.is-cards) .ui-dt-total .ui-dt-cell:empty {
+  display: none;
+}
+:where(.ui-dt.is-cards) .ui-dt-total .ui-dt-cell[data-label]::before {
+  content: attr(data-label);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+:where(.ui-dt.is-cards) .ui-dt-cell.is-sticky {
+  position: static;
+  box-shadow: none;
+  background: none;
+}
+:where(.ui-dt.is-cards) .ui-dt-facets {
+  grid-template-columns: 1fr;
+}
+
 .ui-dt-head .ui-dt-cell.is-sticky {
   z-index: calc(var(--z-sticky) + 1);
 }
@@ -1534,10 +1535,9 @@
 }
 /* In a padless Card the first column's text starts at the Card's content edge (the Card padding, 16 px), the same
    left edge as the toolbar above and the KPI cards and Cards around it. */
-@media (min-width: 600px) {
-  .ui-card.is-flush > .ui-dt .ui-dt-row > .ui-dt-cell:first-child:not(.ui-dt-sel, .ui-dt-exp) {
-    padding-left: var(--space-4);
-  }
+/* Table rows, not cards. */
+.ui-card.is-flush > .ui-dt:not(.is-cards) .ui-dt-row > .ui-dt-cell:first-child:not(.ui-dt-sel, .ui-dt-exp) {
+  padding-left: var(--space-4);
 }
 
 /* onReorder: the grip at the start of the first cell, its room kept (also while a sort turns it off). */

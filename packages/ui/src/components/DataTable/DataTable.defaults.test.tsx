@@ -210,7 +210,8 @@ test('secondary: a muted second line under the cell, found by search, also on ph
   const sub = container.querySelector('.ui-dt-sub') as HTMLElement;
   expect(sub.textContent).toBe('音訊格式不支援，請轉成 MP3 後重試');
   expect(getComputedStyle(sub).fontSize).toBe('12px');
-  expect(getComputedStyle(sub).textOverflow).toBe('ellipsis');
+  // It wraps instead of being cut.
+  expect(getComputedStyle(sub).whiteSpace).toBe('normal');
   const rows = [...container.querySelectorAll<HTMLElement>('.ui-dt-body .ui-dt-row')];
   // Only the row with a second line grows.
   expect(rows[1].getBoundingClientRect().height).toBeGreaterThan(rows[0].getBoundingClientRect().height);
@@ -363,11 +364,12 @@ test('stickyFirst with a checkbox and a caret: those columns stay too, on the ro
   const wide = [
     { key: 'title' as const, label: '標題', width: 260 },
     { key: 'note' as const, label: '說明', long: true, width: 400 },
-    { key: 'source' as const, label: '來源', width: 400 },
+    { key: 'source' as const, label: '來源', width: 600 },
   ];
   const rows = JOBS.map((j) => ({ ...j, note: '很長的說明 '.repeat(20) }));
+  // 980 px: wide enough to stay a table (narrower, a table that does not fit turns into cards), too narrow for the columns.
   const { container } = render(
-    <div style={{ width: 600 }}>
+    <div style={{ width: 980 }}>
       <DataTable label="捲動" rows={rows} columns={wide} urlSync={false} search={false} selectable bulkActions={() => null} stickyFirst />
     </div>,
   );

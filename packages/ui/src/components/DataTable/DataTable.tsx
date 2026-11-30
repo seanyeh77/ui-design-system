@@ -161,6 +161,11 @@ const TEXT_HUG_MIN = 128;
 // What the main column and long columns ask for before the room left is shared (px): their content on one line, up
 // to these. They get it only while every column fits; otherwise they share what is left and long text is cut.
 const MAIN_WANT_MAX = 320;
+// The main text column is at least this wide (px, about 12 characters a line): narrower, it reads two or three
+// characters a line. When the columns do not fit at their least widths, the table turns into cards (CARDS_BELOW).
+const MAIN_MIN = 200;
+// A table narrower than this (px) that cannot fit its columns becomes cards; a wider one scrolls sideways.
+const CARDS_BELOW = 960;
 const LONG_WANT_MAX = 512;
 // The summary tabs, the search field (at least this wide, px) and the buttons share one row when all fit.
 const SEARCH_MIN = 240;
@@ -331,7 +336,27 @@ interface Snapshot {
 type RowOpenNeedsHref<R> = { rowHref: (row: R) => string } | { rowHref?: undefined; onRowOpen?: undefined };
 
 export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableProps<R> & RowOpenNeedsHref<R>) {
-  const { columns: cols, rows, pageSize = 10, urlSync = true, urlKey, search = {}, selectable = false, stickyFirst: sticky = false } = p;
+  const { columns: colsIn, rows, pageSize = 10, urlSync = true, urlKey, search = {}, selectable = false, stickyFirst: sticky = false } = p;
+  // Rows the person orders by hand have no column sort: a sort would hide that order and turn the grips off, so with
+  // onReorder no heading sorts and there is no 「排序」 button.
+  const reorderable = !!p.onReorder;
+  devWarn(
+    reorderable && colsIn.some((c) => c.sortable === true),
+    'DataTable',
+    'a column has sortable: true, but onReorder turns column sorting off (the rows keep the order the person gives them). Drop sortable, or onReorder.',
+  );
+  const cols = React.useMemo(() => (reorderable ? colsIn.map((c) => ({ ...c, sortable: false })) : colsIn), [colsIn, reorderable]);
+  // A field's name in a card has 6 em (about six characters) before it is cut with no way to read the rest.
+  devWarn(
+    () => colsIn.slice(1).some((c) => [...c.label].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 1 : 0.55), 0) > 6.2),
+    'DataTable',
+    () =>
+      `a column name is longer than the 6 em a card gives it (${colsIn
+        .slice(1)
+        .filter((c) => [...c.label].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 1 : 0.55), 0) > 6.2)
+        .map((c) => c.label)
+        .join(', ')}), so phone cards cut it off. Use a shorter name (six characters at most), as table headings should be.`,
+  );
   // Columns, filters and views are often written inline (a new array every render): the memos below follow what they
   // say (keys, formats, options), read through refs, not the arrays' identity, so a render does not sort and filter again.
   const memoCols = useSameWhile(cols, columnsSig(cols));
@@ -369,10 +394,26 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   );
   // Rows opened with the caret on the left: their long columns in full, below the row.
   const [opened, setOpened] = React.useState<Record<string, boolean>>({});
-  const narrow = useNarrow();
+  const phone = useNarrow();
   const touch = useMedia(TOUCH_ONLY);
   const uid = React.useId();
   const rootRef = React.useRef<HTMLDivElement>(null);
+  // Cards on a phone, and wherever the table itself is too narrow for its columns at their least widths (a settings
+  // page, a side panel): its own width decides, not the screen's. Only below CARDS_BELOW: a wide data table on a
+  // desktop keeps its columns and scrolls sideways. tableMin is the least width the columns asked for, from the last
+  // render as a table.
+  const [boxW, setBoxW] = React.useState(0);
+  const [tableMin, setTableMin] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof ResizeObserver !== 'function') return;
+    const read = () => setBoxW(Math.round(el.getBoundingClientRect().width / cssZoom(el)));
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const narrow = phone || (boxW > 0 && boxW < CARDS_BELOW && boxW < tableMin);
   const [sel, setSel] = React.useState<Record<string, boolean>>({});
   const [sumVal, setSumVal] = React.useState('all');
   // What the measuring effect reads from the drawn table, in one state so one measure is one render (see below).
@@ -776,8 +817,10 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   };
   const grows = (c: DataTableColumn<R>) => (c.grow != null ? c.grow > 0 : c.long || c.key === mainKey);
   // A column is at least as wide as content that cannot wrap (a code chip, a link with a path): measured below.
-  const minOf = (c: DataTableColumn<R>) => {
-    if (grows(c)) return Math.max(c.width || (isNum(c) ? 96 : 120), fit[c.key] || 0, roomy ? want[c.key] || 0 : 0);
+  // ask: with what the main and long columns ask for while everything fits (roomy); without it, the true least width.
+  const minOf = (c: DataTableColumn<R>, ask = true) => {
+    if (grows(c))
+      return Math.max(c.width || (isNum(c) ? 96 : c.key === mainKey && !c.long ? MAIN_MIN : 120), fit[c.key] || 0, ask && roomy ? want[c.key] || 0 : 0);
     const text = c.width == null && !isShort(c);
     const cap = text ? TEXT_HUG_MAX : Infinity;
     return Math.max(c.width || 0, MIN_COL, text ? TEXT_HUG_MIN : 0, Math.min(fit[c.key] ?? c.width ?? HUG_START, cap));
@@ -792,6 +835,11 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     return { gridTemplateColumns: template, minWidth: minW };
   };
   const pageGrid = layout(widths);
+  // As a table: remember what its columns need (read at once, so a table that does not fit turns into cards before it
+  // paints squeezed).
+  const leastW =
+    (expander ? EXP : 0) + (selectable ? SEL : 0) + shownCols.reduce((a, c) => a + (widths ? (widths[c.key] ?? minOf(c, false)) : minOf(c, false)), 0);
+  if (!narrow && leastW !== tableMin) setTableMin(leastW);
   const zoomGrid = layout(zoomWidths);
   // The drawn width of each shown column (px), read from its header cell: where a first drag starts.
   const drawn = (root: HTMLElement | null) => {
@@ -1016,7 +1064,8 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
               key={c.key}
               role="columnheader"
               // ARIA allows aria-sort on one column: the first level. The others say their place in the button's name.
-              aria-sort={at === 0 ? (sort[0].dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+              // A column that cannot sort says nothing about sorting.
+              aria-sort={c.sortable === false ? undefined : at === 0 ? (sort[0].dir === 'asc' ? 'ascending' : 'descending') : 'none'}
               className={cellClass(c, ci)}
               style={stickyStyle(ci)}
               data-col={c.key}
@@ -1667,7 +1716,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   return (
     <div
       ref={rootRef}
-      className={cx('ui-dt', search === false && 'is-nosearch', selIds.length && 'has-sel', hasAct && 'has-acts', p.className)}
+      className={cx('ui-dt', narrow && 'is-cards', search === false && 'is-nosearch', selIds.length && 'has-sel', hasAct && 'has-acts', p.className)}
       style={hasAct ? ({ '--dt-acts-w': (p.actionsWidth ?? actsW ?? 72) + 'px' } as React.CSSProperties) : undefined}
       // Selected text copied with the keyboard or the menu: 「−」 goes out as 「-」, so a spreadsheet reads the number.
       onCopy={(e) => {

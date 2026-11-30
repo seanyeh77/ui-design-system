@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.65.0
+
+### Minor Changes
+
+- DataTable：表格寬度小於 960 px 又放不下各欄的最小寬度時（設定頁、側邊面板），依表格自己的寬度改成卡片版面，不再把主要文字欄壓成每行兩三個字；主要文字欄最小 200 px。有 `onReorder` 時沒有依欄位排序（沒有「排序」按鈕，欄標題不能排序）。`secondary` 第二行換行，不再截斷；篩選條件的 chip 滑過顯示全文。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.65.0
+
 ## 0.64.0
 
 ### Minor Changes

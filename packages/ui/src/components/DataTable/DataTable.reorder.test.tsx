@@ -1,8 +1,18 @@
 import * as React from 'react';
-import { expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 import { DataTable } from '../../index';
+
+// Development warnings are said once per page: caught from the first render on.
+const warned: string[] = [];
+const realWarn = console.warn;
+beforeAll(() => {
+  console.warn = (...a: unknown[]) => void warned.push(a.map(String).join(' '));
+});
+afterAll(() => {
+  console.warn = realWarn;
+});
 
 type Rule = { id: number; when: string; to: string };
 const RULES: Rule[] = [
@@ -61,13 +71,14 @@ test('pointer: dragging a grip up; the rows in between slide down to make room',
   expect(onMove.mock.calls[0][0].map((x: Rule) => x.id)).toEqual([1, 4, 2, 3]);
 });
 
-test('sorted by a column: no grips to use (their room kept); clearing the sort brings them back', async () => {
+test('with onReorder no column sorts: no 「排序」 button, no sort on the headings (a sort would turn the grips off)', async () => {
   await page.viewport(1280, 800);
   const { container } = render(<Rules onMove={() => {}} />);
   expect(screen.queryAllByRole('button', { name: /^移動 / }).length).toBe(4);
-  await userEvent.click(screen.getByRole('button', { name: /條件/ }));
-  expect(screen.queryAllByRole('button', { name: /^移動 / }).length).toBe(0);
-  expect(container.querySelectorAll('.ui-dt-body .ui-reorder-grip[aria-hidden="true"]').length).toBe(4);
+  expect(screen.queryByRole('button', { name: /排序/ })).toBeNull();
+  expect(container.querySelectorAll('.ui-dt-head [aria-sort]').length).toBe(0);
+  // The column asked for sortable: true, which onReorder overrides: development says so.
+  expect(warned.some((w) => w.includes('onReorder turns column sorting off'))).toBe(true);
 });
 
 test('phone cards: the grip sits at the start of the card title, and only it starts a drag', async () => {
