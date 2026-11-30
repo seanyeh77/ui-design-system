@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { format } from '../format';
-import { cssZoom, reduced, useMedia } from './util';
+import { tr } from '../i18n';
+import { announce } from '../announce';
+import { cssZoom, cx, reduced, useMedia } from './util';
 import type { KpiCardProps } from '../components/KpiCard/KpiCard';
 
 /** 0 → 1 with an ease-out over ms, restarted when target changes; 1 at once with reduced motion. */
@@ -214,5 +216,56 @@ export function ChartTable({ caption, head, rows }: { caption: string; head: str
         </div>
       ))}
     </div>
+  );
+}
+
+/** A set with k added or removed. */
+export const toggled = (set: ReadonlySet<number>, k: number): ReadonlySet<number> => {
+  const next = new Set(set);
+  if (next.has(k)) next.delete(k);
+  else next.add(k);
+  return next;
+};
+
+/** A legend entry that hides or shows its series (aria-pressed: shown). The last shown series cannot be hidden. */
+export function LegendToggle({
+  name,
+  color,
+  dashed,
+  shown,
+  last,
+  onToggle,
+}: {
+  name: string;
+  color: string;
+  dashed?: boolean;
+  shown: boolean;
+  last: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={cx('ui-chart-key', !shown && 'is-off')}
+      aria-pressed={shown}
+      aria-disabled={last || undefined}
+      title={last ? tr('至少顯示一組資料') : undefined}
+      onClick={() => {
+        if (last) return announce(tr('至少顯示一組資料'));
+        onToggle();
+        announce(shown ? tr('已隱藏 {name}', { name }) : tr('已顯示 {name}', { name }));
+      }}
+    >
+      <span
+        className={cx('ui-chart-swatch', dashed && 'is-dashed')}
+        // Hidden: an outline of the color, so the entry still says which line or bar it is.
+        style={
+          shown
+            ? { background: dashed ? undefined : color, color }
+            : { background: 'transparent', color, boxShadow: dashed ? undefined : `inset 0 0 0 1.5px ${color}` }
+        }
+      />
+      {name}
+    </button>
   );
 }

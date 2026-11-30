@@ -32,6 +32,7 @@
 - 什麼時候儲存：開關和選單改了就存；文字欄位離開欄位（blur）且驗證通過才存，不是每打一個字就存：用 `useFormErrors`，`onBlur={() => form.onBlur('name') && save()}`（`onBlur` 回傳欄位是否正確）。存好後呼叫 `toast('已儲存', { id: 'saved' })`，連續修改時同一則重新計時；AppShell 裡不用另外放 `<Toaster />`；不用 `toast` prop（deprecated）。
 - 刪除帳號這類操作放在最後一個分類的最下方，用 `DangerZone`，按下後先跳確認對話框。
 - 主題與強調色放在「外觀」分類（ThemePicker、AccentPicker）。
+- 分類多（約 7 個以上）時給每個分類 `group`（「財務」「資料與整合」「個人化」「安全與帳號」），同一組的分類放在一起；左側清單在每組上方顯示小標題，手機的分頁列不顯示分組。只有部分分類有 `group`、或同一組分散時，開發時會警告。
 - 網址：選中的分類寫進 hash（`#settings-notifications`），重新整理或分享連結時打開同一個分類。用 hash 當路由的 SPA（網址是 `#/settings`）會自動不寫；其他情況要關掉給 `urlSync={false}`，由外部控制時給 `value` 和 `onChange`。
 
 ## 細節

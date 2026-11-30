@@ -298,3 +298,30 @@ test('tooltip lines show in the tooltip and are read after detail', async () => 
   await userEvent.setup().hover(container.querySelector('.ui-fp-fill') as Element);
   await expect.poll(() => container.querySelector('.ui-fp-tip')?.textContent).toContain('風量 1,200 CMH');
 });
+
+test('a pill with 「⚠」 holds its text: the symbol is counted at its real width, so nothing runs past the right edge', async () => {
+  const slender = (id: string, name: string, x: number, value: number): FloorPlanZone => ({
+    id,
+    name,
+    value,
+    unit: '°C',
+    tone: 'danger',
+    label: [x + 0.4, 10],
+    outline: [
+      [
+        [
+          [x, 2],
+          [x + 0.8, 2],
+          [x + 0.8, 18],
+          [x, 18],
+          [x, 2],
+        ],
+      ],
+    ],
+  });
+  render(<Plan zones={[...ZONES, slender('dc2', 'DC2', 30, 26.8), slender('dc3', 'DC3', 33, 28.4)]} />);
+  await document.fonts.ready;
+  const pills = [...document.querySelectorAll<HTMLElement>('.ui-fp-pill')].filter((p) => p.textContent?.startsWith('⚠'));
+  expect(pills.length).toBeGreaterThan(0);
+  expect(pills.filter((p) => p.scrollWidth > p.clientWidth).map((p) => `${p.textContent} ${p.scrollWidth} > ${p.clientWidth} px`)).toEqual([]);
+});

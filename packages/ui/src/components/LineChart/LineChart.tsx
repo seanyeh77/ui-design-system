@@ -2,17 +2,20 @@ import * as React from 'react';
 import {
   ChartTable,
   ChartTip,
+  LegendToggle,
   axisTicks,
   chartKey,
   chartNumber,
   seriesColor,
   smoothPath,
   ticksDecimals,
+  toggled,
   useAxisWidth,
   type ChartFormat,
   type Point,
 } from '../../internal/chart';
 import { cx, digits } from '../../internal/util';
+import { format } from '../../format';
 import { tr } from '../../i18n';
 import { announce } from '../../announce';
 import { StatusBand, StatusLegend, type StatusBandProps } from '../StatusBand/StatusBand';
@@ -60,8 +63,14 @@ export interface LineChartProps {
   unit?: string;
   /** Decimals of the values in the tooltip. Default 0. */
   decimals?: number;
-  /** 'compact': the axis and the tooltip write 40 萬 and 1.5 億 (400K in English) instead of 400,000. Default 'number'. */
+  /** 'compact': the axis writes 40 萬 and 1.5 億 (400K in English) instead of 400,000; the tooltip, the spoken value and
+   *  the data table keep the full figure. Default 'number'. */
   format?: ChartFormat;
+  /** Values are money in this currency ('TWD'): the tooltip, the spoken value and the data table write NT$ 191,400. */
+  currency?: string;
+  /** Called with the point's label when it is clicked or Enter is pressed on it (e.g. to list that month's
+   *  transactions); series: the line nearest the click, or the only line shown (undefined for Enter with several). */
+  onSelect?: (label: string, series?: string) => void;
   /** Top of the y axis. Default: the first round tick at or above the largest value. */
   max?: number;
   /** Bottom of the y axis. Default 0; set it for values far from 0, such as temperatures. */
@@ -129,6 +138,8 @@ export function LineChart({
   unit,
   decimals,
   format: fmt,
+  currency,
+  onSelect,
   max,
   min = 0,
   labelEvery = 1,
@@ -145,6 +156,9 @@ export function LineChart({
   className,
 }: LineChartProps) {
   const [hi, setHi] = React.useState(-1);
+  // Series hidden from the legend (by index); at least one stays shown.
+  const [off, setOff] = React.useState<ReadonlySet<number>>(() => new Set());
+  const on = (i: number) => !off.has(i);
   const plot = React.useRef<HTMLDivElement>(null);
   const [W, setW] = React.useState(640);
   React.useLayoutEffect(() => {
@@ -159,7 +173,7 @@ export function LineChart({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const all = series.flatMap((s) => s.values.filter((v): v is number => v != null));
+  const all = series.flatMap((s, i) => (on(i) ? s.values.filter((v): v is number => v != null) : []));
   const ticks = axisTicks(min, Math.max(min + 1, ...all, ...(thresholds ?? []).map((t) => t.value)), { top: max, dec: decimals });
   const top = ticks[ticks.length - 1];
   const tickDec = fmt === 'compact' ? undefined : ticksDecimals(ticks);
@@ -175,14 +189,16 @@ export function LineChart({
   const X = (i: number) => L + i * step;
   const Y = (v: number) => B - ((v - min) / (top - min)) * (B - T);
   const suffix = unit ? ' ' + unit : '';
-  const num = (v: number | null | undefined) => (v == null ? '—' : chartNumber(v, fmt, decimals) + suffix);
+  // The full figure: the axis may write 萬, the tooltip, the spoken value and the table never do.
+  const full = (v: number) => (currency ? format.money(v, { currency }) : format.number(v, decimals ?? 0));
+  const num = (v: number | null | undefined) => (v == null ? '—' : full(v) + (currency ? '' : suffix));
   const replay = playhead != null && !!onPlayheadChange;
   // 「13:30：實際 25.5 °C，預測 26 °C」: the point's time and every series' value there.
   const pointText = (j: number) =>
     (labels[j] ?? '') +
     tr('：') +
     series
-      .filter((s) => s.values[j] != null)
+      .filter((s, i) => on(i) && s.values[j] != null)
       .map((s) => (series.length > 1 ? s.name + ' ' : '') + num(s.values[j]))
       .join(tr('，'));
   const show = (j: number, say = true) => {
@@ -210,7 +226,7 @@ export function LineChart({
   const markerLeft = marker ? X(marker.at) + 10 + [...marker.label].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? 14 : 8), 0) > W : false;
   // Band: one quadrilateral per step where both series have values, colored by which one is higher.
   const bandShapes: { d: string; up: boolean }[] = [];
-  if (band) {
+  if (band && on(band.between[0]) && on(band.between[1])) {
     const a = series[band.between[0]]?.values ?? [];
     const b = series[band.between[1]]?.values ?? [];
     for (let i = 0; i < n - 1; i++) {
@@ -227,10 +243,10 @@ export function LineChart({
   }
   const tipRows = (j: number) => {
     const rows = series
-      .map((s, i) => ({ color: colorOf(series[i], i), name: s.name, value: s.values[j] }))
+      .map((s, i) => ({ color: colorOf(series[i], i), name: s.name, value: on(i) ? s.values[j] : null }))
       .filter((r) => r.value != null)
       .map((r) => ({ ...r, value: num(r.value) }));
-    if (band) {
+    if (band && on(band.between[0]) && on(band.between[1])) {
       const a = series[band.between[0]]?.values[j];
       const b = series[band.between[1]]?.values[j];
       if (a != null && b != null) rows.push({ color: '', name: tr('差'), value: (a - b > 0 ? '+' : '') + num(a - b) });
@@ -243,17 +259,29 @@ export function LineChart({
       {headline ? <div className="ui-chart-headline">{headline}</div> : null}
       {legend ? (
         <div className="ui-chart-legend">
-          {series.map((s, i) => (
-            <span key={i}>
-              <span
-                className={cx('ui-chart-swatch', s.dashed && 'is-dashed')}
-                style={{ background: s.dashed ? undefined : colorOf(series[i], i), color: colorOf(series[i], i) }}
+          {series.map((s, i) =>
+            series.length > 1 ? (
+              <LegendToggle
+                key={i}
+                name={s.name}
+                color={colorOf(series[i], i)}
+                dashed={s.dashed}
+                shown={on(i)}
+                last={on(i) && series.filter((_, k) => on(k)).length === 1}
+                onToggle={() => setOff(toggled(off, i))}
               />
-              {s.name}
-            </span>
-          ))}
+            ) : (
+              <span key={i}>
+                <span
+                  className={cx('ui-chart-swatch', s.dashed && 'is-dashed')}
+                  style={{ background: s.dashed ? undefined : colorOf(series[i], i), color: colorOf(series[i], i) }}
+                />
+                {s.name}
+              </span>
+            ),
+          )}
           {band ? (
-            <span>
+            <span aria-hidden="true">
               <span className={cx('ui-chart-swatch', 'is-band', 'is-' + band.tone)} />
               {band.label}
             </span>
@@ -282,12 +310,20 @@ export function LineChart({
             }
           : { role: 'application', 'aria-roledescription': tr('折線圖') })}
         aria-label={label}
-        aria-description={replay ? tr('左右方向鍵移動播放頭') : tr('左右方向鍵查看每一個時間點的數值')}
+        aria-description={
+          replay ? tr('左右方向鍵移動播放頭') : onSelect ? tr('左右方向鍵查看每一個時間點的數值，Enter 開啟') : tr('左右方向鍵查看每一個時間點的數值')
+        }
         onMouseLeave={() => !dragging.current && setHi(-1)}
         // The keyboard sees the values too: ← → move between points, each read aloud as it shows.
         onFocus={() => hi < 0 && n && show(replay ? playhead : 0, !replay)}
         onBlur={() => setHi(-1)}
         onKeyDown={(e) => {
+          const at = replay ? playhead : hi;
+          if (onSelect && at >= 0 && e.key === 'Enter') {
+            e.preventDefault();
+            const shownNames = series.filter((_, i) => on(i)).map((s) => s.name);
+            return onSelect(labels[at] ?? '', shownNames.length === 1 ? shownNames[0] : undefined);
+          }
           const to = chartKey(e, replay ? playhead : hi, n);
           if (to != null) move(to);
         }}
@@ -352,7 +388,7 @@ export function LineChart({
             </g>
           ))}
           {series.map((s, i) =>
-            runs(s.values, X, Y).map((pts, k) => (
+            (on(i) ? runs(s.values, X, Y) : []).map((pts, k) => (
               <path
                 key={i + '-' + k}
                 d={smoothPath(pts)}
@@ -390,15 +426,37 @@ export function LineChart({
             </g>
           ) : null}
         </svg>
-        <div className="ui-chart-hit" style={{ ...edge, bottom: BELOW }}>
+        <div className={cx('ui-chart-hit', onSelect && 'is-selectable')} style={{ ...edge, bottom: BELOW }}>
           {labels.map((_, j) => (
-            <div key={j} onMouseEnter={() => !dragging.current && setHi(j)} className="ui-chart-col">
+            <div
+              key={j}
+              onMouseEnter={() => !dragging.current && setHi(j)}
+              className="ui-chart-col"
+              onClick={
+                onSelect
+                  ? (e) => {
+                      // The shown line nearest the click at this point.
+                      const r = e.currentTarget.getBoundingClientRect();
+                      const yPx = r.height > 0 ? ((e.clientY - r.top) / r.height) * B : 0;
+                      let best: string | undefined;
+                      let dist = Infinity;
+                      series.forEach((s, i) => {
+                        const v = s.values[j];
+                        if (!on(i) || v == null) return;
+                        const d = Math.abs(Y(v) - yPx);
+                        if (d < dist) [best, dist] = [s.name, d];
+                      });
+                      onSelect(labels[j] ?? '', best);
+                    }
+                  : undefined
+              }
+            >
               {shown === j ? (
                 <>
                   <div className="ui-chart-guide" />
                   {series.map((s, i) => {
                     const v = s.values[j];
-                    return v == null ? null : (
+                    return v == null || !on(i) ? null : (
                       <span key={i} className="ui-chart-dot" style={{ top: (Y(v) / B) * 100 + '%', background: colorOf(series[i], i) }} />
                     );
                   })}
@@ -434,7 +492,7 @@ export function LineChart({
       <ChartTable
         caption={label}
         head={[tr('時間點'), ...series.map((s) => (unit ? tr('{name}（{unit}）', { name: s.name, unit }) : s.name))]}
-        rows={labels.map((lb, j) => [lb, ...series.map((s) => (s.values[j] == null ? '—' : chartNumber(s.values[j] as number, fmt, decimals)))])}
+        rows={labels.map((lb, j) => [lb, ...series.map((s) => (s.values[j] == null ? '—' : full(s.values[j] as number)))])}
       />
     </div>
   );

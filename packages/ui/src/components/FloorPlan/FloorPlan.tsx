@@ -214,13 +214,15 @@ export function screenOf(view: Box, W: number, H: number) {
   };
 }
 
-/** Width in px of text at a font size: a fixed estimate (CJK 1 em, Geist Mono 0.6 em, other Latin 0.58 em), so
+/** Width in px of text at a font size: a fixed estimate (CJK 1 em, symbols such as 「⚠」 1.1 em, Geist Mono 0.6 em, other Latin 0.58 em), so
  *  labels are laid out the same before and after web fonts load, on the server and in tests. */
 export function textWidth(text: string, size: number, mono = false): number {
   let w = 0;
   for (const ch of text) {
     const c = ch.codePointAt(0) ?? 0;
-    w += c >= 0x2e80 ? 1 : ch === ' ' || ch === ' ' ? 0.3 : mono ? 0.6 : /[A-Z0-9]/.test(ch) ? 0.64 : 0.54;
+    // Symbols (arrows, 「⚠」, shapes) come from a fallback font, about as wide as a CJK character or wider.
+    const symbol = (c >= 0x2190 && c < 0x2c00) || c >= 0x1f000;
+    w += symbol ? 1.1 : c >= 0x2e80 ? 1 : ch === ' ' || ch === ' ' ? 0.3 : mono ? 0.6 : /[A-Z0-9]/.test(ch) ? 0.64 : 0.54;
   }
   return Math.ceil(w * size);
 }

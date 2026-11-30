@@ -42,6 +42,9 @@
   align-items: flex-end;
   gap: 8px;
 }
+.ui-bars-row.is-selectable .ui-bar-slot {
+  cursor: pointer;
+}
 .ui-bar-slot {
   position: relative;
   flex: 1 1 0;

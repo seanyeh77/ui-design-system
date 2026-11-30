@@ -59,3 +59,26 @@ export const Stacked = {
     </div>
   ),
 };
+
+/** Money with a 萬 axis: the tooltip keeps NT$ 191,400. A click (or Enter) opens that month; the legend hides a series. */
+export const Selectable = {
+  render: function Selectable() {
+    const [picked, setPicked] = React.useState('');
+    return (
+      <div style={{ padding: '20px 20px 20px 8px', maxWidth: 640 }}>
+        <UI.BarChart
+          label="每月收支"
+          format="compact"
+          currency="TWD"
+          labels={MONTHS}
+          series={[
+            { name: '收入', values: [191400, 205000, 188000, 196500, 210300] },
+            { name: '支出', values: [152300, 171000, 160500, 183200, 158900] },
+          ]}
+          onSelect={(label, series) => setPicked(`${label}${series ? ' ' + series : ''}`)}
+        />
+        <p>{picked ? `開啟：${picked}` : '點一個月份'}</p>
+      </div>
+    );
+  },
+};

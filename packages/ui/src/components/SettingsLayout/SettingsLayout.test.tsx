@@ -119,3 +119,49 @@ test('SettingsSection: actions at the right end of the title row', async () => {
   const mid = (e: Element) => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2;
   expect(Math.abs(mid(btn) - mid(title))).toBeLessThan(2);
 });
+
+test('SettingsLayout: group headings over the categories, each group a labelled group in the nav; no heading without group', async () => {
+  await page.viewport(1280, 800);
+  const sec = (t: string) => <SettingsSection title={t}>{t}</SettingsSection>;
+  render(
+    <SettingsLayout
+      urlSync={false}
+      categories={[
+        { id: 'acc', label: '帳戶', group: '財務', content: sec('帳戶') },
+        { id: 'budget', label: '預算', group: '財務', content: sec('預算') },
+        { id: 'sources', label: '資料來源', group: '資料與整合', content: sec('資料來源') },
+        { id: 'look', label: '外觀', group: '個人化', content: sec('外觀') },
+      ]}
+    />,
+  );
+  const nav = screen.getByRole('navigation', { name: '設定分類' });
+  const groups = [...nav.querySelectorAll('[role=group]')];
+  expect(groups.map((g) => g.getAttribute('aria-labelledby') && document.getElementById(g.getAttribute('aria-labelledby') as string)?.textContent)).toEqual([
+    '財務',
+    '資料與整合',
+    '個人化',
+  ]);
+  expect([...groups[0].querySelectorAll('.ui-settings-cat')].map((b) => b.textContent)).toEqual(['帳戶', '預算']);
+  expect(screen.getByRole('group', { name: '財務' })).toBeTruthy();
+  // The heading stays on one line and does not take a click target's place.
+  expect(getComputedStyle(nav.querySelector('.ui-settings-group-h') as Element).whiteSpace).toBe('nowrap');
+});
+
+test('SettingsLayout: a split group or a mix of grouped and ungrouped categories warns in development', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  render(
+    <SettingsLayout
+      urlSync={false}
+      categories={[
+        { id: 'a', label: '帳戶', group: '財務', content: null },
+        { id: 'b', label: '外觀', group: '個人化', content: null },
+        { id: 'c', label: '預算', group: '財務', content: null },
+        { id: 'd', label: '其他', content: null },
+      ]}
+    />,
+  );
+  const msgs = warn.mock.calls.map((c) => String(c[0]));
+  expect(msgs.some((m) => m.includes('a group is split'))).toBe(true);
+  expect(msgs.some((m) => m.includes('some categories have a group'))).toBe(true);
+  warn.mockRestore();
+});

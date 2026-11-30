@@ -55,6 +55,9 @@ test('forecast parts: band only where both have values, colored by sign; now, th
 test('playhead: ← → Home End on the chart move it; the values read aloud are those of that point', async () => {
   render(<Replay />);
   const user = userEvent.setup();
+  // The legend's entries (hide or show a series) come first, then the chart.
+  await user.tab();
+  await user.tab();
   await user.tab();
   expect(document.activeElement?.getAttribute('aria-label')).toBe('進氣溫度');
   await user.keyboard('{ArrowRight}');

@@ -1,6 +1,19 @@
 import * as React from 'react';
-import { ChartTable, ChartTip, axisTicks, chartKey, chartNumber, seriesColor, ticksDecimals, useAxisWidth, type ChartFormat } from '../../internal/chart';
+import {
+  ChartTable,
+  ChartTip,
+  LegendToggle,
+  axisTicks,
+  chartKey,
+  chartNumber,
+  seriesColor,
+  ticksDecimals,
+  toggled,
+  useAxisWidth,
+  type ChartFormat,
+} from '../../internal/chart';
 import { cx, digits } from '../../internal/util';
+import { format } from '../../format';
 import { tr } from '../../i18n';
 import { announce } from '../../announce';
 
@@ -42,9 +55,14 @@ export interface BarChartProps {
   unit?: string;
   /** Decimals of the values in the tooltip. Default 0. */
   decimals?: number;
-  /** 'compact': the axis and the tooltip write 128 萬 and 1.5 億 (12.8M in English) instead of 1,280,000. Default
-   *  'number'. */
+  /** 'compact': the axis writes 128 萬 and 1.5 億 (12.8M in English) instead of 1,280,000; the tooltip, the spoken value
+   *  and the data table keep the full figure. Default 'number'. */
   format?: ChartFormat;
+  /** Values are money in this currency ('TWD'): the tooltip, the spoken value and the data table write NT$ 191,400. */
+  currency?: string;
+  /** Called with the category's label when a bar is clicked or Enter is pressed on it (e.g. to list that month's
+   *  transactions); series: the clicked bar's series, or the only series (undefined for Enter with several). */
+  onSelect?: (label: string, series?: string) => void;
   /** Top of the y axis. Default: the first round tick at or above the largest value. */
   max?: number;
   /** Height of the bars' area in px, or 'fill' to fill the parent's height (a Card in a Grid row as tall as its
@@ -82,19 +100,24 @@ export function BarChart({
   unit,
   decimals,
   format: fmt,
+  currency,
+  onSelect,
   max,
   height = 200,
   className,
 }: BarChartProps) {
   const [hi, setHi] = React.useState(-1);
+  // Series hidden from the legend (by index); at least one stays shown.
+  const [off, setOff] = React.useState<ReadonlySet<number>>(() => new Set());
   const root = React.useRef<HTMLDivElement>(null);
   const series: BarSeries[] = seriesProp ?? [{ name: label, values: (data ?? []).map((d) => d.value) }];
   const labels = labelsProp ?? (data ?? []).map((d) => d.label);
   const shorts = labelsProp ?? (data ?? []).map((d) => d.short || d.label);
   const n = labels.length;
-  const sum = (i: number, pos: boolean) => series.reduce((s, x) => s + (pos ? Math.max(0, x.values[i] ?? 0) : Math.min(0, x.values[i] ?? 0)), 0);
+  const shownSeries = series.map((s, k) => ({ s, k })).filter((x) => !off.has(x.k));
+  const sum = (i: number, pos: boolean) => shownSeries.reduce((t, { s: x }) => t + (pos ? Math.max(0, x.values[i] ?? 0) : Math.min(0, x.values[i] ?? 0)), 0);
   const extent = [
-    ...(stacked ? labels.flatMap((_, i) => [sum(i, true), sum(i, false)]) : series.flatMap((s) => s.values)),
+    ...(stacked ? labels.flatMap((_, i) => [sum(i, true), sum(i, false)]) : shownSeries.flatMap(({ s }) => s.values)),
     ...(line ? line.values : []),
   ].filter((v) => Number.isFinite(v));
   const ticks = barAxis(extent, max, decimals);
@@ -107,13 +130,14 @@ export function BarChart({
   // The y labels' own width: a 7-figure value or 「150 萬」 is never drawn outside the card.
   const axisW = useAxisWidth(root, tickText) + 8;
   const suffix = unit ? ' ' + unit : '';
-  const val = (v: number) => chartNumber(v, fmt, decimals) + suffix;
+  // The full figure: the axis may write 萬, the tooltip, the spoken value and the table never do.
+  const val = (v: number) => (currency ? format.money(v, { currency }) : format.number(v, decimals ?? 0) + suffix);
   const colorOf = (s: BarSeries, k: number, v: number) =>
     signColors && series.length === 1 ? SIGN[signColors][v < 0 ? 1 : 0] : s.color ? `var(--chart-${s.color})` : seriesColor(k);
   const many = series.length > 1;
   const legend = many || line;
   const rowsAt = (i: number) => [
-    ...series.map((s, k) => ({ name: s.name, value: val(s.values[i] ?? 0), color: many ? colorOf(s, k, s.values[i] ?? 0) : undefined })),
+    ...shownSeries.map(({ s, k }) => ({ name: s.name, value: val(s.values[i] ?? 0), color: many ? colorOf(s, k, s.values[i] ?? 0) : undefined })),
     ...(line ? [{ name: line.name, value: val(line.values[i] ?? 0), color: 'var(--ink)' }] : []),
   ];
   const show = (i: number) => {
@@ -127,12 +151,14 @@ export function BarChart({
     );
   };
   const fill = height === 'fill';
+  // Table cells: the full figure (money with its currency), the unit in the column head.
+  const cell = (v: number) => (currency ? format.money(v, { currency }) : format.number(v, decimals ?? 0));
   // Bars in one category: side by side (grouped) or one on another from 0 (stacked).
   const barsAt = (i: number) => {
     if (stacked) {
       let up = 0;
       let down = 0;
-      const bars = series.map((s, k) => {
+      const bars = shownSeries.map(({ s, k }) => {
         const v = s.values[i] ?? 0;
         const from = v >= 0 ? up : down;
         const to = from + v;
@@ -144,12 +170,12 @@ export function BarChart({
       // Only the outermost segment on each side of 0 gets the rounded end.
       const lastUp = bars.map((b) => b.v > 0).lastIndexOf(true);
       const lastDown = bars.map((b) => b.v < 0).lastIndexOf(true);
-      return bars.map((b, k) => ({ ...b, end: k === lastUp || k === lastDown }));
+      return bars.map((b, j) => ({ ...b, end: j === lastUp || j === lastDown }));
     }
-    const w = 100 / series.length;
-    return series.map((s, k) => {
+    const w = 100 / shownSeries.length;
+    return shownSeries.map(({ s, k }, j) => {
       const v = s.values[i] ?? 0;
-      return { k, v, left: k * w, width: w, bottom: v >= 0 ? zero : y(v), height: Math.abs(y(v) - zero), color: colorOf(s, k, v), end: true };
+      return { k, v, left: j * w, width: w, bottom: v >= 0 ? zero : y(v), height: Math.abs(y(v) - zero), color: colorOf(s, k, v), end: true };
     });
   };
   return (
@@ -159,17 +185,21 @@ export function BarChart({
       style={{ '--axis-w': axisW + 'px', ...(fill ? {} : { '--bars-h': height + 'px' }) } as React.CSSProperties}
     >
       {legend ? (
-        <div className="ui-chart-legend" aria-hidden="true">
+        <div className="ui-chart-legend">
           {many
             ? series.map((s, k) => (
-                <span key={k}>
-                  <span className="ui-chart-swatch" style={{ background: colorOf(s, k, 1) }} />
-                  {s.name}
-                </span>
+                <LegendToggle
+                  key={k}
+                  name={s.name}
+                  color={colorOf(s, k, 1)}
+                  shown={!off.has(k)}
+                  last={!off.has(k) && shownSeries.length === 1}
+                  onToggle={() => setOff(toggled(off, k))}
+                />
               ))
             : null}
           {line ? (
-            <span>
+            <span aria-hidden="true">
               <span className="ui-chart-swatch is-line" />
               {line.name}
             </span>
@@ -188,13 +218,17 @@ export function BarChart({
         role="application"
         aria-label={label}
         aria-roledescription={tr('長條圖')}
-        aria-description={tr('左右方向鍵查看每一項的數值')}
+        aria-description={onSelect ? tr('左右方向鍵查看每一項的數值，Enter 開啟') : tr('左右方向鍵查看每一項的數值')}
         tabIndex={n ? 0 : undefined}
         onMouseLeave={() => setHi(-1)}
         // The keyboard sees the values too: ← → move between bars, each read aloud as it shows.
         onFocus={() => hi < 0 && n && show(0)}
         onBlur={() => setHi(-1)}
         onKeyDown={(e) => {
+          if (onSelect && hi >= 0 && e.key === 'Enter') {
+            e.preventDefault();
+            return onSelect(labels[hi], shownSeries.length === 1 ? shownSeries[0].s.name : undefined);
+          }
           const to = chartKey(e, hi, n);
           if (to != null) show(to);
         }}
@@ -204,13 +238,27 @@ export function BarChart({
             <span className="ui-chart-tick">{tickText[i]}</span>
           </div>
         ))}
-        <div className={cx('ui-bars-row', many && !stacked && 'is-grouped')}>
+        <div className={cx('ui-bars-row', many && !stacked && 'is-grouped', onSelect && 'is-selectable')}>
           {labels.map((_, i) => (
-            <div key={i} className="ui-bar-slot" onMouseEnter={() => setHi(i)}>
+            <div
+              key={i}
+              className="ui-bar-slot"
+              onMouseEnter={() => setHi(i)}
+              onClick={
+                onSelect
+                  ? (e) => {
+                      // The clicked bar's series; beside the bars, the only series (none when several are shown).
+                      const k = (e.target as Element).closest?.('[data-series]')?.getAttribute('data-series');
+                      onSelect(labels[i], k != null ? series[+k]?.name : shownSeries.length === 1 ? shownSeries[0].s.name : undefined);
+                    }
+                  : undefined
+              }
+            >
               {barsAt(i).map((b) =>
                 b.height > 0 ? (
                   <div
                     key={b.k}
+                    data-series={b.k}
                     className={cx('ui-bar', b.v < 0 && 'is-neg', !b.end && 'is-mid')}
                     style={{
                       left: b.left + '%',
@@ -234,7 +282,7 @@ export function BarChart({
                     transform: 'translateX(-50%)',
                     whiteSpace: 'nowrap',
                   }}
-                  rows={many || line ? rowsAt(i) : [{ name: labels[i], value: val(series[0].values[i] ?? 0) }]}
+                  rows={many || line ? rowsAt(i) : [{ name: labels[i], value: val(series[0]?.values[i] ?? 0) }]}
                 />
               ) : null}
             </div>
@@ -269,11 +317,7 @@ export function BarChart({
             ? [...series.map((s) => s.name), ...(line ? [line.name] : [])].map((s) => (unit ? `${s}（${unit}）` : s))
             : [unit ? tr('數值（{unit}）', { unit }) : tr('數值')]),
         ]}
-        rows={labels.map((l, i) => [
-          l,
-          ...series.map((s) => chartNumber(s.values[i] ?? 0, fmt, decimals)),
-          ...(line ? [chartNumber(line.values[i] ?? 0, fmt, decimals)] : []),
-        ])}
+        rows={labels.map((l, i) => [l, ...series.map((s) => cell(s.values[i] ?? 0)), ...(line ? [cell(line.values[i] ?? 0)] : [])])}
       />
     </div>
   );

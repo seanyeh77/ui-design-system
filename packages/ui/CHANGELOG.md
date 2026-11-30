@@ -1,5 +1,17 @@
 # @seanyeh77/ui
 
+## 0.63.0
+
+### Minor Changes
+
+- - BarChart、LineChart：`format="compact"` 只縮寫 y 軸，滑過的數值卡片、念出的數值和表格寫完整數字；新增 `currency`（「NT$ 191,400」）、`onSelect(label, series)`（點擊或 Enter 開啟那一項）；兩組以上時圖例可以點，隱藏或顯示那組（至少留一組）。
+  - SettingsLayout：分類加 `group`，左側清單顯示分組標題。
+  - FloorPlan：「⚠」膠囊不再比文字窄（符號的寬度估計改成 1.1 em）。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.63.0
+
 ## 0.62.0
 
 ### Minor Changes

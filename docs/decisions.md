@@ -1846,6 +1846,24 @@ Kura 要讓使用者選收入紅或支出紅（設定 → 外觀）。我直接�
 - 推廣：`setMarketColors` 也改成會記住（`ui-market`）並由 `themeScript` 在第一次繪製前套用，新增 `storedMarketColors()`。
 - 檢查過沒有元件寫死收支顏色（都走 `income`、`expense`）。
 
+## 2026-11-30 Kura 分析頁與設定頁：可點的圖表、圖例、完整金額、設定分組
+
+Kura 送來 6 項（圖表可點、圖例隱藏、提示寫完整金額、設定分組、TreeList 拖曳、提高 BarList 與 DataTable 拖曳的優先順序）。我直接向使用者確認，使用者選（原話）：「兩批 (Recommended)」：這一版做完整金額、`onSelect`、圖例隱藏、設定分組和 FloorPlan「⚠」寬度；BarList、拖曳排序（DataTable 與 TreeList 同一套）和 FloorPlan 標籤放置先做 option lab，選完下一版做。
+
+- BarChart、LineChart：`format="compact"` 只縮寫 y 軸，滑過的數值卡片、念出的數值和表格寫完整數字；新增 `currency`（「NT$ 191,400」）。
+- BarChart、LineChart：`onSelect(label, series)`，點擊和鍵盤 Enter。
+- 圖例在兩組以上時是按鈕，點一下隱藏或顯示那組，至少留一組。
+- SettingsLayout：分類的 `group`，左側清單顯示組標題。
+- FloorPlan：「⚠」膠囊的寬度估計（AEO 回報超出 3–5 px）。
+
+### AI 定的細節（待確認）
+
+- `onSelect` 的 `series`：BarChart 是點到的那根柱子的組名，點在柱子旁邊或用 Enter 時，只顯示一組就是那組、幾組時 `undefined`；LineChart 是離點擊位置最近的那條線，Enter 同 BarChart。可點時游標變手指，`aria-description` 加「Enter 開啟」。
+- `currency` 時數值卡片和表格用 `format.money`（小數依幣別，不看 `decimals`）；y 軸仍是數字（不加 NT$）。
+- 圖例按鈕：至少 24 px 高、不換行；隱藏時色塊變成同色外框、文字加刪除線；最後一組 `aria-disabled`，點了念「至少顯示一組資料」；隱藏或顯示時念「已隱藏／已顯示 名稱」。隱藏的組不畫、不進數值卡片，y 軸依顯示的組重算；圖後的無障礙表格仍列出全部。BarChart 的 `line`、LineChart 的 `band` 圖例不能點（`band` 在它的任一組被隱藏時一起隱藏）。圖例在 Tab 順序裡排在圖之前。
+- 設定分組標題：12 px、粗體、`ink-muted`，組與組之間 12 px；每組是 `role="group"`，以標題命名。只有部分分類有 `group`、或同一組不相鄰時開發時警告。
+- FloorPlan 的寬度估計把符號（箭頭、「⚠」、圖形，U+2190–U+2BFF 和表情符號）算 1.1 em。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2539,3 +2557,11 @@ Kura 要讓使用者選收入紅或支出紅（設定 → 外觀）。我直接�
 
 - `money-red`、`money-green` 原始 token，`data-money` 交換 `income`、`expense`
 - `setMarketColors` 也改成會記住、第一次繪製前套用
+
+### 2026-11-30 可點的圖表、圖例、完整金額、設定分組
+
+- `onSelect` 的 `series` 規則（點到的柱子、最近的線，Enter 時幾組為 undefined）
+- `currency` 時 y 軸不加幣別
+- 圖例按鈕的隱藏樣式（外框色塊、刪除線）、最後一組不能隱藏、`line` 和 `band` 不能點
+- 設定分組標題的樣式；手機分頁列不分組
+- FloorPlan 符號寬度 1.1 em

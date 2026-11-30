@@ -14,6 +14,9 @@ export interface SettingsCategory {
   id: string;
   /** The name in the category list, a noun: 「通知」. */
   label: string;
+  /** A heading over this category and the ones after it with the same group, e.g. 「財務」「安全與帳號」. Give every
+   *  category a group, or none; categories of one group stay together. The phone's tabs show no groups. */
+  group?: string;
   /** SettingsSections; a DangerZone goes last in the last category. */
   content: React.ReactNode;
 }
@@ -84,6 +87,24 @@ export function SettingsLayout({ title, categories, value, onChange, urlSync = t
     // eslint-disable-next-line react-hooks/exhaustive-deps -- categories are read when the hash changes
   }, [sync]);
   const narrow = useNarrow();
+  const groupId = React.useId();
+  // Consecutive categories of one group under its heading.
+  const groups: { name?: string; items: SettingsCategory[] }[] = [];
+  for (const c of categories) {
+    const last = groups[groups.length - 1];
+    if (last && last.name === c.group) last.items.push(c);
+    else groups.push({ name: c.group, items: [c] });
+  }
+  devWarn(
+    categories.some((c) => c.group) && categories.some((c) => !c.group),
+    'SettingsLayout',
+    'some categories have a group and some do not, so the ungrouped ones sit under no heading. Give every category a group, or none.',
+  );
+  devWarn(
+    new Set(groups.map((g) => g.name)).size < groups.length,
+    'SettingsLayout',
+    'a group is split: its categories are not next to each other, so its heading shows twice. Put the categories of one group together.',
+  );
   const choose = (c: SettingsCategory, said = false) => {
     if (c.id === item?.id) return;
     setOwn(c.id);
@@ -117,18 +138,30 @@ export function SettingsLayout({ title, categories, value, onChange, urlSync = t
           />
         ) : (
           <nav className="ui-settings-nav" aria-label={tr('設定分類')}>
-            {categories.map((c) => {
-              const on = c.id === item?.id;
+            {groups.map((g, gi) => {
+              const buttons = g.items.map((c) => {
+                const on = c.id === item?.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={cx('ui-settings-cat', on && 'is-on')}
+                    aria-current={on ? 'page' : undefined}
+                    onClick={() => choose(c)}
+                  >
+                    {c.label}
+                  </button>
+                );
+              });
+              if (!g.name) return <React.Fragment key={gi}>{buttons}</React.Fragment>;
+              const hid = `${groupId}-${gi}`;
               return (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={cx('ui-settings-cat', on && 'is-on')}
-                  aria-current={on ? 'page' : undefined}
-                  onClick={() => choose(c)}
-                >
-                  {c.label}
-                </button>
+                <div key={gi} className="ui-settings-group" role="group" aria-labelledby={hid}>
+                  <div id={hid} className="ui-settings-group-h">
+                    {g.name}
+                  </div>
+                  {buttons}
+                </div>
               );
             })}
           </nav>

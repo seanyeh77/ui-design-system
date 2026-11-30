@@ -22,6 +22,22 @@
   position: sticky;
   top: 0;
 }
+.ui-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ui-settings-group + .ui-settings-group {
+  margin-top: var(--space-3);
+}
+/* A group's heading: small and muted, like a label, so the categories stay what the eye reads. */
+.ui-settings-group-h {
+  padding: var(--space-1) 12px;
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
 .ui-settings-cat {
   position: relative;
   height: 40px;

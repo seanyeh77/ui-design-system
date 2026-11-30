@@ -15,6 +15,31 @@
   align-items: center;
   gap: 6px;
 }
+/* A legend entry that hides or shows its series: the legend's text, 24 px tall to point at, never wrapping. */
+.ui-chart-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 4px;
+  margin: 0 -4px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ui-chart-key:hover {
+  color: var(--ink);
+}
+.ui-chart-key.is-off {
+  text-decoration: line-through;
+}
+.ui-chart-key[aria-disabled='true'] {
+  cursor: default;
+}
 .ui-chart-swatch {
   flex: 0 0 auto;
   width: 10px;
@@ -69,6 +94,9 @@
   top: 0;
   bottom: 12.5%;
   display: flex;
+}
+.ui-chart-hit.is-selectable .ui-chart-col {
+  cursor: pointer;
 }
 .ui-chart-col {
   position: relative;
