@@ -227,7 +227,7 @@ export function textWidth(text: string, size: number, mono = false): number {
     const c = ch.codePointAt(0) ?? 0;
     // Symbols (arrows, 「⚠」, shapes) come from a fallback font, about as wide as a CJK character or wider.
     const symbol = (c >= 0x2190 && c < 0x2c00) || c >= 0x1f000;
-    w += symbol ? 1.1 : c >= 0x2e80 ? 1 : ch === ' ' || ch === ' ' ? 0.3 : mono ? 0.6 : /[A-Z0-9]/.test(ch) ? 0.64 : 0.54;
+    w += symbol ? 1.1 : c >= 0x2e80 ? 1 : ch === ' ' || ch === ' ' ? (mono ? 0.6 : 0.3) : mono ? 0.6 : /[A-Z0-9]/.test(ch) ? 0.64 : 0.54;
   }
   return Math.ceil(w * size);
 }
@@ -253,6 +253,11 @@ interface LabelInput {
   pill: [number, number];
   /** The figure alone, smaller (20 px tall): for a zone too narrow for the pill. None for a zone without data. */
   short?: [number, number];
+  /** labelPriority above 0: when its pill does not fit inside, a named pill led out comes before the figure alone. */
+  priority?: boolean;
+  /** Over the limit or under watch: when nothing fits inside, its figure is led out too (other zones keep their
+   *  tooltip only, so the plan does not fill with lines). */
+  alert?: boolean;
 }
 
 /** Places labels in the given order (labelOrder), each clear of labels already placed and inside the canvas:
@@ -287,7 +292,13 @@ export function placeLabels(items: readonly LabelInput[], view: Box, W: number, 
   ];
   // Every zone's label point: a pill led away from its zone never covers another zone's point.
   const points = items.map((it) => ({ id: it.id, p: at(it.label[0], it.label[1]) }));
-  const away: { it: LabelInput; cx: number; cy: number; sx: { l: number; r: number; t: number; b: number } }[] = [];
+  const away: {
+    it: LabelInput;
+    cx: number;
+    cy: number;
+    sx: { l: number; r: number; t: number; b: number };
+    slide: (size: [number, number]) => Box | null;
+  }[] = [];
   for (const it of items) {
     const [cx, cy] = at(it.label[0], it.label[1]);
     const inside = (b: Box) => probes(b).every(([px, py]) => insidePolygon(...back(px, py), it.outline));
@@ -322,40 +333,103 @@ export function placeLabels(items: readonly LabelInput[], view: Box, W: number, 
       const b = slide(it.pill);
       if (b) spot = { kind: 'pill', ...b };
     }
-    if (!spot.kind && it.short) {
+    if (!spot.kind && it.short && !it.priority) {
       const b = slide(it.short);
       if (b) spot = { kind: 'short', ...b };
     }
     // Labels inside their zones first, for every zone; then the ones led out, in the same order.
     if (spot.kind) used.push(spot);
-    else away.push({ it, cx, cy, sx });
+    else away.push({ it, cx, cy, sx, slide });
     out.set(it.id, spot);
   }
-  for (const { it, cx, cy, sx } of away) {
+  // Placed leader lines: a new one may not cross one of them, nor run through a placed label.
+  const lines: [number, number, number, number][] = [];
+  const cross = (a: [number, number, number, number], b: [number, number, number, number]) => {
+    const d = (p: number, q: number, r: number, s2: number, t: number, u: number) => (r - p) * (u - q) - (s2 - q) * (t - p);
+    const d1 = d(b[0], b[1], b[2], b[3], a[0], a[1]);
+    const d2 = d(b[0], b[1], b[2], b[3], a[2], a[3]);
+    const d3 = d(a[0], a[1], a[2], a[3], b[0], b[1]);
+    const d4 = d(a[0], a[1], a[2], a[3], b[2], b[3]);
+    return d1 * d2 < 0 && d3 * d4 < 0;
+  };
+  // A segment through a box (shrunk by 2 px, so a line ending on a box's edge is not 「through」 it).
+  const through = (l: [number, number, number, number], r: Box) => {
+    const x0 = r.x + 2;
+    const y0 = r.y + 2;
+    const x1 = r.x + r.w - 2;
+    const y1 = r.y + r.h - 2;
+    if (x1 <= x0 || y1 <= y0) return false;
+    const inBox = (x: number, y: number) => x > x0 && x < x1 && y > y0 && y < y1;
+    // A zone whose label point lies under another label starts its line there: that label is not in its way.
+    if (inBox(l[0], l[1])) return false;
+    if (inBox(l[2], l[3])) return true;
+    const edges: [number, number, number, number][] = [
+      [x0, y0, x1, y0],
+      [x1, y0, x1, y1],
+      [x1, y1, x0, y1],
+      [x0, y1, x0, y0],
+    ];
+    return edges.some((e) => cross(l, e));
+  };
+  // How much of a box lies over other zones (its probe points in their outlines): a pill led out goes to empty floor
+  // or the plan's margin first.
+  const overOthers = (b: Box, own: string) =>
+    probes(b).filter(([px, py]) => {
+      const [mx, my] = back(px, py);
+      return items.some((o) => o.id !== own && insidePolygon(mx, my, o.outline));
+    }).length;
+  for (const { it, cx, cy, sx, slide } of away) {
     let spot: LabelSpot = { kind: null, x: cx, y: cy, w: 0, h: 0 };
     const free = (b: Box) =>
       clear(b) && points.every(({ id, p: [px, py] }) => id === it.id || px < b.x - 4 || px > b.x + b.w + 4 || py < b.y - 4 || py > b.y + b.h + 4);
     {
       // Beside the zone, 8 px off its edge, moving along that side in steps of the pill's height.
-      const [w, h] = it.pill;
-      const gap = 8;
-      const sides: ((k: number) => Box)[] = [
-        (k) => ({ x: sx.r + gap, y: cy - h / 2 + k, w, h }),
-        (k) => ({ x: sx.l - gap - w, y: cy - h / 2 + k, w, h }),
-        (k) => ({ x: cx - w / 2 + k, y: sx.b + gap, w, h }),
-        (k) => ({ x: cx - w / 2 + k, y: sx.t - gap - h, w, h }),
+      // The named pill first; with no room for it, the figure alone (kind 'short'), also led out.
+      const sizes: ['pill' | 'short', [number, number]][] = [
+        ['pill', it.pill],
+        ...(it.short && (it.priority || it.alert) ? [['short', it.short] as ['short', [number, number]]] : []),
       ];
-      search: for (const side of sides)
-        for (let k = 0; k <= 4; k++)
-          for (const d of k ? [k * (h + 4), -k * (h + 4)] : [0]) {
-            const b = side(d);
-            if (!free(b)) continue;
-            // The line ends on the pill's edge nearest the label point.
-            const ex = Math.max(b.x, Math.min(cx, b.x + b.w));
-            const ey = Math.max(b.y, Math.min(cy, b.y + b.h));
-            spot = { kind: 'pill', ...b, leader: [cx, cy, ex, ey] };
-            break search;
+      for (const [kind, [w, h]] of sizes) {
+        const gap = 8;
+        const sides: ((k: number) => Box)[] = [
+          (k) => ({ x: sx.r + gap, y: cy - h / 2 + k, w, h }),
+          (k) => ({ x: sx.l - gap - w, y: cy - h / 2 + k, w, h }),
+          (k) => ({ x: cx - w / 2 + k, y: sx.b + gap, w, h }),
+          (k) => ({ x: cx - w / 2 + k, y: sx.t - gap - h, w, h }),
+        ];
+        // Every free spot on the four sides, then the one over the fewest other zones, nearest its zone.
+        let best: { b: Box; l: [number, number, number, number]; score: number } | null = null;
+        sides.forEach((side, si) => {
+          for (let k = 0; k <= 6; k++)
+            for (const d of k ? [k * (h + 4), -k * (h + 4)] : [0]) {
+              const b = side(d);
+              if (!free(b)) continue;
+              // The line ends on the pill's edge nearest the label point.
+              const ex = Math.max(b.x, Math.min(cx, b.x + b.w));
+              const ey = Math.max(b.y, Math.min(cy, b.y + b.h));
+              const l: [number, number, number, number] = [cx, cy, ex, ey];
+              if (lines.some((o) => cross(l, o)) || used.some((u) => through(l, u))) continue;
+              const score = overOthers(b, it.id) * 1000 + Math.hypot(ex - cx, ey - cy) + si;
+              if (!best || score < best.score) best = { b, l, score };
+            }
+        });
+        // (TypeScript does not follow the assignment inside forEach.)
+        const found = best as { b: Box; l: [number, number, number, number]; score: number } | null;
+        if (found) {
+          const { b, l } = found;
+          spot = { kind, ...b, leader: l };
+          lines.push(l);
+          break;
+        }
+        // A priority zone tries its figure inside before leading the figure out.
+        if (it.priority && it.short) {
+          const b = slide(it.short);
+          if (b) {
+            spot = { kind: 'short', ...b };
+            break;
           }
+        }
+      }
     }
     if (spot.kind) used.push(spot);
     out.set(it.id, spot);
@@ -616,7 +690,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
       ];
       // The figure alone, without its unit (as every short pill on the plan): 「⚠ 31.2」.
       const short: [number, number] | undefined = noData(z) ? undefined : [textWidth((warn ? '⚠ ' : '') + t.figure, 12, true) + 16, 20];
-      return { id: z.id, outline: z.outline, label: z.label, muted, slender: ratio > 4, full, pill, short };
+      return { id: z.id, outline: z.outline, label: z.label, muted, slender: ratio > 4, full, pill, short, priority: (z.labelPriority ?? 0) > 0, alert: warn };
     }),
     view,
     W,

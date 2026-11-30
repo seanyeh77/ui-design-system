@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.68.0
+
+### Minor Changes
+
+- FloorPlan：引出線不再交叉，也不穿過其他標籤；引出的膠囊優先放在沒有其他分區的地方；`labelPriority` 大於 0 的分區框內放不下時先試有名稱的引出膠囊，再縮成只有數值；「⚠ 26.8」這種數值膠囊的空格寬度算對，文字不再貼到框；文件補上標籤的放置規則。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.68.0
+
 ## 0.67.0
 
 ### Minor Changes

@@ -8,6 +8,7 @@ import {
   insidePolygon,
   labelOrder,
   placeLabels,
+  textWidth,
   type LabelSpot,
   planBox,
   polygonArea,
@@ -395,4 +396,58 @@ test('a zone too narrow for its pill: the figure alone (no unit) inside it, or t
     await pointer.hover(r2);
     await expect.poll(() => document.querySelector('.ui-fp-tip')?.textContent ?? '').toContain('R2');
   }
+});
+
+test('leader lines never cross one another nor run through another label; a priority zone gets a named pill first', () => {
+  const view = planBox([[[sq(0, 0, 100, 100)]]]);
+  // A room with thin rack rows beside a narrow strip (AEO's layout): many labels must be led out.
+  const zone = (id: string, x0: number, y0: number, x1: number, y1: number, priority = false) => ({
+    id,
+    outline: [[sq(x0, y0, x1, y1)]],
+    label: [(x0 + x1) / 2, (y0 + y1) / 2] as [number, number],
+    muted: false,
+    slender: true,
+    full: [100, 80] as [number, number],
+    pill: [96, 24] as [number, number],
+    short: [44, 20] as [number, number],
+    priority,
+  });
+  const items = [
+    zone('dc1a', 38, 20, 43, 80, true),
+    ...Array.from({ length: 6 }, (_, i) => zone('rack' + i, 46, 20 + i * 10, 70, 21.5 + i * 10)),
+    zone('dc2', 72, 20, 77, 80),
+  ];
+  const spots = placeLabels(items, view, 1000, 1000);
+  const placed = [...spots.values()].filter((s) => s.kind);
+  const lines = placed.flatMap((s) => (s.leader ? [s.leader] : []));
+  expect(lines.length).toBeGreaterThan(2);
+  const seg = (a: number[], b: number[]) => {
+    const d = (p: number[], q: number[], r: number[]) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const [p1, p2, p3, p4] = [a.slice(0, 2), a.slice(2), b.slice(0, 2), b.slice(2)];
+    return d(p3, p4, p1) * d(p3, p4, p2) < 0 && d(p1, p2, p3) * d(p1, p2, p4) < 0;
+  };
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) expect(seg(lines[i], lines[j]), `lines ${i} and ${j}`).toBe(false);
+  // No line runs through another placed label (its own pill excepted; a line may start under one).
+  for (const s of placed)
+    if (s.leader)
+      for (const o of placed) {
+        if (o === s) continue;
+        const [x0, y0, x1, y1] = [o.x + 2, o.y + 2, o.x + o.w - 2, o.y + o.h - 2];
+        const startInside = s.leader[0] > x0 && s.leader[0] < x1 && s.leader[1] > y0 && s.leader[1] < y1;
+        if (startInside) continue;
+        for (let k = 1; k < 40; k++) {
+          const x = s.leader[0] + ((s.leader[2] - s.leader[0]) * k) / 40;
+          const y = s.leader[1] + ((s.leader[3] - s.leader[1]) * k) / 40;
+          expect(x > x0 && x < x1 && y > y0 && y < y1).toBe(false);
+        }
+      }
+  // The priority strip has its name (a pill led out); the plain strip of the same width the figure alone.
+  expect(spots.get('dc1a')?.kind).toBe('pill');
+  expect(spots.get('dc1a')?.leader).toHaveLength(4);
+  expect(spots.get('dc2')?.kind).toBe('short');
+});
+
+test('a figure in Geist Mono counts its spaces as whole cells: 「⚠ 26.8」 is not under-measured', () => {
+  // ⚠ 1.1 em, then 5 mono cells of 0.6 em (space, 2, 6, ., 8).
+  expect(textWidth('⚠ 26.8', 12, true)).toBe(Math.ceil((1.1 + 5 * 0.6) * 12));
 });
