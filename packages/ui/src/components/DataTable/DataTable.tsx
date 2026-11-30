@@ -7,7 +7,7 @@ import { format, isoDay, plainMinus } from '../../format';
 import { changeDir } from '../Change/Change';
 import { tr, unitFor, type CountUnit } from '../../i18n';
 import { Icon, type CustomIcon } from '../../icons/Icon';
-import { TOUCH_ONLY, copyText, cssZoom, cx, idPart, monoNums, reduced, resizeObserver, seenOnly, useMedia, useNarrow } from '../../internal/util';
+import { TOUCH_ONLY, copyText, cssZoom, cx, idPart, monoNums, nodeText, reduced, resizeObserver, seenOnly, useMedia, useNarrow } from '../../internal/util';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { RelativeTime } from '../RelativeTime/RelativeTime';
@@ -807,13 +807,17 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   // column and never decides which column is the main one. A grow prop wins either way. Hugging columns are measured below (their heading and every cell on the page, widest wins).
   // A mono column (an ID, a hash) is never the main one: without another text column, none takes the room left.
   const mainKey = shownCols.find((c) => !isShort(c) && !c.long && !c.mono && c.grow !== 0)?.key;
-  // The phone card's title: the first column; when that is a mono ID and the table has a main column (a text column
-  // that is not mono, long or short), the main column, and the ID becomes a field of the card.
+  // The phone card's title: the first column, unless it is a mono ID, a short column (a number such as 「順序」, a date,
+  // a status) or placed elsewhere on the card (mobile): then the main column (a text column that is not mono, long or
+  // short), else the first column with no mobile place. The skipped column becomes a field of the card.
   const titleIdx = () => {
     if (hasTitle) return -1;
-    if (!shownCols[0]?.mono) return 0;
+    const c0 = shownCols[0];
+    if (c0 && !c0.mono && !isShort(c0) && !c0.mobile) return 0;
     const main = shownCols.findIndex((c) => c.key === mainKey && !c.mobile);
-    return main < 0 ? 0 : main;
+    if (main >= 0) return main;
+    const free = shownCols.findIndex((c) => !c.mobile);
+    return free < 0 ? 0 : free;
   };
   const grows = (c: DataTableColumn<R>) => (c.grow != null ? c.grow > 0 : c.long || c.key === mainKey);
   // A column is at least as wide as content that cannot wrap (a code chip, a link with a path): measured below.
@@ -1213,10 +1217,36 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     const sub = c.secondary?.(r);
     const phone = c.phoneSecondary?.(r);
     if (!given(sub) && !given(phone)) return v;
+    if (DEV && given(phone)) {
+      // phoneSecondary takes secondary's place on a card; what it says should not show twice on the card.
+      const said = nodeText(phone).trim();
+      const again = cols.filter(
+        (o) =>
+          o.key !== c.key &&
+          o.mobile !== 'hide' &&
+          !hidden[o.key] &&
+          (() => {
+            const t = cellText(o, get(r, o.key)).trim();
+            return t.length >= 2 && t !== '—' && said.includes(t);
+          })(),
+      );
+      devWarn(
+        again.length > 0,
+        'DataTable',
+        () =>
+          `phoneSecondary of 「${c.label}」 repeats ${again.map((o) => `「${o.label}」`).join(', ')}, which the card also shows as a field. Give ${again.length > 1 ? 'those columns' : 'that column'} mobile: 'hide'.`,
+      );
+      devWarn(
+        given(sub) && nodeText(sub).trim() === said,
+        'DataTable',
+        `secondary and phoneSecondary of 「${c.label}」 say the same: phoneSecondary replaces secondary on phone cards, so drop phoneSecondary.`,
+      );
+    }
+    // On a card, phoneSecondary takes secondary's place (is-desk: the desktop row only); on desktop only secondary shows.
     return (
       <span className={cx('ui-dt-stack', !given(sub) && 'is-phone-only')}>
         <span className="ui-dt-main">{v}</span>
-        {given(sub) ? <span className="ui-dt-sub">{sub}</span> : null}
+        {given(sub) ? <span className={cx('ui-dt-sub', given(phone) && 'is-desk')}>{sub}</span> : null}
         {given(phone) ? <span className="ui-dt-sub is-phone">{phone}</span> : null}
       </span>
     );

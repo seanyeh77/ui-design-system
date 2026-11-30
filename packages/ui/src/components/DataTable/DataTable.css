@@ -1081,6 +1081,18 @@
   background: none;
   opacity: 1;
 }
+/* A single action (the 「⋯」 menu, one button) sits at the title row's end, after the status: no line of its own. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.ui-dt-acts:has(> :only-child) {
+  grid-column: 4;
+  grid-row: 1;
+  align-self: start;
+  height: 1lh;
+  margin: 0 -8px 0 var(--space-1);
+}
+/* phoneSecondary takes secondary's place on a card. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-sub.is-desk {
+  display: none;
+}
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.ui-dt-acts:empty {
   display: none;
 }

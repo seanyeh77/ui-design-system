@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.66.0
+
+### Minor Changes
+
+- DataTable 手機卡片：`phoneSecondary` 在卡片上取代 `secondary`（不再多一行），重複卡片上的欄位時開發時警告；只有一個 `rowActions`（「⋯」）時放在標題那一行的最右邊，和狀態同一行；第一欄是數字、日期、ID 或有 `mobile` 位置時改用主要文字欄當標題（也可以給 `mobile: 'title'`）。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.66.0
+
 ## 0.65.0
 
 ### Minor Changes

@@ -39,8 +39,9 @@ interface ColumnBase<R extends Row> {
   /** A second line under the cell's text: smaller, muted, one line cut with …. Search finds its text; phone cards show
    *  it. E.g. the reason an import failed, or 「匯入中 42%」 for a running one. Rows grow only when a column has it. */
   secondary?: (row: R) => React.ReactNode;
-  /** A second line on phone cards only, e.g. the date, ticker and shares joined under the title (InfoLine), while
-   *  desktop keeps them as their own columns (give those mobile: 'hide'). Not shown on desktop. */
+  /** The second line on phone cards, in place of secondary there, e.g. the date, ticker and shares joined under the
+   *  title (InfoLine) while desktop keeps them as their own columns (give those mobile: 'hide'). Not shown on desktop;
+   *  development warns when it repeats a field the card also shows. */
   phoneSecondary?: (row: R) => React.ReactNode;
   /** The text search matches for this column. */
   searchText?: (row: R) => string;
