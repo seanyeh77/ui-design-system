@@ -30,6 +30,10 @@ export interface FieldProps {
 export const describedBy = (...ids: (string | undefined | null | false)[]): string | undefined => ids.filter(Boolean).join(' ') || undefined;
 
 /** A field's label above it, with the red asterisk when required. A <label> when it names one input, otherwise a <span>. */
+/** Inside a SettingsRow: the row's text is the field's visible name, so a field's own label is kept for screen
+ *  readers only (no second 「主題」 beside the row's). */
+export const InSettingsRow = React.createContext(false);
+
 export function FieldLabel({
   htmlFor,
   id,
@@ -45,8 +49,9 @@ export function FieldLabel({
   children: React.ReactNode;
 }) {
   const Tag = htmlFor ? 'label' : 'span';
+  const inRow = React.useContext(InSettingsRow);
   return (
-    <Tag htmlFor={htmlFor} id={id} className={cx('ui-field-label', hidden && 'ui-visually-hidden')}>
+    <Tag htmlFor={htmlFor} id={id} className={cx('ui-field-label', (hidden || inRow) && 'ui-visually-hidden')}>
       {children}
       {required ? (
         <span className="ui-req" aria-hidden="true">

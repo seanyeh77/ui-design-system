@@ -1907,6 +1907,15 @@ Kura 在 412 px 深色的分類規則卡片發現：`phoneSecondary` 被當成�
 - 卡片標題的規則延伸到：第一欄是 `mono`、短欄（數字、日期、單位、狀態）或有 `mobile` 位置時都跳過，用主要欄，沒有主要欄時用第一個沒有 `mobile` 的欄。日期在第一欄的表格因此也改用主要欄當標題。
 - 重複的判斷：`phoneSecondary` 的文字包含卡片上另一欄（沒有 `mobile: 'hide'`）的完整值（至少 2 個字）時警告，提示給那一欄 `mobile: 'hide'`。
 
+## 2026-11-30 SettingsRow 裡的欄位、強調色提示
+
+Kura 回報 ThemePicker、AccentPicker 放進 SettingsRow 時「主題」「強調色」出現兩次。修正：SettingsRow 裡的欄位（用 FieldLabel 的欄位、ThemePicker、AccentPicker、Checkbox）自己的標題只給螢幕閱讀器。色碼提示我直接向使用者確認，使用者選（原話）：「只在錯誤時出現 (Recommended)」。
+
+### AI 定的細節（待確認）
+
+- SettingsRow 只有在子元件是 Switch 或 Checkbox 時是 `<label>`；其他欄位的列是一般方框（`<label>` 包住選項時，點文字會選到第一個選項），選項類的列在窄時換行，欄位排到文字下面。
+- 列裡欄位的無障礙名稱仍是欄位自己的 `label`（和 row 的文字寫同一句）。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2626,3 +2635,7 @@ Kura 在 412 px 深色的分類規則卡片發現：`phoneSecondary` 被當成�
 - 只有一個 rowActions 時才放上標題行
 - 第一欄是日期、狀態或有 mobile 位置時也跳過
 - 重複偵測的規則（包含另一欄完整值、至少 2 個字）
+
+### 2026-11-30 SettingsRow 裡的欄位
+
+- 非 Switch、Checkbox 的列不是 `<label>`；窄時欄位換到文字下面

@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.67.0
+
+### Minor Changes
+
+- SettingsRow：ThemePicker、AccentPicker、Select、Checkbox 和其他有標題的欄位放進 SettingsRow 時，欄位自己的標題自動只給螢幕閱讀器，名稱只出現一次；選項類欄位的列不再是 `<label>`（點文字不會選到第一個選項）。AccentPicker 的「輸入 # 加 6 碼」只在色碼格式錯誤時出現。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.67.0
+
 ## 0.66.0
 
 ### Minor Changes

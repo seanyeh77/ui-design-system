@@ -28,7 +28,7 @@
 ```
 
 - 每個分類的內容用 `SettingsSection` 分成卡片；SettingsSection 本身就是卡片，不再包 Card。
-- 開關用 `SettingsRow`：左邊名稱和一句說明，右邊 Switch，整列是 `<label>`，點文字也會切換。Switch 的 `label` 和 SettingsRow 的 `label` 寫同一句。SettingsRow 裡不放按鈕（點整列都會按到它）；整個區塊的操作（「還原預設」）給 SettingsSection 的 `actions`，用 `quiet` 按鈕，在標題列右端。
+- 開關用 `SettingsRow`：左邊名稱和一句說明，右邊 Switch，整列是 `<label>`，點文字也會切換。Switch 的 `label` 和 SettingsRow 的 `label` 寫同一句。其他欄位（Select、SegmentedControl、ThemePicker、AccentPicker、Checkbox）也可以放進 SettingsRow，和同一段的開關排成一致的列：欄位自己的標題自動只給螢幕閱讀器（名稱看 row 的文字，只出現一次），選項類欄位的列不是 `<label>`（點文字不會選到第一個選項）。SettingsRow 裡不放按鈕（點整列都會按到它）；整個區塊的操作（「還原預設」）給 SettingsSection 的 `actions`，用 `quiet` 按鈕，在標題列右端。
 - 什麼時候儲存：開關和選單改了就存；文字欄位離開欄位（blur）且驗證通過才存，不是每打一個字就存：用 `useFormErrors`，`onBlur={() => form.onBlur('name') && save()}`（`onBlur` 回傳欄位是否正確）。存好後呼叫 `toast('已儲存', { id: 'saved' })`，連續修改時同一則重新計時；AppShell 裡不用另外放 `<Toaster />`；不用 `toast` prop（deprecated）。
 - 刪除帳號這類操作放在最後一個分類的最下方，用 `DangerZone`，按下後先跳確認對話框。
 - 主題與強調色放在「外觀」分類（ThemePicker、AccentPicker）。

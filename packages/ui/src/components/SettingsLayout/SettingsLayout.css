@@ -128,6 +128,10 @@
   min-height: var(--touch-target);
   cursor: pointer;
 }
+.ui-settings-row.is-field {
+  flex-wrap: wrap;
+  cursor: auto;
+}
 .ui-settings-row + .ui-settings-row {
   padding-top: var(--space-3);
   border-top: 1px solid var(--line);

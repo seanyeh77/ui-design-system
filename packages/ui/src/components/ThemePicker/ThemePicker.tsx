@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { InSettingsRow } from '../../internal/Field';
 import { tr } from '../../i18n';
 import { cx } from '../../internal/util';
 import { useStored } from '../../internal/stored';
@@ -40,10 +41,11 @@ export function ThemePicker({ value, onChange, label, className }: ThemePickerPr
     0,
     THEMES.findIndex((t) => t.id === cur),
   );
+  const inRow = React.useContext(InSettingsRow);
   return (
     <div className={cx('ui-field', className)}>
-      {/* A visible label, as every field has. */}
-      <div id={labelId} className="ui-field-label">
+      {/* A visible label, as every field has (for screen readers only inside a SettingsRow, whose text is the name). */}
+      <div id={labelId} className={cx('ui-field-label', inRow && 'ui-visually-hidden')}>
         {label || tr('主題')}
       </div>
       <div role="radiogroup" aria-labelledby={labelId} className="ui-themepick">

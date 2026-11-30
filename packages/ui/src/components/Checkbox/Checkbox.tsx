@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cx } from '../../internal/util';
-import { CheckMark } from '../../internal/Field';
+import { CheckMark, InSettingsRow } from '../../internal/Field';
 
 interface CheckboxBase {
   /** Controlled: 'mixed' when some of a group are checked (shows a dash). */
@@ -39,6 +39,7 @@ export function Checkbox({ checked, defaultChecked, onChange, label, disabled, n
   const [own, setOwn] = React.useState(!!defaultChecked);
   const cur = checked !== undefined ? checked : own;
   const v = cur === 'mixed' ? 'mixed' : !!cur;
+  const inRow = React.useContext(InSettingsRow);
   return (
     <button
       type="button"
@@ -55,7 +56,8 @@ export function Checkbox({ checked, defaultChecked, onChange, label, disabled, n
       <span className="ui-check-box" aria-hidden="true">
         <CheckMark v={v} />
       </span>
-      {label ? <span>{label}</span> : null}
+      {/* In a SettingsRow the row's text is the visible name: this one for screen readers only. */}
+      {label ? <span className={inRow ? 'ui-visually-hidden' : undefined}>{label}</span> : null}
       {name && v === true ? <input type="hidden" name={name} value={value} /> : null}
     </button>
   );

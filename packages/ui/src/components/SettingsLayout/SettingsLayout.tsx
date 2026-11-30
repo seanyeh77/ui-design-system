@@ -8,6 +8,9 @@ import { ShellTitle } from '../../internal/shell';
 import { announce } from '../../announce';
 import { AutoToaster, toast as showToast } from '../Toast/Toast';
 import { codeText } from '../InlineCode/InlineCode';
+import { InSettingsRow } from '../../internal/Field';
+import { Switch } from '../Switch/Switch';
+import { Checkbox } from '../Checkbox/Checkbox';
 
 export interface SettingsCategory {
   /** Also the URL hash of the category (#settings-notifications): letters, digits and hyphens. */
@@ -224,8 +227,14 @@ export function SettingsRow({ label, description, children, className }: Setting
     "a Button inside SettingsRow is pressed by a click anywhere on the row, since the row is a <label>. Put the action in SettingsSection's actions instead.",
   );
   const control = description && React.isValidElement(children) ? React.cloneElement(children, { 'aria-describedby': id }) : children;
+  // A Switch or Checkbox: the whole row is its <label>, so clicking the text toggles it. Any other control (a Select,
+  // a SegmentedControl, ThemePicker, AccentPicker) has choices of its own: a <label> around it would press its first
+  // choice on a click on the text, so the row is a plain box. Inside the row a field's own label is for screen readers
+  // only: the row's text is its visible name, said once.
+  const toggle = React.isValidElement(children) && (children.type === Switch || children.type === Checkbox);
+  const Row = toggle ? 'label' : 'div';
   return (
-    <label className={cx('ui-settings-row', className)}>
+    <Row className={cx('ui-settings-row', !toggle && 'is-field', className)}>
       <span className="ui-settings-rowtext">
         <span className="ui-settings-rowlabel">{label}</span>
         {description ? (
@@ -234,7 +243,7 @@ export function SettingsRow({ label, description, children, className }: Setting
           </span>
         ) : null}
       </span>
-      {control}
-    </label>
+      <InSettingsRow.Provider value={true}>{control}</InSettingsRow.Provider>
+    </Row>
   );
 }

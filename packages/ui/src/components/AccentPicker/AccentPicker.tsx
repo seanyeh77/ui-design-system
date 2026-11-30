@@ -4,7 +4,7 @@ import { Icon } from '../../icons/Icon';
 import { cx } from '../../internal/util';
 import { useStored } from '../../internal/stored';
 import { useRovingRadio } from '../../internal/roving';
-import { FieldErrorIcon, FieldMessage } from '../../internal/Field';
+import { FieldErrorIcon, FieldMessage, InSettingsRow } from '../../internal/Field';
 import { ACCENT_KEY, ACCENT_SWATCHES, DEFAULT_ACCENT, defaultAccent, parseAccent, setAccent } from '../../theme';
 import { includeIcons } from '../../icons/store';
 import phCheck from '../../icons/ph/check';
@@ -54,10 +54,11 @@ export function AccentPicker({ value, onChange, label, className }: AccentPicker
     0,
     SWATCHES.findIndex(([, hex]) => hex === cur),
   );
+  const inRow = React.useContext(InSettingsRow);
   return (
     <div className={cx('ui-field', 'ui-accentpick', className)}>
-      {/* A visible label, as every field has. */}
-      <div id={ids + '-label'} className="ui-field-label">
+      {/* A visible label, as every field has (for screen readers only inside a SettingsRow, whose text is the name). */}
+      <div id={ids + '-label'} className={cx('ui-field-label', inRow && 'ui-visually-hidden')}>
         {label || tr('強調色')}
       </div>
       <div role="radiogroup" aria-labelledby={ids + '-label'} className="ui-accentpick-swatches">
@@ -113,7 +114,7 @@ export function AccentPicker({ value, onChange, label, className }: AccentPicker
           {bad ? <FieldErrorIcon /> : null}
         </div>
       </div>
-      <FieldMessage id={ids + '-msg'} error={bad ? tr('色碼格式不正確，請輸入 # 加 6 碼，例如 #2457d6') : undefined} hint={tr('輸入 # 加 6 碼')} />
+      <FieldMessage id={ids + '-msg'} error={bad ? tr('色碼格式不正確，請輸入 # 加 6 碼，例如 #2457d6') : undefined} />
     </div>
   );
 }
