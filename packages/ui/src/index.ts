@@ -94,6 +94,8 @@ export type { InfoLineProps } from './components/InfoLine/InfoLine';
 export { Change } from './components/Change/Change';
 export { DonutChart } from './components/DonutChart/DonutChart';
 export type { DonutChartProps, DonutDatum } from './components/DonutChart/DonutChart';
+export { BarList } from './components/BarList/BarList';
+export type { BarListProps, BarListItem } from './components/BarList/BarList';
 export type { ChangeProps } from './components/Change/Change';
 export { FloorPlan } from './components/FloorPlan/FloorPlan';
 export type { FloorPlanProps, FloorPlanZone, FloorPlanGroup, FloorPlanEdge, FloorPlanView, MultiPolygon } from './components/FloorPlan/FloorPlan';

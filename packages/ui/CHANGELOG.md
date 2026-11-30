@@ -1,5 +1,17 @@
 # @seanyeh77/ui
 
+## 0.64.0
+
+### Minor Changes
+
+- - 新元件 BarList：排行清單（名稱、金額、比例和下方細長條，淡色底軌，大於 0 至少 4 px），`colors="category"` 和 DonutChart 同一套顏色，可以點（`value`、`onChange`）。
+  - DataTable、TreeList：`onReorder`，拖曳把手（滑過或聚焦時出現，觸控螢幕一直顯示，只有把手能開始拖曳）或鍵盤（空白鍵拿起、↑ ↓ 移動、TreeList 的 ← → 改上層、空白鍵放下、Esc 取消）調整順序；TreeList 拖曳時往右 24 px 變成子項目，父項目帶著子項目一起移動。
+  - FloorPlan：放不下的標籤先在區域內沿長軸平移，再改成只有數值的小膠囊，最後放在旁邊加引出線；超過上限的膠囊更醒目並畫在最上層；滑過引出的膠囊時標出對應區域。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.64.0
+
 ## 0.63.0
 
 ### Minor Changes

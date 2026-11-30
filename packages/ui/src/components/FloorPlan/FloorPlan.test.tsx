@@ -1,9 +1,21 @@
 import { expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { userEvent as pointer } from 'vitest/browser';
 import * as React from 'react';
 import { FloorPlan, type FloorPlanZone } from '../../index';
-import { insidePolygon, labelOrder, placeLabels, planBox, polygonArea, polygonPath, screenOf, zoneOrder, type FloorPlanView } from './FloorPlan';
+import {
+  insidePolygon,
+  labelOrder,
+  placeLabels,
+  type LabelSpot,
+  planBox,
+  polygonArea,
+  polygonPath,
+  screenOf,
+  zoneOrder,
+  type FloorPlanView,
+} from './FloorPlan';
 import { EDGES, GROUPS, SHELL, ZONES } from './sample';
 
 const sq = (x0: number, y0: number, x1: number, y1: number) => [
@@ -57,13 +69,18 @@ test('labels: the full label where it fits, a pill where it does not or the zone
     slender,
     full: [100, 80] as [number, number],
     pill: [90, 24] as [number, number],
+    short: [40, 20] as [number, number],
   });
   const spots = placeLabels([item('wide', 0, 40), item('narrow', 45, 50), item('corridor', 60, 100, true), item('crowded', 46, 49)], view, 1000, 1000);
   expect(spots.get('wide')?.kind).toBe('full');
-  expect(spots.get('narrow')?.kind).toBe('pill');
+  // 50 px wide: the pill would cover its neighbours, the figure alone fits inside.
+  expect(spots.get('narrow')?.kind).toBe('short');
+  // A long corridor: the pill fits inside it.
   expect(spots.get('corridor')?.kind).toBe('pill');
-  // Same spot as 「narrow」, which came first in the order: dropped.
-  expect(spots.get('crowded')?.kind).toBe(null);
+  expect(spots.get('corridor')?.leader).toBeUndefined();
+  // 30 px wide and its spot taken by 「narrow」: the pill goes beside the zone, with a line back to it.
+  expect(spots.get('crowded')?.kind).toBe('pill');
+  expect(spots.get('crowded')?.leader).toHaveLength(4);
 });
 
 function Plan(props: { zones?: FloorPlanZone[] }) {
@@ -257,11 +274,25 @@ test('label room: the selected zone first, then labelPriority, then primary and 
     slender,
     full: [300, 80] as [number, number],
     pill: [120, 24] as [number, number],
+    short: [40, 20] as [number, number],
   });
   const big = item('big', 50);
   const small = { ...item('small', 55, true), outline: [[sq(54, 49, 56, 51)]] };
-  expect(placeLabels([small, big], view, 1000, 1000).get('big')?.kind).toBe(null);
-  expect(placeLabels([big, small], view, 1000, 1000).get('big')?.kind).not.toBe(null);
+  // Labels inside their zones come first, whatever the order: the small zone's pill, which cannot sit inside it, is led
+  // out beside it after the big zone has its full label, and the two do not overlap.
+  for (const order of [
+    [big, small],
+    [small, big],
+  ]) {
+    const spots = placeLabels(order, view, 1000, 1000);
+    expect(spots.get('big')?.kind).toBe('full');
+    const [a, b] = [spots.get('small'), spots.get('big')] as LabelSpot[];
+    expect(a.leader).toHaveLength(4);
+    expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
+  }
+  // Over the limit, then attention, get room before the rest.
+  const alarms = [z('calm', 1), z('hot', 10, { tone: 'danger' }), z('warm', 5, { tone: 'warning' })];
+  expect(labelOrder(alarms).map((x) => x.id)).toEqual(['hot', 'warm', 'calm']);
 });
 
 test('defaultView starts there; onViewChange gives the settled view, so a remounted plan can start where it was', async () => {
@@ -324,4 +355,44 @@ test('a pill with 「⚠」 holds its text: the symbol is counted at its real wi
   const pills = [...document.querySelectorAll<HTMLElement>('.ui-fp-pill')].filter((p) => p.textContent?.startsWith('⚠'));
   expect(pills.length).toBeGreaterThan(0);
   expect(pills.filter((p) => p.scrollWidth > p.clientWidth).map((p) => `${p.textContent} ${p.scrollWidth} > ${p.clientWidth} px`)).toEqual([]);
+});
+
+test('a zone too narrow for its pill: the figure alone (no unit) inside it, or the pill beside it with a leader line; over the limit on top', async () => {
+  const strip = (id: string, name: string, x: number, w: number, value: number, tone?: FloorPlanZone['tone']): FloorPlanZone => ({
+    id,
+    name,
+    value,
+    unit: '°C',
+    tone,
+    label: [x + w / 2, 10],
+    outline: [
+      [
+        [
+          [x, 2],
+          [x + w, 2],
+          [x + w, 18],
+          [x, 18],
+          [x, 2],
+        ],
+      ],
+    ],
+  });
+  render(<Plan zones={[...ZONES, strip('dc1a', 'DC1A', 30, 2.6, 26.8), strip('r2', 'R2', 33.5, 0.25, 31.2, 'danger')]} />);
+  const pills = [...document.querySelectorAll<HTMLElement>('.ui-fp-pill')];
+  const short = pills.find((p) => p.classList.contains('is-short') && p.textContent === '26.8');
+  expect(short, pills.map((p) => p.textContent).join(' | ')).toBeTruthy();
+  // Inside its zone, unit left out.
+  expect(short?.textContent).not.toContain('°C');
+  const r2 = pills.find((p) => p.textContent?.includes('31.2')) as HTMLElement;
+  expect(r2.classList.contains('is-danger')).toBe(true);
+  // Drawn after every other pill.
+  expect(pills.indexOf(r2)).toBe(pills.length - 1);
+  expect(r2.classList.contains('is-away')).toBe(true);
+  {
+    // Beside its zone: a line leads back, and hovering the pill outlines the zone.
+    expect(document.querySelectorAll('.ui-fp-leaders line').length).toBeGreaterThan(0);
+    // A real pointer: synthetic events would race with wherever the test runner's mouse last was.
+    await pointer.hover(r2);
+    await expect.poll(() => document.querySelector('.ui-fp-tip')?.textContent ?? '').toContain('R2');
+  }
 });

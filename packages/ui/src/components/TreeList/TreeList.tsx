@@ -9,6 +9,7 @@ import { tr } from '../../i18n';
 import { Icon, IconOf, type IconSource } from '../../icons/Icon';
 import { cx, digits, idPart, reduced, browserKey, nodeText } from '../../internal/util';
 import { announce } from '../../announce';
+import { ReorderGrip, moveBlock, useReorder } from '../../internal/reorder';
 import { devWarn } from '../../internal/dev';
 import { CheckMark } from '../../internal/Field';
 import { includeIcons } from '../../icons/store';
@@ -127,6 +128,10 @@ export interface TreeListProps {
   onDownload?: (files: TreeNode[]) => void;
   /** A file clicked or Enter on it. Default: onDownload with that file. */
   onOpen?: (file: TreeNode) => void;
+  /** kind="plain": the items can be dragged (a grip at each row's start) or moved with the keyboard into another
+   *  order or under another item: the whole new tree, and where the moved item went (its parent's id, null at the top,
+   *  and its index there). The item moves with everything under it. Needs sort={false} (the default for plain). */
+  onReorder?: (items: TreeNode[], move: { id: string; parentId: string | null; index: number }) => void;
   /** Shown when there are no items. Default 「這裡還沒有檔案」 (files) or 「沒有項目」 (plain). */
   emptyText?: string;
   /** Extra class on the root element. */
@@ -318,6 +323,65 @@ export function TreeList(props: TreeListProps) {
     0,
     rows.findIndex((r) => r.n.id === focusId),
   );
+  // Reorder: each shown item with the shown items under it (its block); the new tree is built back from the shown
+  // order, closed items keeping their own children.
+  const canReorder = plain && !!p.onReorder && !sort;
+  devWarn(
+    !!p.onReorder && (!plain || !!sort),
+    'TreeList',
+    'onReorder needs kind="plain" and sort={false}: a sorted tree has no order of its own to change. Drop sort, or onReorder.',
+  );
+  const blocks = rows.map((r, i) => {
+    let k = i + 1;
+    while (k < rows.length && rows[k].depth > r.depth) k++;
+    return k - i - 1;
+  });
+  const reorder = useReorder({
+    rows: rows.map((r, i) => ({ level: r.depth, block: blocks[i] })),
+    enabled: canReorder,
+    rowEls: () => [...(treeEl.current?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])],
+    names: rows.map((r) => r.n.name),
+    onDrop: ({ from, to, level }) => {
+      const shift = level - rows[from].depth;
+      const flat = moveBlock(
+        rows.map((r) => ({ n: r.n, depth: r.depth, open: r.open })),
+        from,
+        blocks[from],
+        to,
+      ).map((e, k) => (k >= to && k <= to + blocks[from] ? { ...e, depth: e.depth + shift } : e));
+      // Back into a tree: an item's children are the shown items right under it; a closed item keeps its own after
+      // any moved in.
+      let at = 0;
+      const build = (depth: number): TreeNode[] => {
+        const out: TreeNode[] = [];
+        while (at < flat.length && flat[at].depth === depth) {
+          const e = flat[at++];
+          const under = build(depth + 1);
+          const own = e.open ? [] : (e.n.children ?? []);
+          const children = [...under, ...own];
+          out.push(children.length || e.n.children ? { ...e.n, children } : { ...e.n });
+        }
+        return out;
+      };
+      const next = build(0);
+      const id = rows[from].n.id;
+      const find = (list: TreeNode[], parent: string | null): { parentId: string | null; index: number } | null => {
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].id === id) return { parentId: parent, index: i };
+          const hit = list[i].children ? find(list[i].children as TreeNode[], list[i].id) : null;
+          if (hit) return hit;
+        }
+        return null;
+      };
+      const pos = find(next, null) ?? { parentId: null, index: 0 };
+      // The new parent opens, so the moved item stays in sight.
+      if (pos.parentId && !open[pos.parentId]) {
+        const parent = rows.find((r) => r.n.id === pos.parentId)?.n;
+        if (parent) toggle(parent);
+      }
+      p.onReorder?.(next, { id, ...pos });
+    },
+  });
 
   const go = (j: number) => {
     if (!rows[j]) return;
@@ -337,7 +401,8 @@ export function TreeList(props: TreeListProps) {
         el.closest('[role="treeitem"]') === row && el.getAttribute('role') !== 'treeitem' && !el.closest('[aria-hidden="true"]') && !el.matches(':disabled'),
     );
   const onKey = (e: React.KeyboardEvent) => {
-    if (!rows.length || browserKey(e)) return;
+    // A grip that is moving its row has the arrows.
+    if (!rows.length || browserKey(e) || e.defaultPrevented) return;
     const t = e.target as HTMLElement;
     const row = t.closest('[role="treeitem"]');
     if (row && row !== t) {
@@ -415,7 +480,8 @@ export function TreeList(props: TreeListProps) {
           n.ariaLabel ?? [n.name, ...(n.tags ?? []).map(nodeText), meta, n.path && n.path !== meta ? n.path : '', n.mark?.label].filter(Boolean).join(tr('，'))
         }
         aria-selected={p.onSelect ? on : undefined}
-        className={cx('ui-tree-row', 'is-plain', on && 'is-current', n.muted && 'is-muted', r.fresh && 'ui-tree-in')}
+        className={cx('ui-tree-row', 'is-plain', on && 'is-current', n.muted && 'is-muted', r.fresh && 'ui-tree-in', reorder.rowProps(idx).className)}
+        style={{ ...vars({ '--d': r.depth }), ...reorder.rowProps(idx).style }}
         // A click anywhere on the row selects it and, when it has children, opens or closes it too. Clicking the
         // selected row again changes nothing (no opening, closing or slide-in); its caret still opens and closes it.
         onClick={() => {
@@ -425,6 +491,7 @@ export function TreeList(props: TreeListProps) {
         }}
       >
         <Guides guides={r.guides} />
+        {canReorder ? <ReorderGrip {...reorder.gripProps(idx)} onClick={(e) => e.stopPropagation()} /> : null}
         <button
           type="button"
           tabIndex={-1}
@@ -690,6 +757,7 @@ export function TreeList(props: TreeListProps) {
       className={cx(
         'ui-tree',
         plain && 'is-plain',
+        canReorder && 'has-reorder',
         compact && 'is-compact',
         selectable && 'is-selectable',
         selFiles.length && 'has-sel',

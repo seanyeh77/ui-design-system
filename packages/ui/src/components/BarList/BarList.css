@@ -1,0 +1,67 @@
+/* BarList: a ranking. Each row: name, amount and share on one line, a 6 px bar under it on a faint full-width track. */
+.ui-barlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.ui-barlist-row {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+button.ui-barlist-row {
+  cursor: pointer;
+}
+button.ui-barlist-row:hover,
+button.ui-barlist-row[aria-pressed='true'] {
+  background: var(--surface-sub);
+}
+.ui-barlist-top {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.ui-barlist-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-barlist-amount,
+.ui-barlist-share {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ui-barlist-share {
+  min-width: 3.5em;
+  text-align: right;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+/* The whole width as a faint track, so a short bar still reads as a share of something. */
+.ui-barlist-track {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  overflow: hidden;
+}
+.ui-barlist-bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+}

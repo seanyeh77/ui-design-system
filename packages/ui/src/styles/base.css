@@ -181,3 +181,60 @@ html.ui-theme-fade * {
     padding-inline: var(--card-padding);
   }
 }
+
+/* Drag to reorder (DataTable onReorder, TreeList onReorder): a grip 24 px wide whose room is kept; it shows while the
+   pointer is on the row, the row has focus or it is being dragged, and always on touch screens. Only the grip starts a
+   drag (touch-action: none on it alone), so scrolling a list by touch never moves a row. */
+.ui-reorder-grip {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity var(--dur-hover) ease;
+}
+:is(:hover, :focus-within) > .ui-reorder-grip,
+:is(:hover, :focus-within) > * > .ui-reorder-grip,
+.ui-reorder-grip.is-on,
+.ui-reorder-grip:focus-visible {
+  opacity: 1;
+}
+.ui-reorder-grip.is-on {
+  cursor: grabbing;
+  color: var(--ink);
+}
+@media (pointer: coarse) {
+  .ui-reorder-grip {
+    opacity: 1;
+  }
+}
+/* While a row is dragged the others slide to make room; the dragged one lifts above them. Its descendants (in a tree)
+   fold away and move with it. */
+.ui-reorder-row {
+  transition: transform var(--dur-hover) ease;
+}
+.ui-reorder-row.is-dragged {
+  position: relative;
+  z-index: var(--z-raised);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+  border-radius: var(--radius-sm);
+  transition: none;
+}
+.ui-reorder-row.is-under {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-reorder-row {
+    transition: none;
+  }
+}

@@ -36,8 +36,8 @@ export interface DonutChartProps {
 }
 
 // Slices in chart-1, 2, 3, 5, 6, 7; 「其他」 in chart-4, the neutral warm grey.
-const SLICE = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)', 'var(--chart-6)', 'var(--chart-7)'];
-const OTHER = 'var(--chart-4)';
+export const SLICE = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)', 'var(--chart-6)', 'var(--chart-7)'];
+export const OTHER = 'var(--chart-4)';
 
 /** Seven parts at most: the first six and 「其他」 (their sum) when there are more. */
 export function donutParts(data: DonutDatum[]): (DonutDatum & { color: string; other: boolean })[] {

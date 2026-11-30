@@ -153,6 +153,45 @@
   line-height: 22px;
   text-align: center;
 }
+/* The figure alone, for a zone too narrow for the pill: 20 px tall, no unit (the legend has it). */
+.ui-fp-pill.is-short {
+  padding: 0 6px;
+  line-height: 18px;
+}
+/* Attention and over the limit: the state's color on the border and a tint of it behind the text, so the pill reads on
+   any heat color; over the limit is drawn above every other pill. */
+.ui-fp-pill.is-warning {
+  border: 2px solid var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+}
+.ui-fp-pill.is-danger {
+  border: 2px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 16%, var(--surface));
+}
+/* A pill away from its zone takes the pointer (hover shows the zone, a click selects it). */
+.ui-fp-pill.is-away {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.ui-fp-pill.is-on {
+  border-color: var(--ink);
+}
+.ui-fp-leaders {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.ui-fp-leaders line {
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+}
+.ui-fp-leaders circle {
+  fill: var(--ink);
+}
+.ui-fp-leaders .is-on line {
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+}
 .ui-fp-pill.is-empty {
   color: var(--ink-muted);
 }

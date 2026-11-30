@@ -1539,3 +1539,9 @@
     padding-left: var(--space-4);
   }
 }
+
+/* onReorder: the grip at the start of the first cell, its room kept (also while a sort turns it off). */
+.ui-dt-cell > .ui-reorder-grip {
+  vertical-align: middle;
+  margin: -4px 4px -4px -6px;
+}

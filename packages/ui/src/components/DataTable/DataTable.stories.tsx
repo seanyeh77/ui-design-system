@@ -322,3 +322,31 @@ export const NarrowLongText = {
     </div>
   ),
 };
+
+/** Rules that apply top first: the person drags them into order (the grip shows on hover, always on touch). */
+export const Reorder = {
+  render: function Reorder() {
+    const [rows, setRows] = React.useState([
+      { id: 1, when: '包含「全聯」', to: '居家' },
+      { id: 2, when: '包含「Uber」', to: '交通' },
+      { id: 3, when: `金額大於 ${UI.format.money(10000)}`, to: '大額' },
+      { id: 4, when: '其他', to: '未分類' },
+    ]);
+    return (
+      <div style={{ padding: 20, maxWidth: 640 }}>
+        <UI.Card padding={false}>
+          <UI.DataTable
+            label="分類規則"
+            urlSync={false}
+            rows={rows}
+            columns={[
+              { key: 'when', label: '條件' },
+              { key: 'to', label: '分類' },
+            ]}
+            onReorder={(next) => setRows(next)}
+          />
+        </UI.Card>
+      </div>
+    );
+  },
+};

@@ -177,14 +177,19 @@ export function zoneOrder<T extends Pick<FloorPlanZone, 'outline' | 'emphasis'>>
   return [...zones].sort((a, b) => Number(a.emphasis === 'muted') - Number(b.emphasis === 'muted') || (area.get(a) ?? 0) - (area.get(b) ?? 0));
 }
 
-/** The order labels get room in: the selected zone, then higher `labelPriority`, then primary before muted, then the
- *  smaller area first. */
-export function labelOrder<T extends Pick<FloorPlanZone, 'id' | 'outline' | 'emphasis' | 'labelPriority'>>(zones: readonly T[], selected?: string | null): T[] {
+/** The order labels get room in: the selected zone, then higher `labelPriority`, then over the limit, then attention,
+ *  then primary before muted, then the smaller area first. */
+export function labelOrder<T extends Pick<FloorPlanZone, 'id' | 'outline' | 'emphasis' | 'labelPriority'> & { tone?: string }>(
+  zones: readonly T[],
+  selected?: string | null,
+): T[] {
   const area = new Map(zones.map((z) => [z, polygonArea(z.outline)]));
+  const alarm = (z: T) => (z.tone === 'danger' ? 2 : z.tone === 'warning' ? 1 : 0);
   return [...zones].sort(
     (a, b) =>
       Number(b.id === selected) - Number(a.id === selected) ||
       (b.labelPriority ?? 0) - (a.labelPriority ?? 0) ||
+      alarm(b) - alarm(a) ||
       Number(a.emphasis === 'muted') - Number(b.emphasis === 'muted') ||
       (area.get(a) ?? 0) - (area.get(b) ?? 0),
   );
@@ -227,13 +232,15 @@ export function textWidth(text: string, size: number, mono = false): number {
   return Math.ceil(w * size);
 }
 
-export type LabelKind = 'full' | 'pill' | null;
+export type LabelKind = 'full' | 'pill' | 'short' | null;
 export interface LabelSpot {
   kind: LabelKind;
   x: number;
   y: number;
   w: number;
   h: number;
+  /** A pill outside its zone: the line from the zone's label point (x1, y1) to the pill's nearest edge (x2, y2). */
+  leader?: [number, number, number, number];
 }
 
 interface LabelInput {
@@ -244,11 +251,20 @@ interface LabelInput {
   slender: boolean;
   full: [number, number];
   pill: [number, number];
+  /** The figure alone, smaller (20 px tall): for a zone too narrow for the pill. None for a zone without data. */
+  short?: [number, number];
 }
 
-/** Places labels in the given order (zoneOrder): the full label where it fits inside the zone's outline and clear of
- *  labels already placed, else the one-line pill where it is clear, else none (the zone still shows its tooltip).
- *  Slender zones (bounding box over 4 : 1) get the pill only. `taken` holds boxes already in use (group names). */
+/** Places labels in the given order (labelOrder), each clear of labels already placed and inside the canvas:
+ *  1. the full label, centred, where it fits inside the zone's outline (not for slender zones);
+ *  2. the one-line pill inside the outline, centred or slid along the zone's long axis;
+ *  3. the figure alone in a smaller pill, the same way;
+ *  4. the pill outside the zone, beside it (right, left, below, above, stepping along that side), with a leader line
+ *     back to the label point;
+ *  else none (the zone still shows its tooltip). `taken` holds boxes already in use (group names). */
+/** Drawing order of labels by state: the ones over the limit on top. */
+const TONE_RANK: Record<string, number> = { warning: 1, danger: 2 };
+
 export function placeLabels(items: readonly LabelInput[], view: Box, W: number, H: number, taken: Box[] = []): Map<string, LabelSpot> {
   const { at, back } = screenOf(view, W, H);
   const out = new Map<string, LabelSpot>();
@@ -259,27 +275,87 @@ export function placeLabels(items: readonly LabelInput[], view: Box, W: number, 
     b.x + b.w <= W &&
     b.y + b.h <= H &&
     used.every((u) => b.x + b.w + 2 <= u.x || u.x + u.w + 2 <= b.x || b.y + b.h + 2 <= u.y || u.y + u.h + 2 <= b.y);
+  const probes = (b: Box): [number, number][] => [
+    [b.x, b.y],
+    [b.x + b.w, b.y],
+    [b.x, b.y + b.h],
+    [b.x + b.w, b.y + b.h],
+    [b.x + b.w / 2, b.y],
+    [b.x + b.w / 2, b.y + b.h],
+    [b.x, b.y + b.h / 2],
+    [b.x + b.w, b.y + b.h / 2],
+  ];
+  // Every zone's label point: a pill led away from its zone never covers another zone's point.
+  const points = items.map((it) => ({ id: it.id, p: at(it.label[0], it.label[1]) }));
+  const away: { it: LabelInput; cx: number; cy: number; sx: { l: number; r: number; t: number; b: number } }[] = [];
   for (const it of items) {
     const [cx, cy] = at(it.label[0], it.label[1]);
-    const box = ([w, h]: [number, number]): Box => ({ x: cx - w / 2, y: cy - h / 2, w, h });
+    const inside = (b: Box) => probes(b).every(([px, py]) => insidePolygon(...back(px, py), it.outline));
+    // The zone's box on screen: its long axis is where a label can slide.
+    const sx = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
+    for (const poly of it.outline)
+      for (const [px, py] of poly[0] ?? []) {
+        const [qx, qy] = at(px, py);
+        sx.l = Math.min(sx.l, qx);
+        sx.r = Math.max(sx.r, qx);
+        sx.t = Math.min(sx.t, qy);
+        sx.b = Math.max(sx.b, qy);
+      }
+    const horizontal = sx.r - sx.l >= sx.b - sx.t;
+    const centred = ([w, h]: [number, number], dx = 0, dy = 0): Box => ({ x: cx - w / 2 + dx, y: cy - h / 2 + dy, w, h });
+    // Centred, then 8 px steps either way along the long axis, as far as the zone reaches.
+    const slide = (size: [number, number]): Box | null => {
+      const reach = horizontal ? sx.r - sx.l : sx.b - sx.t;
+      for (let k = 0; k * 8 <= reach / 2; k++)
+        for (const d of k ? [k * 8, -k * 8] : [0]) {
+          const b = centred(size, horizontal ? d : 0, horizontal ? 0 : d);
+          if (inside(b) && clear(b)) return b;
+        }
+      return null;
+    };
     let spot: LabelSpot = { kind: null, x: cx, y: cy, w: 0, h: 0 };
     if (!it.slender) {
-      const b = box(it.full);
-      const probes: [number, number][] = [
-        [b.x, b.y],
-        [b.x + b.w, b.y],
-        [b.x, b.y + b.h],
-        [b.x + b.w, b.y + b.h],
-        [cx, b.y],
-        [cx, b.y + b.h],
-        [b.x, cy],
-        [b.x + b.w, cy],
-      ];
-      if (probes.every(([px, py]) => insidePolygon(...back(px, py), it.outline)) && clear(b)) spot = { kind: 'full', ...b };
+      const b = centred(it.full);
+      if (inside(b) && clear(b)) spot = { kind: 'full', ...b };
     }
     if (!spot.kind) {
-      const b = box(it.pill);
-      if (clear(b)) spot = { kind: 'pill', ...b };
+      const b = slide(it.pill);
+      if (b) spot = { kind: 'pill', ...b };
+    }
+    if (!spot.kind && it.short) {
+      const b = slide(it.short);
+      if (b) spot = { kind: 'short', ...b };
+    }
+    // Labels inside their zones first, for every zone; then the ones led out, in the same order.
+    if (spot.kind) used.push(spot);
+    else away.push({ it, cx, cy, sx });
+    out.set(it.id, spot);
+  }
+  for (const { it, cx, cy, sx } of away) {
+    let spot: LabelSpot = { kind: null, x: cx, y: cy, w: 0, h: 0 };
+    const free = (b: Box) =>
+      clear(b) && points.every(({ id, p: [px, py] }) => id === it.id || px < b.x - 4 || px > b.x + b.w + 4 || py < b.y - 4 || py > b.y + b.h + 4);
+    {
+      // Beside the zone, 8 px off its edge, moving along that side in steps of the pill's height.
+      const [w, h] = it.pill;
+      const gap = 8;
+      const sides: ((k: number) => Box)[] = [
+        (k) => ({ x: sx.r + gap, y: cy - h / 2 + k, w, h }),
+        (k) => ({ x: sx.l - gap - w, y: cy - h / 2 + k, w, h }),
+        (k) => ({ x: cx - w / 2 + k, y: sx.b + gap, w, h }),
+        (k) => ({ x: cx - w / 2 + k, y: sx.t - gap - h, w, h }),
+      ];
+      search: for (const side of sides)
+        for (let k = 0; k <= 4; k++)
+          for (const d of k ? [k * (h + 4), -k * (h + 4)] : [0]) {
+            const b = side(d);
+            if (!free(b)) continue;
+            // The line ends on the pill's edge nearest the label point.
+            const ex = Math.max(b.x, Math.min(cx, b.x + b.w));
+            const ey = Math.max(b.y, Math.min(cy, b.y + b.h));
+            spot = { kind: 'pill', ...b, leader: [cx, cy, ex, ey] };
+            break search;
+          }
     }
     if (spot.kind) used.push(spot);
     out.set(it.id, spot);
@@ -538,12 +614,18 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
         textWidth(pillText, 13) + (noData(z) ? textWidth(tr('沒有資料'), 13) : textWidth(t.figure, 13, true) + (z.unit ? textWidth(' ' + z.unit, 13) : 0)) + 18,
         24,
       ];
-      return { id: z.id, outline: z.outline, label: z.label, muted, slender: ratio > 4, full, pill };
+      // The figure alone, without its unit (as every short pill on the plan): 「⚠ 31.2」.
+      const short: [number, number] | undefined = noData(z) ? undefined : [textWidth((warn ? '⚠ ' : '') + t.figure, 12, true) + 16, 20];
+      return { id: z.id, outline: z.outline, label: z.label, muted, slender: ratio > 4, full, pill, short };
     }),
     view,
     W,
     H,
-    groupLabels.map((l) => l.box),
+    [
+      ...groupLabels.map((l) => l.box),
+      // The + − 重設視角 buttons at the bottom right (40 px, 48 px on phones and touch screens, 4 px apart, 8 px in).
+      ((btn: number) => ({ x: W - 8 - 3 * btn - 8, y: H - 8 - btn, w: 3 * btn + 8, h: btn }))(narrow || coarse ? 48 : 40),
+    ],
   );
 
   const u = (px: number) => px / s; // px in user units (metres) at the current zoom
@@ -685,6 +767,8 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
           ))}
           {selected && !noData(selected) ? ring(selected.id, 4, 2, 'var(--ink)', 'sel') : null}
           {focusRing ? ring(focusRing, 1, 2, 'var(--focus)', 'focus') : null}
+          {/* A zone whose label sits away from it: its outline shows while the pointer is on the zone or its pill. */}
+          {tip && spots.get(tip.id)?.leader && tip.id !== selected?.id ? ring(tip.id, 1, 2, 'var(--ink)', 'away') : null}
         </svg>
         <div className="ui-fp-labels" aria-hidden="true">
           {groupLabels.map(({ g, box: b }) => (
@@ -692,43 +776,92 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
               {g.name}
             </span>
           ))}
-          {order.map((z) => {
-            const spot = spots.get(z.id);
-            if (!spot?.kind) return null;
-            const t = textOf(z);
-            const empty = noData(z);
-            const muted = z.emphasis === 'muted' || empty;
-            const warn = t.tone !== 'normal' && !empty;
-            const pos = { left: spot.x, top: spot.y, width: spot.w, height: spot.h };
-            const unitEl = z.unit && !empty ? <span className="ui-fp-unit">{' ' + z.unit}</span> : null;
-            if (spot.kind === 'pill')
+          {/* Leader lines under the pills they lead to. */}
+          {spots.size ? (
+            <svg className="ui-fp-leaders" width={W} height={H} aria-hidden="true">
+              {order.map((z) => {
+                const l = spots.get(z.id)?.leader;
+                return l ? (
+                  <g key={z.id} className={cx(tip?.id === z.id && 'is-on')}>
+                    <line x1={l[0]} y1={l[1]} x2={l[2]} y2={l[3]} />
+                    <circle cx={l[0]} cy={l[1]} r={2.5} />
+                  </g>
+                ) : null;
+              })}
+            </svg>
+          ) : null}
+          {/* Over the limit last, so its pill is never under another one. */}
+          {[...order]
+            .sort((a, b) => (TONE_RANK[textOf(a).tone] ?? 0) - (TONE_RANK[textOf(b).tone] ?? 0))
+            .map((z) => {
+              const spot = spots.get(z.id);
+              if (!spot?.kind) return null;
+              const t = textOf(z);
+              const empty = noData(z);
+              const muted = z.emphasis === 'muted' || empty;
+              const warn = t.tone !== 'normal' && !empty;
+              const pos = { left: spot.x, top: spot.y, width: spot.w, height: spot.h };
+              const unitEl = z.unit && !empty ? <span className="ui-fp-unit">{' ' + z.unit}</span> : null;
+              // A pill away from its zone takes the pointer: hovering it shows the zone's tooltip and outline, a click
+              // selects the zone.
+              const away = spot.leader
+                ? {
+                    onPointerEnter: (e: React.PointerEvent) => {
+                      if (box.current) {
+                        const [x, y] = localPoint(box.current, e);
+                        setTip({ id: z.id, x, y });
+                      }
+                    },
+                    onPointerLeave: () => setTip((v) => (v?.id === z.id && focused !== z.id ? null : v)),
+                    onClick: () => pick(z),
+                  }
+                : {};
+              if (spot.kind === 'pill' || spot.kind === 'short')
+                return (
+                  <span
+                    key={z.id}
+                    className={cx(
+                      'ui-fp-pill',
+                      spot.kind === 'short' && 'is-short',
+                      spot.leader && 'is-away',
+                      tip?.id === z.id && 'is-on',
+                      empty && 'is-empty',
+                      warn && 'is-' + t.tone,
+                    )}
+                    style={pos}
+                    {...away}
+                  >
+                    {spot.kind === 'short' ? (
+                      <span className={empty ? undefined : 'ui-fp-num'}>{(warn ? '⚠ ' : '') + (empty ? '—' : t.figure)}</span>
+                    ) : (
+                      <>
+                        {(warn ? '⚠ ' : '') + z.name + ' '}
+                        <span className={empty ? undefined : 'ui-fp-num'}>{empty ? tr('沒有資料') : t.figure}</span>
+                        {unitEl}
+                      </>
+                    )}
+                  </span>
+                );
               return (
-                <span key={z.id} className={cx('ui-fp-pill', empty && 'is-empty')} style={pos}>
-                  {(warn ? '⚠ ' : '') + z.name + ' '}
-                  <span className={empty ? undefined : 'ui-fp-num'}>{empty ? tr('沒有資料') : t.figure}</span>
-                  {unitEl}
+                <span
+                  key={z.id}
+                  className={cx('ui-fp-label', muted && 'is-muted', empty && 'is-empty')}
+                  data-fill={muted ? undefined : t.fill}
+                  style={{ ...pos, color: muted ? undefined : t.color }}
+                >
+                  <span className="ui-fp-name">{(muted && warn ? '⚠ ' : '') + z.name}</span>
+                  {empty ? (
+                    <span className="ui-fp-state">{tr('沒有資料')}</span>
+                  ) : (
+                    <span className="ui-fp-value">
+                      {t.figure}
+                      {unitEl}
+                    </span>
+                  )}
+                  {muted ? null : <span className="ui-fp-state">{t.state}</span>}
                 </span>
               );
-            return (
-              <span
-                key={z.id}
-                className={cx('ui-fp-label', muted && 'is-muted', empty && 'is-empty')}
-                data-fill={muted ? undefined : t.fill}
-                style={{ ...pos, color: muted ? undefined : t.color }}
-              >
-                <span className="ui-fp-name">{(muted && warn ? '⚠ ' : '') + z.name}</span>
-                {empty ? (
-                  <span className="ui-fp-state">{tr('沒有資料')}</span>
-                ) : (
-                  <span className="ui-fp-value">
-                    {t.figure}
-                    {unitEl}
-                  </span>
-                )}
-                {muted ? null : <span className="ui-fp-state">{t.state}</span>}
-              </span>
-            );
-          })}
+            })}
         </div>
         {tipZone && tipText ? (
           <div className="ui-fp-tip" aria-hidden="true" style={tipStyle(tipAt.x, tipAt.y, W, H)}>

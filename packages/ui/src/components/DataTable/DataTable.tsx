@@ -12,6 +12,7 @@ import { Tooltip } from '../Tooltip/Tooltip';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { RelativeTime } from '../RelativeTime/RelativeTime';
 import { DEV, devWarn } from '../../internal/dev';
+import { ReorderGrip, moveBlock, useReorder } from '../../internal/reorder';
 import { useStored } from '../../internal/stored';
 import { CheckMark } from '../../internal/Field';
 import { announce } from '../../announce';
@@ -90,6 +91,10 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
    *  click (on the row or its first cell's link), so an app router can push the route. Ctrl, ⌘, Shift and middle clicks
    *  still open the href in a new tab. */
   onRowOpen?: (row: R, event: React.MouseEvent) => void;
+  /** The rows can be dragged (a grip at the start of each row's first cell) or moved with the keyboard into another
+   *  order, e.g. rules that apply top first: the whole new rows array, and the moved row with its index before and
+   *  after. Not while the table is sorted by a column (the grips step aside until the sort is cleared). */
+  onReorder?: (rows: R[], move: { row: R; from: number; to: number }) => void;
   /** Write search and filters into the URL. Default true. */
   urlSync?: boolean;
   /** Prefix of the URL parameters when a page has several tables. */
@@ -734,6 +739,27 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   // A long column only needs the caret while a cell on the page is cut (measured below; null until measured, and where
   // layout cannot be measured). fullText always says more than the cell, so it keeps the caret. An open row keeps it.
   const expander = longCols.length > 0 && !narrow && (clipped !== false || longCols.some((c) => c.fullText) || visIds.some((id) => opened[id]));
+  // Reorder: the shown page's rows, back into their own places in rows (a filtered page keeps the hidden rows where
+  // they are). Not while a column sorts the table (its order is not the rows' own) or a row's details are open.
+  const canReorder = !!p.onReorder && !sort.length && !visIds.some((id) => opened[id]);
+  devWarn(
+    !!p.onReorder && !!p.defaultSort?.length,
+    'DataTable',
+    'onReorder with defaultSort: the table starts sorted, so rows cannot be moved until the sort is cleared. Drop defaultSort and give rows in their own order.',
+  );
+  const reorder = useReorder({
+    rows: vis.map(() => ({ level: 0, block: 0 })),
+    enabled: canReorder,
+    rowEls: () => visIds.map((id) => rowEls.current[id]).filter((el): el is HTMLDivElement => !!el),
+    names: vis.map((x) => (shownCols[0] ? String(cellText(shownCols[0], get(x.r, shownCols[0].key)) ?? '') : '')),
+    onDrop: ({ from, to }) => {
+      const moved = moveBlock(vis, from, 0, to);
+      const next = [...rows];
+      vis.forEach((x, k) => (next[x.i] = moved[k].r));
+      const row = vis[from].r;
+      p.onReorder?.(next, { row, from: vis[from].i, to: vis[to].i });
+    },
+  });
   const EXP = 40;
   // Widths by default. The main column (the first text column) and long ones take the room left; the others hug their
   // content: numbers, units, dates, durations, status Badges and other short text. A width is a least width for any
@@ -1460,6 +1486,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                         aria-labelledby={shownCols.length ? `${pfx}-n-${start + i}` : undefined}
                         className={cx(
                           'ui-dt-row',
+                          !inZoom && reorder.rowProps(i).className,
                           i % 2 && 'is-even',
                           hasAct && 'has-acts',
                           on && 'is-selected',
@@ -1467,7 +1494,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                           expander && !p.rowHref && 'has-exp',
                           p.rowHref && 'has-href',
                         )}
-                        style={grid}
+                        style={!inZoom && reorder.rowProps(i).style ? { ...grid, ...reorder.rowProps(i).style } : grid}
                         // EC: a click anywhere on the row opens or closes its details, except on its own controls
                         // and when the click ends a text selection. Keyboard users have the caret button. With rowHref
                         // the click opens the row's page instead (its first cell's link, or onRowOpen); Ctrl, ⌘,
@@ -1530,6 +1557,14 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                             className={cellClass(c, ci, c.long && 'is-long', mobileClass(c, ci))}
                             style={stickyStyle(ci)}
                           >
+                            {ci === 0 && p.onReorder ? (
+                              canReorder && !inZoom ? (
+                                <ReorderGrip {...reorder.gripProps(i)} />
+                              ) : (
+                                // Sorted by a column: the grip steps aside, its room kept so the names do not move.
+                                <span className="ui-reorder-grip" aria-hidden="true" />
+                              )
+                            ) : null}
                             {cell(x.r, c, ci)}
                           </div>
                         ))}
