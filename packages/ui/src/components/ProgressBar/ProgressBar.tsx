@@ -1,5 +1,10 @@
 import { tr } from '../../i18n';
 import { cx } from '../../internal/util';
+import { Icon } from '../../icons/Icon';
+import { includeIcons } from '../../icons/store';
+import phCheck from '../../icons/ph/check';
+
+includeIcons(phCheck);
 
 export interface ProgressBarProps {
   /** 0 to 100. */
@@ -29,7 +34,15 @@ export function ProgressBar({ value, label, className, ...aria }: ProgressBarPro
       >
         <div className="ui-progress-fill" style={{ width: v + '%' }} />
       </div>
-      <div className="ui-progress-text">{done ? tr('完成 ✓') : Math.round(v) + '%'}</div>
+      <div className="ui-progress-text">
+        {done ? (
+          <>
+            {tr('完成')} <Icon name="check" size={16} className="ui-glyph-check" />
+          </>
+        ) : (
+          Math.round(v) + '%'
+        )}
+      </div>
     </div>
   );
 }

@@ -8,5 +8,5 @@
 <Breadcrumb items={[{ label: '專案', href: '/projects' }, { label: 'api-gateway' }]} />
 ```
 
-- 分隔符號用箭頭「›」，一般字（Inter 與思源黑體），14 px，`ink-muted`。
+- 分隔用 `caret-right` 圖示，14 px，`ink-muted`（不是「›」字元）。
 - 最後一層是目前頁面：`ink`、字重 600，帶 `aria-current="page"`，不給 `href`。

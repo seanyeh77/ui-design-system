@@ -50,7 +50,7 @@ export function BarList({ items, label, currency, unit, decimals = 0, colors = '
   const sum = total ?? rows.reduce((s, r) => s + r.value, 0);
   const max = Math.max(0, ...rows.map((r) => r.value));
   const amount = (v: number) => (currency ? format.money(v, { currency }) : format.number(v, decimals) + (unit ? ' ' + unit : ''));
-  const share = (v: number) => (sum > 0 ? format.percent((v / sum) * 100, 1) : '—');
+  const share = (v: number) => (sum > 0 ? format.percent((v / sum) * 100, 1) : '-');
   const other = tr('其他');
   let k = 0;
   const color = rows.map((r) => (colors === 'category' ? (r.label === other ? OTHER : SLICE[k++ % SLICE.length]) : 'var(--chart-1)'));

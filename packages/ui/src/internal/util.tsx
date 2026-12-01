@@ -69,7 +69,7 @@ export const IS_MAC = /mac|iphone|ipad/i.test(nav?.userAgentData?.platform || na
  *  tablets report (pointer: coarse); (hover: none) alone is not used, since Chromium keeps it after touch emulation is
  *  turned off and a mouse would then lose its Tooltips. */
 export const TOUCH_ONLY = '(pointer: coarse)';
-export const SHORTCUT = IS_MAC ? '⌘K' : 'Ctrl K';
+export const SHORTCUT = IS_MAC ? 'Cmd K' : 'Ctrl K';
 
 /** Matches a media query and follows changes. false on the server and in the first browser render while hydrating,
  *  so the markup matches; then the real match. */

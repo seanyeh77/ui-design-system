@@ -20,7 +20,8 @@ test('zones are buttons named with their figure and state; Tab then Enter or Spa
   const { container } = render(<Map />);
   expect(screen.getAllByRole('button').length).toBe(3);
   const b = screen.getByRole('button', { name: 'B 區，28.4 °C，注意，進氣 26.1 °C' });
-  expect(b.querySelector('.ui-zone-state')?.textContent).toBe('⚠ 注意');
+  expect(b.querySelector('.ui-zone-state')?.textContent).toBe('注意');
+  expect(b.querySelector('.ui-zone-state svg.ui-glyph-warn')).toBeTruthy();
   expect(b.classList.contains('is-warning')).toBe(true);
   expect(screen.getByRole('button', { name: /D 區/ }).classList.contains('ui-forecast')).toBe(true);
   expect(container.querySelector('.ui-zone.is-empty')?.textContent).toContain('沒有資料');

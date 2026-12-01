@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cx } from '../../internal/util';
+import { SepDot } from '../../internal/glyphs';
 
 export interface InfoLineProps {
   /** The parts, in order: 「2026/11/04（三）」「0050」「120 股」. Empty ones (null, false, '') are left out. */
@@ -8,7 +9,7 @@ export interface InfoLineProps {
   className?: string;
 }
 
-// Full-width closing marks carry their own space: after them the separator is 「· 」, not 「 · 」.
+// Full-width closing marks carry their own space: after them the dot has no room before it.
 const WIDE_END = /[）」』】〉》、，。：；！？]$/;
 
 /** The text a part ends with, when it is plain text. */
@@ -19,9 +20,10 @@ function endText(n: React.ReactNode): string {
   return '';
 }
 
-/** One line of short facts joined by 「 · 」: each part stays whole (the line breaks only between parts, never before a
- *  「·」), and after a full-width 「）」 or 「」」 the separator is 「· 」. For a meta line under a title, or a phone card's
- *  line (DataTable phoneSecondary). */
+/** One line of short facts joined by a small drawn dot (no 「·」 character: copied text and screen readers get a
+ *  comma): each part stays whole (the line breaks only between parts, never before a dot), and after a full-width
+ *  「）」 or 「」」 the dot has no room before it. For a meta line under a title, or a phone card's line (DataTable
+ *  phoneSecondary). */
 export function InfoLine({ items, className }: InfoLineProps) {
   const parts = items.filter((x) => x != null && x !== false && x !== '');
   // Each separator stays inside the part before it; the line may break only at the plain space after it.
@@ -33,7 +35,11 @@ export function InfoLine({ items, className }: InfoLineProps) {
           <React.Fragment key={i}>
             <span className="ui-infoline-part">
               {p}
-              {last ? null : <span className="ui-infoline-sep">{WIDE_END.test(endText(p)) ? '·' : ' ·'}</span>}
+              {last ? null : (
+                <span className="ui-infoline-sep">
+                  <SepDot tight={WIDE_END.test(endText(p))} />
+                </span>
+              )}
             </span>
             {last ? null : ' '}
           </React.Fragment>

@@ -191,7 +191,7 @@ export function LineChart({
   const suffix = unit ? ' ' + unit : '';
   // The full figure: the axis may write 萬, the tooltip, the spoken value and the table never do.
   const full = (v: number) => (currency ? format.money(v, { currency }) : format.number(v, decimals ?? 0));
-  const num = (v: number | null | undefined) => (v == null ? '—' : full(v) + (currency ? '' : suffix));
+  const num = (v: number | null | undefined) => (v == null ? '-' : full(v) + (currency ? '' : suffix));
   const replay = playhead != null && !!onPlayheadChange;
   // 「13:30：實際 25.5 °C，預測 26 °C」: the point's time and every series' value there.
   const pointText = (j: number) =>
@@ -492,7 +492,7 @@ export function LineChart({
       <ChartTable
         caption={label}
         head={[tr('時間點'), ...series.map((s) => (unit ? tr('{name}（{unit}）', { name: s.name, unit }) : s.name))]}
-        rows={labels.map((lb, j) => [lb, ...series.map((s) => (s.values[j] == null ? '—' : full(s.values[j] as number)))])}
+        rows={labels.map((lb, j) => [lb, ...series.map((s) => (s.values[j] == null ? '-' : full(s.values[j] as number)))])}
       />
     </div>
   );

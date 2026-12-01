@@ -678,6 +678,64 @@ const useFormat: Rule.RuleModule = {
   },
 };
 
+// Characters a word, a figure, ASCII punctuation or an icon can stand in for (guidelines: no special characters).
+// Allowed: full-width CJK punctuation, the unit signs ° % ‰ and the minus sign − (U+2212).
+const SPECIAL = /[§±·×–—•…‹›←-⇿∀-∑∓-⋿⌀-⏿■-◿☀-➿⬀-⯿・]|[\u{1f000}-\u{1faff}]/u;
+const INSTEAD: Record<string, string> = {
+  '⚠': 'Icon name="warning" (or a Badge tone) and the word',
+  '▲': 'Icon name="caret-up" filled, or Change',
+  '▼': 'Icon name="caret-down" filled, or Change',
+  '✓': 'Icon name="check"',
+  '→': '「至」 or 「改為」, or Icon name="arrow-right"',
+  '≤': '「以下」',
+  '≥': '「以上」',
+  '×': '「乘」 or an x',
+  '±': '「正負」',
+  '·': 'a comma, or InfoLine (it draws the dots)',
+  '・': 'a comma or a space',
+  '—': '「-」 or 「無資料」',
+  '–': '「至」',
+  '…': '「...」, or let CSS cut the text',
+  '›': 'Icon name="caret-right"',
+  '⌘': '「Cmd」',
+};
+const noSpecialChars: Rule.RuleModule = {
+  meta: { type: 'problem', docs: { description: 'No characters a word, ASCII punctuation or an icon can replace.' }, schema: [] },
+  create(context) {
+    const check = (node: Node, text: string) => {
+      const m = SPECIAL.exec(text);
+      if (!m) return;
+      context.report({
+        node,
+        message: '「{{c}}」 is a special character (guidelines: use a word, a figure, ASCII punctuation or an icon): use {{i}}.',
+        data: { c: m[0], i: INSTEAD[m[0]] ?? 'a word, ASCII punctuation or an Icon' },
+      });
+    };
+    // Strings that end up on screen: JSX text, attribute values, and what is passed to t() / tr().
+    const shown = (n: Node) => {
+      const p = (n as unknown as { parent?: { type: string; callee?: { type: string; name?: string } } }).parent;
+      if (!p) return false;
+      if (p.type === 'JSXAttribute' || p.type === 'JSXExpressionContainer') return true;
+      return p.type === 'CallExpression' && p.callee?.type === 'Identifier' && /^(t|tr)$/.test(p.callee.name ?? '');
+    };
+    return {
+      JSXText(node: Node) {
+        const v = valueOf(node);
+        if (typeof v === 'string') check(node, v);
+      },
+      Literal(node: Node) {
+        const v = valueOf(node);
+        if (typeof v === 'string' && shown(node)) check(node, v);
+      },
+      TemplateLiteral(node: Node) {
+        if (!shown(node)) return;
+        const t = node as unknown as { quasis: { value: { cooked?: string | null; raw: string } }[] };
+        check(node, t.quasis.map((q) => q.value.cooked ?? q.value.raw).join(''));
+      },
+    };
+  },
+};
+
 const ROW_OPEN_MSG =
   'DataTable has onRowOpen but no rowHref, so clicking a row does nothing: onRowOpen only takes the click on a row that has a link. Add rowHref={(row) => url} (each row gets a link keyboard users can open; for a Drawer, a URL such as ?id=…), and keep onRowOpen for the router.';
 const rowOpenNeedsHref: Rule.RuleModule = {
@@ -722,6 +780,7 @@ const rules = {
   'no-custom-block-gap': noCustomBlockGap,
   'row-open-needs-href': rowOpenNeedsHref,
   'use-format': useFormat,
+  'no-special-chars': noSpecialChars,
 };
 
 const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config> } = {
@@ -745,6 +804,7 @@ plugin.configs.recommended = {
     'ui/no-custom-block-gap': 'error',
     'ui/row-open-needs-href': 'error',
     'ui/use-format': 'error',
+    'ui/no-special-chars': 'error',
     'ui/no-raw-size': 'warn',
     'ui/one-primary-button': 'warn',
     'ui/verb-labels': 'warn',

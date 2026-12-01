@@ -269,7 +269,7 @@ export function fileSize(b: number | null | undefined): string {
 /** Seconds as a clock-style length: under 1 h 「46:42」「1:30」 (minutes not zero-padded), 1 h or more 「1:54:49」.
  *  Rounded to the second. Negative, NaN or missing: 「—」. */
 function duration(seconds: number | null | undefined): string {
-  if (seconds == null || Number.isNaN(seconds) || seconds < 0 || !Number.isFinite(seconds)) return '—';
+  if (seconds == null || Number.isNaN(seconds) || seconds < 0 || !Number.isFinite(seconds)) return '-';
   const t = Math.round(seconds);
   const h = Math.floor(t / 3600);
   const m = Math.floor((t % 3600) / 60);
@@ -282,7 +282,7 @@ function path(p: string | null | undefined, o: { head?: number; tail?: number } 
   const head = o.head ?? 1;
   const tail = o.tail ?? 2;
   const parts = String(p ?? '').split('/');
-  return parts.length > head + tail ? `${parts.slice(0, head).join('/')}/…/${parts.slice(-tail).join('/')}` : String(p ?? '');
+  return parts.length > head + tail ? `${parts.slice(0, head).join('/')}/.../${parts.slice(-tail).join('/')}` : String(p ?? '');
 }
 
 /** A part of a whole, as shown: 「1 / 1 個」「6 / 6 筆」, or 「1 / 5」 without a unit. Give screen readers

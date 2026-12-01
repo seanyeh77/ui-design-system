@@ -48,10 +48,15 @@ test('PageHeader: a title next to an AppShell title warns; without a title there
   expect(container.querySelector('h1')).toBeNull();
 });
 
-test('meta: a list joins with 「 · 」, without a space after a full-width 「）」; text gets the same spacing', () => {
+test('meta: a list joins with a drawn dot (a hidden 「，」), tight after a full-width 「）」; text gets the date spacing', () => {
   const { unmount } = render(<PageHeader title="訂單" meta={['建立於 2026/11/04（三）', '負責窗口 王小明', '台北']} />);
-  expect(document.querySelector('.ui-pagehead-facts')?.textContent).toBe('建立於 2026/11/04（三）· 負責窗口 王小明 · 台北');
+  const facts = document.querySelector('.ui-pagehead-facts') as HTMLElement;
+  expect(facts.textContent).toBe('建立於 2026/11/04（三），負責窗口 王小明，台北');
+  const dots = [...facts.querySelectorAll('.ui-sepdot')];
+  expect(dots.length).toBe(2);
+  expect(dots.map((d) => d.classList.contains('is-tight'))).toEqual([true, false]);
+  expect(dots.map((d) => d.querySelector('.ui-visually-hidden')?.textContent)).toEqual(['，', '，']);
   unmount();
-  render(<PageHeader title="訂單" meta="更新於 2026/11/04（三） 13:00 · 負責窗口（三） · 王小明" />);
-  expect(document.querySelector('.ui-pagehead-facts')?.textContent).toBe('更新於 2026/11/04（三）13:00 · 負責窗口（三）· 王小明');
+  render(<PageHeader title="訂單" meta="更新於 2026/11/04（三） 13:00，負責窗口 王小明" />);
+  expect(document.querySelector('.ui-pagehead-facts')?.textContent).toBe('更新於 2026/11/04（三）13:00，負責窗口 王小明');
 });

@@ -9,7 +9,7 @@ const field = <R extends Row>(row: R, key: string): unknown => (row as Record<st
 
 /** Cell text: money as NT$ 1,280, dates as 2026/11/04（三）, numbers with their unit after them. */
 export function cellText<R extends Row>(c: DataTableColumn<R>, v: unknown): string {
-  if (v === null || v === undefined || v === '') return '—';
+  if (v === null || v === undefined || v === '') return '-';
   // 'YYYY-MM-DD' is that calendar day in any time zone (toDate).
   const asDate = () => toDate(v);
   // sign: a positive figure is written with 「+」 (the minus comes from format).

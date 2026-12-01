@@ -100,7 +100,7 @@ test('format.compact: a value that rounds to 10,000 萬 is written 1 億', () =>
 });
 
 test('format.path keeps the first segment and the last two', () => {
-  expect(format.path('src/core/runtime/hooks/ops.c:58')).toBe('src/…/hooks/ops.c:58');
+  expect(format.path('src/core/runtime/hooks/ops.c:58')).toBe('src/.../hooks/ops.c:58');
   expect(format.path('src/ops.c')).toBe('src/ops.c');
   expect(format.path(null)).toBe('');
 });
@@ -122,7 +122,7 @@ test('format.weekdays: zh-TW starts on Sunday', () => {
   expect(format.weekdays()).toEqual(['日', '一', '二', '三', '四', '五', '六']);
 });
 
-test('format.duration: m:ss under an hour (minutes not padded), h:mm:ss from an hour; negative or NaN is 「—」', () => {
+test('format.duration: m:ss under an hour (minutes not padded), h:mm:ss from an hour; negative or NaN is 「-」', () => {
   expect(format.duration(2802)).toBe('46:42');
   expect(format.duration(90)).toBe('1:30');
   expect(format.duration(5)).toBe('0:05');
@@ -131,10 +131,10 @@ test('format.duration: m:ss under an hour (minutes not padded), h:mm:ss from an 
   expect(format.duration(3600)).toBe('1:00:00');
   expect(format.duration(6889)).toBe('1:54:49');
   expect(format.duration(36000 + 61)).toBe('10:01:01');
-  expect(format.duration(-1)).toBe('—');
-  expect(format.duration(Number.NaN)).toBe('—');
-  expect(format.duration(null)).toBe('—');
-  expect(format.duration(Number.POSITIVE_INFINITY)).toBe('—');
+  expect(format.duration(-1)).toBe('-');
+  expect(format.duration(Number.NaN)).toBe('-');
+  expect(format.duration(null)).toBe('-');
+  expect(format.duration(Number.POSITIVE_INFINITY)).toBe('-');
 });
 
 test('negatives show the minus sign U+2212 in every number format; plainMinus turns it back into 「-」 for copying', () => {

@@ -674,10 +674,10 @@ export function CodeView<L extends CodeLink = CodeLink>({
   const keys = [
     ...(nav
       ? [
-          { k: 'ArrowUp ArrowDown', label: '↑↓', what: tr('上一行／下一行') },
+          { k: 'ArrowUp ArrowDown', label: tr('上下方向鍵'), what: tr('上一行／下一行') },
           {
             k: 'ArrowLeft ArrowRight',
-            label: '←→',
+            label: tr('左右方向鍵'),
             what: tr(!termHits.size ? '上一個／下一個連結' : hits.size ? '上一個／下一個連結或名詞' : '上一個／下一個名詞'),
           },
           { k: 'Enter', label: 'Enter', what: tr('開啟') },

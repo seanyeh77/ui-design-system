@@ -32,6 +32,9 @@ export interface Findings {
   /** Vertical gaps between neighbouring blocks (cards, KPIs, alerts, settings sections) in one column, when a page has
    *  more than one: each distinct gap in px with how often it occurs and one example. Empty when they are all equal. */
   blockGaps: string[];
+  /** Characters a word, a figure, ASCII punctuation or an icon can stand in for (guidelines: no special characters):
+   *  ⚠ ▲ ▼ → ≤ × ± ・ · — – … § ✓ and emoji, in shown text and in names (aria-label, title). */
+  special: string[];
 }
 
 export function measure(): Findings {
@@ -55,6 +58,7 @@ export function measure(): Findings {
     centered: [],
     docScroll: '',
     blockGaps: [],
+    special: [],
   };
   const describe = (el: Element) => {
     let s = el.tagName.toLowerCase();
@@ -614,6 +618,30 @@ export function measure(): Findings {
       else seen.set(gap, { n: 1, ex: `${describe(a.el)} → ${describe(below.el)}` });
     }
     if (seen.size > 1) out.blockGaps = [...seen].sort((x, y) => y[1].n - x[1].n).map(([gap, v]) => `${gap} px ×${v.n} (${v.ex})`);
+  }
+  // Special characters: in text that shows and in names, not in code (a path or a snippet is the data itself).
+  {
+    const SPECIAL =
+      /[\u00a7\u00b1\u00b7\u00d7\u2013\u2014\u2022\u2026\u2039\u203a\u2190-\u21ff\u2200-\u2211\u2213-\u22ff\u2300-\u23ff\u25a0-\u25ff\u2600-\u27bf\u2b00-\u2bff\u30fb]|[\u{1f000}-\u{1faff}]/u;
+    const seenSp = new Set<string>();
+    const add = (el: Element, t: string) => {
+      const m = SPECIAL.exec(t);
+      if (!m || out.special.length >= 12) return;
+      const key = m[0] + describe(el);
+      if (seenSp.has(key)) return;
+      seenSp.add(key);
+      out.special.push(`「${m[0]}」 in ${describe(el)}: ${t.trim().slice(0, 32)}`);
+    };
+    const skip = (el: Element | null) => !el || !!el.closest('code, pre, .ui-code, .ui-codeview, script, style, [aria-hidden="true"] code');
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      const el = n.parentElement;
+      if (!el || skip(el) || !n.textContent?.trim()) continue;
+      if (!visible(el) && !el.closest('.ui-visually-hidden')) continue;
+      add(el, n.textContent);
+    }
+    for (const el of document.querySelectorAll('[aria-label], [title], [aria-description], [placeholder]'))
+      if (!skip(el)) for (const a of ['aria-label', 'title', 'aria-description', 'placeholder']) add(el, el.getAttribute(a) ?? '');
   }
   return out;
 }

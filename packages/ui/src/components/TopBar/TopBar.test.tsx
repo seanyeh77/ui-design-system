@@ -47,8 +47,8 @@ test('ProjectSwitcher on a phone: the project name stays whole, the status is th
   if (!chip || !name || !status) throw new Error('no chip');
   expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
   expect(status.getClientRects()).toHaveLength(0);
-  expect(chip.getAttribute('title')).toBe('ibtrace · 即時');
-  expect(chip.getAttribute('aria-label')).toContain('ibtrace · 即時');
+  expect(chip.getAttribute('title')).toBe('ibtrace，即時');
+  expect(chip.getAttribute('aria-label')).toContain('ibtrace，即時');
 });
 
 test('ProjectSwitcher short of room on a desktop: the status gives way before the name', async () => {

@@ -26,8 +26,11 @@ import { includeIcons } from '../../icons/store';
 import phCaretRight from '../../icons/ph/caret-right';
 import phCheck from '../../icons/ph/check';
 import phX from '../../icons/ph/x';
+import { TrendIcon } from '../../internal/glyphs';
 
-includeIcons(phCaretRight, phCheck, phX);
+import phCaretLeft from '../../icons/ph/caret-left';
+
+includeIcons(phCaretLeft, phCaretRight, phCheck, phX);
 
 // The checkbox column (px): the 22 px box with 9 px on each side.
 const SEL = 40;
@@ -1166,7 +1169,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
         <span className={cx('ui-change', 'is-' + dir)} data-kind={c.sign}>
           {c.sign === 'market' && dir !== 'flat' ? (
             <span className="ui-change-arrow" aria-hidden="true">
-              {dir === 'up' ? '▲' : '▼'}
+              <TrendIcon up={dir === 'up'} />
             </span>
           ) : null}
           {v}
@@ -1227,7 +1230,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
           !hidden[o.key] &&
           (() => {
             const t = cellText(o, get(r, o.key)).trim();
-            return t.length >= 2 && t !== '—' && said.includes(t);
+            return t.length >= 2 && t !== '-' && said.includes(t);
           })(),
       );
       devWarn(
@@ -1342,7 +1345,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
             ),
         });
     else {
-      const range = v.min && v.max ? `${v.min}–${v.max}` : v.min ? `≥ ${v.min}` : `≤ ${v.max}`;
+      const range = v.min && v.max ? tr('{a} 至 {b}', { a: v.min, b: v.max }) : v.min ? tr('{a} 以上', { a: v.min }) : tr('{b} 以下', { b: v.max });
       chips.push({ id: f.key, text: tr('{name}：{value}', { name: f.label, value: range }), remove: () => setFilter(f.key, undefined) });
     }
   }
@@ -1713,7 +1716,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       {pages > 1 && !p.loading ? (
         <div className="ui-dt-foot">
           <span className="ui-dt-range">
-            {monoNums(tr('第 {a}–{b} {unit}，共 {n} {unit}', { a: '\u0001', b: '\u0002', n: '\u0003', unit: unitOf(list.length) }), [
+            {monoNums(tr('第 {a} 至 {b} {unit}，共 {n} {unit}', { a: '\u0001', b: '\u0002', n: '\u0003', unit: unitOf(list.length) }), [
               start + 1,
               Math.min(list.length, start + pageSize),
               format.number(list.length),
@@ -1721,7 +1724,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
           </span>
           <nav className="ui-dt-pages" aria-label={tr('分頁')}>
             <button type="button" className="ui-dt-page" aria-label={tr('上一頁')} disabled={pageNow === 0} onClick={() => goPage(pageNow - 1)}>
-              ‹
+              <Icon name="caret-left" size={16} />
             </button>
             {Array.from({ length: pages }, (_, i) => (
               <button
@@ -1735,7 +1738,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
               </button>
             ))}
             <button type="button" className="ui-dt-page" aria-label={tr('下一頁')} disabled={pageNow >= pages - 1} onClick={() => goPage(pageNow + 1)}>
-              ›
+              <Icon name="caret-right" size={16} />
             </button>
           </nav>
         </div>

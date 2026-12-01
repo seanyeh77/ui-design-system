@@ -165,7 +165,7 @@ export function SplitPane({ a, b, defaultB = 420, minA = 360, minB = 280, storag
           aria-valuemin={minA}
           aria-valuemax={Math.max(minA, width - HANDLE - minB)}
           aria-valuetext={tr('主要區域 {a} px，面板 {b} px', { a: valueA, b: shown })}
-          aria-description={tr('拖曳或按 ← → 調整；按一下切換預設寬度，按兩下或 Enter 還原')}
+          aria-description={tr('拖曳或按左右方向鍵調整；按一下切換預設寬度，按兩下或 Enter 還原')}
           className="ui-split-handle"
           onKeyDown={onKey}
           onPointerDown={onDown}

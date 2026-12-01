@@ -14,7 +14,7 @@ const varColor = (name: string) => {
   return c;
 };
 
-test('market moves: ▲ and 「+」 in market-up (red), ▼ and 「−」 in market-down (green); read 「上漲 1.85 %」', () => {
+test('market moves: an up caret and 「+」 in market-up (red), a down caret and 「−」 in market-down (green); read 「上漲 1.85 %」', () => {
   const { container } = render(
     <>
       <Change value={1.85} unit="%" />
@@ -23,10 +23,16 @@ test('market moves: ▲ and 「+」 in market-up (red), ▼ and 「−」 in mar
     </>,
   );
   const [up, down, flat] = [...container.querySelectorAll('.ui-change')];
-  expect(up.textContent).toContain('▲+1.85 %');
+  // The caret is an icon, not a character: the text is the signed figure and the words only.
+  expect(up.querySelector(':scope > [aria-hidden="true"]')?.textContent).toBe('+1.85\u00a0%');
+  const upCaret = up.querySelector('.ui-change-arrow svg.ui-glyph-trend');
+  expect(upCaret).toBeTruthy();
   expect(up.querySelector('.ui-visually-hidden')?.textContent).toBe('上漲 1.85 %');
   expect(color(up)).toBe(varColor('market-red'));
-  expect(down.textContent).toContain('▼−15');
+  expect(down.textContent).toContain('−15');
+  const downCaret = down.querySelector('.ui-change-arrow svg.ui-glyph-trend');
+  expect(downCaret).toBeTruthy();
+  expect(downCaret?.innerHTML).not.toBe(upCaret?.innerHTML);
   expect(color(down)).toBe(varColor('market-green'));
   expect(flat.querySelector('.ui-visually-hidden')?.textContent).toBe('持平 0.00');
   expect(flat.querySelector('.ui-change-arrow')).toBeNull();
@@ -78,8 +84,10 @@ test('DataTable sign: 「+」 on positives and the colors by sign; search text h
     />,
   );
   const cells = [...container.querySelectorAll('.ui-dt-body .ui-change')];
-  expect(cells[0].textContent).toBe('▲+1.85');
+  expect(cells[0].textContent).toBe('+1.85');
+  expect(cells[0].querySelector('svg.ui-glyph-trend')).toBeTruthy();
   expect(color(cells[0])).toBe(varColor('market-red'));
-  expect(cells[1].textContent).toBe('▼−15.00');
+  expect(cells[1].textContent).toBe('−15.00');
+  expect(cells[1].querySelector('svg.ui-glyph-trend')?.innerHTML).not.toBe(cells[0].querySelector('svg.ui-glyph-trend')?.innerHTML);
   expect(color(cells[1])).toBe(varColor('market-green'));
 });

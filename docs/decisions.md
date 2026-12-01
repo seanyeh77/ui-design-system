@@ -1927,6 +1927,22 @@ AEO 用 0.67.0 回報：引出線交叉、穿過其他膠囊、引出的膠囊�
 - Geist Mono 的空格算一格（0.6 em），不是 0.3 em。
 - 有名稱的引出膠囊也找不到位置時，超過上限、注意和優先的分區再試引出只有數值的小膠囊；其他分區不引出數值（只留提示），手機上平面圖才不會滿是引出線。（數值膠囊算對寬度後，手機上「機櫃區 F」的數值放不進框內，發現的。）
 
+## 2026-12-01 不用特殊字元
+
+AEO 轉達使用者的指示「加一條，不可以使用特殊字元」。我直接向使用者確認範圍，使用者答（原話）：「凡是可以用一般文字、數字、ASCII 標點或圖示取代的字元，都算特殊字元，不能用。」減號：「只有顯示的要這個規則，複製出來的可以使用ASCII」，再確認為「畫面用「−」，複製用「-」」。單位：「單位符號是例外 (Recommended)」。標點：「全形標點允許，— … 不用 (Recommended)」。
+
+- 規則寫進 guidelines；eslint `ui/no-special-chars`（error）擋 JSX 文字、屬性和 `t()` 的字串；`ui check` 檢查畫面上的文字和名稱（aria-label、title、aria-description、placeholder），程式碼不算。
+- 元件：⚠ 改成 `warning` 圖示（FloorPlan、ZoneMap、Meter）；▲▼ 改成實心 `caret-up`／`caret-down`（Change、KpiCard、DataTable `sign`）；「完成 ✓」改成「完成」加 `check` 圖示（ProgressBar）；麵包屑「›」和分頁「‹ ›」改成 caret 圖示；LayerGraph 的「→」改成 `arrow-right` 圖示；排序方向的 ↑ ↓ 改成箭頭圖示；CommandPalette 的 ↑ ↓ 按鍵改成圖示。
+- 分隔：InfoLine、PageHeader、ProjectSwitcher、TreeList 的「·」改成 CSS 畫的 3 px 圓點，文字和螢幕閱讀器是逗號。
+- 空值「—」改「-」（DataTable、BarList、DonutChart、LineChart、`format.duration`、FloorPlan）；範圍「–」改「至」（DateRangePicker、DataTable 的範圍篩選與 chip、分頁的「第 1 至 10 筆」）；「≥／≤」改「以上／以下」；「…」拿掉（排序面板的「再依」「排序依據」），`format.path` 的省略改成 ASCII「...」；Mac 的 ⌘ 改寫 Cmd（Option）；說明文字裡的方向鍵 ← → ↑ ↓ 改寫「左右方向鍵」「上下方向鍵」。
+
+### AI 定的細節（待確認）
+
+- 被擋的字元範圍：§ ± · × – — • … ‹ › 和 Unicode 的箭頭、數學運算子（減號 U+2212 除外）、雜項技術符號、幾何形狀、雜項符號、Dingbats、中點「・」、表情符號。全形中文標點、° % ‰、NT$、全形「＋」不擋。
+- CSS 的 `text-overflow: ellipsis` 畫出的「…」不算（不是文字裡的字元）；開發時的英文警告訊息（console）不算畫面文字。
+- 分隔圓點 3 px、左右各 0.45 em，在全形「）」後面左邊不留空。
+- 空值用「-」而不是「無資料」（表格和圖表的格子窄）。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2655,3 +2671,8 @@ AEO 用 0.67.0 回報：引出線交叉、穿過其他膠囊、引出的膠囊�
 
 - 引出位置的評分（蓋到其他分區 1000 分、加線長）
 - 優先區域的定義：labelPriority 大於 0
+
+### 2026-12-01 不用特殊字元
+
+- 被擋的字元範圍（Unicode 區段）；CSS 省略號與 console 訊息不算
+- 分隔圓點的尺寸；空值用「-」

@@ -5,6 +5,7 @@ import { I18N, tr } from '../../i18n';
 import { kpiText, smoothPath, useCountUp, useFitText, type Point } from '../../internal/chart';
 import { cx, digits } from '../../internal/util';
 import { codeText } from '../InlineCode/InlineCode';
+import { TrendIcon } from '../../internal/glyphs';
 
 export interface KpiCardProps {
   /** What is measured: 「本月營收」. */
@@ -129,7 +130,11 @@ export function KpiCard(props: KpiCardProps) {
       {hasDelta ? (
         <div className="ui-kpi-delta">
           <span className={cx('ui-kpi-change', flat ? 'is-flat' : direction === 'market' ? (up ? 'is-rise' : 'is-fall') : isGood ? 'is-good' : 'is-bad')}>
-            {flat ? '' : up ? '▲ ' : '▼ '}
+            {flat ? null : (
+              <>
+                <TrendIcon up={up} />{' '}
+              </>
+            )}
             {digits(dTxt)}
           </span>
           {/* Good or bad is not only a colour (WCAG 1.4.1): the word follows the comparison period, muted. */}

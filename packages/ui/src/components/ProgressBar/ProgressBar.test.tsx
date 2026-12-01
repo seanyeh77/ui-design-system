@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { LoadingBar, ProgressBar, ProgressRing, Skeleton } from '../../index';
 
 test('ProgressBar: a named progressbar from 0 to 100; out-of-range values are clamped', () => {
-  const { rerender } = render(<ProgressBar value={42.4} label="上傳" />);
+  const { rerender, container } = render(<ProgressBar value={42.4} label="上傳" />);
   const bar = screen.getByRole('progressbar', { name: '上傳' });
   expect(bar.getAttribute('aria-valuenow')).toBe('42');
   expect(bar.getAttribute('aria-valuemin')).toBe('0');
@@ -13,7 +13,10 @@ test('ProgressBar: a named progressbar from 0 to 100; out-of-range values are cl
   expect(screen.getByRole('progressbar', { name: 'a.pdf 上傳進度' }).getAttribute('aria-valuenow')).toBe('0');
   rerender(<ProgressBar value={140} label="上傳" />);
   expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('100');
-  expect(screen.getByText('完成 ✓')).toBeTruthy();
+  // 「完成」 and a check icon, not a check character.
+  const done = container.querySelector('.ui-progress-text') as HTMLElement;
+  expect(done.textContent?.trim()).toBe('完成');
+  expect(done.querySelector('svg.ui-icon')).not.toBeNull();
   rerender(<ProgressBar value={Number.NaN} label="上傳" />);
   expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('0');
 });

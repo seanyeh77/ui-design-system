@@ -40,17 +40,18 @@ export function signedNumber(v: number, decimals: number, signed = false): strin
 export const noData = (z: ZoneText): boolean => z.value == null && !z.forecast;
 
 /** The fill (token name or color), its CSS background, the text color for a fill that is not a data token, the state
- *  with 「⚠ 」 when it needs attention, the figure, the figure with its unit, and the accessible name: name, figure,
+ *  in words (the warning icon goes before it when alert), the figure, the figure with its unit, and the accessible name: name, figure,
  *  state, `extra`, detail, `after`. */
 export function zoneText(z: ZoneText, min: number, max: number, extra: string[] = [], after: string[] = []) {
   const tone = z.tone ?? 'normal';
   const fill = z.fill ?? (z.value != null ? heatToken(z.value, min, max) : 'surface-sub');
   const bg = /^[a-z][a-z0-9-]*$/.test(fill) ? `var(--${fill})` : fill;
   const stateWord = z.state ?? (z.forecast ? tr('預測') : tr('正常'));
-  const state = (tone === 'normal' ? '' : '⚠ ') + stateWord;
-  const figure = z.value != null ? signedNumber(z.value, z.decimals ?? 1, z.signed) : '—';
+  const state = stateWord;
+  const alert = tone !== 'normal';
+  const figure = z.value != null ? signedNumber(z.value, z.decimals ?? 1, z.signed) : '-';
   const reading = figure + (z.unit ? ' ' + z.unit : '');
   const label = [z.name, reading, stateWord, ...extra, z.detail, ...after].filter(Boolean).join(tr('，'));
   const color = DATA_TOKEN.test(fill) ? undefined : textOn(fill);
-  return { tone, fill, bg, color, state, figure, reading, label };
+  return { tone, fill, bg, color, state, alert, figure, reading, label };
 }

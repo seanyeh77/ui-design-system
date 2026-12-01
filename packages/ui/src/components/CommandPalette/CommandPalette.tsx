@@ -16,7 +16,10 @@ import phFileText from '../../icons/ph/file-text';
 import phGear from '../../icons/ph/gear';
 import phMagnifyingGlass from '../../icons/ph/magnifying-glass';
 
-includeIcons(phCommand, phFile, phFileCode, phFileText, phGear, phMagnifyingGlass);
+import phArrowUp from '../../icons/ph/arrow-up';
+import phArrowDown from '../../icons/ph/arrow-down';
+
+includeIcons(phArrowUp, phArrowDown, phCommand, phFile, phFileCode, phFileText, phGear, phMagnifyingGlass);
 
 export interface PaletteItem {
   id?: string | number;
@@ -303,8 +306,12 @@ export function CommandPalette<T extends PaletteItem = PaletteItem>(props: Comma
           ) : null}
           <div className="ui-pal-keys" aria-hidden="true">
             <span>
-              <kbd>↑</kbd>
-              <kbd>↓</kbd>
+              <kbd>
+                <Icon name="arrow-up" size={12} className="ui-glyph-trend" />
+              </kbd>
+              <kbd>
+                <Icon name="arrow-down" size={12} className="ui-glyph-trend" />
+              </kbd>
               {tr('選擇')}
             </span>
             <span>

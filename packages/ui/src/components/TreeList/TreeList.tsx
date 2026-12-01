@@ -19,6 +19,7 @@ import phCaretRight from '../../icons/ph/caret-right';
 import phDownloadSimple from '../../icons/ph/download-simple';
 import phFolder from '../../icons/ph/folder';
 import phFolderOpen from '../../icons/ph/folder-open';
+import { SepDot } from '../../internal/glyphs';
 
 includeIcons(phArrowsInLineVertical, phArrowsOutLineVertical, phCaretRight, phDownloadSimple, phFolder, phFolderOpen);
 
@@ -637,7 +638,8 @@ export function TreeList(props: TreeListProps) {
             <div className="ui-tree-meta ui-tree-mb">
               {bits.map((t, i) => (
                 <span key={i} className={cx(!isF && t === dateTxt && isNew && 'is-new')}>
-                  {digits((i ? '· ' : '') + t)}
+                  {i ? <SepDot /> : null}
+                  {digits(t)}
                 </span>
               ))}
             </div>

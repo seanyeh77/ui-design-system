@@ -275,3 +275,23 @@ tester.run('use-format', rules['use-format'], {
     { code: 'const s = `-${v}`', errors: 1 },
   ],
 });
+
+tester.run('no-special-chars', rules['no-special-chars'], {
+  valid: [
+    '<p>溫度 23.1 °C，佔 3‰（正常）</p>',
+    '<Badge tone="warning">注意</Badge>',
+    "<p>{t('目標 {v} 以下', { v })}</p>",
+    '<InlineCode>src/a.ts</InlineCode>',
+    "const note = '// → not shown';",
+    '<p>−NT$ 1,280</p>',
+  ],
+  invalid: [
+    { code: '<p>B 區 ⚠ 接近上限</p>', errors: [{ message: /「⚠」.*Icon name="warning"/ }] },
+    { code: '<KpiCard target="目標 ≤ 0.5 °C" />', errors: [{ message: /「≤」.*以下/ }] },
+    { code: "<p>{t('完成 ✓')}</p>", errors: 1 },
+    { code: '<span>{`${a} · ${b}`}</span>', errors: 1 },
+    { code: '<p>9–17 點</p>', errors: 1 },
+    { code: '<p>載入中…</p>', errors: 1 },
+    { code: '<p>好 👍</p>', errors: 1 },
+  ],
+});

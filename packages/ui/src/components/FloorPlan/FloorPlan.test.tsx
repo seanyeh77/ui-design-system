@@ -134,8 +134,9 @@ test('attention, forecast, no data and the legend', () => {
   expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('注意 27.0 °C');
   expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('上限 30.0 °C');
   expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('淡色＝次要區域');
-  const labels = [...container.querySelectorAll('.ui-fp-label, .ui-fp-pill')].map((l) => l.textContent);
-  expect(labels.some((t) => t?.includes('⚠ 超過上限'))).toBe(true);
+  // Over the limit: the state word with a warning icon before it (an icon, not a character in the text).
+  const over = [...container.querySelectorAll('.ui-fp-state')].find((st) => st.textContent === '超過上限');
+  expect(over?.firstElementChild?.matches('svg.ui-glyph-warn')).toBe(true);
   // The corridor is slender: a pill.
   expect([...container.querySelectorAll('.ui-fp-pill')].some((p) => p.textContent?.startsWith('走道 E'))).toBe(true);
 });
@@ -331,7 +332,7 @@ test('tooltip lines show in the tooltip and are read after detail', async () => 
   await expect.poll(() => container.querySelector('.ui-fp-tip')?.textContent).toContain('風量 1,200 CMH');
 });
 
-test('a pill with 「⚠」 holds its text: the symbol is counted at its real width, so nothing runs past the right edge', async () => {
+test('a pill with the warning icon holds its text: the icon is counted at its real width, so nothing runs past the right edge', async () => {
   const slender = (id: string, name: string, x: number, value: number): FloorPlanZone => ({
     id,
     name,
@@ -353,7 +354,7 @@ test('a pill with 「⚠」 holds its text: the symbol is counted at its real wi
   });
   render(<Plan zones={[...ZONES, slender('dc2', 'DC2', 30, 26.8), slender('dc3', 'DC3', 33, 28.4)]} />);
   await document.fonts.ready;
-  const pills = [...document.querySelectorAll<HTMLElement>('.ui-fp-pill')].filter((p) => p.textContent?.startsWith('⚠'));
+  const pills = [...document.querySelectorAll<HTMLElement>('.ui-fp-pill')].filter((p) => p.querySelector('svg.ui-glyph-warn'));
   expect(pills.length).toBeGreaterThan(0);
   expect(pills.filter((p) => p.scrollWidth > p.clientWidth).map((p) => `${p.textContent} ${p.scrollWidth} > ${p.clientWidth} px`)).toEqual([]);
 });
@@ -447,7 +448,7 @@ test('leader lines never cross one another nor run through another label; a prio
   expect(spots.get('dc2')?.kind).toBe('short');
 });
 
-test('a figure in Geist Mono counts its spaces as whole cells: 「⚠ 26.8」 is not under-measured', () => {
-  // ⚠ 1.1 em, then 5 mono cells of 0.6 em (space, 2, 6, ., 8).
-  expect(textWidth('⚠ 26.8', 12, true)).toBe(Math.ceil((1.1 + 5 * 0.6) * 12));
+test('a figure in Geist Mono counts its spaces as whole cells, a symbol in the text at 1.1 em: not under-measured', () => {
+  // A symbol from a fallback font (U+26A0, in a zone's own text) 1.1 em, then 5 mono cells of 0.6 em (space, 2, 6, ., 8).
+  expect(textWidth('\u26a0 26.8', 12, true)).toBe(Math.ceil((1.1 + 5 * 0.6) * 12));
 });

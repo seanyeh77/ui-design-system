@@ -24,8 +24,8 @@ function Screen(props: Partial<UI.ConsoleLayoutProps>) {
       tags={<UI.Tag icon="info">示範資料</UI.Tag>}
       status="AI 最佳化中"
       kpis={[
-        <UI.KpiCard key="e" size="compact" label="預測誤差" value={0.4} decimals={1} unit="°C" target="目標 ≤ 0.5 °C" />,
-        <UI.KpiCard key="p" size="compact" label="PUE" value={1.42} decimals={2} target="目標 ≤ 1.45" />,
+        <UI.KpiCard key="e" size="compact" label="預測誤差" value={0.4} decimals={1} unit="°C" target="目標 0.5 °C 以下" />,
+        <UI.KpiCard key="p" size="compact" label="PUE" value={1.42} decimals={2} target="目標 1.45 以下" />,
       ]}
       clock={replaying ? '回放中' : '即時'}
       main={

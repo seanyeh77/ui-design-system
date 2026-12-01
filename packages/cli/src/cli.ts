@@ -343,6 +343,12 @@ function problemsOf(res: Findings, phone: boolean, strict: boolean): string[] {
   const list = (items: string[], n = 12) => `${items.slice(0, n).join('; ')}${items.length > n ? ` (+${items.length - n} more)` : ''}`;
   if (res.nested.length) problems.push('card inside a card (two shadows): ' + res.nested.join('; '));
   if (res.markdown.length) problems.push('raw Markdown shown: ' + res.markdown.join('; '));
+  if (res.special.length)
+    problems.push(
+      'special characters: ' +
+        list(res.special, 8) +
+        '. Write the word, a figure or ASCII punctuation (「至」 for a range, 「以下」 for ≤, a comma for a dot, 「-」 for no value), or use an Icon (warning, caret-up, check); full-width CJK punctuation, ° % ‰ and the minus sign − stay.',
+    );
   if (res.native.length) problems.push('native controls: ' + [...new Set(res.native)].join('; '));
   if (res.wrapped.length) problems.push('text that must stay on one line wraps: ' + res.wrapped.join('; '));
   if (res.truncated.length)

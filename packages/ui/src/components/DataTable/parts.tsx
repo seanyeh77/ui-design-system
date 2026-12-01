@@ -230,7 +230,7 @@ export function FilterButton<R extends Row>({ filters, values, activeCount, coun
                     value={cur.min}
                     onChange={set('min')}
                   />
-                  <span>–</span>
+                  <span>{tr('至')}</span>
                   <input
                     className="ui-input"
                     inputMode="decimal"

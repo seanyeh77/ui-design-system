@@ -18,7 +18,7 @@ function D() {
     {
       label: '刪除',
       icon: I.del,
-      shortcut: '⌫',
+      shortcut: 'Delete',
       danger: true,
       confirm: { title: '刪除叢集監控？', body: '這個專案的設定和紀錄會一起刪除，無法復原。' },
       onSelect() {

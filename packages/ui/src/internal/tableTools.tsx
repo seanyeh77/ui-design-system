@@ -69,7 +69,7 @@ export function ColResize(p: {
       role="separator"
       aria-orientation="vertical"
       aria-label={tr('調整「{name}」欄寬', { name: p.name })}
-      aria-description={tr('拖曳或按 ← → 調整；按一下依序加寬，按 Enter 還原')}
+      aria-description={tr('拖曳或按左右方向鍵調整；按一下依序加寬，按 Enter 還原')}
       aria-valuenow={Math.round(p.width)}
       aria-valuemin={min}
       tabIndex={0}

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cx } from '../../internal/util';
 import { format } from '../../format';
 import { tr } from '../../i18n';
+import { WarnIcon } from '../../internal/glyphs';
 
 export interface MeterProps {
   /** What is measured, e.g. 「A 區進氣溫度」; also the name screen readers hear. */
@@ -12,9 +13,9 @@ export interface MeterProps {
   min: number;
   /** The high end of the scale. */
   max: number;
-  /** From this value on the state is 「⚠ 注意」 (warning). Higher values are worse. */
+  /** From this value on the state is 「注意」 with the warning icon (warning). Higher values are worse. */
   warn?: number;
-  /** From this value on the state is 「⚠ 超過上限」 (danger). */
+  /** From this value on the state is 「超過上限」 with the warning icon (danger). */
   limit?: number;
   /** After the value, e.g. '°C' or '%'. */
   unit?: string;
@@ -30,7 +31,7 @@ export function Meter({ label, value, min, max, warn, limit, unit, decimals = 0,
   const span = max - min || 1;
   const pct = (v: number) => Math.max(0, Math.min(100, ((v - min) / span) * 100));
   const tone = limit != null && value >= limit ? 'danger' : warn != null && value >= warn ? 'warning' : 'success';
-  const state = tone === 'danger' ? tr('⚠ 超過上限') : tone === 'warning' ? tr('⚠ 注意') : tr('正常');
+  const state = tone === 'danger' ? tr('超過上限') : tone === 'warning' ? tr('注意') : tr('正常');
   const num = (v: number) => format.number(v, decimals) + (unit ? ' ' + unit : '');
   // Marks keep the decimals they were given (27, 27.5), not the value's.
   const markNum = (v: number) => format.number(v, (String(v).split('.')[1] ?? '').length);
@@ -70,11 +71,14 @@ export function Meter({ label, value, min, max, warn, limit, unit, decimals = 0,
       aria-valuenow={value}
       aria-valuemin={min}
       aria-valuemax={max}
-      aria-valuetext={num(value) + tr('，') + state.replace('⚠ ', '') + marks.map((m) => tr('，') + m.text).join('')}
+      aria-valuetext={num(value) + tr('，') + state + marks.map((m) => tr('，') + m.text).join('')}
     >
       <div className="ui-meter-head" aria-hidden="true">
         <span className="ui-meter-label">{label}</span>
-        <span className={'ui-meter-state is-' + tone}>{state}</span>
+        <span className={'ui-meter-state is-' + tone}>
+          {tone !== 'success' ? <WarnIcon /> : null}
+          {state}
+        </span>
         <span className="ui-meter-value">{num(value)}</span>
       </div>
       <div

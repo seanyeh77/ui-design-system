@@ -1,6 +1,7 @@
 import { cx } from '../../internal/util';
 import { format, MINUS } from '../../format';
 import { tr } from '../../i18n';
+import { TrendIcon } from '../../internal/glyphs';
 
 export interface ChangeProps {
   /** The change or amount, signed: 1.85, −15, 52000. */
@@ -46,7 +47,11 @@ export function Change({ value, kind = 'market', decimals, unit, currency, class
   return (
     <span className={cx('ui-change', 'is-' + dir, className)} data-kind="market">
       <span aria-hidden="true">
-        {dir !== 'flat' ? <span className="ui-change-arrow">{dir === 'up' ? '▲' : '▼'}</span> : null}
+        {dir !== 'flat' ? (
+          <span className="ui-change-arrow">
+            <TrendIcon up={dir === 'up'} />
+          </span>
+        ) : null}
         <span className="ui-change-num">{shown}</span>
       </span>
       <span className="ui-visually-hidden">{word + ' ' + body}</span>

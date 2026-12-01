@@ -261,8 +261,12 @@ test('LayerGraph: the list view shows every box and line as text, selectable lik
   await user.click(screen.getByRole('radio', { name: '清單' }));
   const list = container.querySelector('.ui-lg-list');
   expect(list?.textContent).toContain('src/ibmon，91 個函式');
-  expect(list?.textContent).toContain('src/ibmon →到 src/libibtrace：環境變數 IBTRACE_SHM（推測）');
-  expect(list?.textContent).toContain('src/cli →到 src/libibtrace：7 次');
+  expect(list?.textContent).toContain('src/ibmon 到 src/libibtrace：環境變數 IBTRACE_SHM（推測）');
+  expect(list?.textContent).toContain('src/cli 到 src/libibtrace：7 次');
+  // Between the two names an arrow icon is drawn; the word 「到」 is for screen readers only.
+  const rel = [...(list?.querySelectorAll('.ui-lg-li') ?? [])].find((li) => li.textContent?.startsWith('src/cli 到'));
+  expect(rel?.querySelector('svg.ui-icon')).not.toBeNull();
+  expect(rel?.querySelector('.ui-visually-hidden')?.textContent).toBe('到');
   await user.click(screen.getByRole('button', { name: 'src/cli 到 src/libibtrace：7 次' }));
   expect(onEdge).toHaveBeenLastCalledWith('cli->lib');
   await user.click(screen.getByRole('button', { name: 'src/ibmon' }));
@@ -525,7 +529,7 @@ test('LayerGraph: a shared item counts every item that uses it, other shared ite
   expect(chip?.querySelector('.ui-lg-shared-meta')?.textContent).toBe('3 個項目使用，共 15 次');
   // The list: the same three lines into src/common, 6 + 7 + 2 = 15 times.
   await userEvent.setup().click(screen.getByRole('radio', { name: '清單' }));
-  const into = [...container.querySelectorAll('.ui-lg-li')].filter((li) => /→到\s*src\/common：/.test(li.textContent ?? ''));
+  const into = [...container.querySelectorAll('.ui-lg-li')].filter((li) => / 到\s*src\/common：/.test(li.textContent ?? ''));
   expect(into.length).toBe(3);
   expect(into.reduce((a, li) => a + Number(/(\d+) 次/.exec(li.textContent ?? '')?.[1] ?? 0), 0)).toBe(15);
 });
@@ -582,7 +586,7 @@ test('LayerGraph list in English: ASCII separators, no full-width punctuation', 
     expect(text).toEqual([
       'traced program, External',
       'src/libibtrace, 114 items',
-      'traced program →to src/libibtrace: Interposes infiniband (18 functions) (Inferred)',
+      'traced program to src/libibtrace: Interposes infiniband (18 functions) (Inferred)',
     ]);
     expect(text.join('')).not.toMatch(/[，：（）]/);
   } finally {
@@ -735,7 +739,7 @@ test('LayerGraph: the external box keeps its whole name when the boxes narrow', 
   expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
 });
 
-test('LayerGraph list: each relation button is named with its description, not only 「A → B」', async () => {
+test('LayerGraph list: each relation button is named with its description, not only 「A 到 B」', async () => {
   render(<LayerGraph nodes={cmNodes} edges={cmEdges} legend={false} onSelectEdge={() => {}} labels={{ count: (n) => (n === 1 ? '1 call' : `${n} calls`) }} />);
   await user.click(screen.getByRole('radio', { name: '清單' }));
   const names = screen.getAllByRole('button', { name: /^被追蹤的程式 到 src\/libibtrace/ }).map((b) => b.textContent);

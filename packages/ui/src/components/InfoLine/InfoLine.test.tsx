@@ -3,12 +3,14 @@ import { page } from 'vitest/browser';
 import { render } from '@testing-library/react';
 import { DataTable, InfoLine } from '../../index';
 
-test('parts joined by 「 · 」; after a full-width 「）」 the separator is 「· 」; empty parts left out', () => {
+test('parts joined by a drawn dot (a hidden 「，」); after a full-width 「）」 the dot is tight; empty parts left out', () => {
   const { container } = render(<InfoLine items={['2026/11/04（三）', '0050', null, '', '120 股', false]} />);
-  expect(container.textContent).toBe('2026/11/04（三）· 0050\u00a0· 120 股');
+  expect(container.textContent).toBe('2026/11/04（三）， 0050， 120 股');
+  const dots = [...container.querySelectorAll('.ui-infoline-sep .ui-sepdot')];
+  expect(dots.map((d) => d.classList.contains('is-tight'))).toEqual([true, false]);
 });
 
-test('a part never breaks inside, and no line starts with 「·」', async () => {
+test('a part never breaks inside, and no line starts with the dot', async () => {
   await page.viewport(1280, 800);
   const { container } = render(
     <div style={{ width: 150, fontSize: 16 }}>
@@ -50,6 +52,7 @@ test('DataTable phoneSecondary: a line under the cell on phone cards only; deskt
   const phone = render(table);
   const line = phone.container.querySelector<HTMLElement>('.ui-dt-sub.is-phone') as HTMLElement;
   await expect.poll(() => getComputedStyle(line).display).toBe('block');
-  expect(line.textContent).toBe('2026/11/04\u00a0· 120 股');
+  expect(line.textContent).toBe('2026/11/04， 120 股');
+  expect(line.querySelector('.ui-sepdot')).not.toBeNull();
   await page.viewport(1280, 800);
 });

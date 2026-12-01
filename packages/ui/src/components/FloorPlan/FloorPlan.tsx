@@ -9,6 +9,7 @@ import phPlus from '../../icons/ph/plus';
 import { includeIcons } from '../../icons/store';
 import { IconButton } from '../IconButton/IconButton';
 import type { Zone } from '../ZoneMap/ZoneMap';
+import { WarnIcon } from '../../internal/glyphs';
 
 includeIcons(phPlus, phMinus, phCornersOut);
 
@@ -21,7 +22,7 @@ export interface FloorPlanZone extends Omit<Zone, 'area'> {
   outline: MultiPolygon;
   /** Where its label sits, [x, y] in metres, worked out by the caller (e.g. the pole of inaccessibility). */
   label: [number, number];
-  /** 'muted': a secondary zone, drawn fainter with a smaller label; still selectable, and 「⚠」 still shows. Default
+  /** 'muted': a secondary zone, drawn fainter with a smaller label; still selectable, and the warning icon still shows. Default
    *  'primary'. */
   emphasis?: 'primary' | 'muted';
   /** The id of the group it belongs to (`groups`). */
@@ -221,6 +222,9 @@ export function screenOf(view: Box, W: number, H: number) {
 
 /** Width in px of text at a font size: a fixed estimate (CJK 1 em, symbols such as 「⚠」 1.1 em, Geist Mono 0.6 em, other Latin 0.58 em), so
  *  labels are laid out the same before and after web fonts load, on the server and in tests. */
+/** The warning icon before a name or figure in a label: 1 em at 12 to 13 px and a quarter em after it (px). */
+const WARN_W = 17;
+
 export function textWidth(text: string, size: number, mono = false): number {
   let w = 0;
   for (const ch of text) {
@@ -681,15 +685,18 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
       const unitW = z.unit ? textWidth(' ' + z.unit, muted ? 13 : 16) : 0;
       const head = noData(z) ? tr('沒有資料') : t.state;
       const full: [number, number] = muted
-        ? [Math.max(textWidth((warn ? '⚠ ' : '') + z.name, 13), textWidth(noData(z) ? head : t.figure, 16, !noData(z)) + unitW) + 12, 46]
-        : [Math.max(textWidth(z.name, 16), textWidth(t.figure, 25, true) + unitW, textWidth(head, 13)) + 16, 80];
-      const pillText = (warn ? '⚠ ' : '') + z.name + ' ';
+        ? [Math.max((warn ? WARN_W : 0) + textWidth(z.name, 13), textWidth(noData(z) ? head : t.figure, 16, !noData(z)) + unitW) + 12, 46]
+        : [Math.max(textWidth(z.name, 16), textWidth(t.figure, 25, true) + unitW, (t.alert && !noData(z) ? WARN_W : 0) + textWidth(head, 13)) + 16, 80];
+      const pillText = z.name + ' ';
       const pill: [number, number] = [
-        textWidth(pillText, 13) + (noData(z) ? textWidth(tr('沒有資料'), 13) : textWidth(t.figure, 13, true) + (z.unit ? textWidth(' ' + z.unit, 13) : 0)) + 18,
+        (warn ? WARN_W : 0) +
+          textWidth(pillText, 13) +
+          (noData(z) ? textWidth(tr('沒有資料'), 13) : textWidth(t.figure, 13, true) + (z.unit ? textWidth(' ' + z.unit, 13) : 0)) +
+          18,
         24,
       ];
-      // The figure alone, without its unit (as every short pill on the plan): 「⚠ 31.2」.
-      const short: [number, number] | undefined = noData(z) ? undefined : [textWidth((warn ? '⚠ ' : '') + t.figure, 12, true) + 16, 20];
+      // The figure alone, without its unit (as every short pill on the plan): the warning icon and 「31.2」.
+      const short: [number, number] | undefined = noData(z) ? undefined : [(warn ? WARN_W : 0) + textWidth(t.figure, 12, true) + 16, 20];
       return { id: z.id, outline: z.outline, label: z.label, muted, slender: ratio > 4, full, pill, short, priority: (z.labelPriority ?? 0) > 0, alert: warn };
     }),
     view,
@@ -906,10 +913,14 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
                     {...away}
                   >
                     {spot.kind === 'short' ? (
-                      <span className={empty ? undefined : 'ui-fp-num'}>{(warn ? '⚠ ' : '') + (empty ? '—' : t.figure)}</span>
+                      <span className={empty ? undefined : 'ui-fp-num'}>
+                        {warn ? <WarnIcon /> : null}
+                        {empty ? '-' : t.figure}
+                      </span>
                     ) : (
                       <>
-                        {(warn ? '⚠ ' : '') + z.name + ' '}
+                        {warn ? <WarnIcon /> : null}
+                        {z.name + ' '}
                         <span className={empty ? undefined : 'ui-fp-num'}>{empty ? tr('沒有資料') : t.figure}</span>
                         {unitEl}
                       </>
@@ -923,7 +934,10 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
                   data-fill={muted ? undefined : t.fill}
                   style={{ ...pos, color: muted ? undefined : t.color }}
                 >
-                  <span className="ui-fp-name">{(muted && warn ? '⚠ ' : '') + z.name}</span>
+                  <span className="ui-fp-name">
+                    {muted && warn ? <WarnIcon /> : null}
+                    {z.name}
+                  </span>
                   {empty ? (
                     <span className="ui-fp-state">{tr('沒有資料')}</span>
                   ) : (
@@ -932,7 +946,12 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
                       {unitEl}
                     </span>
                   )}
-                  {muted ? null : <span className="ui-fp-state">{t.state}</span>}
+                  {muted ? null : (
+                    <span className="ui-fp-state">
+                      {t.alert ? <WarnIcon /> : null}
+                      {t.state}
+                    </span>
+                  )}
                 </span>
               );
             })}

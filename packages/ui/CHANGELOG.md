@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.69.0
+
+### Minor Changes
+
+- 不用特殊字元：凡是可以用文字、數字、ASCII 標點或圖示取代的字元都不用（全形中文標點、° % ‰、畫面上的減號「−」除外）。元件裡的 ⚠ ▲ ▼ ✓ › → 改成 Phosphor 圖示；InfoLine、PageHeader、ProjectSwitcher、TreeList 的「·」改成畫出來的圓點（複製出去是逗號）；空值「—」改「-」，範圍「–」改「至」，「≥／≤」改「以上／以下」，排序面板的「…」拿掉，`format.path` 的省略改成「...」，Mac 按鍵寫 Cmd。新 eslint 規則 `ui/no-special-chars`；`ui check` 檢查畫面文字和名稱裡的特殊字元。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.69.0
+
 ## 0.68.0
 
 ### Minor Changes

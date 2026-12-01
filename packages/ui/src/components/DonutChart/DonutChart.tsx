@@ -71,7 +71,7 @@ export function DonutChart({ data, label, centerLabel, currency, unit, decimals 
   const parts = donutParts(data);
   const total = parts.reduce((s, d) => s + d.value, 0);
   const amount = (v: number) => (currency ? format.money(v, { currency }) : format.number(v, decimals) + (unit ? ' ' + unit : ''));
-  const share = (v: number) => (total > 0 ? format.percent((v / total) * 100, 1) : '—');
+  const share = (v: number) => (total > 0 ? format.percent((v / total) * 100, 1) : '-');
   const [hover, setHover] = React.useState<string | null>(null);
   const R = 50;
   // A 12-unit ring: the hole is 114 px across at the default size, room for 「NT$ 48,200」 in 16 px.
@@ -167,7 +167,7 @@ export function DonutChart({ data, label, centerLabel, currency, unit, decimals 
       <ChartTable
         caption={label}
         head={[tr('項目'), tr('數值'), tr('比例')]}
-        rows={[...parts.map((d) => [d.label, amount(d.value), share(d.value)]), [tr('合計'), full, total > 0 ? format.percent(100, 1) : '—']]}
+        rows={[...parts.map((d) => [d.label, amount(d.value), share(d.value)]), [tr('合計'), full, total > 0 ? format.percent(100, 1) : '-']]}
       />
     </div>
   );

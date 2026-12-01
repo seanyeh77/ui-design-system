@@ -2,7 +2,7 @@
 
 ## 用法
 
-一個搜尋找全部：頁面、設定、指令、檔案，以及專案自己的種類。任何頁面按 Ctrl K（Mac 是 ⌘K）都能打開；入口是 TopBar 的搜尋框（`onSearch`）。
+一個搜尋找全部：頁面、設定、指令、檔案，以及專案自己的種類。任何頁面按 Ctrl K（Mac 是 Cmd K）都能打開；入口是 TopBar 的搜尋框（`onSearch`）。
 
 ```tsx
 const [open, setOpen] = React.useState(false);

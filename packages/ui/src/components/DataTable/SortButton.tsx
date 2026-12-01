@@ -24,7 +24,7 @@ export interface SortColumn {
 
 /** 「由小到大」 or 「由大到小」. */
 export const dirWord = (dir: SortLevel['dir']) => (dir === 'asc' ? tr('由小到大') : tr('由大到小'));
-const ARROW = { asc: '↑', desc: '↓' };
+const ARROW = { asc: 'arrow-up', desc: 'arrow-down' } as const;
 
 /** The whole sort read out: 「依 程式 由小到大，再依 ΔT 由大到小排序」. */
 export function sortSentence(levels: SortLevel[], cols: SortColumn[]): string {
@@ -78,7 +78,7 @@ export function SortButton({ cols, levels, max, onChange, boundary }: SortButton
     const group = e.currentTarget.parentElement;
     requestAnimationFrame(() => group?.querySelector<HTMLElement>(`[data-dir="${other}"]`)?.focus());
   };
-  const shown = levels.map((l) => name(l.key) + ' ' + ARROW[l.dir]).join(tr('、'));
+  const shown = levels.map((l) => name(l.key) + ' ' + (l.dir === 'asc' ? tr('由小到大') : tr('由大到小'))).join(tr('、'));
   const read = levels.map((l) => name(l.key) + ' ' + dirWord(l.dir)).join(tr('、'));
   return (
     <FloatingPanel
@@ -143,7 +143,7 @@ export function SortButton({ cols, levels, max, onChange, boundary }: SortButton
                 type="button"
                 className="ui-dt-sortgrip ui-dt-sort-grip"
                 aria-label={tr('「{name}」第 {n} 排序', { name: name(l.key), n: i + 1 })}
-                aria-description={tr('拖曳，或按 Alt＋↑ ↓ 調整順序')}
+                aria-description={tr('拖曳，或按 Alt＋上下方向鍵調整順序')}
                 aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
                 onKeyDown={(e) => {
                   if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
@@ -168,7 +168,7 @@ export function SortButton({ cols, levels, max, onChange, boundary }: SortButton
                     onClick={() => onChange(levels.map((x, j) => (j === i ? { key: x.key, dir: d } : x)))}
                     onKeyDown={(e) => dirKey(e, i, l.dir)}
                   >
-                    {ARROW[d]} {dirWord(d)}
+                    <Icon name={ARROW[d]} size={16} className="ui-glyph-trend" /> {dirWord(d)}
                   </button>
                 ))}
               </span>
@@ -233,7 +233,7 @@ export function SortButton({ cols, levels, max, onChange, boundary }: SortButton
         ) : (
           <button type="button" className="ui-link-btn ui-dt-sortmore" onClick={() => setAdding(true)}>
             <Icon name="plus" size={16} />
-            {levels.length ? tr('再依…') : tr('排序依據…')}
+            {levels.length ? tr('再依') : tr('排序依據')}
           </button>
         )
       ) : levels.length >= max && rest.length ? (

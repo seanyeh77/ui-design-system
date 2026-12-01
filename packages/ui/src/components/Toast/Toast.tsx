@@ -96,7 +96,7 @@ export function useToast() {
   return React.useMemo(() => ({ toast, close: toast.close }), []);
 }
 
-const undoKey = IS_MAC ? '⌘Z' : 'Ctrl Z';
+const undoKey = IS_MAC ? 'Cmd Z' : 'Ctrl Z';
 
 /** Typing in a field: Ctrl Z belongs to the field. */
 const typing = (t: EventTarget | null) =>

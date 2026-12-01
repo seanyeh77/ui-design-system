@@ -17,7 +17,9 @@ import { includeIcons } from '../../icons/store';
 import phLock from '../../icons/ph/lock';
 import phTag from '../../icons/ph/tag';
 
-includeIcons(phLock, phTag);
+import phArrowRight from '../../icons/ph/arrow-right';
+
+includeIcons(phLock, phTag, phArrowRight);
 
 export interface LayerGraphNode {
   /** Unique id: edges, value and onChange use it. */
@@ -325,7 +327,7 @@ function HeightHandle(p: {
   return (
     <div
       className={cx('ui-lg-resize', dragging && 'is-dragging')}
-      aria-description={tr('拖曳或按 ↑ ↓ 調整；按一下切換預設高度，按 Enter 還原')}
+      aria-description={tr('拖曳或按上下方向鍵調整；按一下切換預設高度，按 Enter 還原')}
       role="separator"
       aria-orientation="horizontal"
       aria-label={tr('調整架構圖高度')}
@@ -1648,7 +1650,7 @@ export function LayerGraph(props: LayerGraphProps) {
                 // The whole line is the button, so its name says what the relation is, as on the diagram: three lines
                 // between the same two boxes no longer share the name 「A → B」.
                 <>
-                  <span className="ui-lg-code">{nameOf(e.from)}</span> <span aria-hidden="true">→</span>
+                  <span className="ui-lg-code">{nameOf(e.from)}</span> <Icon name="arrow-right" size={14} className="ui-glyph-trend" />
                   <span className="ui-visually-hidden">{tr('到')}</span> <span className="ui-lg-code">{nameOf(e.to)}</span>
                   <span className="ui-lg-limeta">
                     {tr('：')}

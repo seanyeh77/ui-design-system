@@ -333,3 +333,19 @@ test('a tooltip with a shadow inside a card is no nested card; a real card insid
   const card = await run(`<section class="ui-card" style="${shadow};padding:16px"><div class="ui-card" style="${shadow}">內層</div></section>`);
   assert.equal(card.nested.length, 1);
 });
+
+test('special characters in shown text and names are reported; CJK punctuation, units, the minus sign and code are not', async (t) => {
+  if (skip) return t.skip(skip);
+  const res = await run(`
+    <p>B 區 ⚠ 接近上限</p>
+    <p>目標 ≤ 0.5 °C</p>
+    <button aria-label="下一頁 ›">x</button>
+    <p>溫度 23.1 °C，−0.2 %，佔 3‰（正常）</p>
+    <code>src/…/a.ts → b</code>`);
+  assert.equal(res.special.length, 3);
+  assert.match(res.special.join(' '), /⚠/);
+  assert.match(res.special.join(' '), /≤/);
+  assert.match(res.special.join(' '), /›/);
+  // Only those three: the flagged character is the one in 「」.
+  assert.deepEqual(res.special.map((x) => x.slice(1, 2)).sort(), ['≤', '⚠', '›'].sort());
+});

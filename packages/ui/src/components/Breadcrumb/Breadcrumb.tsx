@@ -1,5 +1,10 @@
 import { tr } from '../../i18n';
 import { cx } from '../../internal/util';
+import { Icon } from '../../icons/Icon';
+import { includeIcons } from '../../icons/store';
+import phCaretRight from '../../icons/ph/caret-right';
+
+includeIcons(phCaretRight);
 
 export interface BreadcrumbItem {
   label: string;
@@ -33,7 +38,7 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
               )}
               {last ? null : (
                 <span className="ui-crumb-sep" aria-hidden="true">
-                  ›
+                  <Icon name="caret-right" size={14} />
                 </span>
               )}
             </li>

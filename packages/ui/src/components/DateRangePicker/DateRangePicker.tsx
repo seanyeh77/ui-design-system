@@ -57,7 +57,7 @@ export function DateRangePicker({ label, hideLabel, hint, error, required, disab
   const lo = a && b && b < a ? b : a;
   const hi = a && b && b < a ? a : b;
   const msgId = id + '-msg';
-  const shown = value[0] ? `${day(value[0])} – ${day(value[1] ?? value[0])}` : placeholder || tr('選擇期間');
+  const shown = value[0] ? tr('{a} 至 {b}', { a: day(value[0]), b: day(value[1] ?? value[0]) }) : placeholder || tr('選擇期間');
   return (
     <div className={cx('ui-field', error && 'has-error', disabled && 'is-disabled', className)}>
       <FieldLabel id={id + '-label'} required={required} hidden={hideLabel}>

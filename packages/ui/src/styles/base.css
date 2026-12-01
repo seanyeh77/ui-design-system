@@ -238,3 +238,38 @@ html.ui-theme-fade * {
     transition: none;
   }
 }
+
+/* Icons in place of characters (no special characters): sized by the text around them. */
+.ui-icon:is(.ui-glyph-trend, .ui-glyph-warn, .ui-glyph-check) {
+  display: inline-block;
+}
+.ui-glyph-trend {
+  width: 0.75em;
+  height: 0.75em;
+  vertical-align: -0.02em;
+}
+.ui-glyph-warn {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.25em;
+  vertical-align: -0.14em;
+}
+/* The check after 「完成」: 1 em, after the word. */
+.ui-glyph-check {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+}
+/* The dot between parts of a line: 3 px, the text's color, half a space either side. */
+.ui-sepdot {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 0.45em;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.3em;
+}
+.ui-sepdot.is-tight {
+  margin-left: 0;
+}

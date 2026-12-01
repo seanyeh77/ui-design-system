@@ -6,6 +6,7 @@ import { cx } from '../../internal/util';
 import { Badge } from '../Badge/Badge';
 import { includeIcons } from '../../icons/store';
 import phCaretDown from '../../icons/ph/caret-down';
+import { SepDot } from '../../internal/glyphs';
 
 includeIcons(phCaretDown);
 
@@ -44,7 +45,7 @@ export interface ProjectSwitcherProps {
 export function ProjectSwitcher({ project, status = 'live', statusLabel, options = [], value, onChange, footer, className }: ProjectSwitcherProps) {
   const st = PS_STATUS[status] ? status : 'live';
   const stText = statusLabel || tr(PS_STATUS[st]);
-  const label = `${project} · ${stText}`;
+  const label = `${project}，${stText}`;
   // The project name and the status are two parts: when the chip is short of room the status words go first (on a
   // phone they are not written, the Badge's mark shows the status), and only then is the name cut, with one 「…」. The
   // whole text stays in the name for screen readers and in title.
@@ -66,7 +67,7 @@ export function ProjectSwitcher({ project, status = 'live', statusLabel, options
       <span className="ui-projsw-text" aria-hidden="true">
         <span className="ui-projsw-name">{project}</span>
         <span className="ui-projsw-status">
-          {' · '}
+          <SepDot />
           {stText}
         </span>
       </span>

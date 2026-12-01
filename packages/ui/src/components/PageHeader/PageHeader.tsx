@@ -6,6 +6,7 @@ import { devWarn } from '../../internal/dev';
 import { ShellTitle } from '../../internal/shell';
 import { Button } from '../Button/Button';
 import { Menu, type MenuItem } from '../Menu/Menu';
+import { SepDot } from '../../internal/glyphs';
 
 /** A button of the page header: a verb and an optional icon. */
 export interface PageHeaderAction {
@@ -38,15 +39,15 @@ export interface PageHeaderProps {
 
 // A full-width closing bracket already leaves half a character of room: no space after it.
 const CLOSE = /[）」』】〕]$/;
-/** The facts as shown: a list joined with 「 · 」, and in text 「（三） · 」 written 「（三）· 」 and 「（三） 13:00」 written
- *  「（三）13:00」 (the date format's rule). */
+/** The facts as shown: a list joined with a small drawn dot (tight after a full-width 「）」), and in text
+ *  「（三） 13:00」 written 「（三）13:00」 (the date format's rule). */
 function facts(meta: React.ReactNode | readonly React.ReactNode[]): React.ReactNode {
-  const tidy = (t: React.ReactNode) => (typeof t === 'string' ? t.replace(/([）」』】〕]) +(?=[·\d])/g, '$1') : t);
+  const tidy = (t: React.ReactNode) => (typeof t === 'string' ? t.replace(/([）」』】〕]) +(?=\d)/g, '$1') : t);
   if (!Array.isArray(meta)) return tidy(meta as React.ReactNode);
   const parts = (meta as readonly React.ReactNode[]).filter((m) => m != null && m !== false && m !== '');
   return parts.map((m, i) => (
     <React.Fragment key={i}>
-      {i ? (typeof parts[i - 1] === 'string' && CLOSE.test(parts[i - 1] as string) ? '· ' : ' · ') : null}
+      {i ? <SepDot tight={typeof parts[i - 1] === 'string' && CLOSE.test(parts[i - 1] as string)} /> : null}
       {tidy(m)}
     </React.Fragment>
   ));

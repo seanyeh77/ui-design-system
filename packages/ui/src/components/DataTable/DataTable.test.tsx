@@ -76,14 +76,14 @@ test('count without summary tabs: 「6 筆」 on one page, 「1 / 6 筆」 after
   expect(container.querySelector('.ui-dt-result')?.textContent).toBe('6 筆中的 1 筆');
   await user.clear(screen.getByRole('searchbox'));
   rerender(<DataTable columns={cols} rows={rows} urlSync={false} pageSize={4} />);
-  expect(container.querySelector('.ui-dt-range')?.textContent).toBe('第 1–4 筆，共 6 筆');
+  expect(container.querySelector('.ui-dt-range')?.textContent).toBe('第 1 至 4 筆，共 6 筆');
   // With pages the range says it: no toolbar count, the count is still in the page for screen readers.
   expect(container.querySelector('.ui-dt-result')).toBeNull();
   expect(container.querySelector(':scope .ui-dt > .ui-visually-hidden')?.textContent).toBe('6 筆');
   rerender(<DataTable columns={cols} rows={rows} urlSync={false} pageSize={4} unit="個" />);
-  expect(container.querySelector('.ui-dt-range')?.textContent).toBe('第 1–4 個，共 6 個');
+  expect(container.querySelector('.ui-dt-range')?.textContent).toBe('第 1 至 4 個，共 6 個');
   rerender(<DataTable columns={cols} rows={rows} urlSync={false} pageSize={4} summary={{ key: 'name', items: [], unit: '件' }} />);
-  expect(container.querySelector('.ui-dt-range')?.textContent).toBe('第 1–4 件，共 6 件');
+  expect(container.querySelector('.ui-dt-range')?.textContent).toBe('第 1 至 4 件，共 6 件');
 });
 
 test('loading: toolbar and header stay, skeleton rows in the columns shape, no empty text and no counts', () => {
@@ -213,7 +213,7 @@ test('a cut long cell and a location link are 24 px targets in 14 px / 22 px tex
   }
 });
 
-test('a phone card: a location wider than the card is cut with 「…」 inside it, keeps the file name, shows the whole path in a Tooltip and is still named and linked by it', async () => {
+test('a phone card: a location wider than the card is cut with an ellipsis inside it, keeps the file name, shows the whole path in a Tooltip and is still named and linked by it', async () => {
   await page.viewport(390, 844);
   const path = 'codemap/packages/analysis/src/internal/typescript/very/deeply/nested/folder/tshelper.ts:42';
   const rows = [{ id: 'a', name: 'main.c', why: path }];
@@ -602,7 +602,7 @@ const fnCols = [
   { key: 'loc' as const, label: '位置', fullText: (r: Fn) => 'harness/' + r.loc, render: (r: Fn) => <InlineCode onClick={() => {}}>{r.loc}</InlineCode> },
 ];
 
-test('DataTable widths: a heading border drags with ← →; Enter back to width and grow; storageKey remembers', async () => {
+test('DataTable widths: a heading border drags with the left and right arrow keys; Enter back to width and grow; storageKey remembers', async () => {
   await page.viewport(1280, 900);
   localStorage.removeItem('ui-dt-width:impact');
   const user = userEvent.setup();
@@ -840,7 +840,7 @@ test('multi-column sort: a click sorts by one column, Shift + click adds the nex
   expect(heads.map((h) => h.getAttribute('aria-sort'))).toEqual(['ascending', 'none', 'none']);
   expect(screen.getByRole('button', { name: 'ΔT，第 2 排序，由大到小' })).toBeTruthy();
   expect(location.search).toBe('?sort=prog%2C-dt');
-  expect(screen.getByRole('button', { name: '排序：程式 由小到大、ΔT 由大到小' }).textContent).toContain('排序：程式 ↑、ΔT ↓');
+  expect(screen.getByRole('button', { name: '排序：程式 由小到大、ΔT 由大到小' }).textContent).toContain('排序：程式 由小到大、ΔT 由大到小');
   // Shift + Enter on a focused heading adds a level from the keyboard too
   screen.getByRole('button', { name: '函式' }).focus();
   await user.keyboard('{Shift>}{Enter}{/Shift}');
@@ -862,7 +862,7 @@ test('multi-column sort: the 「排序」 panel flips, removes, adds and reorder
   const dialog = await screen.findByRole('dialog', { name: '排序' });
   // flip ΔT
   const dtDir = within(dialog).getByRole('radiogroup', { name: '「ΔT」的方向' });
-  await user.click(within(dtDir).getByRole('radio', { name: '↑ 由小到大' }));
+  await user.click(within(dtDir).getByRole('radio', { name: '由小到大' }));
   expect(dtCol(container)).toEqual(['18.1 ms', '41.7 ms', '7.9 ms', '212.4 ms', '96.5 ms']);
   // ΔT up to the first level with Alt + ↑ on its handle
   within(dialog).getByRole('button', { name: '「ΔT」第 2 排序' }).focus();
@@ -877,18 +877,18 @@ test('multi-column sort: the 「排序」 panel flips, removes, adds and reorder
   await user.click(within(dialog).getByRole('button', { name: '上移「ΔT」' }));
   expect(location.search).toBe('?sort=dt%2Cprog');
   // The direction radios: one tab stop, arrows pick the other.
-  const asc = within(within(dialog).getByRole('radiogroup', { name: '「ΔT」的方向' })).getByRole('radio', { name: '↑ 由小到大' });
+  const asc = within(within(dialog).getByRole('radiogroup', { name: '「ΔT」的方向' })).getByRole('radio', { name: '由小到大' });
   expect(asc.tabIndex).toBe(0);
   asc.focus();
   await user.keyboard('{ArrowRight}');
   expect(location.search).toBe('?sort=-dt%2Cprog');
-  await waitFor(() => expect(document.activeElement?.textContent).toBe('↓ 由大到小'));
+  await waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('由大到小'));
   // remove both, then add 函式
   await user.click(within(dialog).getByRole('button', { name: '移除「ΔT」排序' }));
   await user.click(within(dialog).getByRole('button', { name: '移除「程式」排序' }));
   expect(within(dialog).getByText('照資料原本的順序。')).toBeTruthy();
   expect(location.search).toBe('?sort=');
-  await user.click(within(dialog).getByRole('button', { name: '排序依據…' }));
+  await user.click(within(dialog).getByRole('button', { name: '排序依據' }));
   const pick = within(dialog).getByRole('group', { name: '依哪一欄排序' });
   await waitFor(() => expect(document.activeElement?.textContent).toBe('程式'));
   await user.click(within(pick).getByRole('button', { name: '函式' }));
@@ -1118,7 +1118,7 @@ test('row actions take no column: drawn over the row end on hover or keyboard fo
   expect(Math.round(acts.getBoundingClientRect().right)).toBe(Math.round(row.getBoundingClientRect().right));
   // The empty cell's dash is muted.
   const dash = row.querySelector('.ui-dt-none') as HTMLElement;
-  expect(dash.textContent).toBe('—');
+  expect(dash.textContent).toBe('-');
   expect(getComputedStyle(dash).color).not.toBe(getComputedStyle(row).color);
 });
 

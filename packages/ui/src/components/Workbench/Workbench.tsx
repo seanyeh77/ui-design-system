@@ -809,7 +809,7 @@ export function Workbench({ ref, ...p }: WorkbenchProps) {
   // standalone form in both places.
   const regionName = { explorer: tr('檔案總管'), side: tr('右側欄'), panel: tr('下方面板') };
   const regionIn = { explorer: tr('句中::檔案總管'), side: tr('句中::右側欄'), panel: tr('句中::下方面板') };
-  const keys = { explorer: (IS_MAC ? '⌘' : 'Ctrl ') + 'B', side: (IS_MAC ? '⌘⌥' : 'Ctrl Alt ') + 'B', panel: (IS_MAC ? '⌘' : 'Ctrl ') + 'J' };
+  const keys = { explorer: (IS_MAC ? 'Cmd ' : 'Ctrl ') + 'B', side: (IS_MAC ? 'Cmd Option ' : 'Ctrl Alt ') + 'B', panel: (IS_MAC ? 'Cmd ' : 'Ctrl ') + 'J' };
   const attention = (r: ViewRegion) => lay[r].some((id) => byId[id]?.attention);
   const toggleBtn = (r: WorkbenchRegion, open: boolean, dot: boolean) => (
     <span className="ui-wb-toggle">

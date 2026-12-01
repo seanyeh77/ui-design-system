@@ -9,7 +9,7 @@ h('div', { style: { background: 'var(--' + UI.heatToken(24.6, 20, 30) + ')', col
 ```
 
 - 色階只用在資料的填色，不當作文字色或邊框色；上面的字用 `textOn(fill)`。
-- 狀態不能只靠顏色：數值一定寫出來；告警加「⚠」文字與 4 px `warning` 或 `danger` 邊框。
+- 狀態不能只靠顏色：數值一定寫出來；告警加警示圖示（`warning`）與文字，以及 4 px `warning` 或 `danger` 邊框。
 - 類別色依序 `chart-1` 到 `chart-4`；類別超過 3 時，圖例一定有文字。
 
 ## 類別色

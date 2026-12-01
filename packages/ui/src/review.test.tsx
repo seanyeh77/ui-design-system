@@ -126,7 +126,7 @@ test('DateRangePicker: dates follow the language', () => {
   try {
     render(<DateRangePicker label="Period" value={[new Date(2026, 10, 4), new Date(2026, 10, 9)]} onChange={() => {}} />);
     const btn = screen.getByRole('button', { name: /^Period / });
-    expect(btn.textContent).toBe(`${format.date(new Date(2026, 10, 4), { weekday: false })} – ${format.date(new Date(2026, 10, 9), { weekday: false })}`);
+    expect(btn.textContent).toBe(`${format.date(new Date(2026, 10, 4), { weekday: false })} to ${format.date(new Date(2026, 10, 9), { weekday: false })}`);
     expect(btn.textContent).not.toContain('2026/11/04');
   } finally {
     setLocale('zh-TW');
@@ -175,7 +175,7 @@ test('Calendar: one day in the Tab order; arrows, Home, End and PageDown move it
   expect(day()).toBe(format.date(new Date(2026, 11, 20), { weekday: false, long: true }));
 });
 
-test('BarChart and LineChart: Tab to the plot, ← → show and announce each value', async () => {
+test('BarChart and LineChart: Tab to the plot, the left and right arrow keys show and announce each value', async () => {
   const user = userEvent.setup();
   render(
     <>

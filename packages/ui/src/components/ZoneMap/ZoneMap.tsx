@@ -3,6 +3,7 @@ import { devWarn } from '../../internal/dev';
 import { cx } from '../../internal/util';
 import { tr } from '../../i18n';
 import { heatRange, noData, zoneText } from '../../internal/zone';
+import { WarnIcon } from '../../internal/glyphs';
 
 export interface Zone {
   /** Unique id: value and onChange use it. */
@@ -20,7 +21,7 @@ export interface Zone {
   signed?: boolean;
   /** The fill: a token name such as 'heat-5' or a color. Default: from the value on the heat scale (min, max). */
   fill?: string;
-  /** `warning` or `danger`: a 4 px border in that color, and 「⚠」 before the state. Default normal. */
+  /** `warning` or `danger`: a 4 px border in that color, and the warning icon before the state. Default normal. */
   tone?: 'normal' | 'warning' | 'danger';
   /** The state in words, e.g. 「正常」「注意」「超過上限」. Default 「正常」, or 「預測」 for a forecast. */
   state?: string;
@@ -63,7 +64,7 @@ export interface ZoneMapProps {
 
 /** A floor plan of zones as rectangles on a grid, each filled by its value (heat scale) with its name, state, figure
  *  and one detail line. Zones are buttons: Tab moves between them, Enter or Space selects. The selected zone has an
- *  ink outline outside it; a zone needing attention has a 4 px warning or danger border and 「⚠」 in its state. */
+ *  ink outline outside it; a zone needing attention has a 4 px warning or danger border and the warning icon before its state. */
 export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = false, className, ...p }: ZoneMapProps) {
   devWarn(
     p.selectedId !== undefined || p.onSelect !== undefined,
@@ -91,7 +92,7 @@ export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = fal
               <span className="ui-zone-detail">{tr('沒有資料')}</span>
             </div>
           );
-        const { tone, fill, bg, color, state, figure, label: name } = zoneText(z, min, max);
+        const { tone, fill, bg, color, state, alert, figure, label: name } = zoneText(z, min, max);
         const on = selectedId === z.id;
         return (
           <button
@@ -107,7 +108,10 @@ export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = fal
           >
             <span className="ui-zone-head">
               <span className="ui-zone-name">{z.name}</span>
-              <span className="ui-zone-state">{state}</span>
+              <span className="ui-zone-state">
+                {alert ? <WarnIcon /> : null}
+                {state}
+              </span>
             </span>
             <span className="ui-zone-value">
               {figure}
