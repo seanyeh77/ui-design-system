@@ -26,6 +26,8 @@ export { Checkbox } from './components/Checkbox/Checkbox';
 export type { CheckboxProps } from './components/Checkbox/Checkbox';
 export { CodeView } from './components/CodeView/CodeView';
 export type { CodeLink, CodeViewHandle, CodeViewProps } from './components/CodeView/CodeView';
+export { LogView } from './components/LogView/LogView';
+export type { LogLine, LogViewProps } from './components/LogView/LogView';
 export { CommandPalette } from './components/CommandPalette/CommandPalette';
 export type { CommandPaletteProps, PaletteItem, PaletteKind } from './components/CommandPalette/CommandPalette';
 export { DangerZone } from './components/DangerZone/DangerZone';
@@ -82,7 +84,7 @@ export type { CodeTextProps, InlineCodeProps, OnRef, RefHref } from './component
 export { KpiCard } from './components/KpiCard/KpiCard';
 export type { KpiCardProps } from './components/KpiCard/KpiCard';
 export { LayerGraph } from './components/LayerGraph/LayerGraph';
-export type { LayerGraphEdge, LayerGraphNode, LayerGraphProps } from './components/LayerGraph/LayerGraph';
+export type { LayerGraphEdge, LayerGraphNode, LayerGraphProps, LayerGraphStatus } from './components/LayerGraph/LayerGraph';
 export { LineChart } from './components/LineChart/LineChart';
 export { StatusBand, StatusLegend } from './components/StatusBand/StatusBand';
 export type { StatusBandProps, StatusSegment } from './components/StatusBand/StatusBand';

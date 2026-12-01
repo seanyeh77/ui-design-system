@@ -17,7 +17,7 @@ Use it for any web page or tool UI unless the user asks for a different look. Sp
 
 Read this, and nothing more:
 
-1. `docs/guidelines.md`, the core rules every page needs (about 9 KB). Read it once, whole.
+1. `docs/guidelines.md`, the core rules every page needs (about 12 KB). Read it once, whole.
 2. The 用法 block of each component you use: `npx @seanyeh77/ui-cli docs DataTable`. Add `--full` only for a detail the block does not cover. `ui list` lists every component by group; `ui docs icons` prints the icon names. The same files are in `node_modules/@seanyeh77/ui/docs/` and on the docs site under `/md/`.
 3. A topic file only when the page has that topic: `layout`, `forms`, `data`, `monitoring`, `code`, `theme`, `motion` (`ui docs layout`).
 
@@ -53,6 +53,7 @@ export default [ui.configs.recommended];
 ```
 
 - `fonts.css` is about 500 KB of CSS (Noto Sans TC lists the characters of its 432 files). To keep it out of the CSS that blocks the first render, import `@seanyeh77/ui/fonts-latin.css` (Inter, Geist Mono; about 18 KB) instead and load the Chinese faces after the page with `import('@seanyeh77/ui/fonts-tc.css')` (a separate CSS file). Vite inlines font files under 4 KB; keep them as files with `build: { assetsInlineLimit: (f) => (f.endsWith('.woff2') ? false : undefined) }` in `vite.config`.
+- Hosts that limit the number of files (an artifact allows about 500 per version): `fonts-tc.css` bundles about 430 font files. Import `fonts-latin.css` only and load Noto Sans TC from Google Fonts instead, `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap">`: the same family name, so the tokens use it.
 - ES modules only: TypeScript needs `moduleResolution` `bundler`, `node16` or `nodenext` (Vite and Next.js templates use `bundler`). React 19 is required. The module starts with `'use client'`; server code that only formats dates, numbers or text imports `@seanyeh77/ui/format`. Server-rendered pages put `themeScript` in an inline `<script>` in `<head>` so the stored theme and accent apply before the first paint (`theme.md`).
 - The system's CSS is in the cascade layer `ui`: your unlayered CSS always wins. So delete the template's starter CSS (Vite's `index.css`, `App.css`) and put any reset in `@layer base { … }`. With Tailwind v4, start the main CSS with `@layer theme, base, ui, components, utilities;` (details in `theme.md`).
 - The ESLint plugin depends only on ESLint and works with TypeScript 7. Templates that ship oxlint instead need `eslint` and an `eslint.config.js`, as above.
@@ -65,11 +66,11 @@ export default [ui.configs.recommended];
 ```html
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.70.0/fonts.css">
-<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.70.0/tokens.css">
-<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.70.0/styles.css">
+<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.71.0/fonts.css">
+<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.71.0/tokens.css">
+<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.71.0/styles.css">
 <div id="root"></div>
-<script src="https://seanyeh77.github.io/ui-design-system/dist/0.70.0/bundle.js"></script>
+<script src="https://seanyeh77.github.io/ui-design-system/dist/0.71.0/bundle.js"></script>
 <script>
   const h = React.createElement;
   UI.initTheme();
@@ -77,6 +78,6 @@ export default [ui.configs.recommended];
 </script>
 ```
 
-Pin a version as above: `/dist/<version>/` never changes; `/dist/` always serves the latest release. jsDelivr has the same files (`https://cdn.jsdelivr.net/npm/@seanyeh77/ui@0.70.0/dist/bundle.js`, `…/dist/styles.css`; the fonts at `https://cdn.jsdelivr.net/npm/@seanyeh77/tokens@0.70.0/fonts.css`). Without a bundler, `@seanyeh77/ui/dist/fonts.css` cannot resolve its import: load the tokens package's `fonts.css` or the pinned site URL.
+Pin a version as above: `/dist/<version>/` never changes; `/dist/` always serves the latest release. jsDelivr has the same files (`https://cdn.jsdelivr.net/npm/@seanyeh77/ui@0.71.0/dist/bundle.js`, `…/dist/styles.css`; the fonts at `https://cdn.jsdelivr.net/npm/@seanyeh77/tokens@0.71.0/fonts.css`). Without a bundler, `@seanyeh77/ui/dist/fonts.css` cannot resolve its import: load the tokens package's `fonts.css` or the pinned site URL.
 
 Scope: web UI, and the tokens of SeanYeh's Slidev decks (`initTheme({ preset: 'teaching' })`, see `theme.md`). Slide layout, Notion documents and teaching diagrams follow the separate `teaching-materials-style` skill.

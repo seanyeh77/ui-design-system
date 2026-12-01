@@ -3,6 +3,7 @@ import { GraphLegend, type GraphLegendItem } from '../Graph/Graph';
 import { SegmentedControl } from '../SegmentedControl/SegmentedControl';
 import { IconButton } from '../IconButton/IconButton';
 import { Switch } from '../Switch/Switch';
+import { Badge } from '../Badge/Badge';
 import { tr } from '../../i18n';
 import { format } from '../../format';
 import { cx, monoNums, resizeObserver, useFontLoads } from '../../internal/util';
@@ -44,7 +45,26 @@ export interface LayerGraphNode {
   tag?: string;
   /** warning: the tag in the warning colors with a lock, for a box that must not be changed. Default neutral. */
   tagTone?: 'neutral' | 'warning';
+  /** The state of a step in a run (a check, a job): a colored bar on the left, a Badge mark before the name and the
+   *  state's name under it (等待中, 執行中, 通過, 失敗, 已略過). Update it as the run goes. */
+  status?: LayerGraphStatus;
+  /** Under the state's name while it runs, e.g. 「第 2 次，共 3 次」. */
+  statusText?: string;
+  /** How far a running step is, 0 to 1: a bar at the bottom of the box. */
+  progress?: number;
 }
+
+/** The state of a step in a run: waiting, running, passed, failed or skipped (a step that did not run because one
+ *  before it failed). */
+export type LayerGraphStatus = 'waiting' | 'running' | 'passed' | 'failed' | 'skipped';
+
+const STATUS_OF: Record<LayerGraphStatus, { badge: 'draft' | 'doing' | 'done' | 'fail' | 'closed'; text: string }> = {
+  waiting: { badge: 'draft', text: '等待中' },
+  running: { badge: 'doing', text: '執行中' },
+  passed: { badge: 'done', text: '通過' },
+  failed: { badge: 'fail', text: '失敗' },
+  skipped: { badge: 'closed', text: '已略過' },
+};
 
 export interface LayerGraphEdge {
   /** The id of the box the line starts at. */
@@ -58,7 +78,8 @@ export interface LayerGraphEdge {
   /** Declared by the project, e.g. in a config file, rather than seen by a compiler: long-short dashes and labelled
    *  like an inferred edge, but with a basis. Wins over `inferred`. */
   declared?: boolean;
-  /** Label of an inferred edge; `backticks` and numbers are in Geist Mono. */
+  /** The line's label; `backticks` and numbers are in Geist Mono. On any line: a solid line with a label (「需要」)
+   *  shows it like an inferred one's, and its width still follows count. */
   label?: string;
   /** Names the edge for selectedEdge and onSelectEdge. Default `${from}->${to}`. */
   id?: string;
@@ -124,6 +145,14 @@ export interface LayerGraphProps {
   labelToggle?: boolean | 'switch' | 'icon';
   /** Box width in px. Default 200. */
   nodeWidth?: number;
+  /** How many lines a box's name may take: 1 (default) cuts a long name with 「…」 (whole on focus and in the list);
+   *  2 wraps it onto a second line first, at `_`, `/`, `.` and `-` where it can, and every box grows to the same
+   *  height. */
+  nameLines?: 1 | 2;
+  /** The narrow layout under this width of the diagram's box, in px: a vertical timeline of the boxes, layer by layer,
+   *  each with its status and 「需要 …」 (the boxes its lines come from). Default 0: never; the diagram scales and then
+   *  scrolls. */
+  timelineBelow?: number;
   /** Your words for every text LayerGraph writes: { size: '{n} 個函式', count: '呼叫 {n} 次', … }. */
   labels?: Partial<LayerGraphLabels>;
   /** @deprecated use labels.size. */
@@ -407,6 +436,8 @@ const parseHeight = (raw: string) => {
   return v;
 };
 const GROW = 24;
+/** ES: the least room between two sideways runs in one gap, in px. */
+const TRACK = 12;
 const GROW_MAX = 144;
 
 /** The label on 1 line, then wrapped onto 2, 3 and 4 lines as evenly as it goes. Breaks between Chinese characters
@@ -452,6 +483,14 @@ function wraps(text: string): string[][] {
     if (lines.length > out[out.length - 1].length) out.push(lines);
   }
   return out;
+}
+
+/** The state's name: 等待中, 執行中, 通過, 失敗, 已略過. */
+const statusWord = (s: LayerGraphStatus) => tr(STATUS_OF[s].text);
+
+/** A name that may wrap after `_`, `/`, `.` and `-` (an id like slurm_multinode_bench), and anywhere as a last resort. */
+function breakable(text: string): React.ReactNode[] {
+  return text.split(/(?<=[_/.-])/).flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
 }
 
 function labelParts(text: string): React.ReactNode[] {
@@ -540,11 +579,39 @@ export function LayerGraph(props: LayerGraphProps) {
     const room = NW - (n.external ? 24 : 28) - 6 - tagW;
     return room < textWidth(name.slice(0, TAG_KEEP), 13, !!n.code) + (name.length > TAG_KEEP ? 1 : 0);
   });
-  const NH = tagLine ? 76 : 60;
+  // S: a name on two lines (nameLines 2) when one does not fit beside its mark and tag.
+  const twoLines = (n: LayerGraphNode) => {
+    if (p.nameLines !== 2) return false;
+    const tagW = n.tag && !tagLine ? textWidth(n.tag, 12, false) + 12 + (n.tagTone === 'warning' ? 15 : 0) + 6 : 0;
+    const room = NW - (n.external ? 24 : 28) - (n.status ? 21 : 0) - tagW;
+    return textWidth(n.name || n.id, 13, !!n.code) > room;
+  };
+  // Every box the same height: the tallest box's rows (name, tag, external, size, state and its bar), 4 px apart,
+  // with 18 px for the padding. A diagram with states keeps the bar's room in every box, so no box grows when a step
+  // starts running.
+  const anyStatus = main.some((n) => n.status);
+  const NH = Math.max(
+    tagLine ? 76 : 60,
+    ...(anyStatus || p.nameLines === 2
+      ? main.map((n) => {
+          const rows = [
+            twoLines(n) ? 36 : 18,
+            tagLine && n.tag ? 16 : 0,
+            n.external && !n.shared ? 16 : 0,
+            sizeOf(n) != null ? 16 : 0,
+            anyStatus ? 16 : 0,
+            anyStatus ? 4 : 0,
+          ].filter(Boolean);
+          return 18 + rows.reduce((a, b) => a + b, 0) + 4 * (rows.length - 1);
+        })
+      : []),
+  );
   const shared = all.filter((n) => n.shared);
   const edges = p.edges.filter((e) => !sharedIds.has(e.from) && !sharedIds.has(e.to));
   // Lines with a label of their own and no count: inferred, or declared by the project (DC).
   const lab = (e: LayerGraphEdge) => !!(e.inferred || e.declared);
+  // Lines that always show text: those above, and any line with a label (「需要」).
+  const marked = (e: LayerGraphEdge) => lab(e) || !!e.label;
   const byLayer = new Map<number, LayerGraphNode[]>();
   // External boxes form a row of their own above every layer; their lines then route like any other.
   const EXTERNAL = Number.NEGATIVE_INFINITY;
@@ -709,7 +776,7 @@ export function LayerGraph(props: LayerGraphProps) {
   const kindWord = (e: LayerGraphEdge) => (e.declared ? p.declaredLabel || tr('宣告') : p.inferredLabel || tr('推測'));
   const inferredText = (e: LayerGraphEdge) =>
     e.label && (sameLabel.get(e.label) ?? 0) > 1 ? tr('來自 {from}，{label}', { from: nameOf(e.from), label: midSentence(e.label) }) : e.label || kindWord(e);
-  const markText = (e: LayerGraphEdge) => (lab(e) ? inferredText(e) : countText(e));
+  const markText = (e: LayerGraphEdge) => (marked(e) ? inferredText(e) : countText(e));
   // Room beside the boxes for the lanes only: the labels sit beside the lane, between the layers (PB), so they do not
   // widen the diagram. The left side shifts every box right, the right side widens it.
   if (upsL.length) {
@@ -739,12 +806,24 @@ export function LayerGraph(props: LayerGraphProps) {
   // turn, so no other line runs through it. labelled: the lines that get a label (inferred, or related to the
   // selection, which shows the count).
   const LANE_H = 28;
-  const txOf = (e: LayerGraphEdge) => Math.round(pos[e.to].x + (NW * (ins[e.to].indexOf(e) + 1)) / (ins[e.to].length + 1));
+  // Where the lines leave a box: spread over its whole width, 16 px in from each edge, so the labels of the lines
+  // that leave it have room between them; one line leaves from the middle.
+  const outX = (x: number, i: number, n: number) => Math.round(n < 2 ? x + NW / 2 : x + 16 + ((NW - 32) * i) / (n - 1));
+  // Where the lines arrive: spread evenly over the box's width. ES: an arrow on the same x as a line leaving a box in
+  // the row above (a box straight above, both in the middle) would join it into one line: it moves 24 px aside.
+  const txOf = (e: LayerGraphEdge) => {
+    const x = Math.round(pos[e.to].x + (NW * (ins[e.to].indexOf(e) + 1)) / (ins[e.to].length + 1));
+    const above = (byLayer.get(layers[layerIndex[e.to] - 1]) ?? []).filter((n) => n.id !== e.from);
+    const exits = above.flatMap((n) => (outs[n.id] ?? []).filter((o) => o.to !== e.to).map((o) => outX(pos[n.id].x, outs[n.id].indexOf(o), outs[n.id].length)));
+    if (!exits.some((q) => Math.abs(q - x) < 8)) return x;
+    const right = x + 24;
+    return right <= pos[e.to].x + NW - 12 && !exits.some((q) => Math.abs(q - right) < 8) ? right : x - 24;
+  };
   const laneGroups: Record<string, LayerGraphEdge[]> = {};
   const laneCount: Record<string, number> = {};
   {
     const into: Record<string, LayerGraphEdge[]> = {};
-    for (const e of edges) if (ins[e.to]?.includes(e) && (lab(e) || related(e))) (into[e.to] ??= []).push(e);
+    for (const e of edges) if (ins[e.to]?.includes(e) && (marked(e) || related(e))) (into[e.to] ??= []).push(e);
     for (const id in into) {
       if (into[id].length < 2) continue;
       // The rightmost arrow first: lane 0 (the lowest) in the default order.
@@ -763,7 +842,8 @@ export function LayerGraph(props: LayerGraphProps) {
     // Labels that found no spot clear of every line and cover one: the space between boxes then grows (see spread).
     let covered = 0;
     // Where a line down leaves, turns and arrives (no lanes yet): shared by the lane search and the drawing.
-    const geomOf = (e: LayerGraphEdge) => {
+    // Where a line down leaves and arrives, and the channel of a line that skips a layer (no heights yet).
+    const baseOf = (e: LayerGraphEdge) => {
       const a = pos[e.from];
       const b = pos[e.to];
       const oi = outs[e.from].indexOf(e);
@@ -774,7 +854,6 @@ export function LayerGraph(props: LayerGraphProps) {
       const ty = b.y;
       const off = (oi - (on - 1) / 2) * 6;
       const skip = layerIndex[e.to] - layerIndex[e.from] > 1;
-      const y1 = sy + gaps[layerIndex[e.from]] / 2 + off;
       let chx = sx;
       if (skip) {
         // Skipping a layer: go down a channel between the boxes of the next layer, the one nearest the middle.
@@ -783,16 +862,95 @@ export function LayerGraph(props: LayerGraphProps) {
         const chans = [next[0].x - COL / 2, ...next.map((q) => q.x + NW + COL / 2)].map((c) => Math.max(PAD / 2, Math.min(W - PAD / 2, c)));
         chx = chans.reduce((best, c) => (Math.abs(c - mid) < Math.abs(best - mid) ? c : best), chans[0]) + off;
       }
-      // The last turn starts at from, after a vertical from startY.
-      return { sx, sy, tx, ty, off, skip, y1, chx, from: skip ? chx : sx, startY: skip ? y1 : sy };
+      return { sx, sy, tx, ty, off, skip, chx };
     };
+    // ES: the heights of the sideways runs in each gap. Every line down that turns in a gap gets a track of its own,
+    // and the tracks divide the gap evenly (above the lanes of MA, which keep their own heights), in the order that
+    // crosses the fewest lines. Key: the edge and which run (0 under its source, 1 above its target when it skips).
+    const tracks = new Map<LayerGraphEdge, number[]>();
+    {
+      type Run = { e: LayerGraphEdge; k: 0 | 1; top: number; bot: number; l: number; r: number };
+      const byGap: Record<number, Run[]> = {};
+      const laned = new Set(Object.values(laneGroups).flat());
+      for (const e of edges) {
+        if (!pos[e.from] || !pos[e.to] || isUp(e) || isFlat(e)) continue;
+        const g = baseOf(e);
+        const add = (gap: number, k: 0 | 1, top: number, bot: number) => {
+          // A straight drop needs no run sideways.
+          if (top === bot) return;
+          (byGap[gap] ??= []).push({ e, k, top, bot, l: Math.min(top, bot), r: Math.max(top, bot) });
+        };
+        const gi = layerIndex[e.from];
+        if (!g.skip) {
+          if (!laned.has(e)) add(gi, 0, g.sx, g.tx);
+        } else {
+          add(gi, 0, g.sx, g.chx);
+          if (!laned.has(e)) add(layerIndex[e.to] - 1, 1, g.chx, g.tx);
+        }
+      }
+      for (const key in byGap) {
+        const gi = Number(key);
+        const runs = byGap[gi];
+        // The lanes of MA sit at the bottom of the gap above their box: the tracks share what is above them.
+        const lanesHere = Math.max(
+          0,
+          ...Object.keys(laneCount)
+            .filter((id) => layerIndex[id] - 1 === gi)
+            .map((id) => laneCount[id]),
+        );
+        const y0 = rowTop(gi) + NH;
+        const y1 = y0 + gaps[gi] - (lanesHere ? 16 + lanesHere * LANE_H : 0);
+        // A run above another crosses it where its drop down (bot) lands inside the lower run, or where the lower
+        // run's drop in from above (top) passes through it.
+        const inside = (x: number, q: Run) => x > q.l && x < q.r;
+        const cost = (hi: Run, lo: Run) => Number(inside(hi.bot, lo)) + Number(inside(lo.top, hi));
+        const n = runs.length;
+        let order = runs.map((_, i) => i);
+        if (n <= 6) {
+          let best = Infinity;
+          const permute = (rest: number[], acc: number[], sum: number) => {
+            if (sum >= best) return;
+            if (!rest.length) {
+              best = sum;
+              order = acc;
+              return;
+            }
+            rest.forEach((x, k) =>
+              permute([...rest.slice(0, k), ...rest.slice(k + 1)], [...acc, x], sum + acc.reduce((s, h) => s + cost(runs[h], runs[x]), 0)),
+            );
+          };
+          permute(order, [], 0);
+        } else {
+          // Many runs: lines going right with the rightmost start highest, then lines going left with the leftmost
+          // start highest, which keeps each kind from crossing itself.
+          order.sort((i, j) => {
+            const a = runs[i];
+            const b = runs[j];
+            const ra = a.bot > a.top;
+            const rb = b.bot > b.top;
+            return ra !== rb ? (ra ? -1 : 1) : ra ? b.top - a.top : a.top - b.top;
+          });
+        }
+        order.forEach((i, j) => {
+          const q = runs[i];
+          const t = tracks.get(q.e) ?? [];
+          t[q.k] = Math.round(y0 + ((y1 - y0) * (j + 1)) / (n + 1));
+          tracks.set(q.e, t);
+        });
+      }
+    }
+    const geomOf = (e: LayerGraphEdge) => {
+      const g = baseOf(e);
+      const y1 = tracks.get(e)?.[0] ?? g.sy + gaps[layerIndex[e.from]] / 2 + g.off;
+      // The last turn starts at from, after a vertical from startY.
+      return { ...g, y1, from: g.skip ? g.chx : g.sx, startY: g.skip ? y1 : g.sy };
+    };
+    // The height of the run above the target of a line that skips a layer.
+    const y2Of = (e: LayerGraphEdge, g: { ty: number; off: number }) => tracks.get(e)?.[1] ?? g.ty - gaps[layerIndex[e.to] - 1] / 2 + g.off;
     // MA: the turn heights of the labelled lines into one box. Every order is tried (up to 6 lines), each label on
     // either side of its own turn, and the order where the most labels miss every vertical line of the group wins;
     // a tie keeps the rightmost arrow lowest. A label still blocked falls back to the search below.
     const lanes = new Map<LayerGraphEdge, { y: number; side: 'right' | 'left' }>();
-    // Where the lines leave a box: spread over its whole width, 16 px in from each edge, so the labels of the lines
-    // that leave it have room between them; one line leaves from the middle.
-    const outX = (x: number, i: number, n: number) => Math.round(n < 2 ? x + NW / 2 : x + 16 + ((NW - 32) * i) / (n - 1));
     // A flat line (same layer): its source x, its run's height in the gap below the row, its target x.
     const flatOf = (e: LayerGraphEdge) => {
       const a = pos[e.from];
@@ -825,7 +983,7 @@ export function LayerGraph(props: LayerGraphProps) {
           { x: g.sx, y0: g.sy, y1: g.y1 },
           { x: g.tx, y0: g.y1, y1: g.ty },
         ];
-      const y2 = g.ty - gaps[layerIndex[e.to] - 1] / 2 + g.off;
+      const y2 = y2Of(e, g);
       return [
         { x: g.sx, y0: g.sy, y1: g.y1 },
         { x: g.chx, y0: g.y1, y1: y2 },
@@ -965,7 +1123,7 @@ export function LayerGraph(props: LayerGraphProps) {
         }
         const sx0 = start[start.length - 2][0];
         runs.push([Math.min(sx0, lx), Math.max(sx0, lx), y0 - 3, y0 + 3]);
-        if (lab(e) || r) {
+        if (marked(e) || r) {
           const text = markText(e);
           marks.push({ idx, e, text, tx: L ? upLabelX() : upLabelEndL(), ty: Math.round((y0 + y1) / 2), left: !L, r, dim, up: true });
         }
@@ -982,7 +1140,7 @@ export function LayerGraph(props: LayerGraphProps) {
         arrow = `M${tx - 5} ${ty + 9} L${tx + 5} ${ty + 9} L${tx} ${ty} Z`;
         arrows.push([tx - 5, tx + 5, ty, ty + 9]);
         runs.push([Math.min(f.sx, f.tx), Math.max(f.sx, f.tx), f.y - 3, f.y + 3]);
-        if (lab(e) || r) {
+        if (marked(e) || r) {
           const text = markText(e);
           marks.push({ idx, e, text, tx: Math.round((f.sx + f.tx) / 2), ty: f.y, left: false, r, dim, flat: true });
         }
@@ -996,7 +1154,7 @@ export function LayerGraph(props: LayerGraphProps) {
         const laneY = lane ? lane.y : null;
         const y1 = !skip && laneY != null ? laneY : g.y1;
         if (skip) {
-          const y2 = laneY ?? ty - gaps[layerIndex[e.to] - 1] / 2 + g.off;
+          const y2 = laneY ?? y2Of(e, g);
           pts = [
             [sx, sy],
             [sx, y1],
@@ -1074,7 +1232,7 @@ export function LayerGraph(props: LayerGraphProps) {
         );
       }
       paths.push(<path key={'a' + idx} className={cx('ui-lg-arrow', r && 'is-related', dim && 'is-dim')} d={arrow} />);
-      if (!up && !isFlat(e) && (lab(e) || r)) {
+      if (!up && !isFlat(e) && (marked(e) || r)) {
         const text = markText(e);
         // Several arrows into one box: an arrow in the left half puts its label on its left.
         marks.push({ idx, e, text, tx, ty, left: inn > 1 && tx < b.x + NW / 2, r, dim, lane: laneAt, from: turnFrom, side: laneSide });
@@ -1446,6 +1604,28 @@ export function LayerGraph(props: LayerGraphProps) {
       const g = layerIndex[id] - 1;
       if (g >= 0) gaps[g] = Math.max(gaps[g], laneCount[id] * LANE_H + 40);
     }
+    // ES: the tracks of a gap at least TRACK px apart, above its lanes.
+    {
+      const laned = new Set(Object.values(laneGroups).flat());
+      const runsIn: Record<number, number> = {};
+      for (const e of edges) {
+        if (!pos[e.from] || !pos[e.to] || isUp(e) || isFlat(e)) continue;
+        const skip = layerIndex[e.to] - layerIndex[e.from] > 1;
+        const gi = layerIndex[e.from];
+        if (skip || !laned.has(e)) runsIn[gi] = (runsIn[gi] ?? 0) + 1;
+        if (skip && !laned.has(e)) runsIn[layerIndex[e.to] - 1] = (runsIn[layerIndex[e.to] - 1] ?? 0) + 1;
+      }
+      for (const key in runsIn) {
+        const gi = Number(key);
+        const lanesHere = Math.max(
+          0,
+          ...Object.keys(laneCount)
+            .filter((id) => layerIndex[id] - 1 === gi)
+            .map((id) => laneCount[id]),
+        );
+        gaps[gi] = Math.max(gaps[gi], (runsIn[gi] + 1) * TRACK + (lanesHere ? 16 + lanesHere * LANE_H : 0));
+      }
+    }
     // The least each gap gets: GAP, or the lanes' room.
     const floor = gaps.slice();
     placeRows();
@@ -1531,18 +1711,27 @@ export function LayerGraph(props: LayerGraphProps) {
     const on = n.id === sel;
     const size = sizeOf(n);
     const used = selShared ? uses[selShared]?.[n.id] : undefined;
+    const st = n.status && STATUS_OF[n.status] ? n.status : undefined;
     return (
       <button
         key={n.id}
         type="button"
-        className={cx('ui-lg-node', n.external && 'is-external', on && 'is-selected', !near(n.id) && 'is-dim')}
+        className={cx(
+          'ui-lg-node',
+          n.external && 'is-external',
+          on && 'is-selected',
+          !near(n.id) && 'is-dim',
+          st && 'has-status is-' + st,
+          twoLines(n) && 'is-wrap',
+        )}
         onFocus={showWhole}
         style={{ left: boxOf(n.id).x, top: q.y, width: boxOf(n.id).w, height: NH }}
         aria-pressed={p.onSelect ? on : undefined}
         onClick={p.onSelect ? () => pick(n.id, on) : undefined}
       >
         <span className="ui-lg-head">
-          <span className={cx('ui-lg-name', n.code && 'is-code')}>{n.name || n.id}</span>
+          {st ? <Badge status={STATUS_OF[st].badge} className="ui-lg-mark" /> : null}
+          <span className={cx('ui-lg-name', n.code && 'is-code')}>{p.nameLines === 2 ? breakable(n.name || n.id) : n.name || n.id}</span>
           {tagLine ? null : tagOf(n)}
           {used ? <span className="ui-lg-use">{monoNums(useText.replace('{n}', '\u0001'), [used])}</span> : null}
         </span>
@@ -1554,6 +1743,17 @@ export function LayerGraph(props: LayerGraphProps) {
               <span style={{ width: Math.round((size / maxSize) * 100) + '%' }} />
             </span>
             <span className="ui-lg-count">{monoNums(sizeText(size), [format.number(size)])}</span>
+          </span>
+        ) : null}
+        {st ? (
+          <span className="ui-lg-state">
+            {statusWord(st)}
+            {n.statusText ? tr('，') + n.statusText : null}
+          </span>
+        ) : null}
+        {st === 'running' && n.progress != null ? (
+          <span className="ui-lg-track is-progress" aria-hidden="true">
+            <span style={{ width: Math.round(Math.max(0, Math.min(1, n.progress)) * 100) + '%' }} />
           </span>
         ) : null}
       </button>
@@ -1586,7 +1786,15 @@ export function LayerGraph(props: LayerGraphProps) {
   });
   // The list: every box (name, size) and every line (「A → B：label」), selectable like the diagram (XC).
   const edgeText = (e: LayerGraphEdge) =>
-    lab(e) ? (e.label ? tr('{label}（{inferred}）', { label: e.label, inferred: kindWord(e) }) : kindWord(e)) : countText(e);
+    lab(e)
+      ? e.label
+        ? tr('{label}（{inferred}）', { label: e.label, inferred: kindWord(e) })
+        : kindWord(e)
+      : e.label
+        ? e.count != null
+          ? tr('{label}，{count}', { label: e.label, count: countText(e) })
+          : e.label
+        : countText(e);
   const listItem = (key: string, on: boolean, dim: boolean, onClick: (() => void) | undefined, head: React.ReactNode, rest: React.ReactNode) => (
     <li key={key} className={cx('ui-lg-li', dim && 'is-dim')}>
       {onClick ? (
@@ -1615,8 +1823,16 @@ export function LayerGraph(props: LayerGraphProps) {
               !near(n.id),
               p.onSelect ? () => pick(n.id, n.id === sel) : undefined,
               <>
+                {n.status && STATUS_OF[n.status] ? <Badge status={STATUS_OF[n.status].badge} className="ui-lg-mark" /> : null}
                 <span className={cx('ui-lg-liname', n.code && 'ui-lg-code')}>{n.name || n.id}</span>
                 {tagOf(n)}
+                {n.status && STATUS_OF[n.status] ? (
+                  <span className="ui-lg-limeta">
+                    {tr('，')}
+                    {statusWord(n.status)}
+                    {n.statusText ? tr('，') + n.statusText : null}
+                  </span>
+                ) : null}
               </>,
               n.external && !n.shared ? (
                 <span className="ui-lg-limeta">
@@ -1665,6 +1881,79 @@ export function LayerGraph(props: LayerGraphProps) {
     </div>
   );
   const showList = p.listView !== false && view === 'list';
+  // TL: under timelineBelow px of the diagram's box, a vertical timeline instead of the diagram. Measured on the root,
+  // which keeps its width while the diagram is hidden.
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const [rootW, setRootW] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el || !p.timelineBelow) return;
+    const measure = () => setRootW(el.clientWidth);
+    measure();
+    const ro = resizeObserver(measure);
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [p.timelineBelow]);
+  const tl = !showList && !!p.timelineBelow && rootW > 0 && rootW < p.timelineBelow;
+  // The graph hidden: the list or the timeline shows instead.
+  const noGraph = showList || tl;
+  // 「需要 build、lint」: the boxes a step's lines come from, by the lines' labels; lines without one 「來自 …」.
+  const needs = (id: string) => {
+    const by = new Map<string, string[]>();
+    for (const e of p.edges)
+      if (e.to === id && e.from !== id && nodeIdsAll.has(e.from)) by.set(e.label ?? '', [...(by.get(e.label ?? '') ?? []), nameOf(e.from)]);
+    return [...by].map(([label, names]) =>
+      label ? tr('{label} {names}', { label, names: names.join(tr('、')) }) : tr('來自 {names}', { names: names.join(tr('、')) }),
+    );
+  };
+  const timeline = tl ? (
+    <ol className="ui-lg-tl" aria-label={p.label || tr('架構圖')}>
+      {layers.map((l) =>
+        (byLayer.get(l) ?? []).map((n) => {
+          const st = n.status && STATUS_OF[n.status] ? n.status : undefined;
+          const on = n.id === sel;
+          const body = (
+            <>
+              <span className="ui-lg-tl-mark">{st ? <Badge status={STATUS_OF[st].badge} className="ui-lg-mark" /> : <span className="ui-lg-tl-dot" />}</span>
+              <span className="ui-lg-tl-body">
+                <span className="ui-lg-head">
+                  <span className={cx('ui-lg-name', n.code && 'is-code')}>{breakable(n.name || n.id)}</span>
+                  {tagOf(n)}
+                </span>
+                {st ? (
+                  <span className="ui-lg-state">
+                    {statusWord(st)}
+                    {n.statusText ? tr('，') + n.statusText : null}
+                  </span>
+                ) : null}
+                {st === 'running' && n.progress != null ? (
+                  <span className="ui-lg-track is-progress" aria-hidden="true">
+                    <span style={{ width: Math.round(Math.max(0, Math.min(1, n.progress)) * 100) + '%' }} />
+                  </span>
+                ) : null}
+                {needs(n.id).map((t) => (
+                  <span key={t} className="ui-lg-tl-need">
+                    {labelParts(t)}
+                  </span>
+                ))}
+              </span>
+            </>
+          );
+          return (
+            <li key={n.id} className={cx('ui-lg-tl-item', st && 'has-status is-' + st, !near(n.id) && 'is-dim')}>
+              {p.onSelect ? (
+                <button type="button" className={cx('ui-lg-tl-btn', on && 'is-selected')} aria-pressed={on} onClick={() => pick(n.id, on)}>
+                  {body}
+                </button>
+              ) : (
+                <span className="ui-lg-tl-btn">{body}</span>
+              )}
+            </li>
+          );
+        }),
+      )}
+    </ol>
+  ) : null;
   // Wider than its box (phones): it starts at the boxes' left edge, not at a label written out to their left, so the
   // first boxes show whole without a scroll. With a box selected at the start, at that box. Where it was scrolled to
   // before (scrollMemory) wins.
@@ -1690,7 +1979,7 @@ export function LayerGraph(props: LayerGraphProps) {
     else if (r > el.scrollLeft + el.clientWidth) el.scrollLeft = r - el.clientWidth + 16;
   }, [sel, selX, selW, scale, showList, scrollRef]);
   // The tag button only where there are labels to hide (inferred lines), and only on the diagram.
-  const toggleShown = p.labelToggle !== false && !showList && p.edges.some((e) => lab(e));
+  const toggleShown = p.labelToggle !== false && !noGraph && p.edges.some((e) => marked(e));
   // PM: measure the box; narrow the boxes when the diagram is wider, then scale what is still too wide.
   React.useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -1744,7 +2033,7 @@ export function LayerGraph(props: LayerGraphProps) {
   const frameH = p.resizable && dh < 0 ? Math.max(Math.min(MIN_FRAME, naturalH), naturalH + dh) : null;
   const dragTo = (v: number) => Math.max(Math.min(MIN_FRAME, naturalH) - naturalH, Math.min(v, between ? MAX_EXTRA * between * scale : 0));
   return (
-    <div className={cx('ui-graph ui-lg', pickEdge && 'has-pick', p.className)}>
+    <div ref={rootRef} className={cx('ui-graph ui-lg', pickEdge && 'has-pick', p.className)}>
       {p.listView === false && !toggleShown && !p.toolbar ? null : (
         <div className="ui-lg-bar">
           {p.toolbar ? <div className="ui-lg-toolbar">{p.toolbar}</div> : null}
@@ -1774,7 +2063,8 @@ export function LayerGraph(props: LayerGraphProps) {
         </div>
       )}
       {showList ? list : null}
-      <div className={cx('ui-lg-scroller', scrollMore && 'has-more', showList && 'is-hidden')}>
+      {timeline}
+      <div className={cx('ui-lg-scroller', scrollMore && 'has-more', noGraph && 'is-hidden')}>
         <div
           className={cx('ui-lg-scroll', frameH != null && 'is-framed')}
           ref={scrollRef}
@@ -1828,7 +2118,7 @@ export function LayerGraph(props: LayerGraphProps) {
           </div>
         </div>
       </div>
-      {p.resizable && !showList ? (
+      {p.resizable && !noGraph ? (
         <HeightHandle
           value={Math.round(drawnH + Math.min(0, dh))}
           min={Math.round(Math.min(MIN_FRAME, drawnH))}
@@ -1845,8 +2135,8 @@ export function LayerGraph(props: LayerGraphProps) {
           }}
         />
       ) : null}
-      {showList ? null : <ScrollHint show={overflows} done={scrolled} />}
-      {showList || !numbered.length ? null : (
+      {noGraph ? null : <ScrollHint show={overflows} done={scrolled} />}
+      {noGraph || !numbered.length ? null : (
         // NA: the text of each numbered line, in number order, under the diagram.
         <ol className="ui-lg-numlist" aria-label={tr('編號的線')}>
           {numbered.map((o) => (
@@ -1865,12 +2155,14 @@ export function LayerGraph(props: LayerGraphProps) {
           <div className="ui-lg-chips">{sharedBoxes}</div>
         </div>
       ) : null}
-      {showList || p.legend === false || (!p.legendItems && !edges.some((e) => pos[e.from] && pos[e.to])) ? null : (
+      {noGraph || p.legend === false || (!p.legendItems && !edges.some((e) => pos[e.from] && pos[e.to])) ? null : (
         <GraphLegend
           items={
             p.legendItems || [
               // Only kinds of line the diagram has: a diagram of inferred lines alone gets no 「次數越多線越粗」.
-              ...(edges.some((e) => !lab(e) && pos[e.from] && pos[e.to]) ? [{ type: 'weight' as const, label: tr('次數越多線越粗') }] : []),
+              ...(edges.some((e) => !lab(e) && !(e.label && e.count == null) && pos[e.from] && pos[e.to])
+                ? [{ type: 'weight' as const, label: tr('次數越多線越粗') }]
+                : []),
               ...(edges.some((e) => e.inferred && !e.declared && pos[e.from] && pos[e.to])
                 ? [{ type: 'inferred' as const, label: p.inferredLabel || tr('推測的關係'), text: p.inferredText }]
                 : []),

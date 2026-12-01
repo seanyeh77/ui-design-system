@@ -1,0 +1,99 @@
+/* LogView: program output on a dark terminal ground in both themes. The system's own colors are redefined inside it,
+   so the Buttons in the header (quiet: ink-muted text, surface-sub on hover) read on the dark ground. The focus
+   outline is the page's focus color mixed with log-ink, so it stays 3:1 or more on log-bg for every accent (the
+   light theme's focus color is dark). */
+.ui-log {
+  --log-focus: color-mix(in srgb, var(--focus) 40%, var(--log-ink));
+  --ink: var(--log-ink);
+  --ink-muted: var(--log-muted);
+  --surface-sub: color-mix(in srgb, var(--log-ink) 12%, var(--log-bg));
+  --line-strong: var(--log-muted);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--log-bg);
+  color: var(--log-ink);
+  color-scheme: dark;
+}
+.ui-log > * {
+  --focus: var(--log-focus);
+}
+.ui-log .ui-cv-head {
+  border-bottom-color: var(--log-line);
+}
+.ui-log-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-log-download {
+  margin-left: 0;
+}
+.ui-log-frame {
+  position: relative;
+}
+.ui-log .ui-log-body {
+  overflow: auto;
+  scrollbar-color: var(--log-muted) var(--log-bg);
+}
+.ui-log-inner {
+  position: relative;
+  min-width: 100%;
+  width: max(100%, calc((var(--log-num-cells) + var(--log-text-cells)) * 1ch + var(--space-3) + var(--space-4) + var(--space-3)));
+}
+.ui-log-rows {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+/* One line, one row of 20 px (LOG_ROW in LogView.tsx): no wrapping, long lines scroll sideways. The number column
+   is CodeView's, held at the left while the line scrolls. */
+.ui-log-row {
+  height: 20px;
+  background: var(--log-bg);
+  white-space: pre;
+}
+.ui-log-num {
+  position: sticky;
+  left: 0;
+  box-sizing: content-box;
+  width: calc(var(--log-num-cells) * 1ch);
+  background: inherit;
+}
+.ui-log-text {
+  padding-right: var(--space-3);
+}
+.ui-log-text:first-child {
+  padding-left: var(--space-4);
+}
+.ui-log-row.is-error {
+  background: var(--log-error-bg);
+}
+.ui-log-row.is-error .ui-log-text {
+  color: var(--log-error-ink);
+}
+.ui-log-empty {
+  padding: var(--space-3);
+  color: var(--log-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-compact);
+}
+/* 「回到最新」: floats at the bottom centre while the reader has scrolled up. */
+.ui-log .ui-log-latest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--space-3);
+  width: max-content;
+  margin-inline: auto;
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  background: var(--log-ink);
+  color: var(--log-bg);
+  box-shadow: var(--shadow-card);
+}
+.ui-log .ui-log-latest:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--log-ink) 86%, var(--log-bg));
+}

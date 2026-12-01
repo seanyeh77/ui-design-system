@@ -3,10 +3,11 @@ import { PreviewCard } from '@base-ui/react/preview-card';
 import { InlineCode, type OnRef, type RefHref } from '../InlineCode/InlineCode';
 import { announce } from '../../announce';
 import { tr } from '../../i18n';
-import { copyText, cssZoom, cx, monoNums, useNarrow } from '../../internal/util';
+import { cssZoom, cx, monoNums, useNarrow } from '../../internal/util';
 import { devWarn } from '../../internal/dev';
 import { CHECK } from '../../icons/Icon';
 import { IconButton } from '../IconButton/IconButton';
+import { useCopied } from '../../internal/useCopied';
 import { FloatingPanel } from '../../internal/FloatingPanel';
 import { findTerms, termPattern, withTerms, type TermDef, type TermHit, type TermsMark } from '../../internal/terms';
 import { LANGUAGE_NAMES, languageOf, tokenize as builtIn, type Tokenizer } from './tokens';
@@ -805,24 +806,16 @@ export function CodeView<L extends CodeLink = CodeLink>({
     e.preventDefault();
     e.clipboardData.setData('text/plain', text);
   };
-  const [copied, setCopied] = React.useState(false);
+  const [copied, copyNow] = useCopied();
   const [keysOpen, setKeysOpen] = React.useState(false);
   // Opened with ? from the code: closing puts focus back in the code.
   const byKey = React.useRef(false);
-  const copyTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
-  React.useEffect(() => () => clearTimeout(copyTimer.current), []);
-  const doCopy = () => {
-    copyText(code).then(
-      () => {
-        setCopied(true);
-        announce(tr('已複製'));
-        clearTimeout(copyTimer.current);
-        copyTimer.current = setTimeout(() => setCopied(false), 2000);
-        onCopy?.(code);
-      },
+  const doCopy = () =>
+    copyNow(
+      code,
+      () => onCopy?.(code),
       () => onCopyError?.(),
     );
-  };
   const langText =
     languageLabel !== false && lang !== 'plain' ? (
       // Plain text, not a control: the screen reader hears 「程式語言：C 語言」.

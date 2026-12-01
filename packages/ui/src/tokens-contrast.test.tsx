@@ -237,3 +237,16 @@ test.each(Object.keys(themes))('%s: income, expense and the market colors read 4
     }
   expect(fails).toEqual([]);
 });
+
+test.each(Object.keys(themes))('%s: LogView text reads 4.5:1 on its dark grounds (a plain line and an error line)', (theme) => {
+  const c = themes[theme];
+  const fails: string[] = [];
+  for (const t of ['log-ink', 'log-muted', 'log-error-ink'])
+    for (const g of ['log-bg', 'log-error-bg']) {
+      const r = contrast(c[t], c[g]);
+      if (r < 4.5) fails.push(`${t} ${c[t]} on ${g} ${c[g]}: ${r.toFixed(2)}:1`);
+    }
+  // The 「回到最新」 pill is log-bg text on a log-ink fill.
+  if (contrast(c['log-bg'], c['log-ink']) < 4.5) fails.push('log-bg on log-ink');
+  expect(fails).toEqual([]);
+});

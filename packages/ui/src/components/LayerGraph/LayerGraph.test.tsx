@@ -1343,3 +1343,116 @@ test('a web font that loads after the first layout: the fit and the labels are w
     root.style.removeProperty('--font-mono');
   }
 });
+
+// S, ES, TL: the steps of a grading run.
+const steps = [
+  { id: 'build', code: true, layer: 0, status: 'passed' as const },
+  { id: 'lint_style', code: true, layer: 0, status: 'passed' as const },
+  { id: 'run_small', code: true, layer: 1, status: 'running' as const, statusText: '第 2 次，共 3 次', progress: 0.5 },
+  { id: 'compare_output', code: true, layer: 1, status: 'failed' as const },
+  { id: 'slurm_multinode_bench', code: true, layer: 2, status: 'skipped' as const },
+  { id: 'report', code: true, layer: 2, status: 'waiting' as const },
+];
+/** The first match, or a failed test. */
+function must<T>(v: T | null | undefined): T {
+  if (v == null) throw new Error('not found');
+  return v;
+}
+const needs: LayerGraphEdge[] = [
+  { from: 'build', to: 'run_small', label: '需要' },
+  { from: 'build', to: 'compare_output', label: '需要' },
+  { from: 'run_small', to: 'slurm_multinode_bench', label: '需要' },
+  { from: 'compare_output', to: 'slurm_multinode_bench', label: '需要' },
+  { from: 'lint_style', to: 'report', label: '需要' },
+];
+
+test('status: each box shows its state by mark, name and the bar on the left; a running one its progress', async () => {
+  render(
+    <div style={{ width: 720 }}>
+      <LayerGraph nodes={steps} edges={needs} legend={false} />
+    </div>,
+  );
+  const box = (name: string) => must(screen.getAllByRole('button').find((b) => b.classList.contains('ui-lg-node') && b.textContent?.includes(name)));
+  await waitFor(() => expect(box('compare_output')).toBeTruthy());
+  expect(box('compare_output').className).toContain('is-failed');
+  expect(box('compare_output').textContent).toContain('失敗');
+  expect(box('compare_output').querySelector('.ui-badge-fail')).toBeTruthy();
+  expect(box('build').textContent).toContain('通過');
+  expect(box('report').textContent).toContain('等待中');
+  expect(box('run_small').textContent).toContain('執行中，第 2 次，共 3 次');
+  expect((box('run_small').querySelector('.is-progress > span') as HTMLElement).style.width).toBe('50%');
+  const skipped = box('slurm_multinode_bench');
+  expect(skipped.textContent).toContain('已略過');
+  expect(getComputedStyle(must(skipped.querySelector('.ui-lg-name'))).textDecorationLine).toBe('line-through');
+  // The bar on the left has the state's colour: failed and passed differ.
+  expect(getComputedStyle(box('compare_output')).boxShadow).not.toBe(getComputedStyle(box('build')).boxShadow);
+  // Every box the same height, with room for the state's line.
+  const hs = steps.map((s) => box(s.id).getBoundingClientRect().height);
+  expect(new Set(hs).size).toBe(1);
+  expect(hs[0]).toBeGreaterThan(60);
+  // A label on a plain line shows.
+  expect(document.querySelectorAll('.ui-lg-label').length).toBe(needs.length);
+  expect([...document.querySelectorAll('.ui-lg-label')].every((l) => l.textContent === '需要')).toBe(true);
+  cleanup();
+});
+
+test('ES: the sideways runs in one gap are spread evenly, not stacked at its middle', async () => {
+  render(
+    <div style={{ width: 720 }}>
+      <LayerGraph nodes={steps} edges={needs} legend={false} edgeLabels="hover" labelToggle={false} />
+    </div>,
+  );
+  await waitFor(() => expect(document.querySelectorAll('.ui-lg-edge').length).toBe(needs.length));
+  // The height of each line's first turn: the control point of its first curve.
+  const turn = (i: number) => Number(must(/Q[\d.-]+ ([\d.-]+)/.exec(document.querySelectorAll('.ui-lg-edge')[i].getAttribute('d') ?? ''))[1]);
+  // The gap under the first row has three runs: build to its two boxes, and lint_style on its way down to report.
+  const ys = [turn(0), turn(1), turn(4)].sort((a, b) => a - b);
+  const gapTop = Math.max(
+    ...[...document.querySelectorAll('.ui-lg-node')].slice(0, 2).map((b) => (b as HTMLElement).offsetTop + (b as HTMLElement).offsetHeight),
+  );
+  const gapBottom = Math.min(...[...document.querySelectorAll('.ui-lg-node')].slice(2, 4).map((b) => (b as HTMLElement).offsetTop));
+  // At a quarter, half and three quarters of the gap.
+  const q = (gapBottom - gapTop) / 4;
+  ys.forEach((y, i) => expect(Math.abs(y - (gapTop + q * (i + 1)))).toBeLessThanOrEqual(1));
+  expect(q).toBeGreaterThanOrEqual(12);
+  // compare_output sits straight above report: the line leaving it and the arrow into report are not on one x, which
+  // would read as one line from compare_output to report.
+  const d = (i: number) => document.querySelectorAll('.ui-lg-edge')[i].getAttribute('d') ?? '';
+  const startX = Number(must(/^M([\d.-]+)/.exec(d(3)))[1]);
+  const endX = Number(must(/L([\d.-]+) [\d.-]+$/.exec(d(4)))[1]);
+  expect(Math.abs(startX - endX)).toBeGreaterThanOrEqual(8);
+  cleanup();
+});
+
+test('nameLines 2: a long name wraps onto a second line instead of being cut', async () => {
+  render(
+    <div style={{ width: 560 }}>
+      <LayerGraph nodes={steps} edges={needs} legend={false} nameLines={2} nodeWidth={150} />
+    </div>,
+  );
+  const name = await waitFor(() => [...document.querySelectorAll('.ui-lg-name')].find((n) => n.textContent === 'slurm_multinode_bench') as HTMLElement);
+  expect(must(name.closest('.ui-lg-node')).className).toContain('is-wrap');
+  expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth + 1);
+  expect(name.getBoundingClientRect().height).toBeGreaterThan(30);
+  cleanup();
+});
+
+test('TL: under timelineBelow the diagram becomes a timeline with each step and what it needs', async () => {
+  const onChange = vi.fn();
+  render(
+    <div style={{ width: 360 }}>
+      <LayerGraph nodes={steps} edges={needs} value={null} onChange={onChange} timelineBelow={480} legend={false} />
+    </div>,
+  );
+  const tl = await waitFor(() => screen.getByRole('list', { name: '架構圖' }));
+  const items = tl.querySelectorAll('li');
+  expect(items.length).toBe(steps.length);
+  expect(items[0].textContent).toContain('build');
+  const bench = must([...items].find((li) => li.textContent?.includes('slurm_multinode_bench')));
+  expect(bench.textContent).toContain('已略過');
+  expect(bench.textContent).toContain('需要 run_small、compare_output');
+  expect(must(document.querySelector('.ui-lg-scroller')).className).toContain('is-hidden');
+  await user.click(must(bench.querySelector('button')));
+  expect(onChange).toHaveBeenCalledWith('slurm_multinode_bench');
+  cleanup();
+});

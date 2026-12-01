@@ -253,12 +253,13 @@ export function measure(): Findings {
     }
   }
 
-  // 4. Markdown shown raw: backticks, **bold**, a heading mark at the start of a line.
+  // 4. Markdown shown raw: backticks, **bold**, a heading mark at the start of a line. Code and program output
+  //    (CodeView, LogView, samp) show such text literally on purpose.
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n && out.markdown.length < 6; n = walker.nextNode()) {
     const t = n.textContent || '';
     const parent = n.parentElement;
-    if (!parent || parent.closest('pre, code, script, style, textarea, .ui-cv') || !visible(parent)) continue;
+    if (!parent || parent.closest('pre, code, samp, script, style, textarea, .ui-cv, .ui-log') || !visible(parent)) continue;
     if (/`[^`]+`|\*\*[^*]+\*\*|^\s*#{1,6}\s/.test(t)) out.markdown.push(`${describe(parent)}: ${t.trim().slice(0, 40)}`);
   }
 

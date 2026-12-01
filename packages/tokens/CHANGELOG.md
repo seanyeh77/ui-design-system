@@ -1,5 +1,13 @@
 # @seanyeh77/tokens
 
+## 0.71.0
+
+### Minor Changes
+
+- LogView：即時的程式輸出，用 CodeView 的外框、標題列（只有圖示的複製、下載）和行號欄，一律是深色終端機；跟隨最新的行，往上捲時浮出「回到最新」；左欄是經過的時間或行號（`gutter`），錯誤行標紅；去掉 ANSI 色碼；虛擬捲動；複製與下載。新 token `log-bg`、`log-ink`、`log-muted`、`log-line`、`log-error-bg`、`log-error-ink`。`ui check` 不把 LogView 和 `samp` 裡以 `#` 開頭的行當成沒轉換的 Markdown。
+  
+  LayerGraph：方框的 `status`、`statusText`、`progress`（等待中、執行中、通過、失敗、已略過）；任何線都能有 `label`；`nameLines={2}` 讓長名稱換行；`timelineBelow` 在窄的外框改成直向時間軸；同一個空隙裡的橫線平分高度，箭頭不和上一排出去的線接成一條。CodeView 和 LogView 共用複製按鈕的程式。
+
 ## 0.70.0
 
 No changes in this release.

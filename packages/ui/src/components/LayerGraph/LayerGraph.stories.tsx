@@ -305,3 +305,69 @@ function HoverLabels() {
 }
 /** edgeLabels="hover": line labels appear while a line is hovered, focused or selected. */
 export const LabelsOnHover = { render: () => <HoverLabels /> };
+
+// The checks of a grading run: each box is a step with its state.
+const checks: UI.LayerGraphNode[] = [
+  { id: 'build', code: true, layer: 0 },
+  { id: 'lint_style', code: true, layer: 0 },
+  { id: 'run_small', code: true, layer: 1 },
+  { id: 'compare_output', code: true, layer: 1 },
+  { id: 'slurm_multinode_bench', code: true, layer: 2 },
+  { id: 'report', code: true, layer: 2 },
+];
+const needEdges: UI.LayerGraphEdge[] = [
+  { from: 'build', to: 'run_small', label: '需要' },
+  { from: 'build', to: 'compare_output', label: '需要' },
+  { from: 'run_small', to: 'slurm_multinode_bench', label: '需要' },
+  { from: 'compare_output', to: 'slurm_multinode_bench', label: '需要' },
+  { from: 'lint_style', to: 'report', label: '需要' },
+];
+const RUN: Record<string, Pick<UI.LayerGraphNode, 'status' | 'statusText' | 'progress'>>[] = [
+  {},
+  { build: { status: 'running' }, lint_style: { status: 'running' } },
+  {
+    build: { status: 'passed' },
+    lint_style: { status: 'running' },
+    run_small: { status: 'running', statusText: '第 1 次，共 3 次', progress: 1 / 3 },
+    compare_output: { status: 'running' },
+  },
+  {
+    build: { status: 'passed' },
+    lint_style: { status: 'passed' },
+    run_small: { status: 'running', statusText: '第 2 次，共 3 次', progress: 2 / 3 },
+    compare_output: { status: 'failed' },
+    report: { status: 'running' },
+  },
+  {
+    build: { status: 'passed' },
+    lint_style: { status: 'passed' },
+    run_small: { status: 'passed' },
+    compare_output: { status: 'failed' },
+    slurm_multinode_bench: { status: 'skipped' },
+    report: { status: 'passed' },
+  },
+];
+function Run({ step: start = 3, width }: { step?: number; width?: number }) {
+  const [step, setStep] = React.useState(start);
+  const [sel, setSel] = React.useState<string | null>('run_small');
+  const nodesNow = checks.map((c) => ({ status: 'waiting' as const, ...c, ...RUN[step][c.id] }));
+  return (
+    <div style={{ ...card, maxWidth: width }}>
+      <UI.LayerGraph
+        label="評測步驟"
+        nodes={nodesNow}
+        edges={needEdges}
+        value={sel}
+        onChange={setSel}
+        nameLines={2}
+        timelineBelow={480}
+        legend={false}
+        toolbar={<UI.Button onClick={() => setStep((s) => (s + 1) % RUN.length)}>下一步</UI.Button>}
+      />
+    </div>
+  );
+}
+/** status, statusText and progress on each box: the state of a step in a run; lines labelled 「需要」. */
+export const RunStatus = { render: () => <Run /> };
+/** Under timelineBelow (480 px here): a vertical timeline with each step's state and 「需要 …」. */
+export const RunTimeline = { render: () => <Run width={360} /> };

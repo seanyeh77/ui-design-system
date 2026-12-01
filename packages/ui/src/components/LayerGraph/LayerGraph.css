@@ -110,6 +110,10 @@
 .ui-lg-scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  /* The diagram centred while narrower than its box; wider, it starts at the left edge and scrolls (safe). */
+  display: grid;
+  justify-content: safe center;
+  align-content: start;
 }
 /* A box scrolled into view by keyboard focus keeps its 2 px outline (2 px away) inside the frame. */
 .ui-lg-node {
@@ -218,7 +222,6 @@
 }
 .ui-lg-canvas {
   position: relative;
-  margin: 0 auto;
 }
 .ui-lg-canvas > svg {
   position: absolute;
@@ -589,4 +592,164 @@
   font-size: var(--text-mini);
   line-height: 18px;
   white-space: nowrap;
+}
+/* S: the state of a step: the bar on the left in its colour, a Badge mark before the name, its name under it, and
+   while it runs a progress bar at the bottom. The mark's shape and the name carry the state, never colour alone. */
+.ui-lg-node.has-status {
+  --lg-rail: var(--graph-edge);
+  box-shadow: inset 4px 0 0 var(--lg-rail);
+}
+.ui-lg-node.is-running {
+  --lg-rail: var(--accent-text);
+}
+.ui-lg-node.is-passed {
+  --lg-rail: var(--success-text);
+}
+.ui-lg-node.is-failed {
+  --lg-rail: var(--danger-text);
+}
+.ui-lg-node.has-status.is-selected {
+  box-shadow:
+    inset 4px 0 0 var(--lg-rail),
+    inset 0 0 0 2px var(--accent);
+}
+.ui-lg-mark {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+/* The mark alone: the state's name is on its own line under the name. */
+.ui-lg-mark .ui-badge-text {
+  display: none;
+}
+.ui-lg-li .ui-lg-mark {
+  margin-right: var(--space-1);
+  vertical-align: -2px;
+}
+.ui-lg-state {
+  font-size: var(--text-mini);
+  line-height: 16px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-lg-node.is-failed .ui-lg-state {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+.ui-lg-node.is-skipped .ui-lg-name {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+.ui-lg-track.is-progress {
+  flex: none;
+}
+.ui-lg-track.is-progress > span {
+  background: var(--accent-text);
+  transition: width var(--dur-hover) ease;
+}
+/* nameLines 2: a long name wraps onto a second line, after _ / . - where it can, then cut. */
+.ui-lg-node.is-wrap .ui-lg-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 18px;
+}
+/* TL: the timeline under timelineBelow: one line down the left, each step's mark on it, the name, its state and
+   「需要 …」 beside it. */
+.ui-lg-tl {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-lg-tl::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 22px;
+  bottom: 22px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+.ui-lg-tl-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 10px 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+button.ui-lg-tl-btn {
+  cursor: pointer;
+}
+button.ui-lg-tl-btn:hover {
+  background: var(--surface-sub);
+}
+.ui-lg-tl-btn.is-selected {
+  background: var(--accent-soft);
+}
+.ui-lg-tl-item.is-dim .ui-lg-tl-btn {
+  color: var(--ink-muted);
+}
+.ui-lg-tl-mark {
+  position: relative;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  width: 16px;
+  padding: 1px 0;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.ui-lg-tl-btn:is(.is-selected) .ui-lg-tl-mark {
+  background: var(--accent-soft);
+}
+.ui-lg-tl-mark .ui-lg-mark {
+  margin-top: 0;
+}
+.ui-lg-tl-dot {
+  width: 9px;
+  height: 9px;
+  margin: 3px 0;
+  border-radius: 50%;
+  background: var(--graph-edge);
+}
+.ui-lg-tl-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ui-lg-tl .ui-lg-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ui-lg-tl-item.is-failed .ui-lg-state {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+.ui-lg-tl-item.is-skipped .ui-lg-name {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+.ui-lg-tl .ui-lg-track.is-progress {
+  margin-top: 4px;
+}
+.ui-lg-tl-need {
+  font-size: var(--text-mini);
+  line-height: 16px;
+  color: var(--ink-muted);
 }

@@ -1956,6 +1956,54 @@ AEO 升級 0.69.0 後回報（SeanYeh 同意直接提出）：lint 不檢查一�
 - FloorPlan：引出的膠囊也避開已畫好的引出線（之前只有線避開膠囊）。
 - `ui check` 的伺服器只給本機：只回應 Host 是 `127.0.0.1` 或 `localhost` 加它的連接埠的請求（防 DNS rebinding），不給以「.」開頭的檔案或資料夾（`.env`、`.git`），符號連結指到資料夾外面時不跟，也不服務檔案系統的根目錄或家目錄（發布前的自動安全審查提出）。
 
+## 2026-12-02 hpc-arena：LayerGraph 步驟狀態、LogView
+
+hpc-arena（線上評測）的需求：LayerGraph 的每個檢查顯示狀態（等待中、執行中加進度、通過、失敗、已略過），即時更新；任何線都能有文字（「需要」）；長 id 換行；手機的版面。另要一個即時輸出的 LogView。實驗室：https://claude.ai/artifact/B8y69T9r6FnYTf9eFFb1Lw
+
+SeanYeh 的選擇（原話）：「1B2B3B時間欄，錯誤行標紅，浮起的「回到最新」，另外流程方塊的線與線之間要有間隔，不要太密集，最好是平分」
+
+- 1B：方框左邊 4 px 色條依狀態換色，名稱前是 Badge 的標記，名稱下一行寫狀態（執行中時加進度文字），執行中方框底部有進度條，已略過的名稱加刪除線。（其他選項：1A 名稱下一行是 Badge、1C 整個方框依狀態上色。）
+- 2B：窄的時候改成直向流程，左邊一條軸，每一步寫狀態和「需要 X、Y」。（其他選項：2A 依層排成清單、2C 維持圖，左右捲動。）
+- 3B 加上 3C 的時間欄與錯誤行標紅、3A 的浮起「回到最新」：LogView 一律是深色終端機。（其他選項：3A 跟著主題的灰底、3C 白底有框。）
+- 線與線之間平分：同一個空隙裡橫向的線平分空隙的高度。
+
+### AI 定的細節（待確認）
+
+- LayerGraph 狀態：`status` 是 `waiting`、`running`、`passed`、`failed`、`skipped`，對應 Badge 的 draft、doing、done、fail、closed 標記；色條用 `accent-text`（執行中）、`success-text`、`danger-text`，等待中和已略過維持原本的 `graph-edge`；失敗的狀態字用危險色加粗。`statusText` 接在狀態後面（「執行中，第 2 次，共 3 次」），`progress` 只在 `running` 時畫。有狀態的圖每個方框都留狀態一行和進度條的高度。
+- 長名稱換行是選填的 `nameLines={2}`，預設維持截斷（TA 決定「名稱先截斷」），優先在 `_ / . -` 之後斷，最多兩行。
+- 任何線都能給 `label`：實線加文字，粗細照 `count`；同一段文字出現兩次以上時不加「來自 …」（那條規則只用在推測、宣告的線），所以每條「需要」都只寫「需要」。沒有 `count` 的有文字實線不讓圖例出現「次數越多線越粗」。
+- 時間軸用 `timelineBelow`（px，預設 0 不切換），量的是 LayerGraph 自己的外框；「需要 …」依線的 `label` 分組，沒有 label 的寫「來自 …」；「圖／清單」切換仍在。
+- 平分：每個空隙裡要轉彎的線各有一條軌道，平分空隙（MA 的標籤車道之上），至少相距 12 px，不夠時空隙加高；順序試遍（6 條以內）選交叉最少的。箭頭和上一排出去的線在同一個 x（上下對齊的方框都從中間進出）時往右移 24 px（右邊放不下往左），避免兩條線看起來接成一條。
+
+## 2026-12-02 hpc-arena 試用的教訓：選元件看用途、不顯示內部代碼
+
+hpc-arena 轉來 SeanYeh 審查 demo 後的決定（節錄）：關卡頁做成「了解、準備、提交、改進、下一個」的整頁 Accordion，流程、待辦、結果和導覽看起來一樣重要，要點開才看懂。規則：一頁一種結構，但每個區塊用符合用途的元件（位置用 Breadcrumb；依序的階段用 Stepper 或進度，不用 Accordion；待辦用有完成數的 Checklist；比較數值用表格；選功能用卡片；切換內容用 Tabs；去別處用導覽；主要動作是不用展開就看得到的 primary 按鈕；狀態用有文字的 Badge）；Accordion 和 Section 收合只藏次要資訊；重要資訊不用點就看得到，每個畫面說出在哪裡、下一步做什麼。畫面上不顯示內部代碼（s3、s1.ssh_reachable、j_01M8…），寫名稱，管理者用「複製 ID」，表單請人輸入名稱再產生 id。另外：fonts-tc.css 打包出約 480 個 woff2，超過某些主機的檔案數；課程文字裡的「–」「·」「・」需要固定的替換寫法；Badge 只放短狀態，進度文字放旁邊。
+
+SeanYeh 確認（原話）：「全部寫入 (Recommended)」、「兩個都做 (Recommended)」
+
+- 寫進 `guidelines.md` 的「選元件看用途」（表格與兩條規則）和「格式」（不顯示內部代碼、「–」換成「至」或「到」、「·」「・」換成「、」或逗號）。
+- Section 的 README 加上「不適用」；Badge 的 README 加上「只放短名稱，進度寫在旁邊」。
+- AGENTS.md：限制檔案數的主機只載入 `fonts-latin.css`，Noto Sans TC 改用 Google Fonts。
+
+### AI 定的細節（待確認）
+
+- Stepper、Checklist 還沒有：表格裡先寫「每一步都看得到的步驟清單（編號、標題、Badge）」與「每列有 Badge 的清單，加完成數」，元件做好後改成元件名稱。
+- 字型的單檔做法用 Google Fonts 的 `<link>`（字重 400、500、600、700），不另外產生合併的 woff2。
+
+## 2026-12-02 LogView 沿用 CodeView
+
+SeanYeh（原話）：「LogView 應該參照原本的 code，的 UI，避免重複寫 code，並且要可以選擇時間或是行號，右上角的按鈕也是一樣不要顯示文字」
+
+- LogView 用 CodeView 的外框、標題列（`ui-cv-head`、`ui-cv-title`）、行號欄（`ui-cv-num`）和只有圖示的複製按鈕；下載也是只有圖示的 IconButton。複製的狀態（打勾 2 秒、念出「已複製」）抽成共用的 `useCopied`，CodeView 和 LogView 都用它。
+- 新的 `gutter`：`'time'`、`'line'`、`false`。
+
+### AI 定的細節（待確認）
+
+- `gutter` 的預設：有任何一行有 `at` 時是時間，否則是行號。
+- LogView 仍是深底（3B）：只換顏色 token，結構和 CodeView 相同；行號不念給螢幕閱讀器。
+- LogView 子代理定的細節：字級 12 px（`text-small`，和 CodeView 一樣，13 px 不在字級表上）；焦點外框是 `focus` 混 60 % 的 `log-ink`；元件裡重新定義 `ink`、`ink-muted`、`surface-sub`、`line-strong`；「回到最新」是淺色實心的膠囊（`log-ink` 底、深字、向下箭頭）；複製和下載只有輸出、不含時間；`ui check` 不檢查 LogView 和 `samp` 裡的 Markdown 樣子的文字。
+- LayerGraph 的圖比外框窄時置中，改用捲動框的 `display: grid` 加 `justify-content: safe center`（原本是 `margin: 0 auto`，分檔 CSS 的比對測試讀不到正確的自動邊距）。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2696,3 +2744,22 @@ AEO 升級 0.69.0 後回報（SeanYeh 同意直接提出）：lint 不檢查一�
 - recommended 套用到 .ts／.js，非 JSX 檔檢查所有字串
 - StatusGlyph 沒有 flat
 - ui check 的伺服器根目錄、SPA fallback、系統瀏覽器的搜尋順序
+
+### 2026-12-02 LayerGraph 步驟狀態
+
+- 狀態對應的 Badge 標記與色條顏色；有狀態時每個方框都留狀態與進度條的高度
+- `nameLines={2}` 選填，預設仍截斷
+- 有文字的實線不加「來自 …」
+- `timelineBelow` 的分組寫法
+- 橫線平分空隙、至少 12 px；箭頭與出線同 x 時移 24 px
+
+### 2026-12-02 選元件看用途
+
+- Stepper、Checklist 做好前表格的寫法
+- 字型改用 Google Fonts 的字重
+
+### 2026-12-02 LogView 沿用 CodeView
+
+- `gutter` 預設、行號不念
+- LogView 字級 12 px、焦點外框混色、重新定義的系統色、「回到最新」的樣式、複製不含時間
+- LayerGraph 置中改用 grid

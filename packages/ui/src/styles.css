@@ -77,6 +77,7 @@
 @import './components/Tour/Tour.css' layer(ui.components);
 @import './components/Term/Term.css' layer(ui.components);
 @import './components/CodeView/CodeView.css' layer(ui.components);
+@import './components/LogView/LogView.css' layer(ui.components);
 @import './components/Graph/Graph.css' layer(ui.components);
 @import './components/SegmentedControl/SegmentedControl.css' layer(ui.components);
 @import './components/LayerGraph/LayerGraph.css' layer(ui.components);
