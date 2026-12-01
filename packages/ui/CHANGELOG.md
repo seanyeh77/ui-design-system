@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.72.0
+
+### Minor Changes
+
+- SideNav：選中的頁面整列灰底，保留左邊的強調色線。guidelines：Dashboard 先放現在要處理的事，再一排 KpiCard；主要動作用按鈕。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.72.0
+
 ## 0.71.0
 
 ### Minor Changes

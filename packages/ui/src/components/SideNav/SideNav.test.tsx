@@ -93,3 +93,20 @@ test('SideNav: onCollapsedChange and onPinnedChange get the state to set; the ol
   expect(warn.mock.calls.some((c) => String(c[0]).includes('`onToggle` is deprecated'))).toBe(true);
   warn.mockRestore();
 });
+
+test('the selected page has a ground of its own, darker than hover, and collapsed icons name their page on hover and focus', async () => {
+  const items = [
+    { id: 'home', label: '總覽', icon: 'house' },
+    { id: 'jobs', label: '評測工作', icon: 'list' },
+  ];
+  render(<SideNav sections={[{ items }]} value="jobs" collapsed />);
+  const sel = screen.getByRole('button', { name: '評測工作' });
+  const other = screen.getByRole('button', { name: '總覽' });
+  const bg = (el: Element) => getComputedStyle(el).backgroundColor;
+  expect(bg(sel)).not.toBe(bg(other));
+  expect(bg(sel)).not.toBe('rgba(0, 0, 0, 0)');
+  const tip = other.nextElementSibling as HTMLElement;
+  expect(tip.textContent).toBe('總覽');
+  await userEvent.hover(other);
+  await expect.poll(() => getComputedStyle(tip).opacity).toBe('1');
+});

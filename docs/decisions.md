@@ -2004,6 +2004,20 @@ SeanYeh（原話）：「LogView 應該參照原本的 code，的 UI，避免重
 - LogView 子代理定的細節：字級 12 px（`text-small`，和 CodeView 一樣，13 px 不在字級表上）；焦點外框是 `focus` 混 60 % 的 `log-ink`；元件裡重新定義 `ink`、`ink-muted`、`surface-sub`、`line-strong`；「回到最新」是淺色實心的膠囊（`log-ink` 底、深字、向下箭頭）；複製和下載只有輸出、不含時間；`ui check` 不檢查 LogView 和 `samp` 裡的 Markdown 樣子的文字。
 - LayerGraph 的圖比外框窄時置中，改用捲動框的 `display: grid` 加 `justify-content: safe center`（原本是 `margin: 0 auto`，分檔 CSS 的比對測試讀不到正確的自動邊距）。
 
+## 2026-12-02 SideNav 選中的頁面、Dashboard 先放要處理的事
+
+hpc-arena 轉來 SeanYeh 審查管理頁的回饋（節錄）：收合的側邊欄圖示要在滑過和取得焦點時顯示頁面名稱；選中的頁面要有更清楚的底色，不只左邊一條細線。Dashboard 把「現在要處理的事」放最前面、視覺最重（狀態 Badge、優先順序、影響、處理按鈕），摘要用一排 KpiCard，主要操作不用一堆藍色文字連結，不要每個區塊都做成卡片。實驗室：https://claude.ai/artifact/ExkM5iA4ok7S9sdetshHv7
+
+SeanYeh 的選擇（原話）：「B 灰底加線」、「全部寫入 (Recommended)」
+
+- B：選中的項目整列灰底，保留左邊 3 px 強調色的線。（其他選項：A 強調色淡底加線、C 強調色膠囊沒有線。）
+- 收合時的頁面名稱提示原本就有（滑過或 Tab 移到圖示時顯示），加了測試。
+- `guidelines.md` 的 Dashboard 一條改成先放要處理的事，再一排 KpiCard；主要動作用按鈕；不是每個區塊都做成卡片。
+
+### AI 定的細節（待確認）
+
+- 灰底的值：`ink` 混 9 % 到 `surface`，比滑過的 `surface-sub` 深一點；選中的項目滑過時不變色。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2763,3 +2777,7 @@ SeanYeh（原話）：「LogView 應該參照原本的 code，的 UI，避免重
 - `gutter` 預設、行號不念
 - LogView 字級 12 px、焦點外框混色、重新定義的系統色、「回到最新」的樣式、複製不含時間
 - LayerGraph 置中改用 grid
+
+### 2026-12-02 SideNav 選中的頁面
+
+- 選中灰底的混色比例 9 %

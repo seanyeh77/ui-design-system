@@ -148,6 +148,8 @@
   background: var(--surface-sub);
 }
 .ui-nav-item.is-selected {
+  /* The selected page: a grey ground a step darker than hover, with the accent bar at the left edge. */
+  background: color-mix(in srgb, var(--ink) 9%, var(--surface));
   color: var(--ink);
   font-weight: 700;
 }

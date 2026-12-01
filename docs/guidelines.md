@@ -65,7 +65,7 @@
 
 - 清單頁：清單放在一張 `Card`（`padding={false}`，不給 `title`：標題已在頂部列，DataTable 給同字的 `label`）。主要操作「新增」給 DataTable 的 `action`，在工具列右端，不放 Card 標題列、不放側邊欄。筆數由 DataTable 顯示，標題旁不寫。一頁有好幾個區塊時（Dashboard、詳細頁），表格的 Card 才給 `title`。
 - 詳細頁：`Breadcrumb`、`PageHeader`（名稱、狀態、一行資訊、一個 `primary`、其他操作），下面 `Grid columns={[2, 1]}`。
-- Dashboard：最上方一排 `KpiCard`，下面圖表和小表格各一張 Card。期間選擇（`DateRangePicker` 加 `hideLabel`，或「今天／7 天／30 天」的 SegmentedControl）放在內容最上方、第一排卡片之前，不放頂部列；整頁都是示範值時給 AppShell `tags={<Tag icon="info">示範資料</Tag>}`。
+- Dashboard：最上方是「現在要處理的事」，視覺最重：每項有狀態 `Badge`、優先順序、一行影響和處理的按鈕；接著一排 `KpiCard` 當摘要，下面圖表和小表格各一張 Card。主要動作用按鈕，不用一堆藍色文字連結；不是每個區塊都要做成卡片。期間選擇（`DateRangePicker` 加 `hideLabel`，或「今天／7 天／30 天」的 SegmentedControl）放在內容最上方、第一排卡片之前，不放頂部列；整頁都是示範值時給 AppShell `tags={<Tag icon="info">示範資料</Tag>}`。
 - 設定頁：`SettingsLayout` 放在 AppShell 裡，標題給 AppShell（`title="設定"`），SettingsLayout 不給 `title`；改完自動儲存（存檔時機見 SettingsLayout）。
 - 表單頁（新增、編輯一整頁）：整份表單一張 Card，欄位用 `FormGrid`，按鈕在表單最下方靠右，`primary`（「建立」「儲存」）在最右，「取消」`secondary` 在它左邊。編輯一筆資料而不離開清單用 Drawer。
 
