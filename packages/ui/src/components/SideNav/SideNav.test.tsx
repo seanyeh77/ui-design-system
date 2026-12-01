@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render, screen } from '@testing-library/react';
-import { SearchField, SideNav } from '../../index';
+import { SearchField, SideNav, type NavItem } from '../../index';
 
 const SECTIONS = [
   {
@@ -95,7 +95,7 @@ test('SideNav: onCollapsedChange and onPinnedChange get the state to set; the ol
 });
 
 test('the selected page has a ground of its own, darker than hover, and collapsed icons name their page on hover and focus', async () => {
-  const items = [
+  const items: NavItem[] = [
     { id: 'home', label: '總覽', icon: 'house' },
     { id: 'jobs', label: '評測工作', icon: 'list' },
   ];
