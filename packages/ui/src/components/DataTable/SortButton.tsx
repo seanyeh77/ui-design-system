@@ -143,7 +143,7 @@ export function SortButton({ cols, levels, max, onChange, boundary }: SortButton
                 type="button"
                 className="ui-dt-sortgrip ui-dt-sort-grip"
                 aria-label={tr('「{name}」第 {n} 排序', { name: name(l.key), n: i + 1 })}
-                aria-description={tr('拖曳，或按 Alt＋上下方向鍵調整順序')}
+                aria-description={tr('拖曳，或按 Alt 加上下方向鍵調整順序')}
                 aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
                 onKeyDown={(e) => {
                   if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;

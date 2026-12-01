@@ -133,7 +133,7 @@ test('attention, forecast, no data and the legend', () => {
   expect(container.querySelector('.ui-fp-empty')).not.toBeNull();
   expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('注意 27.0 °C');
   expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('上限 30.0 °C');
-  expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('淡色＝次要區域');
+  expect(container.querySelector('.ui-fp-legend')?.textContent).toContain('淡色：次要區域');
   // Over the limit: the state word with a warning icon before it (an icon, not a character in the text).
   const over = [...container.querySelectorAll('.ui-fp-state')].find((st) => st.textContent === '超過上限');
   expect(over?.firstElementChild?.matches('svg.ui-glyph-warn')).toBe(true);
@@ -428,7 +428,8 @@ test('leader lines never cross one another nor run through another label; a prio
     return d(p3, p4, p1) * d(p3, p4, p2) < 0 && d(p1, p2, p3) * d(p1, p2, p4) < 0;
   };
   for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) expect(seg(lines[i], lines[j]), `lines ${i} and ${j}`).toBe(false);
-  // No line runs through another placed label (its own pill excepted; a line may start under one).
+  // No line runs through another placed label, whichever was placed first (its own pill excepted; a line may start
+  // under one).
   for (const s of placed)
     if (s.leader)
       for (const o of placed) {
@@ -451,4 +452,48 @@ test('leader lines never cross one another nor run through another label; a prio
 test('a figure in Geist Mono counts its spaces as whole cells, a symbol in the text at 1.1 em: not under-measured', () => {
   // A symbol from a fallback font (U+26A0, in a zone's own text) 1.1 em, then 5 mono cells of 0.6 em (space, 2, 6, ., 8).
   expect(textWidth('\u26a0 26.8', 12, true)).toBe(Math.ceil((1.1 + 5 * 0.6) * 12));
+});
+
+test('across many crowded layouts no pill, placed earlier or later, sits on a leader line', () => {
+  // A fixed pseudo-random sequence, so a failure can be reproduced.
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const view = planBox([[[sq(0, 0, 100, 100)]]]);
+  let lines = 0;
+  for (let n = 0; n < 40; n++) {
+    const items = Array.from({ length: 14 }, (_, i) => {
+      const x = 10 + rnd() * 70;
+      const y = 10 + rnd() * 70;
+      const w = 0.5 + rnd() * 1.5;
+      const h = 4 + rnd() * 20;
+      return {
+        id: 'z' + i,
+        outline: [[sq(x, y, x + w, y + h)]],
+        label: [x + w / 2, y + h / 2] as [number, number],
+        muted: false,
+        slender: true,
+        full: [100, 80] as [number, number],
+        pill: [80 + Math.round(rnd() * 40), 24] as [number, number],
+        short: [44, 20] as [number, number],
+        priority: i < 2,
+        alert: true,
+      };
+    });
+    const spots = [...placeLabels(items, view, 600, 600).values()].filter((s) => s.kind);
+    for (const s of spots)
+      if (s.leader) {
+        lines++;
+        for (const o of spots) {
+          if (o === s) continue;
+          const [x0, y0, x1, y1] = [o.x + 2, o.y + 2, o.x + o.w - 2, o.y + o.h - 2];
+          if (s.leader[0] > x0 && s.leader[0] < x1 && s.leader[1] > y0 && s.leader[1] < y1) continue;
+          for (let k = 1; k < 60; k++) {
+            const x = s.leader[0] + ((s.leader[2] - s.leader[0]) * k) / 60;
+            const y = s.leader[1] + ((s.leader[3] - s.leader[1]) * k) / 60;
+            expect(x > x0 && x < x1 && y > y0 && y < y1, `layout ${n}: a line through a pill`).toBe(false);
+          }
+        }
+      }
+  }
+  expect(lines).toBeGreaterThan(20);
 });

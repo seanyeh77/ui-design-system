@@ -678,14 +678,27 @@ const useFormat: Rule.RuleModule = {
   },
 };
 
-// Characters a word, a figure, ASCII punctuation or an icon can stand in for (guidelines: no special characters).
-// Allowed: full-width CJK punctuation, the unit signs ° % ‰ and the minus sign − (U+2212).
-const SPECIAL = /[§±·×–—•…‹›←-⇿∀-∑∓-⋿⌀-⏿■-◿☀-➿⬀-⯿・]|[\u{1f000}-\u{1faff}]/u;
+// Characters a word, a figure, ASCII punctuation or an icon can stand in for (guidelines: no special characters), by
+// Unicode category: every non-ASCII symbol (arrows, math, shapes, dingbats, emoji), circled and other non-decimal
+// numbers (①), dashes, curly quotes and other non-ASCII punctuation, and full-width letters, digits and operators
+// (１ Ａ ＝ ＋ ～). Allowed: the punctuation of Chinese sentences, the unit signs ° ‰ ² ³ and the minus sign − (U+2212).
+const CJK_PUNCT = new Set([...'，。、：；！？「」『』（）【】《》〈〉〔〕〖〗［］｛｝']);
+const UNIT_OK = new Set(['°', '‰', '²', '³', '−']);
+export function specialChar(text: string): string | null {
+  for (const ch of text) {
+    const c = ch.codePointAt(0) ?? 0;
+    if (c < 0x80 || UNIT_OK.has(ch) || CJK_PUNCT.has(ch)) continue;
+    if (/[\p{S}\p{No}\p{P}]/u.test(ch)) return ch;
+    // Full-width Latin letters and digits: ASCII says the same.
+    if (c >= 0xff00 && c <= 0xffef && /[\p{L}\p{Nd}]/u.test(ch)) return ch;
+  }
+  return null;
+}
 const INSTEAD: Record<string, string> = {
-  '⚠': 'Icon name="warning" (or a Badge tone) and the word',
-  '▲': 'Icon name="caret-up" filled, or Change',
-  '▼': 'Icon name="caret-down" filled, or Change',
-  '✓': 'Icon name="check"',
+  '⚠': 'StatusGlyph kind="warning" (or a Badge tone) and the word',
+  '▲': 'StatusGlyph kind="up", or Change',
+  '▼': 'StatusGlyph kind="down", or Change',
+  '✓': 'StatusGlyph kind="done"',
   '→': '「至」 or 「改為」, or Icon name="arrow-right"',
   '≤': '「以下」',
   '≥': '「以上」',
@@ -698,26 +711,77 @@ const INSTEAD: Record<string, string> = {
   '…': '「...」, or let CSS cut the text',
   '›': 'Icon name="caret-right"',
   '⌘': '「Cmd」',
+  '＋': '「+」',
+  '＝': '「=」 or 「等於」',
+  '～': '「至」',
 };
+// In a file with JSX, the strings that reach the screen: JSX text, attribute values, what t() / tr() / toast() /
+// announce() get, and the values of properties named like shown text. Elsewhere (a .ts model, a list of messages),
+// every string: there is no telling which ones end up on screen.
+const SHOWN_KEYS =
+  /^(label|title|text|description|message|placeholder|hint|error|caption|tooltip|emptyText|actionLabel|confirmLabel|aria-.*|ariaLabel|subtitle|state|detail|note|summary)$/;
 const noSpecialChars: Rule.RuleModule = {
-  meta: { type: 'problem', docs: { description: 'No characters a word, ASCII punctuation or an icon can replace.' }, schema: [] },
+  meta: {
+    type: 'problem',
+    docs: { description: 'No characters a word, ASCII punctuation or an icon can replace.' },
+    schema: [
+      {
+        type: 'object',
+        properties: { all: { type: 'boolean', description: 'Check every string, also in a file with JSX. Files without JSX are always checked whole.' } },
+        additionalProperties: false,
+      },
+    ],
+  },
   create(context) {
+    const jsxFile = /\.[jt]sx$/.test(context.filename);
+    const all = !jsxFile || !!(context.options[0] as { all?: boolean } | undefined)?.all;
     const check = (node: Node, text: string) => {
-      const m = SPECIAL.exec(text);
-      if (!m) return;
+      const c = specialChar(text);
+      if (!c) return;
       context.report({
         node,
         message: '「{{c}}」 is a special character (guidelines: use a word, a figure, ASCII punctuation or an icon): use {{i}}.',
-        data: { c: m[0], i: INSTEAD[m[0]] ?? 'a word, ASCII punctuation or an Icon' },
+        data: { c, i: INSTEAD[c] ?? 'a word, ASCII punctuation or an Icon' },
       });
     };
-    // Strings that end up on screen: JSX text, attribute values, and what is passed to t() / tr().
-    const shown = (n: Node) => {
-      const p = (n as unknown as { parent?: { type: string; callee?: { type: string; name?: string } } }).parent;
+    type Parent = {
+      type: string;
+      callee?: { type: string; name?: string; object?: { name?: string }; property?: { name?: string } };
+      key?: { name?: string; value?: unknown };
+      name?: { name?: string };
+      parent?: Parent;
+    };
+    const parentOf = (n: Node) => (n as unknown as { parent?: Parent }).parent;
+    const calleeName = (p: Parent) => (p.callee?.type === 'Identifier' ? p.callee.name : p.callee?.property?.name);
+    const shown = (n: Node): boolean => {
+      const p = parentOf(n);
       if (!p) return false;
       if (p.type === 'JSXAttribute' || p.type === 'JSXExpressionContainer') return true;
-      return p.type === 'CallExpression' && p.callee?.type === 'Identifier' && /^(t|tr)$/.test(p.callee.name ?? '');
+      if (p.type === 'CallExpression') return /^(t|tr|toast|announce)$/.test(calleeName(p) ?? '');
+      if (p.type === 'Property') {
+        const k = p.key?.name ?? (typeof p.key?.value === 'string' ? p.key.value : '');
+        return SHOWN_KEYS.test(k ?? '');
+      }
+      // a ? 'x' : 'y', a || 'x', `${a}` inside something shown
+      if (p.type === 'ConditionalExpression' || p.type === 'LogicalExpression' || p.type === 'TemplateLiteral') return shown(p as unknown as Node);
+      return false;
     };
+    // Not text on screen: module paths, property names, developer messages.
+    const notText = (n: Node): boolean => {
+      const p = parentOf(n);
+      if (!p) return false;
+      if (/^(ImportDeclaration|ExportNamedDeclaration|ExportAllDeclaration|ImportExpression|TSExternalModuleReference|TSLiteralType)$/.test(p.type))
+        return true;
+      if (p.type === 'Property' && (p.key as unknown) === (n as unknown)) return true;
+      if (p.type === 'CallExpression') {
+        const name = calleeName(p) ?? '';
+        if (p.callee?.type === 'MemberExpression' && p.callee.object?.name === 'console') return true;
+        if (/^(require|devWarn|Error|TypeError|RangeError)$/.test(name)) return true;
+      }
+      if (p.type === 'NewExpression' && /Error$/.test(calleeName(p) ?? '')) return true;
+      return false;
+    };
+    const want = (n: Node) => (all ? !notText(n) : shown(n));
     return {
       JSXText(node: Node) {
         const v = valueOf(node);
@@ -725,10 +789,10 @@ const noSpecialChars: Rule.RuleModule = {
       },
       Literal(node: Node) {
         const v = valueOf(node);
-        if (typeof v === 'string' && shown(node)) check(node, v);
+        if (typeof v === 'string' && want(node)) check(node, v);
       },
       TemplateLiteral(node: Node) {
-        if (!shown(node)) return;
+        if (!want(node)) return;
         const t = node as unknown as { quasis: { value: { cooked?: string | null; raw: string } }[] };
         check(node, t.quasis.map((q) => q.value.cooked ?? q.value.raw).join(''));
       },
@@ -791,7 +855,8 @@ const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config> } = {
 
 plugin.configs.recommended = {
   name: '@seanyeh77/ui/recommended',
-  files: ['**/*.{jsx,tsx}'],
+  // Files without JSX too: interface text often comes from .ts modules (no-special-chars checks every string there).
+  files: ['**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
   plugins: { ui: plugin },
   // The TypeScript parser reads .jsx as well, so the config works on its own.
   languageOptions: { parser: tsParser, parserOptions: { ecmaFeatures: { jsx: true } } },

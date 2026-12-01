@@ -61,6 +61,7 @@ const columns: DataTableColumn<Import>[] = [
 
 - 清單頁的「新增」（一個 `primary`）給 `action`，在工具列最右端；Card 的 `title`、`label` 怎麼給見 guidelines 的「常見頁面」。`action` 的字用短的動詞（「新增」，不寫「新增手動帳戶」）：表格寬度小於 480 px 時工具列只有一列、不換行，長字會把按鈕擠出畫面；要說是什麼，寫在頁面標題或 `label`。
 - 主要的文字欄放第一欄：它占剩下的寬度，也是手機卡片的標題和列的名稱。每列給 `id`。
+- 窄的地方自動變卡片：表格自己的寬度小於 960 px、又放不下各欄的最小寬度時（設定頁、側邊面板），和手機一樣每列一張卡片；看的是表格的寬度，不是螢幕。不用自己判斷寬度或另外做手機版。
 - 數字給 `numeric: true` 加 `unit`（傳數字 `1234`，不傳 `'1,234 筆'`）；金額用 `format: 'money'`；長度（秒）用 `format: 'duration'`；日期用 `format: 'date' | 'dateTime' | 'relative'`。ID、代碼、雜湊和路徑的欄位給 `mono: true`。
 - 手機卡片想把日期、代號、數量併成標題下的一行、桌面仍是各自的欄時：標題欄給 `phoneSecondary: (r) => <InfoLine items={[…]} />`，那幾欄給 `mobile: 'hide'`。`phoneSecondary` 在卡片上取代 `secondary`（不是多一行），在桌面不顯示，也不讓列變高；它重複了卡片上另一個欄位時，開發時警告。
 - 漲跌和收支的欄加 `sign`：`'market'` 用市場色和實心箭頭圖示，`'money'` 用收入、支出色；正數自動加「+」。

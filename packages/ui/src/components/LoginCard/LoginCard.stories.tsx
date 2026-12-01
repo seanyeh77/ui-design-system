@@ -27,7 +27,7 @@ function D() {
           }
         }}
       />
-      {ok ? <div style={{ textAlign: 'center', marginTop: -40, fontSize: 13 }}>登入成功（示範帳號 demo／1234）</div> : null}
+      {ok ? <div style={{ textAlign: 'center', marginTop: -40, fontSize: 13 }}>登入成功（示範帳號 demo，密碼 1234）</div> : null}
     </div>
   );
 }

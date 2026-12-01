@@ -15,7 +15,7 @@ import ui from '@seanyeh77/eslint-plugin-ui';
 export default [ui.configs.recommended];
 ```
 
-設定用 typescript-eslint 的 parser 讀 `.jsx` 和 `.tsx`。這個 parser 和它需要的 TypeScript 6 API 已經打包在套件裡，套件只依賴 ESLint，所以專案用 TypeScript 5、6 或 7 都能安裝，也不會換掉專案的 `tsc`。
+設定用 typescript-eslint 的 parser 讀 `.js`、`.jsx`、`.ts`、`.tsx`（`.ts` 也要：介面文字常寫在 model 或訊息清單裡）。這個 parser 和它需要的 TypeScript 6 API 已經打包在套件裡，套件只依賴 ESLint，所以專案用 TypeScript 5、6 或 7 都能安裝，也不會換掉專案的 `tsc`。
 
 ## 規則
 
@@ -28,6 +28,7 @@ export default [ui.configs.recommended];
 | `no-custom-block-gap` | error | Page 或 Grid 裡自己設 `gap`、`margin` 的包裝 `div`（或 Card、Alert 自己的 margin），讓區塊之間的距離和頁面其他地方不同；改用 Page（Grid 的一欄放一個 Page），區塊之間一律是 `block-gap` |
 | `use-format` | error | 自己寫的數字和日期文字：`toFixed()`（`Number(x.toFixed(2))` 這種取整數不算）、`toLocaleString()`、`toLocaleDateString()`、`Intl.NumberFormat`、`Intl.DateTimeFormat`；字串、模板和 JSX 文字裡的 `NT$`、`US$`、`HK$`、`€ 12`（TextField 的 `prefix="NT$"` 不算）；用 `getMonth()`、`getDate()` 拼的日期；模板裡自己加的 `+`、`-`、`−` 正負號。改用 `format.number`、`format.money`、`format.date`、`format.dateTime` 或 `Change` |
 | `row-open-needs-href` | error | DataTable 有 `onRowOpen` 卻沒有 `rowHref`（列點了沒反應）；JSX 和 `h(UI.DataTable, {…})` 都檢查，有 `{...props}` 時不判斷 |
+| `no-special-chars` | error | 可以用文字、數字、ASCII 標點或圖示取代的字元：非 ASCII 的符號（⚠ ▲ ▼ ✓ → ≤ × 表情符號）、① 這類數字、破折號、彎引號、中點、全形英數和全形「＋ ＝ ／ ～」。可以用：中文全形標點、° ‰ ² ³、減號「−」。`.ts`、`.js` 檢查所有字串（import 路徑、key、console、Error 訊息不算）；`.jsx`、`.tsx` 檢查會顯示的字串（JSX、屬性、`t()`、`toast()`、`announce()`、`label`／`title` 這類屬性），`{ all: true }` 檢查全部。警示和漲跌改用 `StatusGlyph` |
 | `danger-confirm` | error | 沒有 `confirm` 的危險按鈕，`variant={x ? 'danger' : 'quiet'}` 也算 |
 | `one-primary-button` | warn | 同一區第二個主要按鈕，條件式的 `variant` 也算 |
 | `verb-labels` | warn | 「確定」「OK」「是」這類只回答對話框、不說明動作的按鈕文字；「送出」「儲存」這類動詞可以 |

@@ -621,16 +621,27 @@ export function measure(): Findings {
   }
   // Special characters: in text that shows and in names, not in code (a path or a snippet is the data itself).
   {
-    const SPECIAL =
-      /[\u00a7\u00b1\u00b7\u00d7\u2013\u2014\u2022\u2026\u2039\u203a\u2190-\u21ff\u2200-\u2211\u2213-\u22ff\u2300-\u23ff\u25a0-\u25ff\u2600-\u27bf\u2b00-\u2bff\u30fb]|[\u{1f000}-\u{1faff}]/u;
+    // The same test as the lint rule ui/no-special-chars: by Unicode category, with Chinese sentence punctuation, the
+    // unit signs ° ‰ ² ³ and the minus sign allowed.
+    const CJK_PUNCT = new Set([...'，。、：；！？「」『』（）【】《》〈〉〔〕〖〗［］｛｝']);
+    const UNIT_OK = new Set(['°', '‰', '²', '³', '\u2212']);
+    const specialChar = (text: string): string | null => {
+      for (const ch of text) {
+        const c = ch.codePointAt(0) ?? 0;
+        if (c < 0x80 || UNIT_OK.has(ch) || CJK_PUNCT.has(ch)) continue;
+        if (/[\p{S}\p{No}\p{P}]/u.test(ch)) return ch;
+        if (c >= 0xff00 && c <= 0xffef && /[\p{L}\p{Nd}]/u.test(ch)) return ch;
+      }
+      return null;
+    };
     const seenSp = new Set<string>();
     const add = (el: Element, t: string) => {
-      const m = SPECIAL.exec(t);
-      if (!m || out.special.length >= 12) return;
-      const key = m[0] + describe(el);
+      const ch = specialChar(t);
+      if (!ch || out.special.length >= 12) return;
+      const key = ch + describe(el);
       if (seenSp.has(key)) return;
       seenSp.add(key);
-      out.special.push(`「${m[0]}」 in ${describe(el)}: ${t.trim().slice(0, 32)}`);
+      out.special.push(`「${ch}」 in ${describe(el)}: ${t.trim().slice(0, 32)}`);
     };
     const skip = (el: Element | null) => !el || !!el.closest('code, pre, .ui-code, .ui-codeview, script, style, [aria-hidden="true"] code');
     const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

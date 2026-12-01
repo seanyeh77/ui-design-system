@@ -24,6 +24,13 @@ export default tseslint.config(
     },
   },
   { ...ui.configs.recommended, files: ['packages/blocks/src/**/*.tsx', 'packages/ui/src/**/*.stories.tsx'] },
+  // The components' own text follows the no-special-characters rule too (tests keep their fixtures).
+  {
+    files: ['packages/ui/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', '**/generated/**', 'packages/ui/src/test/**'],
+    plugins: { ui },
+    rules: { 'ui/no-special-chars': 'error' },
+  },
   // Stories frame their examples with plain padding and font sizes; the templates, which projects copy, get the full set.
   { files: ['packages/ui/src/**/*.stories.tsx'], rules: { 'ui/no-raw-size': 'off' } },
 );

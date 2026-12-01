@@ -7,7 +7,7 @@
      ui add <template> [dir]     writes a page template (dashboard, list-detail, settings, login) into the project */
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs, type ParseArgsConfig } from 'node:util';
 import type { Locator, Page } from 'playwright';
@@ -26,6 +26,7 @@ import {
   orphanBaselines,
   shootPage,
   shotLaunchOptions,
+  launchChromium,
   shotName,
   cleanName,
   waitForAnimations,
@@ -34,9 +35,10 @@ import {
   FIXED_TIME,
   type ShotResult,
 } from './shots';
+import { commonDir, serveStatic, tooWide, urlOn } from './serve';
 import { clickSmoke } from './clicks';
 
-const HELP_CHECK = `ui check <file or URL>... [--shots DIR] [--strict] [--wait MS] [--open SELECTOR]... [--clicks] [--no-interact] [--no-axe]
+const HELP_CHECK = `ui check <file or URL>... | --dir DIR [path]... [--shots DIR] [--strict] [--wait MS] [--open SELECTOR]... [--clicks] [--no-interact] [--no-axe]
   Opens each page at 390 px and 1280 px, light and dark, and fails (exit 1) on:
   console errors, horizontal overflow at 390 px, touch targets under 48 px at 390 px and targets under 24 px that
   crowd another target at 1280 px (WCAG 2.5.8), touch areas that spill past their control, a card inside a card, raw
@@ -58,6 +60,11 @@ const HELP_CHECK = `ui check <file or URL>... [--shots DIR] [--strict] [--wait M
   --clicks         also clicks everything that looks clickable (buttons, tabs, links within the page, rows and cards
                    with a pointer cursor; up to 40, at 1280 px light, skipping ones named like 刪除 or 登出) and fails
                    on each click that changes nothing (no dialog, menu, new content, URL or page) or logs an error.
+  --dir DIR        serves DIR (a build, e.g. dist) on a temporary local server and checks its pages: the paths given
+                   are relative to it (/, settings), index.html when none is given. A path with no file serves
+                   index.html, as a single-page app's host does. Files given without --dir are served from the working
+                   folder (or the folder they share, when outside it), never opened as file:// (module scripts and
+                   fetch() fail there).
   --no-interact    skips the automatic tabs, categories and toolbar menus (--open still runs).
   --no-axe         skips the axe-core pass.
   --shots DIR      saves a full-page screenshot of each width and theme in DIR (<name>-<width>-<theme>.png, <name> as
@@ -289,6 +296,8 @@ interface CheckOptions {
   open: string[];
   /** Go through tabs, SettingsLayout categories and toolbar menus by themselves. */
   interact: boolean;
+  /** Serve this folder (a build such as dist) and check its pages: paths are then relative to it, index.html by default. */
+  dir?: string;
   /** Click everything that looks clickable and report what does nothing (--clicks). */
   clicks: boolean;
   axe: boolean;
@@ -446,14 +455,39 @@ function findStates({ popups, max }: { popups: string; max: number }) {
 
 async function check(targets: string[], opts: CheckOptions) {
   const { chromium } = await import('playwright');
-  // The same browser as ui shots: CHROMIUM_PATH, else Playwright's full Chromium.
-  const browser = await chromium.launch(shotLaunchOptions()).catch((e: unknown) => {
+  // The same browser as ui shots: CHROMIUM_PATH, else Playwright's full Chromium, else Chrome or Chromium on the system.
+  const { browser, note } = await launchChromium(chromium).catch((e: unknown) => {
     console.error(String(e).split('\n')[0]);
     console.error('No Chromium for ui check. Run `npx playwright install chromium`, or set CHROMIUM_PATH to an installed Chrome or Chromium.');
     process.exit(2);
   });
+  if (note) console.log(`(${note})`);
+  // Files are opened over http from a server of their own (--dir, else the folder they share), not as file:// pages:
+  // module scripts, fetch() and fonts then load as on a real host.
+  const files = targets.filter((t) => !t.includes('://'));
+  // The folder they share, widened to the working folder when they lie inside it: a page's relative links (a preview's
+  // ../dist/styles.css) then stay inside the served folder, as they did on file://.
+  const shared = files.length ? commonDir(files) : '';
+  const cwd = process.cwd();
+  // Never the home folder or the file system's root: then the files' own folder.
+  const wide = shared === cwd || shared.startsWith(cwd + sep) ? cwd : shared;
+  const root = opts.dir ?? (tooWide(wide) ? shared : wide);
+  if (!opts.dir && files.length && tooWide(root)) {
+    console.error(`The pages lie in ${root}, which ui check will not serve whole. Run it from the project folder, or pass --dir.`);
+    process.exit(2);
+  }
+  const server = opts.dir || files.length ? await serveStatic(root) : null;
+  const toPage = (t: string) => {
+    if (t.includes('://')) return new URL(t).href;
+    // With --dir: a path inside the folder (as typed from the shell), else a path on the site (/, settings).
+    if (opts.dir && server) {
+      const inside = existsSync(t) && resolve(t).startsWith(server.root + sep);
+      return inside ? urlOn(server.origin, server.root, t) : server.origin + '/' + t.replace(/^\/+/, '');
+    }
+    return server ? urlOn(server.origin, server.root, t) : toUrl(t);
+  };
   // Chromium normalizes URLs (trailing slash, case, escapes); compare against the same form.
-  const jobs = jobsFor(targets, toUrl);
+  const jobs = jobsFor(targets.length ? targets : ['/'], toPage);
 
   // One page: 2 widths x 2 themes, each in a fresh context (initTheme reads the color scheme at load).
   const checkOne = async ({ url, stem }: { url: string; stem: string }) => {
@@ -668,6 +702,7 @@ async function check(targets: string[], opts: CheckOptions) {
     failed ||= bad;
   }
   await browser.close();
+  await server?.close();
   // 2: a page could not be checked at all (not loaded, or the check crashed); 1: checks found problems.
   process.exit(unchecked ? 2 : failed ? 1 : 0);
 }
@@ -697,16 +732,21 @@ if (cmd === 'check') {
       open: { type: 'string', multiple: true, default: [] },
       'no-interact': { type: 'boolean', default: false },
       clicks: { type: 'boolean', default: false },
+      dir: { type: 'string' },
       'no-axe': { type: 'boolean', default: false },
     },
     HELP_CHECK,
   );
-  if (!positionals.length) {
+  if (!positionals.length && !values.dir) {
     console.error(HELP_CHECK);
     process.exit(2);
   }
+  if (values.dir && !existsSync(values.dir)) {
+    console.error(`--dir ${values.dir}: no such folder. Give the built site's folder, e.g. --dir dist.`);
+    process.exit(2);
+  }
   for (const t of positionals)
-    if (!t.includes('://') && !existsSync(t)) {
+    if (!values.dir && !t.includes('://') && !existsSync(t)) {
       console.error(`${t}: no such file. Pass a file path or a URL.`);
       process.exit(2);
     } else if (t.includes('://') && !URL.canParse(t)) {
@@ -725,6 +765,7 @@ if (cmd === 'check') {
     open: values.open ?? [],
     interact: !values['no-interact'],
     clicks: !!values.clicks,
+    dir: values.dir,
     axe: !values['no-axe'],
   });
 } else if (cmd === 'shots') {

@@ -64,7 +64,7 @@ h(UI.LineChart, {
     { name: '實際', values: actual },
     { name: '預測', values: forecast, dashed: true, color: 3 },
   ],
-  band: { between: [0, 1], tone: 'diverge', label: '實際偏高／偏低' },
+  band: { between: [0, 1], tone: 'diverge', label: '實際偏高或偏低' },
   now: 15,
   thresholds: [
     { value: 27, label: '注意 27 °C', tone: 'warning' },

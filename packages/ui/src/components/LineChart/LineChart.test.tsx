@@ -24,7 +24,7 @@ function Replay() {
           { name: '實際', values: ACT },
           { name: '預測', values: FC, dashed: true, color: 3 },
         ]}
-        band={{ between: [0, 1], tone: 'diverge', label: '實際偏高／偏低' }}
+        band={{ between: [0, 1], tone: 'diverge', label: '實際偏高或偏低' }}
         now={3}
         thresholds={[{ value: 27, label: '注意 27 °C', tone: 'warning' }]}
         marker={{ at: 4, value: 26.4, label: '下一回合 26.4 °C' }}
@@ -49,7 +49,7 @@ test('forecast parts: band only where both have values, colored by sign; now, th
   // The actual line stops where its values stop: one run of 4 points.
   expect(container.querySelectorAll('.ui-chart-line').length).toBe(2);
   expect(screen.getByRole('img', { name: /採用的策略/ })).not.toBeNull();
-  expect(container.textContent).toContain('實際偏高／偏低');
+  expect(container.textContent).toContain('實際偏高或偏低');
 });
 
 test('playhead: ← → Home End on the chart move it; the values read aloud are those of that point', async () => {

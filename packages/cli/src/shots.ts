@@ -90,6 +90,40 @@ export function shotLaunchOptions(): LaunchOptions {
   return process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chromium' };
 }
 
+/** Chrome or Chromium installed on the system, where Playwright's own browser is missing. */
+export const SYSTEM_BROWSERS = [
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/snap/bin/chromium',
+  '/opt/google/chrome/chrome',
+  '/opt/pw-browsers/chromium',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+];
+
+/** Launches CHROMIUM_PATH, else Playwright's Chromium, else the first Chrome or Chromium found on the system (named in
+ *  note). Throws the first error when none starts. */
+export async function launchChromium(chromium: { launch: (o: LaunchOptions) => Promise<Browser> }): Promise<{ browser: Browser; note?: string }> {
+  try {
+    return { browser: await chromium.launch(shotLaunchOptions()) };
+  } catch (first) {
+    if (process.env.CHROMIUM_PATH) throw first;
+    for (const p of SYSTEM_BROWSERS) {
+      if (!existsSync(p)) continue;
+      try {
+        return { browser: await chromium.launch({ executablePath: p }), note: `using the system browser ${p} (Playwright's Chromium is not installed)` };
+      } catch {
+        /* try the next one */
+      }
+    }
+    throw first;
+  }
+}
+
 /**
  * Makes a full-page screenshot hold what scrolls inside the page's own scroll container. A frame such as AppShell
  * keeps the document at the window's height and scrolls its main area (.ui-shell-main), so a full-page shot would

@@ -19,7 +19,7 @@ export const Default = {
           <UI.Term
             title="推測（規則）"
             text="經由 `h->post_send` 呼叫，由規則推得，編譯器無法確認。"
-            code=" 74 │ ret = h->post_send(qp, wr, bad_wr);"
+            code=" 74 | ret = h->post_send(qp, wr, bad_wr);"
             action={{ label: '看這一行' }}
           >
             推測（規則）

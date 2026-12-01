@@ -334,7 +334,9 @@ interface Snapshot {
   order: string[];
 }
 
-/** The table for records: sort, search, filters, page numbers, selection with a bulk bar, row actions; cards on phones. */
+/** The table for records: sort, search, filters, page numbers, selection with a bulk bar, row actions. Cards (one per
+ *  row) on phones, and wherever the table itself is under 960 px and too narrow for its columns at their least widths
+ *  (a settings page, a side panel): its own width decides, not the screen's. */
 /** onRowOpen without rowHref leaves the rows unclickable, so it does not compile: the row needs its link first. */
 type RowOpenNeedsHref<R> = { rowHref: (row: R) => string } | { rowHref?: undefined; onRowOpen?: undefined };
 

@@ -27,8 +27,9 @@ export interface FloorPlanZone extends Omit<Zone, 'area'> {
   emphasis?: 'primary' | 'muted';
   /** The id of the group it belongs to (`groups`). */
   group?: string;
-  /** Higher numbers get label room first (default 0); among equals, primary zones and then smaller ones first. The
-   *  selected zone always gets room first. */
+  /** Higher numbers get label room first (default 0); among equals, zones over the limit, then under watch, then
+   *  primary zones and then smaller ones first. The selected zone always gets room first. Above 0, a zone whose pill
+   *  does not fit inside it first gets its named pill led out (with a leader line), and only then the figure alone. */
   labelPriority?: number;
   /** More lines in the tooltip after `detail`, e.g. 「濕度 48 %」; screen readers read them too. */
   tooltip?: string[];
@@ -384,8 +385,11 @@ export function placeLabels(items: readonly LabelInput[], view: Box, W: number, 
     }).length;
   for (const { it, cx, cy, sx, slide } of away) {
     let spot: LabelSpot = { kind: null, x: cx, y: cy, w: 0, h: 0 };
+    // A pill led out stays off every line already drawn, as a line stays off every placed pill.
     const free = (b: Box) =>
-      clear(b) && points.every(({ id, p: [px, py] }) => id === it.id || px < b.x - 4 || px > b.x + b.w + 4 || py < b.y - 4 || py > b.y + b.h + 4);
+      clear(b) &&
+      !lines.some((l) => through(l, b)) &&
+      points.every(({ id, p: [px, py] }) => id === it.id || px < b.x - 4 || px > b.x + b.w + 4 || py < b.y - 4 || py > b.y + b.h + 4);
     {
       // Beside the zone, 8 px off its edge, moving along that side in steps of the pill's height.
       // The named pill first; with no room for it, the figure alone (kind 'short'), also led out.
@@ -1051,7 +1055,7 @@ function Legend({
       </span>
       {warn != null ? <span className="ui-fp-key is-warning">{tr('注意 {v}', { v: num(warn) })}</span> : null}
       {limit != null ? <span className="ui-fp-key is-danger">{tr('上限 {v}', { v: num(limit) })}</span> : null}
-      {muted ? <span className="ui-fp-key is-muted">{tr('淡色＝次要區域')}</span> : null}
+      {muted ? <span className="ui-fp-key is-muted">{tr('淡色：次要區域')}</span> : null}
     </div>
   );
 }

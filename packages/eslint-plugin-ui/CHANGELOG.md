@@ -1,5 +1,14 @@
 # @seanyeh77/eslint-plugin-ui
 
+## 0.70.0
+
+### Minor Changes
+
+- - eslint `ui/no-special-chars`：改用 Unicode 分類判斷（擋 ①、全形「＋＝／～」、彎引號等；全形中文標點、° ‰ ² ³、減號 − 可以用）；recommended 也套用到 .ts、.js，沒有 JSX 的檔案檢查所有字串，有 JSX 的檔案另外檢查 label、title 這類屬性和 toast()、announce() 的文字；`all: true` 檢查全部。
+  - 新元件 `StatusGlyph`（`kind`: warning、up、down、done）：和元件內部一樣的警示、漲跌、完成圖示，給頁面自己的文字用。
+  - `ui check`：檔案改從暫時的 http 伺服器打開（不再用 file://，模組腳本和 fetch 可以正常運作）；新增 `--dir dist` 檢查建置好的資料夾（伺服器只回應本機的位址，不給 `.env`、`.git` 這類隱藏檔，不跟著指到資料夾外的符號連結，不服務根目錄或家目錄）；找不到 Playwright 的 Chromium 時改用系統上的 Chrome 或 Chromium；特殊字元檢查和 lint 規則相同。
+  - FloorPlan：引出的膠囊不再蓋在先畫好的引出線上；`labelPriority` 的說明補上引出膠囊的順序。DataTable：說明窄寬度自動變卡片。
+
 ## 0.69.0
 
 ### Minor Changes

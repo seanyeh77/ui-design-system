@@ -39,7 +39,7 @@ export interface LineBand {
   /** `diverge`: orange where the first is above the second, blue where below (diverge-pos / diverge-neg, 30%).
    *  `success`: success at 28%, for what was saved between actual use and a baseline. */
   tone: 'diverge' | 'success';
-  /** Its entry in the legend, e.g. 「實際偏高／偏低」 or 「省下的電」. */
+  /** Its entry in the legend, e.g. 「實際偏高或偏低」 or 「省下的電」. */
   label: string;
 }
 

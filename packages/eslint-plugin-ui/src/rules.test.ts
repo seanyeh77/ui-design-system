@@ -282,16 +282,39 @@ tester.run('no-special-chars', rules['no-special-chars'], {
     '<Badge tone="warning">注意</Badge>',
     "<p>{t('目標 {v} 以下', { v })}</p>",
     '<InlineCode>src/a.ts</InlineCode>',
-    "const note = '// → not shown';",
+    { code: "const note = '// → not shown';", filename: 'src/view.tsx' },
     '<p>−NT$ 1,280</p>',
   ],
   invalid: [
-    { code: '<p>B 區 ⚠ 接近上限</p>', errors: [{ message: /「⚠」.*Icon name="warning"/ }] },
+    { code: '<p>B 區 ⚠ 接近上限</p>', errors: [{ message: /「⚠」.*StatusGlyph kind="warning"/ }] },
     { code: '<KpiCard target="目標 ≤ 0.5 °C" />', errors: [{ message: /「≤」.*以下/ }] },
     { code: "<p>{t('完成 ✓')}</p>", errors: 1 },
     { code: '<span>{`${a} · ${b}`}</span>', errors: 1 },
     { code: '<p>9–17 點</p>', errors: 1 },
     { code: '<p>載入中…</p>', errors: 1 },
     { code: '<p>好 👍</p>', errors: 1 },
+  ],
+});
+
+tester.run('no-special-chars: every string in .ts files, shown ones in .tsx, by Unicode category', rules['no-special-chars'], {
+  valid: [
+    { code: "import x from './a→b';", filename: 'src/model.ts' },
+    { code: "console.log('debug → step');", filename: 'src/model.ts' },
+    { code: "const m = { '→': 1 };", filename: 'src/model.ts' },
+    { code: "throw new Error('a → b');", filename: 'src/model.ts' },
+    { code: "const s = '溫度 23.1 °C，面積 12 m²（正常）';", filename: 'src/model.ts' },
+    { code: "const key = 'a·b';", filename: 'src/view.tsx' },
+    { code: "const s = '−0.5';", filename: 'src/model.ts' },
+  ],
+  invalid: [
+    { code: "export const s = '⚠ 注意';", filename: 'src/model.ts', errors: [{ message: /「⚠」.*StatusGlyph kind="warning"/ }] },
+    { code: '<p>① 取資料</p>', filename: 'src/view.tsx', errors: [{ message: /「①」/ }] },
+    { code: '<p>5 ＋ 1 ＝ 6</p>', filename: 'src/view.tsx', errors: [{ message: /「＋」/ }] },
+    { code: 'const s = `第 ${n} 步 ～ 完成`;', filename: 'src/model.ts', errors: [{ message: /「～」/ }] },
+    { code: "const col = { label: '目標 ≤ 30' };", filename: 'src/view.tsx', errors: [{ message: /「≤」/ }] },
+    { code: "toast(ok ? '已儲存 ✓' : '失敗');", filename: 'src/view.tsx', errors: [{ message: /「✓」/ }] },
+    { code: "const s = 'a·b';", filename: 'src/view.tsx', options: [{ all: true }], errors: 1 },
+    { code: 'const s = "“引號”";', filename: 'src/model.ts', errors: 1 },
+    { code: "const s = '１２３';", filename: 'src/model.ts', errors: 1 },
   ],
 });
