@@ -64,11 +64,16 @@ jobs:
       # fail and name the missing ones.
       - name: Check that every published package can be installed
         if: steps.changesets.outputs.published == 'true'
-        env:
-          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+        # The versions come from the packages' own package.json: changesets/action leaves publishedPackages empty when
+        # the publish script is pnpm (its output lines carry the package's prefix).
         run: |
           missing=$(node -e '
-            const pkgs = JSON.parse(process.env.PUBLISHED);
+            const fs = require("node:fs");
+            const pkgs = fs.readdirSync("packages")
+              .map((d) => `packages/${d}/package.json`)
+              .filter((f) => fs.existsSync(f))
+              .map((f) => JSON.parse(fs.readFileSync(f, "utf8")))
+              .filter((p) => !p.private);
             const url = (p) => `https://registry.npmjs.org/${p.name}/-/${p.name.split("/").pop()}-${p.version}.tgz`;
             const ok = async (p) => (await fetch(url(p), { method: "HEAD" })).ok;
             (async () => {

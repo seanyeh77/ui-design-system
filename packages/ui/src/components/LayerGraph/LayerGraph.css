@@ -642,6 +642,11 @@
   color: var(--ink-muted);
   text-decoration: line-through;
 }
+/* Not open yet: muted, no strike-through (it is not cancelled). */
+.ui-lg-node.is-locked .ui-lg-name,
+.ui-lg-tl-item.is-locked .ui-lg-name {
+  color: var(--ink-muted);
+}
 .ui-lg-track.is-progress {
   flex: none;
 }

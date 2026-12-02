@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.76.0
+
+### Minor Changes
+
+- LayerGraph：新的狀態 `locked`（未解鎖）：鎖的標記、名稱淡色、不加刪除線。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.76.0
+
 ## 0.75.1
 
 ### Patch Changes

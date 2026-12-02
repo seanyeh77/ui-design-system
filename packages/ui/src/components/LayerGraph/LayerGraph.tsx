@@ -54,17 +54,30 @@ export interface LayerGraphNode {
   progress?: number;
 }
 
-/** The state of a step in a run: waiting, running, passed, failed or skipped (a step that did not run because one
- *  before it failed). */
-export type LayerGraphStatus = 'waiting' | 'running' | 'passed' | 'failed' | 'skipped';
+/** The state of a step in a run: waiting, running, passed, failed, skipped (a step that did not run because one
+ *  before it failed: its name struck through) or locked (not open yet: a lock, the name muted, not struck through). */
+export type LayerGraphStatus = 'waiting' | 'running' | 'passed' | 'failed' | 'skipped' | 'locked';
 
-const STATUS_OF: Record<LayerGraphStatus, { badge: 'draft' | 'doing' | 'done' | 'fail' | 'closed'; text: string }> = {
+const STATUS_OF: Record<LayerGraphStatus, { badge: 'draft' | 'doing' | 'done' | 'fail' | 'closed' | null; text: string }> = {
   waiting: { badge: 'draft', text: '等待中' },
   running: { badge: 'doing', text: '執行中' },
   passed: { badge: 'done', text: '通過' },
   failed: { badge: 'fail', text: '失敗' },
   skipped: { badge: 'closed', text: '已略過' },
+  locked: { badge: null, text: '未解鎖' },
 };
+
+/** A state's mark: the Badge's, or a lock for locked (Badge has no lock), the same size and colour as Badge's. */
+function StatusMark({ status }: { status: LayerGraphStatus }) {
+  const b = STATUS_OF[status].badge;
+  return b ? (
+    <Badge status={b} className="ui-lg-mark" />
+  ) : (
+    <span className="ui-badge is-neutral ui-lg-mark">
+      <Icon name="lock" size={15} className="ui-badge-mark" />
+    </span>
+  );
+}
 
 export interface LayerGraphEdge {
   /** The id of the box the line starts at. */
@@ -1732,7 +1745,7 @@ export function LayerGraph(props: LayerGraphProps) {
         onClick={p.onSelect ? () => pick(n.id, on) : undefined}
       >
         <span className="ui-lg-head">
-          {st ? <Badge status={STATUS_OF[st].badge} className="ui-lg-mark" /> : null}
+          {st ? <StatusMark status={st} /> : null}
           <span className={cx('ui-lg-name', n.code && 'is-code')}>{p.nameLines === 2 ? breakable(n.name || n.id) : n.name || n.id}</span>
           {tagLine ? null : tagOf(n)}
           {used ? <span className="ui-lg-use">{monoNums(useText.replace('{n}', '\u0001'), [used])}</span> : null}
@@ -1825,7 +1838,7 @@ export function LayerGraph(props: LayerGraphProps) {
               !near(n.id),
               p.onSelect ? () => pick(n.id, n.id === sel) : undefined,
               <>
-                {n.status && STATUS_OF[n.status] ? <Badge status={STATUS_OF[n.status].badge} className="ui-lg-mark" /> : null}
+                {n.status && STATUS_OF[n.status] ? <StatusMark status={n.status} /> : null}
                 <span className={cx('ui-lg-liname', n.code && 'ui-lg-code')}>{n.name || n.id}</span>
                 {tagOf(n)}
                 {n.status && STATUS_OF[n.status] ? (
@@ -1916,7 +1929,7 @@ export function LayerGraph(props: LayerGraphProps) {
           const on = n.id === sel;
           const body = (
             <>
-              <span className="ui-lg-tl-mark">{st ? <Badge status={STATUS_OF[st].badge} className="ui-lg-mark" /> : <span className="ui-lg-tl-dot" />}</span>
+              <span className="ui-lg-tl-mark">{st ? <StatusMark status={st} /> : <span className="ui-lg-tl-dot" />}</span>
               <span className="ui-lg-tl-body">
                 <span className="ui-lg-head">
                   <span className={cx('ui-lg-name', n.code && 'is-code')}>{breakable(n.name || n.id)}</span>

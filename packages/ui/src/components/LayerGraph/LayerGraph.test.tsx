@@ -1479,3 +1479,27 @@ test('statusLabels: your words for the states, the look stays the state', async 
   expect(box('進階').className).toContain('is-skipped');
   cleanup();
 });
+
+test('locked: a lock and a muted name, not struck through (skipped is)', async () => {
+  render(
+    <div style={{ width: 720 }}>
+      <LayerGraph
+        nodes={[
+          { id: 'a', name: '單機', layer: 0, status: 'locked' },
+          { id: 'b', name: '多節點', layer: 1, status: 'skipped' },
+        ]}
+        edges={[]}
+        legend={false}
+      />
+    </div>,
+  );
+  const box = (name: string) => must([...document.querySelectorAll('.ui-lg-node')].find((b) => b.textContent?.includes(name))) as HTMLElement;
+  await waitFor(() => expect(box('單機').textContent).toContain('未解鎖'));
+  expect(box('單機').className).toContain('is-locked');
+  expect(box('單機').querySelector('.ui-lg-mark svg')).toBeTruthy();
+  const name = (n: string) => getComputedStyle(must(box(n).querySelector('.ui-lg-name')));
+  expect(name('單機').textDecorationLine).toBe('none');
+  expect(name('多節點').textDecorationLine).toBe('line-through');
+  expect(name('單機').color).toBe(name('多節點').color);
+  cleanup();
+});
