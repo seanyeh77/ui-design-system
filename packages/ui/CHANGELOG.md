@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.75.1
+
+### Patch Changes
+
+- FloorPlan：分區的標籤優先於組名。組名在標籤之後放，換位置、截短或不寫，不再讓主要分區在手機大小的圖上失去標籤；組名之間也互相避開。
+- @seanyeh77/tokens@0.75.1
+
 ## 0.75.0
 
 ### Minor Changes

@@ -497,3 +497,33 @@ test('across many crowded layouts no pill, placed earlier or later, sits on a le
   }
   expect(lines).toBeGreaterThan(20);
 });
+
+test('GN: zone labels outrank group names: a plan with groups keeps every label it has without them, on phone sizes too', async () => {
+  const count = (box: HTMLElement) => box.querySelectorAll('.ui-fp-labels > .ui-fp-label, .ui-fp-labels > .ui-fp-pill').length;
+  const rect = (el: Element) => el.getBoundingClientRect();
+  const overlap = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  for (const [w, h] of [
+    [320, 568],
+    [360, 640],
+    [390, 844],
+    [640, 360],
+  ]) {
+    const plan = (groups: boolean) => (
+      <div style={{ width: w, height: h }}>
+        <FloorPlan label="機房平面圖" zones={ZONES} groups={groups ? GROUPS : undefined} shell={SHELL} min={20} max={30} warn={27} limit={30} fill />
+      </div>
+    );
+    const a = render(plan(false));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const without = count(a.container);
+    a.unmount();
+    const b = render(plan(true));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    expect(count(b.container), `${w} x ${h}`).toBeGreaterThanOrEqual(without);
+    const names = [...b.container.querySelectorAll('.ui-fp-group-name')].map(rect);
+    const labels = [...b.container.querySelectorAll('.ui-fp-labels > .ui-fp-label, .ui-fp-labels > .ui-fp-pill')].map(rect);
+    for (const n of names) for (const l of labels) expect(overlap(n, l), `${w} x ${h}: a group name over a label`).toBe(false);
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) expect(overlap(names[i], names[j])).toBe(false);
+    b.unmount();
+  }
+});

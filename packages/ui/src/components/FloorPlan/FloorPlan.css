@@ -200,6 +200,7 @@
   font-variant-numeric: tabular-nums;
 }
 .ui-fp-group-name {
+  text-overflow: ellipsis;
   padding: 0 6px;
   border-radius: var(--radius-xs);
   background: var(--surface);

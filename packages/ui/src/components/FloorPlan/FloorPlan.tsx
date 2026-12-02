@@ -672,13 +672,8 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
     const members = zones.filter((z) => z.group === g.id);
     if (members.length) groupBoxes.push({ g, members, b: planBox(members.map((m) => m.outline)) });
   }
-  const groupLabels = groupBoxes.map(({ g, b }) => {
-    // Top left of the group, just above its outline (b holds the 4 % margin of planBox; undo it).
-    const m = (Math.max(b.w, b.h) / 1.08) * 0.04;
-    const [x, y] = scr.at(b.x + m, -(b.y + m));
-    const w = textWidth(g.name, 13) + 12;
-    return { g, box: { x: Math.max(0, Math.min(W - w, x)), y: Math.max(0, y - 26), w, h: 22 } };
-  });
+  // The + − 重設視角 buttons at the bottom right (40 px, 48 px on phones and touch screens, 4 px apart, 8 px in).
+  const buttons = ((btn: number) => ({ x: W - 8 - 3 * btn - 8, y: H - 8 - btn, w: 3 * btn + 8, h: btn }))(narrow || coarse ? 48 : 40);
   const spots = placeLabels(
     labelOrder(zones, p.value).map((z) => {
       const t = textOf(z);
@@ -706,12 +701,42 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
     view,
     W,
     H,
-    [
-      ...groupLabels.map((l) => l.box),
-      // The + − 重設視角 buttons at the bottom right (40 px, 48 px on phones and touch screens, 4 px apart, 8 px in).
-      ((btn: number) => ({ x: W - 8 - 3 * btn - 8, y: H - 8 - btn, w: 3 * btn + 8, h: btn }))(narrow || coarse ? 48 : 40),
-    ],
+    [buttons],
   );
+  // GN: group names after the zones' labels, which outrank them: above the group's top left corner, else above its top
+  // right, under its bottom left, inside its top left; clear of every label, leader, button and other group name.
+  // Where none is free the name is cut (「…」, at least 4 characters' room), and as a last resort not written (the
+  // outline stays).
+  const placedBoxes: Box[] = [buttons];
+  for (const sp of spots.values()) {
+    placedBoxes.push({ x: sp.x, y: sp.y, w: sp.w, h: sp.h });
+    if (sp.leader) {
+      const [x1, y1, x2, y2] = sp.leader;
+      placedBoxes.push({ x: Math.min(x1, x2) - 2, y: Math.min(y1, y2) - 2, w: Math.abs(x2 - x1) + 4, h: Math.abs(y2 - y1) + 4 });
+    }
+  }
+  const hit = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const groupLabels: { g: FloorPlanGroup; box: Box }[] = [];
+  for (const { g, b } of groupBoxes) {
+    // The group's corners on screen (b holds the 4 % margin of planBox; undo it).
+    const m = (Math.max(b.w, b.h) / 1.08) * 0.04;
+    const [l, t] = scr.at(b.x + m, -(b.y + m));
+    const [r, btm] = scr.at(b.x + b.w - m, -(b.y + b.h - m));
+    const full = textWidth(g.name, 13) + 12;
+    const minW = Math.min(full, textWidth(g.name.slice(0, 4) + '…', 13) + 12);
+    const at = (w: number): Box[] => [
+      { x: l, y: t - 26, w, h: 22 },
+      { x: r - w, y: t - 26, w, h: 22 },
+      { x: l, y: btm + 4, w, h: 22 },
+      { x: l + 4, y: t + 4, w, h: 22 },
+    ];
+    const fits = (q: Box) => q.x >= 0 && q.y >= 0 && q.x + q.w <= W && q.y + q.h <= H && !placedBoxes.some((o) => hit(o, q));
+    let box: Box | undefined;
+    for (let w = full; !box && w >= minW; w = w > minW && w - 16 < minW ? minW : w - 16) box = at(w).find(fits);
+    if (!box) continue;
+    placedBoxes.push(box);
+    groupLabels.push({ g, box });
+  }
 
   const u = (px: number) => px / s; // px in user units (metres) at the current zoom
   const all = { x: view.x - view.w, y: view.y - view.h, w: view.w * 3, h: view.h * 3 };
@@ -857,7 +882,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
         </svg>
         <div className="ui-fp-labels" aria-hidden="true">
           {groupLabels.map(({ g, box: b }) => (
-            <span key={g.id} className="ui-fp-group-name" style={{ left: b.x, top: b.y, width: b.w }}>
+            <span key={g.id} className="ui-fp-group-name" style={{ left: b.x, top: b.y, width: b.w }} title={g.name}>
               {g.name}
             </span>
           ))}
