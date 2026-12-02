@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.73.1
+
+### Patch Changes
+
+- Tabs 的 README 加上「什麼時候用分頁」；guidelines：預設把內容列出來，三個條件都成立才用分頁。
+- @seanyeh77/tokens@0.73.1
+
 ## 0.73.0
 
 ### Minor Changes
