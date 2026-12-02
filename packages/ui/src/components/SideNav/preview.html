@@ -1,4 +1,4 @@
-<!-- @dsCard group="Navigation" height=540 -->
+<!-- @dsCard group="Navigation" height=620 -->
 <!doctype html>
 <html lang="zh-Hant">
   <head>
@@ -32,7 +32,7 @@
           setCol = c[1];
         return h(
           'div',
-          { style: { height: 520, display: 'flex' } },
+          { style: { height: 600, display: 'flex' } },
           h(U.SideNav, {
             value: val,
             onChange: setVal,
@@ -43,6 +43,7 @@
               name: '專案中心',
               href: '#',
             },
+            account: { name: '王小明', role: '管理者', items: [{ label: '帳號' }, { label: '登出' }] },
             sections: [
               {
                 items: [

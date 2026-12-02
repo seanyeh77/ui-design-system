@@ -110,3 +110,38 @@ test('the selected page has a ground of its own, darker than hover, and collapse
   await userEvent.hover(other);
   await expect.poll(() => getComputedStyle(tip).opacity).toBe('1');
 });
+
+test('account: avatar, name and role at the foot; its menu opens upward; collapsed, the avatar alone named by a tip', async () => {
+  const onLogout = vi.fn();
+  const items: NavItem[] = [{ id: 'home', label: '總覽', icon: 'house' }];
+  const account = { name: '王小明', role: '助教', items: [{ label: '帳號' }, { label: '登出', onSelect: onLogout }] };
+  const { rerender } = render(
+    <div style={{ height: 500, display: 'flex' }}>
+      <SideNav sections={[{ items }]} value="home" account={account} />
+    </div>,
+  );
+  const btn = screen.getByRole('button', { name: '王小明，助教 的帳號選單' });
+  expect(btn.textContent).toContain('王小明');
+  expect(btn.textContent).toContain('助教');
+  // Its own spacing, not Menu's: 10 px between the avatar and the name, and the avatar 10 px in.
+  const av = btn.querySelector('.ui-nav-avatar') as HTMLElement;
+  const who = btn.querySelector('.ui-nav-who') as HTMLElement;
+  expect(Math.round(who.getBoundingClientRect().left - av.getBoundingClientRect().right)).toBe(10);
+  expect(Math.round(av.getBoundingClientRect().left - btn.getBoundingClientRect().left)).toBe(10);
+  await userEvent.click(btn);
+  const menu = await screen.findByRole('menu');
+  expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(btn.getBoundingClientRect().top + 1);
+  await userEvent.click(screen.getByRole('menuitem', { name: '登出' }));
+  expect(onLogout).toHaveBeenCalled();
+  rerender(
+    <div style={{ height: 500, display: 'flex' }}>
+      <SideNav sections={[{ items }]} value="home" account={account} collapsed />
+    </div>,
+  );
+  const small = screen.getByRole('button', { name: '王小明，助教 的帳號選單' });
+  expect(small.textContent).toBe('王');
+  const tip = small.parentElement?.querySelector('.ui-nav-tip') as HTMLElement;
+  expect(tip.textContent).toBe('王小明');
+  await userEvent.hover(small);
+  await expect.poll(() => getComputedStyle(tip).opacity).toBe('1');
+});

@@ -6,12 +6,14 @@ import { announce } from '../../announce';
 import { cssZoom, cx } from '../../internal/util';
 import { devWarn } from '../../internal/dev';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { Menu, type MenuItem } from '../Menu/Menu';
 import { includeIcons } from '../../icons/store';
 import phCaretRight from '../../icons/ph/caret-right';
 import phPushPin from '../../icons/ph/push-pin';
 import phSidebarSimple from '../../icons/ph/sidebar-simple';
+import phCaretUp from '../../icons/ph/caret-up';
 
-includeIcons(phCaretRight, phPushPin, phSidebarSimple);
+includeIcons(phCaretRight, phCaretUp, phPushPin, phSidebarSimple);
 
 export interface NavItem {
   id: string;
@@ -104,8 +106,22 @@ export interface SideNavProps {
   brand?: React.ReactNode | NavBrand;
   /** Default 「主要導覽」. */
   label?: string;
+  /** The signed-in person at the foot of the sidebar: avatar, name and role; a menu opens upward with items (帳號,
+   *  切換角色, 登出). Collapsed, the avatar alone, its name on hover and focus. */
+  account?: NavAccount;
   /** Extra class on the root element. */
   className?: string;
+}
+
+export interface NavAccount {
+  /** The person's name: 王小明. */
+  name: string;
+  /** Their role or team, under the name: 助教. */
+  role?: string;
+  /** A picture (an img) or anything 32 px; default the first character of the name on accent-soft. */
+  avatar?: React.ReactNode;
+  /** The menu: 帳號, 切換角色, 登出 (a danger item is confirmed, as in Menu). */
+  items: MenuItem[];
 }
 
 /** The 240 px dashboard sidebar (72 px collapsed). The selection bar moves like a droplet. */
@@ -121,6 +137,7 @@ export function SideNav({
   onPin,
   brand,
   label,
+  account,
   className,
 }: SideNavProps) {
   devWarn(onToggle && !onCollapsedChange, 'SideNav', '`onToggle` is deprecated. Pass onCollapsedChange={(collapsed) => …}: it gets the state to set.');
@@ -219,6 +236,37 @@ export function SideNav({
           ))}
         </div>
       </nav>
+      {account ? (
+        <div className="ui-nav-account">
+          <Menu
+            items={account.items}
+            side="top"
+            align="start"
+            label={tr('{name} 的帳號選單', { name: account.role ? account.name + tr('，') + account.role : account.name })}
+            header={collapsed ? (account.role ? account.name + tr('，') + account.role : account.name) : undefined}
+            triggerClassName="ui-nav-acct"
+            trigger={
+              <>
+                <span className="ui-nav-avatar" aria-hidden="true">
+                  {account.avatar ?? Array.from(account.name)[0]}
+                </span>
+                {collapsed ? null : (
+                  <span className="ui-nav-who" aria-hidden="true">
+                    <span className="ui-nav-who-name">{account.name}</span>
+                    {account.role ? <span className="ui-nav-who-role">{account.role}</span> : null}
+                  </span>
+                )}
+                {collapsed ? null : <Icon name="caret-up" size={16} className="ui-nav-acct-caret" />}
+              </>
+            }
+          />
+          {collapsed ? (
+            <span className="ui-nav-tip" role="tooltip">
+              {account.name}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       {toggle || pin ? (
         <div className="ui-nav-foot">
           {pin ? (

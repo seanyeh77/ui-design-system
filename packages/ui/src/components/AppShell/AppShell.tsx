@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { SideNav, type NavBrand, type NavItem, type NavSection } from '../SideNav/SideNav';
+import { SideNav, type NavAccount, type NavBrand, type NavItem, type NavSection } from '../SideNav/SideNav';
 import { TopBar } from '../TopBar/TopBar';
 import { MobileTabBar, type MobileTab } from '../MobileTabBar/MobileTabBar';
 import { Drawer } from '../Drawer/Drawer';
@@ -37,8 +37,11 @@ export interface AppShellProps {
   breadcrumb?: BreadcrumbItem[];
   /** Opens search (CommandPalette). */
   onSearch?: () => void;
-  /** Right side of the top bar: NotificationBell, ProjectSwitcher, the account menu. */
+  /** Right side of the top bar: NotificationBell, ProjectSwitcher. */
   actions?: React.ReactNode;
+  /** The signed-in person (SideNav's account): at the foot of the sidebar, and of the navigation drawer on tablets
+   *  and phones. */
+  account?: NavAccount;
   /** The page: Cards and sections, 32 px apart. */
   children: React.ReactNode;
   /** Labels under the phone tab bar's icons (MobileTabBar labels). Default true. */
@@ -69,6 +72,7 @@ export function AppShell({
   value,
   onNavigate,
   brand,
+  account,
   title,
   tags,
   breadcrumb,
@@ -104,7 +108,9 @@ export function AppShell({
     clearTimeout(openTimer.current);
     clearTimeout(closeTimer.current);
     if (show) openTimer.current = setTimeout(() => setOpen(true), OPEN_DELAY);
-    else closeTimer.current = setTimeout(() => setOpen(false), CLOSE_DELAY);
+    // Not while the account menu is open: it is outside the strip (in a portal), and closing the strip would pull its
+    // button away from under the menu.
+    else closeTimer.current = setTimeout(() => !document.querySelector('.ui-shell-rail .ui-nav-acct[data-popup-open]') && setOpen(false), CLOSE_DELAY);
   };
   React.useEffect(
     () => () => {
@@ -183,6 +189,7 @@ export function AppShell({
           value={value}
           onChange={onNavigate}
           brand={brand}
+          account={account}
           collapsed={collapsed}
           pinned
           onPinnedChange={togglePin}
@@ -201,7 +208,9 @@ export function AppShell({
             setOpen(true);
           }}
           onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+            const to = e.relatedTarget as Element | null;
+            // Focus into the account menu (a portal) keeps the strip open.
+            if (!e.currentTarget.contains(to) && !to?.closest('[data-base-ui-portal]')) setOpen(false);
           }}
           onKeyDown={(e) => {
             if (e.key === 'Escape' && open) {
@@ -219,6 +228,7 @@ export function AppShell({
               onNavigate(id);
             }}
             brand={brand}
+            account={account}
             collapsed={collapsed}
             onPinnedChange={togglePin}
           />
@@ -247,6 +257,7 @@ export function AppShell({
               className="ui-shell-allnav"
               sections={nav}
               value={value}
+              account={account}
               onChange={(id) => {
                 setMoreOpen(false);
                 onNavigate(id);

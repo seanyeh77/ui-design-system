@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.77.0
+
+### Minor Changes
+
+- SideNav、AppShell 的 `account`：側邊欄底部的帳號區（頭像、名稱、角色，選單往上打開；收合時只剩頭像）。Menu 的 `text`（文字加向下箭頭的按鈕）、`trigger`（自己的按鈕內容）、`header`、`side`。規則：頂部列最多一個「更多」。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.77.0
+
 ## 0.76.0
 
 ### Minor Changes

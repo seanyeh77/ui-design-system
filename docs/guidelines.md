@@ -56,6 +56,7 @@
 | 選一個功能、少數幾個關鍵數字 | `Card`、`KpiCard` |
 | 同一件工作的不同檢視 | `Tabs`，每個分頁一個職責 |
 | 整站的導覽 | 側邊欄（`AppShell`）；去別的地方用 `Link` |
+| 登入的人（名稱、角色、登出） | `AppShell` 的 `account`（側邊欄底部） |
 | 主要動作 | `Button variant="primary"`，不用展開就看得到 |
 | 狀態 | `Badge`，有文字 |
 

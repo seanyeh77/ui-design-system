@@ -79,3 +79,35 @@
 .ui-menu-item {
   box-sizing: border-box;
 }
+/* text: a text button with a down caret (a role switch); trigger: your own content (an avatar). Never a second ⋯. */
+.ui-menu-trigger.is-text,
+.ui-menu-trigger.is-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-compact);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ui-menu-trigger.is-custom {
+  padding: 0 var(--space-1);
+}
+.ui-menu-trigger:is(.is-text, .is-custom):hover,
+.ui-menu-trigger:is(.is-text, .is-custom)[data-popup-open] {
+  background: var(--surface-sub);
+}
+.ui-menu-trigger.is-text .ui-icon {
+  color: var(--ink-muted);
+}
+.ui-menu-header {
+  padding: 6px 12px 8px;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}

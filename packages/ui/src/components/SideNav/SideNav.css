@@ -280,3 +280,71 @@
     transition: none;
   }
 }
+/* The account at the foot (option A): a round avatar (the name's first character on accent-soft), the name and the
+   role on two lines, a caret up; its menu opens upward. Collapsed: the avatar alone, centred in the 72 px strip, its
+   name beside it on hover and focus (the same tip as the items). */
+.ui-nav-account {
+  position: relative;
+  flex: 0 0 auto;
+  margin-top: 8px;
+}
+.ui-nav-account .ui-menu-trigger.ui-nav-acct {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: var(--touch-target);
+  gap: 10px;
+  padding: 6px 10px;
+  text-align: left;
+}
+.ui-nav-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--text-compact);
+  font-weight: 700;
+}
+.ui-nav-avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ui-nav-who {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.3;
+}
+.ui-nav-who-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-compact);
+  font-weight: 600;
+}
+.ui-nav-who-role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+.ui-nav-acct-caret {
+  flex: none;
+  color: var(--ink-muted);
+}
+.ui-sidenav.is-collapsed .ui-nav-account .ui-menu-trigger.ui-nav-acct {
+  justify-content: center;
+  padding: 6px 0;
+}
+.ui-nav-account:hover .ui-nav-tip,
+.ui-nav-acct:focus-visible + .ui-nav-tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}

@@ -17,11 +17,13 @@ Dashboard 類頁面的左側導覽，可以收合。AppShell 已經內建（側�
   value={page}
   onChange={setPage}
   brand={{ name: '專案中心', href: '/' }}
+  account={{ name: '王小明', role: '助教', items: [{ label: '帳號', icon: 'user' }, { label: '登出', icon: 'sign-out', onSelect: logout }] }}
 />
 ```
 
 - 品牌傳 `{ mark, name, href }`；只有文字時用第一個字放在強調色方塊裡當 logo。
 - 選中：整列灰底（比滑過深一點），左側 3 px 強調色指示條，用水滴方式移動到新項目。收合時滑過或用 Tab 移到圖示，右邊出現頁面名稱。
+- 帳號 `account`：側邊欄底部一塊，圓形頭像（名字第一個字，或給 `avatar` 圖片）、名稱、角色，點了往上打開選單（帳號、切換角色、登出）；收合時只剩頭像，滑過或 Tab 移到時右邊出現名稱。AppShell 給 `account` 時，桌面的側邊欄和平板、手機的導覽抽屜都有。帳號不放進頂部列的「更多」。
 - 有子項目的父項目：收合時點了直接進第一個子頁面，頁面內再切換其他子頁面（例如用 Tabs）。
 - 收合和釘選照受控慣例：`collapsed` 加 `onCollapsedChange(collapsed)`（給了才有收合按鈕），`pinned` 加 `onPinnedChange(pinned)`（給了才有圖釘按鈕）。舊的 `onToggle`、`onPin` 仍可用，開發時 console 提醒改名。
 

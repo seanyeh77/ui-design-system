@@ -204,6 +204,7 @@ export const I18N: I18nState = {
       執行中: 'Running',
       通過: 'Passed',
       已略過: 'Skipped',
+      '{name} 的帳號選單': 'Account menu of {name}',
       進度: 'Progress',
       目前: 'Current',
       未開始: 'Not started',
