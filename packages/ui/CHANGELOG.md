@@ -1,5 +1,16 @@
 # @seanyeh77/ui
 
+## 0.74.0
+
+### Minor Changes
+
+- LogView：選填的 `wrap`，長的行換到下一列，不左右捲動；時間或行號對齊第一列，接續的列縮排並有細線。虛擬捲動照常。
+  LayerGraph 的 README：狀態一律用 `status`，不用 `tag` 代替。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.74.0
+
 ## 0.73.1
 
 ### Patch Changes

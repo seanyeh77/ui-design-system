@@ -27,6 +27,7 @@
 - 圖上的字全部在一個 `labels` 物件裡，只給要換的：`labels={{ size: '{n} 個端點', count: '{n} 次請求' }}`。
 - 選取是受控的 `value` 加 `onChange(id)`；要記住讀者拖拉的高度和「線上文字」開關時給 `storageKey`，沒給時什麼都不存。
 - 放在卡片上；比外框寬時自動縮窄方框、縮小，再不行才左右捲動。
+- 狀態一律用 `status`（畫成 Badge 的標記和狀態字），不用 `tag` 代替；`tag` 只放「這是什麼」的分類（「可修改」「受保護」）。
 - 執行的步驟（評測的檢查、CI 的 job）：每個方框給 `status`（`waiting`、`running`、`passed`、`failed`、`skipped`），執行中可以加 `statusText`（「第 2 次，共 3 次」）和 `progress`（0 到 1）；隨執行更新。id 很長時給 `nameLines={2}`，手機給 `timelineBelow`。
 
 ## 參考

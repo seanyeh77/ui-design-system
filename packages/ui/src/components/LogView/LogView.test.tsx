@@ -288,3 +288,39 @@ test('new lines are announced at most once every 2 s: how many, and the last one
     vi.useRealTimers();
   }
 });
+
+test('wrap: a long line continues on more rows, the time stays on its first row, nothing scrolls sideways', async () => {
+  const long = 'ERR: rank 1: mismatch at offset 4096 (expected 0x7f, got 0x00) while comparing the output of run 2 of 3 with the reference';
+  const lines = [...Array.from({ length: 30 }, (_, i) => ({ text: `${i} ok`, at: i * 1000 })), { text: long, at: 31_000 }];
+  render(
+    <div style={{ width: 320 }}>
+      <LogView label="輸出" lines={lines} wrap height={200} />
+    </div>,
+  );
+  const el = body();
+  await expect.poll(() => el.querySelectorAll('.ui-log-row').length).toBeGreaterThan(0);
+  const rows = () => [...el.querySelectorAll<HTMLElement>('.ui-log-row')];
+  const lastRow = () => rows().find((r) => r.textContent?.includes('reference'));
+  await expect.poll(lastRow).toBeTruthy();
+  const last = lastRow() as HTMLElement;
+  expect(last.offsetHeight).toBeGreaterThan(40);
+  expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth + 1);
+  const num = last.querySelector('.ui-log-num') as HTMLElement;
+  const text = last.querySelector('.ui-log-text') as HTMLElement;
+  expect(Math.abs(num.getBoundingClientRect().top - text.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
+  // Following: the wrapped last line is in view to its end.
+  await expect.poll(() => Math.round(el.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
+  // Rows do not overlap.
+  const r = rows().map((x) => x.getBoundingClientRect());
+  for (let i = 1; i < r.length; i++) expect(r[i].top).toBeGreaterThanOrEqual(r[i - 1].bottom - 0.5);
+});
+
+test('wrap keeps the log virtualized', () => {
+  const lines = Array.from({ length: 50_000 }, (_, i) => ({ text: `line ${i} `.repeat(i % 7 === 0 ? 12 : 1) }));
+  render(
+    <div style={{ width: 360 }}>
+      <LogView label="輸出" lines={lines} wrap />
+    </div>,
+  );
+  expect(body().querySelectorAll('.ui-log-row').length).toBeLessThan(80);
+});

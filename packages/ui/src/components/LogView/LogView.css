@@ -97,3 +97,26 @@
 .ui-log .ui-log-latest:hover:not(:disabled) {
   background: color-mix(in srgb, var(--log-ink) 86%, var(--log-bg));
 }
+/* wrap: long lines continue on more rows, no sideways scroll; the time or number stays on the first row. A
+   continuation is indented 4ch with a 2 px bar in the indent, as in CodeView, so it never reads as a new line. */
+.ui-log.is-wrap .ui-log-inner {
+  width: 100%;
+}
+.ui-log.is-wrap .ui-log-row {
+  height: auto;
+  min-height: 20px;
+  align-items: flex-start;
+  white-space: pre-wrap;
+}
+.ui-log.is-wrap .ui-log-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 4ch;
+  text-indent: -4ch;
+  overflow-wrap: anywhere;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) no-repeat 1.5ch 20px / 2px calc(100% - 20px);
+}
+.ui-log.is-wrap .ui-log-text:first-child {
+  margin-left: var(--space-4);
+  padding-left: 4ch;
+}

@@ -56,3 +56,23 @@ export const HundredThousandLines = {
 export const Empty = {
   render: () => <UI.LogView label="report 的輸出" title="report 的輸出" lines={[]} height={120} />,
 };
+
+/** wrap: in a narrow place (a Drawer), long lines continue on more rows; the time stays on the first row. */
+export const Wrapped = {
+  render: () => (
+    <div style={{ maxWidth: 360 }}>
+      <UI.LogView
+        label="compare_output 的輸出"
+        title="compare_output 的輸出"
+        wrap
+        height={240}
+        lines={[
+          { text: 'diff expected.txt actual.txt', at: 1200 },
+          { text: '3c3', at: 1300 },
+          { text: 'ERR: rank 1: mismatch at offset 4096 (expected 0x7f, got 0x00) while comparing the output of run 2 of 3', at: 2100, stream: 'stderr' },
+          { text: 'FAILED compare_output: 1 of 128 values differ', at: 2200, stream: 'stderr' },
+        ]}
+      />
+    </div>
+  ),
+};

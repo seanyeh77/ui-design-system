@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { announce } from '../../announce';
 import { tr } from '../../i18n';
-import { cx } from '../../internal/util';
+import { cx, resizeObserver } from '../../internal/util';
 import { useCopied } from '../../internal/useCopied';
 import { CHECK } from '../../icons/Icon';
 import { Button } from '../Button/Button';
@@ -42,6 +42,9 @@ export interface LogViewProps {
   /** The column left of each line: 'time' the elapsed time (mm:ss), 'line' the line number, false none. Default:
    *  'time' when some line has `at`, else 'line'. */
   gutter?: 'time' | 'line' | false;
+  /** Wraps long lines onto more rows instead of scrolling sideways, for a narrow place such as a Drawer; the time or
+   *  line number stays on the first row of its line. Default false: one row per line, long lines scroll sideways. */
+  wrap?: boolean;
   /** Shown while there are no lines. Default 「還沒有輸出」. */
   emptyText?: string;
   /** Class on the outer element. */
@@ -153,7 +156,18 @@ function summarize(prev: Summary, lines: readonly LogLine[]): Summary {
 /** Live program output, such as a build or a grading run: a dark terminal that follows the end as lines arrive,
  *  with the elapsed time per line, error lines in red, Copy and Download. Plain text only; virtualized, so 100 000
  *  lines stay fast. */
-export function LogView({ lines, label, title, height = 320, fileName = 'log.txt', error = defaultError, gutter, emptyText, className }: LogViewProps) {
+export function LogView({
+  lines,
+  label,
+  title,
+  height = 320,
+  fileName = 'log.txt',
+  error = defaultError,
+  gutter,
+  wrap = false,
+  emptyText,
+  className,
+}: LogViewProps) {
   const bodyRef = React.useRef<HTMLDivElement>(null);
   // Worked out again only when lines changes, from the last summary (state adjusted while rendering).
   const [stored, setStored] = React.useState<Summary>(EMPTY);
@@ -170,7 +184,25 @@ export function LogView({ lines, label, title, height = 320, fileName = 'log.txt
   const [copied, copy] = useCopied();
 
   const n = lines.length;
-  const total = n * LOG_ROW + 2 * PAD;
+  // wrap: rows of different heights. Each row's height is measured once drawn (until then one row per LOG_ROW); the
+  // measures are dropped when the log's width changes. offsets[i] is where line i starts.
+  const [sized, setSized] = React.useState<{ w: number; h: ReadonlyMap<number, number> }>({ w: 0, h: new Map() });
+  React.useLayoutEffect(() => {
+    const el = bodyRef.current;
+    if (!wrap || !el) return;
+    const measure = () => setSized((s) => (s.w === el.clientWidth ? s : { w: el.clientWidth, h: new Map() }));
+    measure();
+    const ro = resizeObserver(measure);
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [wrap]);
+  const offsets = React.useMemo(() => {
+    if (!wrap) return null;
+    const o = new Float64Array(n + 1);
+    for (let i = 0; i < n; i++) o[i + 1] = o[i] + (sized.h.get(i) ?? LOG_ROW);
+    return o;
+  }, [wrap, n, sized]);
+  const total = (offsets ? offsets[n] : n * LOG_ROW) + 2 * PAD;
 
   const follow = React.useCallback((on: boolean) => {
     followingRef.current = on;
@@ -186,7 +218,7 @@ export function LogView({ lines, label, title, height = 320, fileName = 'log.txt
       el.scrollTop = el.scrollHeight;
       setScrollTop(el.scrollTop);
     }
-  }, [n, viewport]);
+  }, [n, viewport, sized]);
 
   // Cleared (a new run): follow the end again.
   React.useEffect(() => {
@@ -280,8 +312,20 @@ export function LogView({ lines, label, title, height = 320, fileName = 'log.txt
 
   // The rows in view, plus some above and below; while following, the last ones.
   const top = following ? Math.max(0, total - viewport) : scrollTop;
-  const first = Math.max(0, Math.floor((top - PAD) / LOG_ROW) - OVERSCAN);
-  const last = Math.min(n, Math.ceil((top - PAD + viewport) / LOG_ROW) + OVERSCAN);
+  // The line at a height: by row count, or with wrap the last line starting at or above it.
+  const lineAt = (y: number) => {
+    if (!offsets) return Math.floor(y / LOG_ROW);
+    let lo = 0;
+    let hi = n;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (offsets[mid] <= y) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  };
+  const first = Math.max(0, lineAt(top - PAD) - OVERSCAN);
+  const last = Math.min(n, lineAt(top - PAD + viewport) + 1 + OVERSCAN);
   // The gutter: the elapsed time, the line number or nothing; its width in character cells.
   const col = gutter === undefined ? (summary.timed ? 'time' : 'line') : gutter;
   const gutterCells = col === 'time' ? (summary.hours ? 7 : 5) : col === 'line' ? String(Math.max(1, n)).length : 0;
@@ -292,7 +336,7 @@ export function LogView({ lines, label, title, height = 320, fileName = 'log.txt
     const bad = error(line, text);
     rows.push(
       // CodeView's line and number column, one row of LOG_ROW px.
-      <div key={i} className={cx('ui-cv-line ui-log-row', bad && 'is-error')}>
+      <div key={i} data-i={i} className={cx('ui-cv-line ui-log-row', bad && 'is-error')}>
         {col ? (
           <span className="ui-cv-num ui-log-num" aria-hidden={col === 'line' ? true : undefined}>
             {col === 'line' ? i + 1 : line.at === undefined ? '' : formatElapsed(line.at)}
@@ -303,9 +347,23 @@ export function LogView({ lines, label, title, height = 320, fileName = 'log.txt
     );
   }
 
+  // wrap: the drawn rows' heights; a change draws again with the new offsets.
+  const rowsRef = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const box = rowsRef.current;
+    if (!wrap || !box) return;
+    let next: Map<number, number> | null = null;
+    for (const row of box.children) {
+      const i = Number((row as HTMLElement).dataset.i);
+      const h = (row as HTMLElement).offsetHeight;
+      if (h > 0 && sized.h.get(i) !== h) (next ??= new Map(sized.h)).set(i, h);
+    }
+    if (next) setSized({ w: sized.w, h: next });
+  }, [wrap, sized, first, last, lines]);
+
   return (
     <div
-      className={cx('ui-cv ui-log', !col && 'no-nums', className)}
+      className={cx('ui-cv ui-log', !col && 'no-nums', wrap && 'is-wrap', className)}
       style={{ '--log-num-cells': gutterCells, '--log-text-cells': summary.width } as React.CSSProperties}
     >
       {/* CodeView's header: the title at the left, icon buttons at the right (their names are the words). */}
@@ -342,7 +400,7 @@ export function LogView({ lines, label, title, height = 320, fileName = 'log.txt
             <div className="ui-log-empty">{emptyText ?? tr('還沒有輸出')}</div>
           ) : (
             <div className="ui-log-inner" style={{ height: total - 2 * PAD }}>
-              <div className="ui-log-rows" style={{ top: first * LOG_ROW }}>
+              <div ref={rowsRef} className="ui-log-rows" style={{ top: offsets ? offsets[first] : first * LOG_ROW }}>
                 {rows}
               </div>
             </div>
