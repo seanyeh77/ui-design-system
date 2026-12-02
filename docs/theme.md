@@ -9,6 +9,8 @@
 
 主題設定有三個選項：自動（跟隨系統的 `prefers-color-scheme`）、淺色、深色。頁面載入時呼叫一次 `initTheme()`，由它在根元素設 `data-theme` 與 `color-scheme`（原生捲軸和表單控制項跟著變深）；頁面不要自己設 `data-theme`。換主題用 `setTheme()`，換強調色用 `setAccent()`；自己做主題介面時，`storedTheme()`、`storedAccent()`、`pickedAccent()`（使用者有選才有值）讀目前的選擇，`resetAccent()` 回到 token 的預設。使用者沒選強調色時不寫 inline 變數，由 `tokens.css`（主題或 preset）決定。
 
+頁面放在別人的外框裡（Claude artifact 的檢視器這類會先在 `<html>` 寫 `data-theme` 的主機）：使用者沒選過主題（沒存、或存的是自動）時，`initTheme()` 和 `themeScript` 沿用主機的 `data-theme`（記在 `data-theme-host`），「自動」跟著主機而不是系統；使用者在 ThemePicker 選了淺色或深色時用使用者的。主機另外注入的 `body { color: #000; font: 14px system-ui }` 和 `:root { color-scheme: light }` 沒有在 layer 裡，會蓋過系統在 layer 裡的 `body`：浮層（Dialog、Drawer、Menu、Toast 等）自己帶字色、字型和 `color-scheme`，不受影響；頁面本身要在自己的 CSS（不放 layer）寫 `body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.65 }`。
+
 Server render 的頁面（Next.js 等）在 `<head>` 放一段 inline script：`<script dangerouslySetInnerHTML={{ __html: themeScript }} />`（`themeScript` 從 `@seanyeh77/ui` 匯入，是一段字串）。它在第一次繪製前套上記住的主題和使用者選的強調色，頁面不會先閃一下淺色或預設強調色；用 preset 時在 server 的 `<html>` 寫 `data-theme-preset`，script 會保留。之後照常呼叫 `initTheme()`。
 
 | 用途 | Token |

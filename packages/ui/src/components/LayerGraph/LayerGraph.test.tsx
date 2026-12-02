@@ -1456,3 +1456,26 @@ test('TL: under timelineBelow the diagram becomes a timeline with each step and 
   expect(onChange).toHaveBeenCalledWith('slurm_multinode_bench');
   cleanup();
 });
+
+test('statusLabels: your words for the states, the look stays the state', async () => {
+  render(
+    <div style={{ width: 720 }}>
+      <LayerGraph
+        nodes={[
+          { id: 's1', name: '單機', layer: 0, status: 'passed' },
+          { id: 's2', name: '多節點', layer: 1, status: 'running' },
+          { id: 's3', name: '進階', layer: 2, status: 'skipped' },
+        ]}
+        edges={[]}
+        statusLabels={{ passed: '已完成', running: '進行中', skipped: '未解鎖' }}
+        legend={false}
+      />
+    </div>,
+  );
+  const box = (name: string) => must([...document.querySelectorAll('.ui-lg-node')].find((b) => b.textContent?.includes(name)));
+  await waitFor(() => expect(box('單機').textContent).toContain('已完成'));
+  expect(box('多節點').textContent).toContain('進行中');
+  expect(box('進階').textContent).toContain('未解鎖');
+  expect(box('進階').className).toContain('is-skipped');
+  cleanup();
+});

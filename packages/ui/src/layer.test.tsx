@@ -53,3 +53,33 @@ test("unlayered :root variables override the tokens, whatever the theme's select
     document.documentElement.removeAttribute('data-theme');
   }
 });
+
+test("a host page's unlayered body and :root rules do not reach overlays: their text keeps the system's colour, font and color-scheme", async () => {
+  const { Dialog } = await import('./components/Dialog/Dialog');
+  // What an artifact viewer injects around a published page.
+  addCss(':root { color-scheme: light } body { background: #fff; color: #000; font: 14px system-ui }');
+  document.documentElement.setAttribute('data-theme', 'dark');
+  try {
+    render(
+      <Dialog open title="設定" onOpenChange={() => {}}>
+        內文
+      </Dialog>,
+    );
+    await expect.poll(() => document.querySelector('[data-base-ui-portal]')).toBeTruthy();
+    const portal = document.querySelector('[data-base-ui-portal]') as HTMLElement;
+    const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+    const probe = document.createElement('span');
+    probe.style.color = ink;
+    document.body.append(probe);
+    const inkRgb = getComputedStyle(probe).color;
+    probe.remove();
+    const cs = getComputedStyle(portal);
+    expect(cs.color).toBe(inkRgb);
+    expect(cs.fontSize).toBe('16px');
+    expect(cs.fontFamily).toContain('Inter');
+    expect(cs.colorScheme).toBe('dark');
+    expect(getComputedStyle(document.body).colorScheme).toBe('dark');
+  } finally {
+    document.documentElement.removeAttribute('data-theme');
+  }
+});

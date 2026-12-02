@@ -1,5 +1,16 @@
 # @seanyeh77/ui
 
+## 0.75.0
+
+### Minor Changes
+
+- Grid：左右的欄距至少 24 px，不跟著密度縮小（緊湊 8 px、標準 16 px 都變 24 px），兩張沒有框的卡片的文字不會讀成一行；上下的區塊間距不變。
+- 浮層（Dialog、Drawer、Menu、Toast 等）自己帶字色、字型和 color-scheme，不受主機頁面的 body 規則影響。initTheme、themeScript：使用者沒選過主題時沿用主機已設的 data-theme。LayerGraph 的 `statusLabels`。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.75.0
+
 ## 0.74.0
 
 ### Minor Changes

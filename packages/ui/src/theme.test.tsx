@@ -174,3 +174,38 @@ test('themeScript applies the stored theme and the picked accent before initThem
   resetAccent();
   setTheme('auto');
 });
+
+test("a host page's data-theme: kept while the reader has not chosen a theme, overridden by a theme they chose", async () => {
+  const { initTheme, THEME_KEY } = await import('./theme');
+  const root = document.documentElement;
+  const reset = () => {
+    for (const a of ['data-theme', 'data-theme-setting', 'data-theme-host']) root.removeAttribute(a);
+    localStorage.removeItem(THEME_KEY);
+  };
+  const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const other = system === 'dark' ? 'light' : 'dark';
+  try {
+    // No stored choice: the host's theme stays, even against the system setting.
+    reset();
+    root.setAttribute('data-theme', other);
+    initTheme();
+    expect(root.getAttribute('data-theme')).toBe(other);
+    // A stored 'auto' (initTheme stores it) is no choice either: the next start keeps the host's theme too.
+    initTheme();
+    expect(root.getAttribute('data-theme')).toBe(other);
+    // The reader picked one in ThemePicker: theirs wins.
+    reset();
+    localStorage.setItem(THEME_KEY, system);
+    root.setAttribute('data-theme', other);
+    initTheme();
+    expect(root.getAttribute('data-theme')).toBe(system);
+    // themeScript (in <head>, before paint) does the same.
+    reset();
+    root.setAttribute('data-theme', other);
+    new Function(themeScript)();
+    expect(root.getAttribute('data-theme')).toBe(other);
+    expect(root.getAttribute('data-theme-host')).toBe(other);
+  } finally {
+    reset();
+  }
+});

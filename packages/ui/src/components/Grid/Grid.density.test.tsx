@@ -130,3 +130,18 @@ test('desktop: a Card in the same Grid as KPI cards keeps its frame, so a row ha
   expect(getComputedStyle(inRow).borderTopWidth).toBe('0px');
   expect(getComputedStyle(alone).boxShadow).toBe('none');
 });
+
+test.each(['compact', 'standard', 'comfortable'] as const)('%s: Grid columns are at least 24 px apart, rows keep block-gap', async (d) => {
+  await page.viewport(1280, 800);
+  setDensity(d);
+  const { container } = render(
+    <Grid columns={[2, 1]}>
+      <Card title="評測項目">內容</Card>
+      <Card title="技術規格">內容</Card>
+      <Card title="紀錄">內容</Card>
+    </Grid>,
+  );
+  const [a, b, c] = [...container.querySelectorAll('.ui-card')].map((e) => e.getBoundingClientRect());
+  expect(Math.round(b.left - a.right)).toBeGreaterThanOrEqual(24);
+  expect(Math.round(c.top - a.bottom)).toBe(px(document.documentElement, '--block-gap'));
+});

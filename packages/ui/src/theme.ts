@@ -40,8 +40,23 @@ export function themePreset(): ThemePreset | null {
   return v && Object.hasOwn(PRESETS, v) ? (v as ThemePreset) : null;
 }
 
+/** The theme a host page set on <html> before the system's script ran (an artifact viewer's data-theme), kept in
+ *  data-theme-host: 'auto' follows it instead of the system setting. */
+const HOST_ATTR = 'data-theme-host';
+function hostTheme(): 'light' | 'dark' | null {
+  const root = document.documentElement;
+  let h = root.getAttribute(HOST_ATTR);
+  if (!h && !root.hasAttribute('data-theme-setting')) {
+    h = root.getAttribute('data-theme');
+    if (h === 'light' || h === 'dark') root.setAttribute(HOST_ATTR, h);
+  }
+  return h === 'light' || h === 'dark' ? h : null;
+}
+
 function resolveTheme(t: ThemeSetting): 'light' | 'dark' {
   if (t !== 'auto') return t;
+  const host = hostTheme();
+  if (host) return host;
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
@@ -341,6 +356,8 @@ let following = false;
 export function initTheme(options: { preset?: ThemePreset | null } = {}): void {
   if (!hasDom()) return;
   const root = document.documentElement;
+  // Before anything sets data-theme: a host page's own theme, which 'auto' (no choice of the reader's) follows.
+  hostTheme();
   if (options.preset === null) root.removeAttribute(PRESET_ATTR);
   else if (options.preset) root.setAttribute(PRESET_ATTR, options.preset);
   setTheme(storedTheme());
@@ -396,4 +413,4 @@ export function divergeToken(
  * default accent until initTheme runs. A preset goes on <html data-theme-preset> in the server's markup; the script
  * keeps it. Still call initTheme() at startup.
  */
-export const themeScript = `(function(){try{var d=document.documentElement,s=localStorage,t=s.getItem('${THEME_KEY}');if(t!=='light'&&t!=='dark')t='auto';var p=d.getAttribute('${PRESET_ATTR}');var m=t!=='auto'?t:window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',p||m);d.setAttribute('data-theme-setting',t);var a=s.getItem('${ACCENT_KEY}'),c=JSON.parse(s.getItem('${ACCENT_VARS_KEY}')||'null'),v=a&&c&&c.hex===a&&c[p?'light':m];if(v)for(var k in v)d.style.setProperty(k,v[k]);var n=s.getItem('${DENSITY_KEY}');if(n!=='comfortable'&&n!=='standard'&&n!=='compact')n=window.matchMedia&&matchMedia('(pointer: coarse)').matches?'standard':'compact';d.setAttribute('data-density',n);if(s.getItem('${MONEY_KEY}')==='income-red')d.setAttribute('data-money','income-red');if(s.getItem('${MARKET_KEY}')==='green-up')d.setAttribute('data-market','green-up')}catch(e){}})();`;
+export const themeScript = `(function(){try{var d=document.documentElement,s=localStorage,t=s.getItem('${THEME_KEY}');if(t!=='light'&&t!=='dark')t='auto';var p=d.getAttribute('${PRESET_ATTR}');var h=d.getAttribute('${HOST_ATTR}');if(!h&&!d.hasAttribute('data-theme-setting')){h=d.getAttribute('data-theme');if(h==='light'||h==='dark')d.setAttribute('${HOST_ATTR}',h);else h=null}var m=t!=='auto'?t:h==='light'||h==='dark'?h:window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',p||m);d.setAttribute('data-theme-setting',t);var a=s.getItem('${ACCENT_KEY}'),c=JSON.parse(s.getItem('${ACCENT_VARS_KEY}')||'null'),v=a&&c&&c.hex===a&&c[p?'light':m];if(v)for(var k in v)d.style.setProperty(k,v[k]);var n=s.getItem('${DENSITY_KEY}');if(n!=='comfortable'&&n!=='standard'&&n!=='compact')n=window.matchMedia&&matchMedia('(pointer: coarse)').matches?'standard':'compact';d.setAttribute('data-density',n);if(s.getItem('${MONEY_KEY}')==='income-red')d.setAttribute('data-money','income-red');if(s.getItem('${MARKET_KEY}')==='green-up')d.setAttribute('data-market','green-up')}catch(e){}})();`;

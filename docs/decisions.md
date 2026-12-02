@@ -2069,6 +2069,36 @@ hpc-arena 的回饋（節錄）：窄的 Drawer 裡，長的錯誤行（常是�
 - 換行時接續的列縮排 4 個字寬，縮排裡一條 2 px 的線，和 CodeView 換行的樣子相同。
 - 虛擬捲動照常：每一列畫出後量高度，量到之前當成 20 px；寬度改變時重新量。
 
+## 2026-12-02 Grid 的欄距
+
+hpc-arena 第二次審查（節錄）：滑鼠裝置預設緊湊密度，區塊間距 8 px；Card 在 Grid 裡沒有框，兩欄（[2, 1]）靠在一起，左欄標題列尾端的「0 / 9 通過」和右欄的「技術規格」讀成一句，靠右的按鈕貼到欄的邊緣。實驗室：https://claude.ai/artifact/QmVediX94E8KfqwpuVY52x
+
+SeanYeh 的選擇（原話）：「A 至少 24 px (Recommended)」；更正實驗室的說明（標準密度也會從 16 px 變 24 px）後：「兩種都至少 24 px (Recommended)」
+
+- A：Grid 左右的欄距 `max(block-gap, space-6)`，每種密度至少 24 px；上下的區塊間距照密度不變。（其他選項：B 欄距 32 px 加中間一條細線、維持 8 px。）
+- 取代原本「左右和上下都是 block-gap」的寫法。
+
+### AI 定的細節（待確認）
+
+- 套用到所有 Grid，包括一排 KpiCard（有陰影的卡片）。
+
+## 2026-12-02 放在主機外框裡的頁面、LayerGraph 的狀態文字
+
+hpc-arena 的回饋（節錄）：在 Claude app 的深色模式裡，artifact 的外框注入沒有 layer 的 `:root{color-scheme:light}` 和 `body{background:#fff;color:#000;font:14px system-ui}`，系統的 CSS 在 layer 裡，主機的 body 贏；Drawer、Dialog、Menu、Toast 放在 body 下，繼承黑色 14 px 系統字，深色底上看不到。主機已經在 `<html>` 設 `data-theme` 時，`initTheme` 用系統設定蓋掉。LayerGraph 的狀態字是執行用的，課程地圖要「進行中、未解鎖、規劃中、已完成」，希望和 Stepper 一樣有 `statusLabels`。
+
+SeanYeh 的選擇（原話）：「沒有存過選擇時照主機 (Recommended)」
+
+- 浮層：Base UI 放浮層的 `div[data-base-ui-portal]` 自己帶字色、字型、字級、行高和 `color-scheme`，主機的 body 規則傳不進來（直接修，屬於缺陷）。
+- `initTheme` 和 `themeScript`：使用者沒選過主題時沿用主機的 `data-theme`；選過淺色或深色時用使用者的。
+- LayerGraph 加上 `statusLabels`（API 補齊，和 Stepper 一致）。
+- AGENTS.md 和 `theme.md` 寫出放在主機外框裡時，頁面本身要加的 `body` 規則。
+
+### AI 定的細節（待確認）
+
+- 存的是「自動」也算沒選過（`initTheme` 第一次執行就會存「自動」，分不出來）；這時「自動」跟著主機，不跟系統。
+- 主機原本的值記在 `data-theme-host`；主機之後再換 `data-theme` 時沒有另外跟著處理（強調色的衍生色可能不同步）。
+- `body` 和浮層的 `color-scheme` 依 `data-theme` 設定（深色以外都是淺色）。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2848,3 +2878,13 @@ hpc-arena 的回饋（節錄）：窄的 Drawer 裡，長的錯誤行（常是�
 
 - `wrap` 預設關閉
 - 接續列的縮排與細線
+
+### 2026-12-02 Grid 的欄距
+
+- 欄距至少 24 px 也套用到 KpiCard 的一排
+
+### 2026-12-02 主機外框
+
+- 存「自動」算沒選過
+- 主機之後換主題不另外跟著
+- body 與浮層的 color-scheme

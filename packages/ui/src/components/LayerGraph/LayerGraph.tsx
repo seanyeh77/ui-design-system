@@ -145,6 +145,9 @@ export interface LayerGraphProps {
   labelToggle?: boolean | 'switch' | 'icon';
   /** Box width in px. Default 200. */
   nodeWidth?: number;
+  /** Your words for the states (the look stays the state's): a course map of stages, { running: '進行中', passed:
+   *  '已完成', waiting: '規劃中', skipped: '未解鎖' }. Default 等待中, 執行中, 通過, 失敗, 已略過. */
+  statusLabels?: Partial<Record<LayerGraphStatus, string>>;
   /** How many lines a box's name may take: 1 (default) cuts a long name with 「…」 (whole on focus and in the list);
    *  2 wraps it onto a second line first, at `_`, `/`, `.` and `-` where it can, and every box grows to the same
    *  height. */
@@ -485,9 +488,6 @@ function wraps(text: string): string[][] {
   return out;
 }
 
-/** The state's name: 等待中, 執行中, 通過, 失敗, 已略過. */
-const statusWord = (s: LayerGraphStatus) => tr(STATUS_OF[s].text);
-
 /** A name that may wrap after `_`, `/`, `.` and `-` (an id like slurm_multinode_bench), and anywhere as a last resort. */
 function breakable(text: string): React.ReactNode[] {
   return text.split(/(?<=[_/.-])/).flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
@@ -590,6 +590,8 @@ export function LayerGraph(props: LayerGraphProps) {
   // with 18 px for the padding. A diagram with states keeps the bar's room in every box, so no box grows when a step
   // starts running.
   const anyStatus = main.some((n) => n.status);
+  // The state's name: statusLabels, else 等待中, 執行中, 通過, 失敗, 已略過.
+  const statusWord = (s: LayerGraphStatus) => p.statusLabels?.[s] ?? tr(STATUS_OF[s].text);
   const NH = Math.max(
     tagLine ? 76 : 60,
     ...(anyStatus || p.nameLines === 2

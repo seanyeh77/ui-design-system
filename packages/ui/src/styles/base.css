@@ -6,6 +6,23 @@ body {
   background: var(--bg);
   color: var(--ink);
 }
+/* Overlays (Dialog, Drawer, Menu, Select, Tooltip, Toast…) are portalled into a div that Base UI appends to body. That
+   div gets the text style itself, so a host page's own unlayered body rule (an artifact viewer's body { color: #000;
+   font: 14px system-ui }) cannot reach the overlays through inheritance. The same for color-scheme, which a host's
+   :root rule would otherwise decide for scroll bars and native controls. */
+[data-base-ui-portal] {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.65;
+  color: var(--ink);
+}
+body,
+[data-base-ui-portal] {
+  color-scheme: light;
+}
+[data-theme='dark'] :is(body, [data-base-ui-portal]) {
+  color-scheme: dark;
+}
 /* Bare links (Markdown, older content): the look of Link, at zero specificity so any component's link style wins. */
 :where(a:any-link) {
   color: var(--accent-text);

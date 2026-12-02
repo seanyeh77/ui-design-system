@@ -7,8 +7,10 @@
 }
 .ui-grid {
   display: grid;
-  /* Rows and columns the block distance apart: neighbouring cards are as far apart side by side as up and down. */
+  /* Rows the block distance apart; columns at least 24 px apart at every density, so the text of two borderless cards
+     side by side never reads as one line (compact's 8 px did). */
   gap: var(--block-gap);
+  column-gap: max(var(--block-gap), var(--space-6));
   grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
 }
 .ui-grid.is-1 {
