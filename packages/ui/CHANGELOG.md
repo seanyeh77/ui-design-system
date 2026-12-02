@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.72.1
+
+### Patch Changes
+
+- 7769e9f: guidelines：元件的分工（側邊欄、Tabs、Stepper、表格、Drawer、Card、Section）併入「選元件看用途」。
+- @seanyeh77/tokens@0.72.1
+
 ## 0.72.0
 
 ### Minor Changes

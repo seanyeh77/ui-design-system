@@ -2018,6 +2018,16 @@ SeanYeh 的選擇（原話）：「B 灰底加線」、「全部寫入 (Recommen
 
 - 灰底的值：`ink` 混 9 % 到 `surface`，比滑過的 `surface-sub` 深一點；選中的項目滑過時不變色。
 
+## 2026-12-02 元件的分工
+
+hpc-arena 轉來 SeanYeh 的規則（節錄）：側邊欄是整站導覽；Tabs 是同一件工作的不同檢視，每個分頁一個職責；Stepper 是有順序的流程；Table 是很多筆結果；Drawer 是一筆的細節（長內容不在列內展開）；Card 是少數幾個關鍵數字；Accordion 是次要、很少看的內容，不當頁面導覽。關卡頁改成標題、橫向 Stepper、Tabs（總覽、評測項目、評測紀錄、技術文件）、表格加右側 Drawer。
+
+SeanYeh 確認（原話）：「寫入，長內容一律 Drawer (Recommended)」、「Stepper 先 (Recommended)」
+
+- 併入 `guidelines.md` 的「選元件看用途」表格。
+- 長的細節一律開在 Drawer：Checklist 的輸出（LogView）開在 Drawer，DataTable 的展開列只放短的細節。
+- Stepper 排在 Checklist 前面：橫向（窄時改直向）、編號、狀態字（完成、目前、未開始、不適用、未解鎖）、目前這一步的一句說明。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
