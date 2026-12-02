@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.73.0
+
+### Minor Changes
+
+- Stepper：有順序的流程。橫向一行圓圈和標題，目前這一步在下方寫出說明和動作；自己的寬度小於 560 px 時改成直向清單。狀態：完成、目前、未開始、不適用、未解鎖。圓圈裡的數字在正中間。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.73.0
+
 ## 0.72.1
 
 ### Patch Changes

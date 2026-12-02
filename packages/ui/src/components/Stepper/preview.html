@@ -1,0 +1,25 @@
+<!-- @dsCard group="Navigation" height=200 -->
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>Stepper preview</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      var U = window.UI,
+        h = React.createElement;
+      var STEPS = [
+        { id: 'read', title: '了解題目' },
+        { id: 'setup', title: '準備環境', status: 'skipped' },
+        { id: 'submit', title: '提交程式', description: '上傳程式，系統會編譯並跑小測資。', action: h(U.Button, { variant: 'primary' }, '上傳程式') },
+        { id: 'tune', title: '改進效能' },
+        { id: 'bench', title: '多節點評測', status: 'locked' },
+      ];
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h('div', { style: { padding: 20, maxWidth: 860 } }, h(U.Stepper, { label: '關卡進度', value: 'submit', steps: STEPS })),
+      );
+    </script>
+  </body>
+</html>

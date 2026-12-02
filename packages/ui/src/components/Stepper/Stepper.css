@@ -1,0 +1,266 @@
+/* Stepper (option C): one line of numbered markers and titles, the current step written out under it with its
+   sentence and action; under 560 px of its own width (or orientation vertical) a vertical list on a line, the current
+   step's sentence and action in place. */
+.ui-stepper {
+  container-type: inline-size;
+  min-width: 0;
+}
+.ui-stepper-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-stepper-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+/* The joining line between two steps. */
+.ui-stepper-step + .ui-stepper-step::before {
+  content: '';
+  flex: none;
+  width: 24px;
+  height: 2px;
+  margin-right: var(--space-1);
+  border-radius: 1px;
+  background: var(--line);
+}
+.ui-stepper-step.is-done + .ui-stepper-step::before {
+  background: var(--success-text);
+}
+.ui-stepper-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+/* The number in the exact middle of the circle: its box trimmed to the digits' height (cap height to baseline), so
+   the font's space above and below does not push it off centre. */
+.ui-stepper-num {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+.ui-stepper-mark > svg {
+  display: block;
+}
+.is-done > .ui-stepper-mark {
+  background: var(--success-text);
+  color: var(--surface);
+}
+.is-current > .ui-stepper-mark {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.is-todo > .ui-stepper-mark {
+  border: 2px solid var(--line-strong);
+  color: var(--ink-muted);
+}
+.is-skipped > .ui-stepper-mark {
+  border: 2px dashed var(--line-strong);
+  color: var(--ink-muted);
+}
+.is-locked > .ui-stepper-mark {
+  background: var(--surface-sub);
+  color: var(--ink-muted);
+}
+.ui-stepper-title {
+  font-size: var(--text-compact);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ui-stepper-step:is(.is-skipped, .is-locked) .ui-stepper-title {
+  color: var(--ink-muted);
+}
+/* In the line the marker shows the state: its word is for screen readers only. */
+.ui-stepper-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ui-stepper-detail {
+  display: none;
+}
+.ui-stepper-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+}
+.ui-stepper-nowtitle {
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.ui-stepper-desc {
+  color: var(--ink-muted);
+  font-size: var(--text-compact);
+}
+.ui-stepper-now > .ui-stepper-action {
+  align-self: center;
+}
+/* The vertical list: markers on a line down the left, title and state beside each. */
+@container (max-width: 559px) {
+  .ui-stepper .ui-stepper-list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+  }
+  .ui-stepper .ui-stepper-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: var(--space-3);
+    row-gap: 2px;
+    align-items: start;
+    padding-bottom: var(--space-4);
+  }
+  .ui-stepper .ui-stepper-step + .ui-stepper-step::before {
+    display: none;
+  }
+  .ui-stepper .ui-stepper-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 32px;
+    bottom: 4px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--line);
+  }
+  .ui-stepper .ui-stepper-step.is-done:not(:last-child)::after {
+    background: var(--success-text);
+  }
+  .ui-stepper .ui-stepper-mark {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: 28px;
+    height: 28px;
+  }
+  .ui-stepper .ui-stepper-step > :not(.ui-stepper-mark) {
+    grid-column: 2;
+  }
+  .ui-stepper .ui-stepper-title {
+    padding-top: 3px;
+    font-size: var(--text-body);
+    white-space: normal;
+  }
+  .ui-stepper .ui-stepper-word {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+  }
+  .ui-stepper .is-current .ui-stepper-word {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .ui-stepper .ui-stepper-sep {
+    display: none;
+  }
+  .ui-stepper .ui-stepper-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-top: 2px;
+  }
+  .ui-stepper .ui-stepper-now {
+    display: none;
+  }
+}
+/* orientation vertical: the same list at any width. */
+.ui-stepper.is-vertical .ui-stepper-list {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+}
+.ui-stepper.is-vertical .ui-stepper-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: 2px;
+  align-items: start;
+  padding-bottom: var(--space-4);
+}
+.ui-stepper.is-vertical .ui-stepper-step + .ui-stepper-step::before {
+  display: none;
+}
+.ui-stepper.is-vertical .ui-stepper-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 32px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+.ui-stepper.is-vertical .ui-stepper-step.is-done:not(:last-child)::after {
+  background: var(--success-text);
+}
+.ui-stepper.is-vertical .ui-stepper-mark {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 28px;
+  height: 28px;
+}
+.ui-stepper.is-vertical .ui-stepper-step > :not(.ui-stepper-mark) {
+  grid-column: 2;
+}
+.ui-stepper.is-vertical .ui-stepper-title {
+  padding-top: 3px;
+  font-size: var(--text-body);
+  white-space: normal;
+}
+.ui-stepper.is-vertical .ui-stepper-word {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip-path: none;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+.ui-stepper.is-vertical .is-current .ui-stepper-word {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.ui-stepper.is-vertical .ui-stepper-sep {
+  display: none;
+}
+.ui-stepper.is-vertical .ui-stepper-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: 2px;
+}
+.ui-stepper.is-vertical .ui-stepper-now {
+  display: none;
+}
