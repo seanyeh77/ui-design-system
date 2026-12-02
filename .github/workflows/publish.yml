@@ -58,6 +58,34 @@ jobs:
           # changeset version, then the pinned release in AGENTS.md and README.md (scripts/pin-version.ts).
           version-script: pnpm run version-packages
           publish-script: pnpm release
+      # Every package of the release must be installable before the release counts as done: ui depends on the same
+      # version of tokens, and a tokens tarball that npm has not served yet makes every install fail (ETARGET or 404).
+      # npm can take minutes to serve a large tarball (tokens carries the fonts): wait up to 20 min for each, then
+      # fail and name the missing ones.
+      - name: Check that every published package can be installed
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+        run: |
+          missing=$(node -e '
+            const pkgs = JSON.parse(process.env.PUBLISHED);
+            const url = (p) => `https://registry.npmjs.org/${p.name}/-/${p.name.split("/").pop()}-${p.version}.tgz`;
+            const ok = async (p) => (await fetch(url(p), { method: "HEAD" })).ok;
+            (async () => {
+              let left = pkgs;
+              for (let t = 0; t < 80 && left.length; t++) {
+                const states = await Promise.all(left.map(ok));
+                left = left.filter((_, i) => !states[i]);
+                if (left.length) await new Promise((r) => setTimeout(r, 15000));
+              }
+              console.log(left.map((p) => p.name + "@" + p.version).join(" "));
+            })();
+          ')
+          if [ -n "$missing" ]; then
+            echo "::error::Published but not installable after 20 min: $missing. Pages that install this version fail until npm serves them."
+            exit 1
+          fi
+          echo "Every published package can be installed." >> "$GITHUB_STEP_SUMMARY"
       # The "Version packages" pull request is pushed with the workflow token, and GitHub starts no normal CI run for
       # it: its pull_request run waits for an approval nobody gives and ends as "failure" with 0 jobs when the pull
       # request is merged. A workflow_dispatch from the workflow token is allowed, so start CI on the branch here; its
