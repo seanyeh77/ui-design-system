@@ -140,3 +140,11 @@
 .ui-select-empty:empty {
   display: none;
 }
+/* Base UI's rule for its own scrollbar-hiding class, here rather than in an inline <style> it would add (Select turns
+   those off for pages whose CSP allows only their own style sheets). */
+.base-ui-disable-scrollbar {
+  scrollbar-width: none;
+}
+.base-ui-disable-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Combobox } from '@base-ui/react/combobox';
+import { CSPProvider } from '@base-ui/react/csp-provider';
 import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { cx } from '../../internal/util';
@@ -130,31 +131,35 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
   return (
     <div className={cx('ui-select', className)}>
       {head}
-      <BaseSelect.Root
-        items={options}
-        value={value ?? null}
-        onValueChange={(v) => v != null && onChange?.(v as V)}
-        disabled={disabled}
-        required={required}
-        name={name}
-      >
-        <BaseSelect.Trigger className={triggerClass} {...labelling}>
-          {trigger}
-        </BaseSelect.Trigger>
-        <BaseSelect.Portal>
-          <BaseSelect.Positioner className="ui-select-positioner" positionMethod="fixed" alignItemWithTrigger={false} align="start" sideOffset={6}>
-            <BaseSelect.Popup className="ui-select-menu">
-              <BaseSelect.List>
-                {options.map((o) => (
-                  <BaseSelect.Item key={o.value} value={o.value} disabled={o.disabled} className={cx('ui-select-opt', o.value === value && 'is-on')}>
-                    {optionBody(o, o.value === value)}
-                  </BaseSelect.Item>
-                ))}
-              </BaseSelect.List>
-            </BaseSelect.Popup>
-          </BaseSelect.Positioner>
-        </BaseSelect.Portal>
-      </BaseSelect.Root>
+      {/* No inline <style> (Base UI's scrollbar rule): a page whose CSP allows only its own style sheets (style-src
+          'self') would block it and log an error. The rule is in Select.css instead. */}
+      <CSPProvider disableStyleElements>
+        <BaseSelect.Root
+          items={options}
+          value={value ?? null}
+          onValueChange={(v) => v != null && onChange?.(v as V)}
+          disabled={disabled}
+          required={required}
+          name={name}
+        >
+          <BaseSelect.Trigger className={triggerClass} {...labelling}>
+            {trigger}
+          </BaseSelect.Trigger>
+          <BaseSelect.Portal>
+            <BaseSelect.Positioner className="ui-select-positioner" positionMethod="fixed" alignItemWithTrigger={false} align="start" sideOffset={6}>
+              <BaseSelect.Popup className="ui-select-menu">
+                <BaseSelect.List>
+                  {options.map((o) => (
+                    <BaseSelect.Item key={o.value} value={o.value} disabled={o.disabled} className={cx('ui-select-opt', o.value === value && 'is-on')}>
+                      {optionBody(o, o.value === value)}
+                    </BaseSelect.Item>
+                  ))}
+                </BaseSelect.List>
+              </BaseSelect.Popup>
+            </BaseSelect.Positioner>
+          </BaseSelect.Portal>
+        </BaseSelect.Root>
+      </CSPProvider>
       {message}
     </div>
   );

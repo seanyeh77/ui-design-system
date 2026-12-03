@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { page, userEvent as browserUser } from 'vitest/browser';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { Button, Card, DataTable, InlineCode, SettingsSection, type DataTableColumn } from '../../index';
+import { Button, Card, DataTable, InlineCode, Select, SettingsSection, type DataTableColumn } from '../../index';
 
 const cols = [{ key: 'name' as const, label: '名稱' }];
 type User = ReturnType<typeof userEvent.setup>;
@@ -1591,4 +1591,38 @@ test("phone cards: a mobile: 'status' column shows its value on the title row wi
   await expect.poll(() => getComputedStyle(sub).display).toBe('none');
   await page.viewport(1280, 800);
   await expect.poll(() => getComputedStyle(sub).display).not.toBe('none');
+});
+
+test('onRowOpen: a Select in a row (its button and its options) is a control, not a click on the row', async () => {
+  const onRowOpen = vi.fn();
+  const onPick = vi.fn();
+  type Row = { id: string; name: string };
+  const columns: DataTableColumn<Row>[] = [
+    { key: 'name', label: '名稱' },
+    {
+      key: 'id',
+      label: '狀態',
+      render: () => (
+        <Select
+          label="狀態"
+          hideLabel
+          options={[
+            { value: 'a', label: '啟用' },
+            { value: 'b', label: '停用' },
+          ]}
+          value="a"
+          onChange={onPick}
+        />
+      ),
+    },
+  ];
+  render(<DataTable<Row> label="表" columns={columns} rows={[{ id: '1', name: '甲' }]} rowHref={(r) => '#' + r.id} onRowOpen={onRowOpen} />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('combobox', { name: '狀態' }));
+  await user.click(await screen.findByRole('option', { name: '停用' }));
+  expect(onPick).toHaveBeenCalledWith('b');
+  expect(onRowOpen).not.toHaveBeenCalled();
+  await user.click(screen.getByText('甲'));
+  expect(onRowOpen).toHaveBeenCalledTimes(1);
+  cleanup();
 });

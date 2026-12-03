@@ -258,7 +258,8 @@ function registerShortcut(el: HTMLElement, changed: () => void): () => void {
 const newTab = (e: React.MouseEvent) => e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1;
 
 // What a row click leaves alone: links, buttons, fields, checkboxes and anything else that acts on its own.
-const ROW_CONTROLS = 'a, button, input, select, textarea, label, [role="checkbox"], [role="button"], [role="menuitem"], [role="link"], [contenteditable]';
+const ROW_CONTROLS =
+  'a, button, input, select, textarea, label, [role="checkbox"], [role="button"], [role="menuitem"], [role="link"], [role="combobox"], [role="switch"], [role="radio"], [role="slider"], [role="tab"], [contenteditable]';
 
 function RowCheck({ v, label, onClick }: { v: boolean | 'mixed'; label: string; onClick: (e: React.MouseEvent) => void }) {
   return (
@@ -1183,6 +1184,9 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   // A click on the row itself: not on one of its own controls, and not the end of a text selection.
   const rowClick = (e: React.MouseEvent<HTMLElement>) => {
     const t = e.target as Element;
+    // A click inside a portal (a Select's options, a Menu, a Popover opened from the row) reaches the row through
+    // React's tree, not the page's: it is never the row's own click.
+    if (!e.currentTarget.contains(t)) return false;
     const ctl = t.closest(ROW_CONTROLS);
     if (ctl && ctl !== e.currentTarget) return false;
     const s = window.getSelection();

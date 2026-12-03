@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.79.1
+
+### Patch Changes
+
+- DataTable：有 onRowOpen 時，列裡的 Select（按鈕和選項）、Switch、RadioGroup 這類控制項，以及從列打開的浮層裡的點擊，不再開啟那一列。Select：打開時不插入 inline <style>，CSP 只允許自己樣式表（style-src 'self'）的頁面不再報錯。
+- @seanyeh77/tokens@0.79.1
+
 ## 0.79.0
 
 ### Minor Changes
