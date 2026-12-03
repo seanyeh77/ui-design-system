@@ -86,12 +86,10 @@ jobs:
           echo "reuse=$reuse" >> "$GITHUB_OUTPUT"
           [ "$reuse" = true ] || echo "No earlier successful run of this commit: the full CI runs." >> "$GITHUB_STEP_SUMMARY"
 
-  # Build, types, lint, unit and browser tests, and the changeset check of pull requests.
-  check:
-    # Skipped (counts as success) only when reuse said so; the reuse job itself is skipped outside pushes to main.
+  # Build, types, lint, the tests of every package but the browser tests, and the changeset check of pull requests.
+  unit:
     needs: reuse
     if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
-    # Pinned, like Update visual baselines: the baselines are rendered on this image, and another one renders fonts differently.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -100,8 +98,6 @@ jobs:
           # Written this way round because 0 is falsy in expressions: `cond && 0 || 1` would always give 1.
           fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
       - uses: ./.github/actions/setup
-        with:
-          chromium: 'true'
       # A pull request that changes a published package needs a changeset (pnpm changeset). Changes that need no
       # release (tests only, for example) add an empty one: pnpm changeset --empty. The "Version packages" pull request
       # removes the changesets, so it is not checked.
@@ -111,7 +107,46 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm lint
-      - run: pnpm test
+      - name: Tests of the other packages
+        run: pnpm -r --filter './packages/*' --filter '!@seanyeh77/ui' test
+      # packages/ui's test script without its browser project, which the browser jobs run.
+      - name: packages/ui checks and jsdom tests
+        working-directory: packages/ui
+        run: node scripts/check-css-tokens.ts && node scripts/theme-defaults.ts --check && node scripts/check-jsdoc.ts && pnpm exec vitest run --project jsdom
+
+  # packages/ui's browser tests (real Chromium), split in 3 parallel parts by file: inside a part they run one file at
+  # a time (touch.test.tsx emulates a touch screen for the whole page).
+  browser:
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
+    # Pinned, like the screenshots: another image renders fonts differently.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          chromium: 'true'
+      # css-split.test.tsx reads the built dist/.
+      - run: pnpm build
+      - working-directory: packages/ui
+        run: pnpm exec vitest run --project browser --shard=${{ matrix.part }}/3
+
+  # The required check: unit and every browser part passed.
+  check:
+    needs: [reuse, unit, browser]
+    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every test job passed
+        if: needs.unit.result != 'success' || needs.browser.result != 'success'
+        run: |
+          echo "unit: ${{ needs.unit.result }}, browser: ${{ needs.browser.result }}." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+      - run: echo "Build, types, lint and every test passed." >> "$GITHUB_STEP_SUMMARY"
 
   # The automatic part of "Before you finish" on every component preview, and the visual regression check: the
   # previews in 4 parallel shards (ui check, then the screenshots at 390 px and 1280 px, light and dark, against

@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.79.0
+
+### Minor Changes
+
+- FloorPlan：`selectEmpty` 的空分區給了 `tone`（warning、danger）時，有警示外框、標籤上的警示圖示與狀態字，螢幕閱讀器念出狀態；仍不顯示數字。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.79.0
+
 ## 0.78.0
 
 ### Minor Changes

@@ -339,6 +339,7 @@ export const I18N: I18nState = {
       '{b} 以下': '{b} or less',
       至: 'to',
       注意: 'Watch',
+      危險: 'Danger',
       超過上限: 'Over limit',
       上下方向鍵: 'Up and Down arrows',
       左右方向鍵: 'Left and Right arrows',

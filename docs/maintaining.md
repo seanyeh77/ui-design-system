@@ -4,7 +4,7 @@
 
 ## 結構
 
-pnpm workspace。`pnpm install` 之後，`pnpm check` 依序 build、型別檢查、lint 和測試全部套件（本機平常只跑相關的測試，見「發布」）；CI 另外跑文件網站、每個預覽的 `ui check` 和畫面比對。
+pnpm workspace。`pnpm install` 之後，`pnpm check` 依序 build、型別檢查、lint 和測試全部套件（本機平常只跑相關的測試，見「發布」）；CI 另外跑文件網站、每個預覽的 `ui check` 和畫面比對。CI 的工作平行：`unit`（build、型別、lint、其他套件和 jsdom 的測試）、`browser`（Chromium 的測試分 3 份）、`shots`（`ui check` 和截圖分 4 份），`check` 和 `pages` 彙整結果，是 main 必要的兩個檢查；Chromium 需要的系統套件快取在 Actions cache。
 
 | 路徑 | 內容 |
 | --- | --- |

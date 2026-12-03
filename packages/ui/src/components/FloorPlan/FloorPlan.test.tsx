@@ -603,3 +603,23 @@ test('selectEmpty with borders "strong": a room to pick has a solid outline; wit
   expect(dash(true)).toBe('none');
   expect(dash(false)).not.toBe('none');
 });
+
+test('selectEmpty: an empty zone with a warning tone shows the warning outline, icon and state, read in its name; no figure', async () => {
+  const empty = ZONES.find((z) => z.value == null) as FloorPlanZone;
+  const zones = ZONES.map((z) => (z.id === empty.id ? { ...z, tone: 'warning' as const, state: '門檻有誤' } : z));
+  render(
+    <div style={{ width: 600 }}>
+      <FloorPlan label="平面圖" zones={zones} min={20} max={30} selectEmpty value={null} onChange={() => {}} />
+    </div>,
+  );
+  const zone = screen.getByRole('button', { name: `${empty.name}，門檻有誤` });
+  expect(zone.getAttribute('class')).toContain('is-warning');
+  expect(zone.querySelector('.ui-fp-tone')).toBeTruthy();
+  const label = [...document.querySelectorAll('.ui-fp-labels > *')].find((l) => l.textContent?.includes(empty.name)) as HTMLElement;
+  expect(label.textContent).toContain('門檻有誤');
+  expect(label.textContent).not.toContain('沒有資料');
+  expect(label.querySelector('svg')).toBeTruthy();
+  // Without a tone it stays as before: the name alone.
+  const plain = ZONES.filter((z) => z.value == null && z.id !== empty.id);
+  for (const z of plain) expect(screen.getByRole('button', { name: z.name })).toBeTruthy();
+});

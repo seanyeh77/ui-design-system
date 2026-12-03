@@ -493,6 +493,10 @@ export function FloorPlan({
 }: FloorPlanProps) {
   // selectEmpty: a zone without a value is a button that shows its name alone.
   const bare = (z: FloorPlanZone) => selectEmpty && noData(z);
+  // A bare zone with tone warning or danger: the warning outline, icon and state text, still no figure.
+  const bareAlert = (z: FloorPlanZone) => bare(z) && !!z.tone && z.tone !== 'normal';
+  // Its state in words: the zone's own state, else the tone's word.
+  const alertWord = (z: FloorPlanZone) => z.state ?? (z.tone === 'danger' ? tr('危險') : tr('注意'));
   const id = 'fp' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const ids = React.useMemo(() => new Map(zones.map((z) => [z.id, z])), [zones]);
   devWarn(ids.size !== zones.length, 'FloorPlan', 'two zones share an id: give each zone its own id, value and onChange use it.');
@@ -703,7 +707,7 @@ export function FloorPlan({
       const bb = bounds(z.outline);
       const ratio = Math.max(bb.w, bb.h) / Math.max(1e-9, Math.min(bb.w, bb.h));
       const unitW = z.unit ? textWidth(' ' + z.unit, muted ? 13 : 16) : 0;
-      const head = bare(z) ? '' : noData(z) ? tr('沒有資料') : t.state;
+      const head = bareAlert(z) ? alertWord(z) : bare(z) ? '' : noData(z) ? tr('沒有資料') : t.state;
       const full: [number, number] = muted
         ? [Math.max((warn ? WARN_W : 0) + textWidth(z.name, 13), textWidth(noData(z) ? head : t.figure, 16, !noData(z)) + unitW) + 12, 46]
         : [Math.max(textWidth(z.name, 16), textWidth(t.figure, 25, true) + unitW, (t.alert && !noData(z) ? WARN_W : 0) + textWidth(head, 13)) + 16, 80];
@@ -711,7 +715,13 @@ export function FloorPlan({
       const pill: [number, number] = [
         (warn ? WARN_W : 0) +
           textWidth(pillText, 13) +
-          (bare(z) ? 0 : noData(z) ? textWidth(tr('沒有資料'), 13) : textWidth(t.figure, 13, true) + (z.unit ? textWidth(' ' + z.unit, 13) : 0)) +
+          (bareAlert(z)
+            ? textWidth(alertWord(z), 13)
+            : bare(z)
+              ? 0
+              : noData(z)
+                ? textWidth(tr('沒有資料'), 13)
+                : textWidth(t.figure, 13, true) + (z.unit ? textWidth(' ' + z.unit, 13) : 0)) +
           18,
         24,
       ];
@@ -831,8 +841,8 @@ export function FloorPlan({
                 role="button"
                 tabIndex={0}
                 aria-pressed={on}
-                aria-label={empty ? z.name : t.label}
-                className={cx('ui-fp-zone', empty ? 'is-empty' : 'is-' + t.tone, muted && 'is-muted', on && 'is-selected')}
+                aria-label={empty ? (bareAlert(z) ? z.name + tr('，') + alertWord(z) : z.name) : t.label}
+                className={cx('ui-fp-zone', empty && 'is-empty', (!empty || bareAlert(z)) && 'is-' + t.tone, muted && 'is-muted', on && 'is-selected')}
                 data-id={z.id}
                 onClick={() => pick(z)}
                 onKeyDown={(e) => {
@@ -874,7 +884,7 @@ export function FloorPlan({
                   <path className="ui-fp-fill" d={d} fillRule="evenodd" style={{ fill: muted ? `color-mix(in srgb, ${t.bg} 40%, var(--surface))` : t.bg }} />
                 )}
                 {z.forecast && !empty ? <path d={d} fillRule="evenodd" fill={`url(#${id}-stripes)`} pointerEvents="none" /> : null}
-                {t.tone !== 'normal' && !empty ? (
+                {t.tone !== 'normal' && (!empty || bareAlert(z)) ? (
                   <path className="ui-fp-tone" d={d} fill="none" strokeWidth={u(8)} clipPath={`url(#${id}-clip-${z.id})`} pointerEvents="none" />
                 ) : null}
                 {/* Small zones on touch screens get a 48 px round target at their label point. */}
@@ -941,7 +951,7 @@ export function FloorPlan({
               const t = textOf(z);
               const empty = noData(z);
               const muted = z.emphasis === 'muted' || empty;
-              const warn = t.tone !== 'normal' && !empty;
+              const warn = t.tone !== 'normal' && (!empty || bareAlert(z));
               const pos = { left: spot.x, top: spot.y, width: spot.w, height: spot.h };
               const unitEl = z.unit && !empty ? <span className="ui-fp-unit">{' ' + z.unit}</span> : null;
               // A pill away from its zone takes the pointer: hovering it shows the zone's tooltip and outline, a click
@@ -982,7 +992,11 @@ export function FloorPlan({
                       <>
                         {warn ? <WarnIcon /> : null}
                         {z.name + ' '}
-                        {bare(z) ? null : <span className={empty ? undefined : 'ui-fp-num'}>{empty ? tr('沒有資料') : t.figure}</span>}
+                        {bareAlert(z) ? (
+                          <span>{alertWord(z)}</span>
+                        ) : bare(z) ? null : (
+                          <span className={empty ? undefined : 'ui-fp-num'}>{empty ? tr('沒有資料') : t.figure}</span>
+                        )}
                         {unitEl}
                       </>
                     )}
@@ -1000,7 +1014,10 @@ export function FloorPlan({
                     {z.name}
                   </span>
                   {empty ? (
-                    bare(z) ? null : (
+                    bareAlert(z) ? (
+                      // The warning icon is already before the name (a muted label).
+                      <span className="ui-fp-state">{alertWord(z)}</span>
+                    ) : bare(z) ? null : (
                       <span className="ui-fp-state">{tr('沒有資料')}</span>
                     )
                   ) : (
@@ -1022,7 +1039,9 @@ export function FloorPlan({
         {tipZone && tipText ? (
           <div className="ui-fp-tip" aria-hidden="true" style={tipStyle(tipAt.x, tipAt.y, W, H)}>
             <span className="ui-fp-tip-name">{tipZone.name}</span>
-            {bare(tipZone) ? null : (
+            {bareAlert(tipZone) ? (
+              <span>{alertWord(tipZone)}</span>
+            ) : bare(tipZone) ? null : (
               <span>
                 <span className="ui-fp-num">{tipText.figure}</span>
                 {tipZone.unit ? ' ' + tipZone.unit : ''}
