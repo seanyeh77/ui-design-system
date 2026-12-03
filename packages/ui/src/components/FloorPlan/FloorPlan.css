@@ -306,3 +306,22 @@
   font-size: inherit;
   font-weight: inherit;
 }
+/* borders 'strong': every zone outlined in line-strong (3:1), so zones with alike fills stay apart. */
+.ui-floorplan.has-strong-borders .ui-fp-fill {
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+}
+/* selectEmpty: a zone without a value is a button: its dashed outline gets a ground while hovered, and the same
+   selection and focus outlines as any zone. */
+.ui-fp-zone.is-empty .ui-fp-empty {
+  fill: transparent;
+  transition: fill var(--dur-hover) ease;
+}
+.ui-fp-zone.is-empty:hover .ui-fp-empty,
+.ui-fp-zone.is-empty.is-selected .ui-fp-empty {
+  fill: var(--surface-sub);
+}
+/* Both: a room to pick has a solid outline like the others (dashed means no data and nothing to pick). */
+.ui-floorplan.has-strong-borders .ui-fp-zone.is-empty .ui-fp-empty {
+  stroke-dasharray: none;
+}

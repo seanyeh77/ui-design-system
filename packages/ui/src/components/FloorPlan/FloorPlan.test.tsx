@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { userEvent as pointer } from 'vitest/browser';
@@ -526,4 +526,80 @@ test('GN: zone labels outrank group names: a plan with groups keeps every label 
     for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) expect(overlap(names[i], names[j])).toBe(false);
     b.unmount();
   }
+});
+
+test("borders 'strong': every zone outlined in line-strong; the default outline is the page's surface", () => {
+  const strokeOf = (borders?: 'strong') => {
+    const { container, unmount } = render(
+      <div style={{ width: 600 }}>
+        <FloorPlan label="平面圖" zones={ZONES} min={20} max={30} borders={borders} />
+      </div>,
+    );
+    const fill = container.querySelector('.ui-fp-fill') as SVGElement;
+    const probe = (v: string) => {
+      const el = document.createElement('span');
+      el.style.color = `var(${v})`;
+      container.append(el);
+      const c = getComputedStyle(el).color;
+      el.remove();
+      return c;
+    };
+    const out = { stroke: getComputedStyle(fill).stroke, strong: probe('--line-strong'), surface: probe('--surface') };
+    unmount();
+    return out;
+  };
+  const strong = strokeOf('strong');
+  expect(strong.stroke).toBe(strong.strong);
+  const plain = strokeOf();
+  expect(plain.stroke).toBe(plain.surface);
+});
+
+test('selectEmpty: a zone without a value is a button named by its name alone; hover, click and Enter pick it', async () => {
+  const empty = ZONES.find((z) => z.value == null) as FloorPlanZone;
+  const onChange = vi.fn();
+  const { rerender } = render(
+    <div style={{ width: 600 }}>
+      <FloorPlan label="平面圖" zones={ZONES} min={20} max={30} onChange={onChange} />
+    </div>,
+  );
+  // Default: not a button.
+  expect(screen.queryByRole('button', { name: empty.name })).toBeNull();
+  rerender(
+    <div style={{ width: 600 }}>
+      <FloorPlan label="平面圖" zones={ZONES} min={20} max={30} onChange={onChange} selectEmpty value={null} />
+    </div>,
+  );
+  const zone = screen.getByRole('button', { name: empty.name });
+  await userEvent.setup().click(zone);
+  expect(onChange).toHaveBeenLastCalledWith(empty.id, empty);
+  zone.focus();
+  await userEvent.setup().keyboard('{Enter}');
+  expect(onChange).toHaveBeenCalledTimes(2);
+  // Its label is the name only: no figure, no 「沒有資料」, no state colour.
+  const labels = [...document.querySelectorAll('.ui-fp-labels > *')].filter((l) => l.textContent?.includes(empty.name));
+  for (const l of labels) expect(l.textContent).not.toContain('沒有資料');
+  expect(zone.querySelector('.ui-fp-fill')).toBeNull();
+  expect(zone.querySelector('.ui-fp-tone')).toBeNull();
+  // Selected: the selection outline is drawn for it too.
+  rerender(
+    <div style={{ width: 600 }}>
+      <FloorPlan label="平面圖" zones={ZONES} min={20} max={30} onChange={onChange} selectEmpty value={empty.id} />
+    </div>,
+  );
+  expect(document.querySelector('[mask*="-sel"]')).toBeTruthy();
+});
+
+test('selectEmpty with borders "strong": a room to pick has a solid outline; without selectEmpty it stays dashed', () => {
+  const dash = (selectEmpty: boolean) => {
+    const { container, unmount } = render(
+      <div style={{ width: 600 }}>
+        <FloorPlan label="平面圖" zones={ZONES} min={20} max={30} borders="strong" selectEmpty={selectEmpty} />
+      </div>,
+    );
+    const v = getComputedStyle(container.querySelector('.ui-fp-empty') as SVGElement).strokeDasharray;
+    unmount();
+    return v;
+  };
+  expect(dash(true)).toBe('none');
+  expect(dash(false)).not.toBe('none');
 });

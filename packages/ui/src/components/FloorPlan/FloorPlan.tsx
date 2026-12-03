@@ -82,6 +82,13 @@ export interface FloorPlanProps {
   limit?: number;
   /** false: no legend under the plan. Default true. */
   legend?: boolean;
+  /** 'strong': every zone outlined in line-strong (3:1 on the page), so zones whose fills are alike stay apart.
+   *  Default 'surface': the outline is the page colour, a gap between fills. */
+  borders?: 'surface' | 'strong';
+  /** Zones without a value can be hovered, focused and selected too (mouse, touch, keyboard), e.g. picking a room on
+   *  a settings page before any reading exists. They show their name only: no figure, no 「沒有資料」, no state
+   *  colour. Default false: they are dashed outlines that cannot be picked. */
+  selectEmpty?: boolean;
   /** The selected zone's id (controlled); null for none. */
   value?: string | null;
   /** A zone was picked (click, tap, Enter or Space): its id, and the zone. */
@@ -471,7 +478,21 @@ const MAX_ZOOM = 8;
 /** A floor plan of zones with any outline (L shapes, pieces, holes), each filled by its value on the heat scale with
  *  its name, figure and state. Zones are buttons in Tab order (primary first, smaller first); Enter or Space selects.
  *  Wheel, pinch, drag, + − and the arrow keys zoom and pan; 「重設視角」 shows the whole plan again. */
-export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend = true, fill = false, className, ...p }: FloorPlanProps) {
+export function FloorPlan({
+  zones,
+  label,
+  groups = [],
+  shell,
+  edges = [],
+  legend = true,
+  fill = false,
+  borders = 'surface',
+  selectEmpty = false,
+  className,
+  ...p
+}: FloorPlanProps) {
+  // selectEmpty: a zone without a value is a button that shows its name alone.
+  const bare = (z: FloorPlanZone) => selectEmpty && noData(z);
   const id = 'fp' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const ids = React.useMemo(() => new Map(zones.map((z) => [z.id, z])), [zones]);
   devWarn(ids.size !== zones.length, 'FloorPlan', 'two zones share an id: give each zone its own id, value and onChange use it.');
@@ -682,7 +703,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
       const bb = bounds(z.outline);
       const ratio = Math.max(bb.w, bb.h) / Math.max(1e-9, Math.min(bb.w, bb.h));
       const unitW = z.unit ? textWidth(' ' + z.unit, muted ? 13 : 16) : 0;
-      const head = noData(z) ? tr('沒有資料') : t.state;
+      const head = bare(z) ? '' : noData(z) ? tr('沒有資料') : t.state;
       const full: [number, number] = muted
         ? [Math.max((warn ? WARN_W : 0) + textWidth(z.name, 13), textWidth(noData(z) ? head : t.figure, 16, !noData(z)) + unitW) + 12, 46]
         : [Math.max(textWidth(z.name, 16), textWidth(t.figure, 25, true) + unitW, (t.alert && !noData(z) ? WARN_W : 0) + textWidth(head, 13)) + 16, 80];
@@ -690,7 +711,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
       const pill: [number, number] = [
         (warn ? WARN_W : 0) +
           textWidth(pillText, 13) +
-          (noData(z) ? textWidth(tr('沒有資料'), 13) : textWidth(t.figure, 13, true) + (z.unit ? textWidth(' ' + z.unit, 13) : 0)) +
+          (bare(z) ? 0 : noData(z) ? textWidth(tr('沒有資料'), 13) : textWidth(t.figure, 13, true) + (z.unit ? textWidth(' ' + z.unit, 13) : 0)) +
           18,
         24,
       ];
@@ -758,7 +779,13 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
   const hint = `${id}-hint`;
 
   return (
-    <div className={cx('ui-floorplan', fill && 'is-fill', className)} role="group" aria-label={label} aria-describedby={hint} onKeyDown={onKeyDown}>
+    <div
+      className={cx('ui-floorplan', fill && 'is-fill', borders === 'strong' && 'has-strong-borders', className)}
+      role="group"
+      aria-label={label}
+      aria-describedby={hint}
+      onKeyDown={onKeyDown}
+    >
       <span id={hint} className="ui-visually-hidden">
         {tr('+ − 縮放，方向鍵平移')}
       </span>
@@ -793,7 +820,8 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
           {shell ? <path className="ui-fp-shell" d={polygonPath(shell)} fillRule="evenodd" /> : null}
           {order.map((z) => {
             const d = paths.get(z.id) ?? '';
-            if (noData(z)) return <path key={z.id} className="ui-fp-empty" d={d} fillRule="evenodd" />;
+            if (noData(z) && !selectEmpty) return <path key={z.id} className="ui-fp-empty" d={d} fillRule="evenodd" />;
+            const empty = noData(z);
             const t = textOf(z);
             const muted = z.emphasis === 'muted';
             const on = p.value === z.id;
@@ -803,8 +831,8 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
                 role="button"
                 tabIndex={0}
                 aria-pressed={on}
-                aria-label={t.label}
-                className={cx('ui-fp-zone', 'is-' + t.tone, muted && 'is-muted', on && 'is-selected')}
+                aria-label={empty ? z.name : t.label}
+                className={cx('ui-fp-zone', empty ? 'is-empty' : 'is-' + t.tone, muted && 'is-muted', on && 'is-selected')}
                 data-id={z.id}
                 onClick={() => pick(z)}
                 onKeyDown={(e) => {
@@ -840,9 +868,13 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
                   setTip((v) => (v?.id === z.id ? null : v));
                 }}
               >
-                <path className="ui-fp-fill" d={d} fillRule="evenodd" style={{ fill: muted ? `color-mix(in srgb, ${t.bg} 40%, var(--surface))` : t.bg }} />
-                {z.forecast ? <path d={d} fillRule="evenodd" fill={`url(#${id}-stripes)`} pointerEvents="none" /> : null}
-                {t.tone !== 'normal' ? (
+                {empty ? (
+                  <path className="ui-fp-empty" d={d} fillRule="evenodd" />
+                ) : (
+                  <path className="ui-fp-fill" d={d} fillRule="evenodd" style={{ fill: muted ? `color-mix(in srgb, ${t.bg} 40%, var(--surface))` : t.bg }} />
+                )}
+                {z.forecast && !empty ? <path d={d} fillRule="evenodd" fill={`url(#${id}-stripes)`} pointerEvents="none" /> : null}
+                {t.tone !== 'normal' && !empty ? (
                   <path className="ui-fp-tone" d={d} fill="none" strokeWidth={u(8)} clipPath={`url(#${id}-clip-${z.id})`} pointerEvents="none" />
                 ) : null}
                 {/* Small zones on touch screens get a 48 px round target at their label point. */}
@@ -875,7 +907,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
               <rect x={all.x} y={all.y} width={all.w} height={all.h} className="ui-fp-group" mask={`url(#${id}-g-${g.id})`} />
             </React.Fragment>
           ))}
-          {selected && !noData(selected) ? ring(selected.id, 4, 2, 'var(--ink)', 'sel') : null}
+          {selected && (!noData(selected) || selectEmpty) ? ring(selected.id, 4, 2, 'var(--ink)', 'sel') : null}
           {focusRing ? ring(focusRing, 1, 2, 'var(--focus)', 'focus') : null}
           {/* A zone whose label sits away from it: its outline shows while the pointer is on the zone or its pill. */}
           {tip && spots.get(tip.id)?.leader && tip.id !== selected?.id ? ring(tip.id, 1, 2, 'var(--ink)', 'away') : null}
@@ -950,7 +982,7 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
                       <>
                         {warn ? <WarnIcon /> : null}
                         {z.name + ' '}
-                        <span className={empty ? undefined : 'ui-fp-num'}>{empty ? tr('沒有資料') : t.figure}</span>
+                        {bare(z) ? null : <span className={empty ? undefined : 'ui-fp-num'}>{empty ? tr('沒有資料') : t.figure}</span>}
                         {unitEl}
                       </>
                     )}
@@ -968,7 +1000,9 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
                     {z.name}
                   </span>
                   {empty ? (
-                    <span className="ui-fp-state">{tr('沒有資料')}</span>
+                    bare(z) ? null : (
+                      <span className="ui-fp-state">{tr('沒有資料')}</span>
+                    )
                   ) : (
                     <span className="ui-fp-value">
                       {t.figure}
@@ -988,12 +1022,14 @@ export function FloorPlan({ zones, label, groups = [], shell, edges = [], legend
         {tipZone && tipText ? (
           <div className="ui-fp-tip" aria-hidden="true" style={tipStyle(tipAt.x, tipAt.y, W, H)}>
             <span className="ui-fp-tip-name">{tipZone.name}</span>
-            <span>
-              <span className="ui-fp-num">{tipText.figure}</span>
-              {tipZone.unit ? ' ' + tipZone.unit : ''}
-              {tr('，') + tipText.state}
-              {tipZone.emphasis === 'muted' ? tr('，') + tr('次要') : ''}
-            </span>
+            {bare(tipZone) ? null : (
+              <span>
+                <span className="ui-fp-num">{tipText.figure}</span>
+                {tipZone.unit ? ' ' + tipZone.unit : ''}
+                {tr('，') + tipText.state}
+                {tipZone.emphasis === 'muted' ? tr('，') + tr('次要') : ''}
+              </span>
+            )}
             {tipZone.detail ? <span>{tipZone.detail}</span> : null}
             {(tipZone.tooltip ?? []).map((line, k) => (
               <span key={k}>{line}</span>

@@ -61,3 +61,28 @@ export const Differences = {
     );
   },
 };
+
+function PickRoom() {
+  const [sel, setSel] = React.useState<string | null>(null);
+  // A settings page before any reading: no values, every room can be picked.
+  const rooms = ZONES.map((z) => ({ ...z, value: null, tone: undefined, forecast: undefined }));
+  return (
+    <div style={{ maxWidth: 720 }}>
+      <UI.FloorPlan
+        label="選擇房間"
+        zones={rooms}
+        groups={GROUPS}
+        shell={SHELL}
+        edges={EDGES}
+        borders="strong"
+        selectEmpty
+        value={sel}
+        onChange={setSel}
+        legend={false}
+      />
+      <p>{sel ? `已選取：${rooms.find((z) => z.id === sel)?.name}` : '點一個房間'}</p>
+    </div>
+  );
+}
+/** borders="strong" and selectEmpty: picking a room before any reading exists. */
+export const PickARoom = { render: () => <PickRoom /> };

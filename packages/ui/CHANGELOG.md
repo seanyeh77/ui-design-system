@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.78.0
+
+### Minor Changes
+
+- FloorPlan：`borders="strong"` 用 line-strong 畫每個分區的外框；`selectEmpty` 讓沒有數值的分區也能滑過、聚焦、選取，只顯示名稱。預設行為不變。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.78.0
+
 ## 0.77.0
 
 ### Minor Changes
