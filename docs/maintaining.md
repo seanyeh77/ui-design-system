@@ -37,17 +37,18 @@ pnpm workspace。`pnpm install` 之後，`pnpm check` 依序 build、型別檢�
 - CI 對每個 `site/preview/*.html` 在 390 px 與 1280 px、淺色與深色截圖（`ui shots … --compare tests/visual/baseline --diff visual-diff`），和基準圖不同就失敗：顏色距離超過 0.1 的像素算不同，超過 0.02 % 的像素不同或尺寸改變就算有變化。job summary 列出變化的圖，`visual-diff` artifact 有 `<name>-diff.png`（紅色是差異）、`-expected.png`、`-actual.png`。
 - 基準圖是用 Playwright 的 Chromium 畫的：`packages/ui` 和 `packages/cli` 把 `playwright` 釘在同一個確切版本（`shots.test.ts` 檢查），CI 依這個版本快取瀏覽器。升級 Playwright 時兩邊一起改，並重新產生基準圖。
 - 預覽的 `<head>` 會換成文件網站的（自架字型、tokens、`bundle.js`）：只有 `<style>` 和 `<body>` 的屬性會留下，`<script>` 要放在 `<body>` 裡（放在 `<head>` 時 `pnpm site` 失敗）。
-- 改變是預期的，或新的預覽還沒有基準圖時：在分支上跑 **Update visual baselines** workflow（Actions → Update visual baselines → Run workflow）。它在和 CI 相同的環境截圖，以「更新畫面基準圖」commit，再對那個 commit 跑 CI。跑之前先看 diff：它接受所有變化。不要 commit 自己電腦產生的基準圖：字型和 Chromium 版本畫出的字略有不同，CI 會失敗。本機在 `pnpm build && pnpm site` 之後用 `node packages/cli/dist/cli.js shots site/preview/<Name>.html --compare tests/visual/baseline --diff visual-diff` 看變化（只到本機和 CI 畫得一樣的程度）。
+- 改變是預期的，或新的預覽還沒有基準圖時：在分支上跑 **Update visual baselines** workflow（Actions → Update visual baselines → Run workflow）。它以 `baselines: true` 啟動一次 CI：測試照常跑，`ui check` 和截圖分成 4 份平行跑（`shots` job），截到的圖直接當成新的基準圖，由 `pages` job 以「更新畫面基準圖」commit 並推回分支；不再對那個 commit 另跑一次 CI（同一份程式剛截的圖，重截比對不會不同），`main` 沿用這次的結果（見「發布」）。跑之前先看 diff：它接受所有變化；不穩定的截圖（同一頁兩次截出來不同）不會被這一步抓到，`main` 之後的一般 CI 比對才會發現。不要 commit 自己電腦產生的基準圖：字型和 Chromium 版本畫出的字略有不同，CI 會失敗。本機在 `pnpm build && pnpm site` 之後用 `node packages/cli/dist/cli.js shots site/preview/<Name>.html --compare tests/visual/baseline --diff visual-diff` 看變化（只到本機和 CI 畫得一樣的程度）。
 
 ## 發布
 
 - 改到已發布的套件就加 changeset（`pnpm changeset`）；不需要發布的改動加空的（`pnpm changeset --empty`）。
+- 同一批改動一起發布：每次有畫面變更的發布固定要約 15 分鐘（CI 約 6 分，npm 開始提供下載約 10 分），同一批回饋做完再一起發一版，不要一個請求發一版。
 - 發布不開 PR：同一個 commit 裡跑 `pnpm version-packages`，也就是 `changeset version`（升版、寫 CHANGELOG、刪掉 changeset）之後 `scripts/pin-version.ts` 把 AGENTS.md 和 README.md 釘住的版本（`/dist/<version>/`、jsDelivr 的 `@<version>`）改成新版本；`pnpm lint` 檢查兩者一致。
 - 推之前在本機跑 `pnpm build`、`pnpm typecheck`、`pnpm lint`、`pnpm test:changed`。`test:changed`（`scripts/test-changed.ts`）只跑和 `origin/main` 相比改到的檔案相關的測試；全部測試在 CI 跑（2 核心的電腦上要 13 分鐘以上，CI 約 2.5 分鐘）。要在本機跑全部時用 `pnpm check`。
 - 視覺變更：改到 CSS（元件的 `.css`、`packages/ui/src/styles/`）、元件畫出的 markup（`packages/ui/src/components/<Name>/` 裡的 `.tsx`、`.ts`，不含 story 和測試）、`preview.html` 或 token 和字型（`packages/tokens/`）；`packages/ui/src` 的共用程式、`scripts/site.ts`、`ui shots` 的程式和相依套件也算（會影響所有預覽）。README、文件、測試、story、lint 規則、`ui check` 和 CI 設定不算。`pnpm changed:visual` 列出改到的視覺檔案和可能改變的預覽。
-  - 視覺變更：`git push -f origin <branch>:ci-shots`，在 `ci-shots` 跑 Update visual baselines（見「畫面比對」），看過變化的圖、`ci-shots` 的 CI 通過後，把 `main` 快轉到 `ci-shots`。
+  - 視覺變更：`git push -f origin <branch>:ci-shots`，在 `ci-shots` 跑 Update visual baselines（見「畫面比對」），那一次 CI 通過（包含 commit 基準圖）、看過變化的圖後，把 `main` 快轉到 `ci-shots`。
   - 其他改動：直接 push `main`。判斷錯了只會讓 `main` 的 CI 畫面比對失敗，Release 不會跑。
-- `main` 的 CI 沿用同一個 commit 在 `ci-shots` 的結果：push `main` 時，`reuse` job 找到同一個 SHA 在其他分支成功的 CI（`check` 和 `pages` 都成功）就跳過這兩個 job，整個 workflow 約 1 分鐘內以 `success` 結束，Release 和 Docs site 照常開始；找不到、失敗或被取消的都不算，照舊完整跑。若 branch protection 把 `check`、`pages` 設為必要檢查，被跳過的 job 對必要檢查算通過。
+- `main` 的 CI 沿用同一個 commit 在 `ci-shots` 的結果：push `main` 時，`reuse` job 找到同一個 SHA 在其他分支成功的 CI（`check` 和 `pages` 都成功）就跳過這兩個 job，「更新畫面基準圖」commit（只改 `tests/visual/baseline/`、作者是 github-actions[bot]、只有一個 parent）找的是 parent 的 baselines 那次 CI，條件是它的 `pages` 確實 commit 了基準圖。整個 workflow 約 1 分鐘內以 `success` 結束，Release 和 Docs site 照常開始；找不到、失敗或被取消的都不算，照舊完整跑。若 branch protection 把 `check`、`pages` 設為必要檢查，被跳過的 job 對必要檢查算通過。
 - Release（`publish.yml`）和 Docs site（`pages.yml`）都在 `main` 的 push 跑完 CI 且成功後才開始（`workflow_run`），用的是 CI 測過的那個 commit；CI 失敗時兩者都不跑。Docs site 也可以在 Actions 手動執行，重建目前的 `main`。
 - Release 沒有找到 changeset 時跑 `pnpm release`：發布 npm 上還沒有的版本，經由 trusted publishing（每個套件在 npmjs.com 把這個 repo 的 `publish.yml` 設為 Trusted Publisher，不用 token），並推送 git tag。之後等到每個發布的套件都能從 npm 下載（tarball 回 200，最多 20 分鐘；tokens 帶字型，npm 有時晚幾分鐘才提供），有一個下載不到就失敗並列出：ui 依賴同版本的 tokens，tokens 還下載不到時，安裝這個版本一律失敗。
 - 保底：`main` 上還有 changeset（沒跑 `pnpm version-packages`）時，Release 開或更新「Version packages」PR，裡面跑同一個 `pnpm run version-packages`。這個 PR 由 workflow token 推送，GitHub 不會自動對它跑 CI，所以 Release 用 `workflow_dispatch` 在 `changeset-release/main` 上啟動 CI，結果掛在 PR 的 commit 上。合併後照上一條發布。
