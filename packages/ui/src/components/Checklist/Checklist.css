@@ -1,0 +1,143 @@
+/* Checklist (option B, count N2): an overall count with a segmented bar, then one card per group whose header has the
+   group's count and its own segmented bar; rows of Badge, name, result and action. Under 560 px of its own width the
+   result goes under the name. */
+.ui-checklist {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.ui-checklist-sum {
+  display: grid;
+  gap: var(--space-2);
+}
+.ui-checklist-count {
+  color: var(--ink-muted);
+  font-size: var(--text-compact);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ui-checklist-count.is-big {
+  color: var(--ink);
+  font-size: var(--text-lead);
+  font-weight: 600;
+  white-space: normal;
+}
+.ui-checklist-bad {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+/* One segment per check. The segments use the status text colours, 3:1 or more on every surface. */
+.ui-checklist-bar {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.ui-checklist-bar > span {
+  flex: 1 1 0;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.ui-checklist-bar > .is-passed {
+  background: var(--success-text);
+}
+.ui-checklist-bar > .is-failed {
+  background: var(--danger-text);
+}
+.ui-checklist-bar > .is-running {
+  background: var(--accent-text);
+}
+.ui-checklist-group {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+.ui-checklist-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.ui-checklist-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ui-checklist-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-checklist-row {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: 48px;
+  padding-block: 6px;
+}
+.ui-checklist-row + .ui-checklist-row {
+  border-top: 1px solid var(--line-soft);
+}
+.ui-checklist-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  min-width: 0;
+}
+.ui-checklist-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.ui-checklist-result {
+  color: var(--ink-muted);
+  font-size: var(--text-compact);
+  overflow-wrap: anywhere;
+}
+.ui-checklist-row.is-failed .ui-checklist-result {
+  color: var(--danger-text);
+}
+.ui-checklist-row.is-skipped .ui-checklist-name {
+  color: var(--ink-muted);
+}
+.ui-checklist-action {
+  justify-self: end;
+}
+@container (max-width: 560px) {
+  .ui-checklist-group {
+    padding: var(--space-3);
+  }
+  .ui-checklist-row {
+    grid-template-columns: 5.5em minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    align-items: start;
+    padding-block: var(--space-2);
+  }
+  .ui-checklist-row > .ui-badge,
+  .ui-checklist-action {
+    margin-top: 2px;
+  }
+  .ui-checklist-main {
+    display: grid;
+  }
+}
+@media (forced-colors: active) {
+  .ui-checklist-bar > span {
+    background: GrayText;
+  }
+  .ui-checklist-bar > .is-passed,
+  .ui-checklist-bar > .is-failed,
+  .ui-checklist-bar > .is-running {
+    background: CanvasText;
+  }
+  .ui-checklist-group {
+    border: 1px solid CanvasText;
+  }
+}

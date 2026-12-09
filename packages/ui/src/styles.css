@@ -29,6 +29,7 @@
 @import './components/Toast/Toast.css' layer(ui.components);
 @import './components/Breadcrumb/Breadcrumb.css' layer(ui.components);
 @import './components/Stepper/Stepper.css' layer(ui.components);
+@import './components/Checklist/Checklist.css' layer(ui.components);
 @import './components/Tabs/Tabs.css' layer(ui.components);
 @import './components/MobileTabBar/MobileTabBar.css' layer(ui.components);
 @import './components/Checkbox/Checkbox.css' layer(ui.components);

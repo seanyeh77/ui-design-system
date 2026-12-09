@@ -2160,6 +2160,36 @@ SeanYeh 確認（原話）：「照做 (Recommended)」
 
 - 沒給 `state` 時的狀態字：warning 是「注意」，danger 是「危險」。
 
+## 2026-12-09 Checklist
+
+hpc-arena 和 Kura（D2）要分組的檢查清單：每列 Badge 狀態、名稱、一句結果、動作（看原因、看輸出），每組和全部有完成數（「3 / 9 通過」），即時更新；長的輸出依 2026-12-02 的決定開在 Drawer。實驗室：https://claude.ai/artifact/RR6fPuDN6BVpiuo2S2Q4tN （版面 A 一張清單、B 每組一張卡、C 全部通過的組收成一行；總數 N1 只有文字、N2 文字加分段條、N3 文字加進度條）
+
+SeanYeh 的選擇（原話）：「B N2」
+
+- 每組一張淺陰影的卡，組頭左邊組名、右邊這組的通過數，下面這組的分段條。
+- 最上面是全部的通過數加分段條，一項一格，依狀態上色。
+
+### AI 定的細節（待確認）
+
+- 狀態名稱沿用 LayerGraph：`waiting` 等待中、`running` 執行中、`passed` 通過、`failed` 失敗、`skipped` 已略過；`skipped` 不算進總數，也不在分段條上。
+- 有失敗時通過數後面接「，1 失敗」紅字；全部的通過數 18 px 粗體，組的 14 px。
+- 分段條高 6 px、格距 3 px；通過 `success-text`、失敗 `danger-text`、執行中 `accent-text`、等待中 `line`。
+- 動作按鈕是 `quiet`，等待中的列沒有；念「看原因：小測資 2」。
+- 窄（元件寬度小於 560 px）時結果換到名稱下面。
+- `summary={false}` 拿掉最上面的總數；組名預設 `h3`（`headingLevel`）。
+
+## 2026-12-09 觸控點擊範圍不蓋住整頁
+
+Checklist 實驗室在手機上整頁點不動：觸控裝置上每個按鈕的 48 px 點擊範圍是絕對定位的 `::after`，頁面自己的 CSS 拿掉按鈕的 `position`（`all: unset`、`position: static`）時，它以外層為準放大，蓋住整頁。選項：鎖住（推薦）、只放大設計系統自己的按鈕、維持並在 `ui check` 警告。
+
+SeanYeh 的選擇（原話）：「Lock it (Recommended)」
+
+- 放大點擊範圍的控制項一律 `perspective: 1000px !important`（在 `touch.css`）：元素自己就是 `::after` 的定位基準，頁面的 CSS 拿不掉。
+
+### AI 定的細節（待確認）
+
+- 選項裡寫的是 `contain: layout !important`；實測它會讓一般 `<button>` 失去基準線（和旁邊的文字差 3 px），所以改用同樣能鎖住、不動基準線的 `perspective`。代價：觸控裝置上這些控制項自己設的 `perspective` 無效，裡面的 3D 變形會有透視（設計系統沒有用到）。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -2967,3 +2997,11 @@ SeanYeh 確認（原話）：「照做 (Recommended)」
 ### 2026-12-04 FloorPlan 空分區警示
 
 - 沒給 state 時的狀態字
+
+### 2026-12-09 Checklist
+
+- 狀態名稱與略過不計、失敗數的寫法、分段條的尺寸與顏色、按鈕樣式、窄版、`summary` 與 `headingLevel`
+
+### 2026-12-09 觸控點擊範圍不蓋住整頁
+
+- 用 `perspective` 取代選項寫的 `contain: layout`

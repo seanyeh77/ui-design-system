@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.80.0
+
+### Minor Changes
+
+- 新元件 Checklist：分組的檢查項目，每列 Badge 狀態、名稱、一句結果和「看原因」「看輸出」，每組和全部有通過數和分段條，即時更新。觸控裝置上的放大點擊範圍不會再因為頁面自己的 CSS 拿掉按鈕的 position（`all: unset`、`position: static`）而蓋住整頁。guidelines 的單位例子加上 µs。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.80.0
+
 ## 0.79.1
 
 ### Patch Changes

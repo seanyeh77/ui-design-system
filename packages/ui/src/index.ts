@@ -18,6 +18,8 @@ export { Breadcrumb } from './components/Breadcrumb/Breadcrumb';
 export type { BreadcrumbItem, BreadcrumbProps } from './components/Breadcrumb/Breadcrumb';
 export { Stepper } from './components/Stepper/Stepper';
 export type { StepperProps, StepperStep, StepStatus } from './components/Stepper/Stepper';
+export { Checklist } from './components/Checklist/Checklist';
+export type { ChecklistGroup, ChecklistItem, ChecklistProps, ChecklistStatus } from './components/Checklist/Checklist';
 export { Button } from './components/Button/Button';
 export type { ButtonProps, DangerConfirm } from './components/Button/Button';
 export { Calendar } from './components/Calendar/Calendar';

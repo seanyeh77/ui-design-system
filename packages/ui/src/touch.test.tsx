@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { cdp, page } from 'vitest/browser';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import * as UI from './index';
 
 // A touch screen (pointer: coarse): controls draw a larger hit area with ::before or ::after, absolutely positioned.
@@ -103,6 +103,37 @@ test('touch: every enlarged hit area stays on its own control', async () => {
   // A tap at the bottom of the screen lands on whatever is there, not on a control far above it.
   const hit = document.elementFromPoint(50, 820);
   expect(hit?.closest('.ui-lg-chip')).toBeNull();
+});
+
+test("touch: a page's own button whose CSS removes its position keeps its hit area on itself, not over the page", async () => {
+  // Unlayered page CSS beats the layered position: relative; all: unset is the common way it happens.
+  const style = document.createElement('style');
+  style.textContent = '.page-own { all: unset; cursor: pointer; } .page-static { position: static; }';
+  document.head.append(style);
+  render(
+    <div style={{ position: 'relative', height: 600, padding: 40 }}>
+      <button type="button" className="page-own">
+        展開
+      </button>
+      <UI.Button className="page-static">儲存</UI.Button>
+      <p data-testid="far">下面的內容</p>
+    </div>,
+  );
+  await new Promise((r) => setTimeout(r, 50));
+  for (const sel of ['.page-own', '.page-static']) {
+    const el = document.querySelector<HTMLElement>(sel) as HTMLElement;
+    const r = el.getBoundingClientRect();
+    const a = getComputedStyle(el, '::after');
+    expect(parseFloat(a.width)).toBeLessThanOrEqual(Math.max(r.width, 48) + 1);
+    expect(parseFloat(a.height)).toBeLessThanOrEqual(Math.max(r.height, 48) + 1);
+    // Still a 48 px target around the button itself.
+    expect(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2 + 20)?.closest(sel)).toBe(el);
+  }
+  // A tap far below lands on the page, not on either button.
+  const far = screen.getByTestId('far').getBoundingClientRect();
+  expect(document.elementFromPoint(far.left + 5, 500)?.closest('button')).toBeNull();
+  style.remove();
+  cleanup();
 });
 
 test('touch: the scroll hint says 「左右滑動」', async () => {

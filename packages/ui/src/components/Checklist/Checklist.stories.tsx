@@ -1,0 +1,100 @@
+import * as React from 'react';
+import * as UI from '../../index';
+
+export default { title: 'Status/Checklist', component: UI.Checklist };
+
+const PLAN = [
+  { group: '環境', title: 'SSH 連線', ok: '連線 38 ms' },
+  { group: '環境', title: '載入模組', ok: 'gcc 13.2、openmpi 5.0' },
+  { group: '環境', title: '磁碟空間', ok: '剩 41 GB' },
+  { group: '編譯', title: '編譯程式', ok: '用時 6.2 秒' },
+  { group: '編譯', title: '編譯警告', ok: '沒有警告' },
+  { group: '正確性', title: '小測資 1', ok: '答案正確，0.8 秒' },
+  { group: '正確性', title: '小測資 2', ok: '', bad: '第 12 行輸出不同' },
+  { group: '正確性', title: '大測資', ok: '答案正確，14.6 秒' },
+  { group: '正確性', title: '記憶體用量', ok: '最高 2.1 GB，上限 4 GB' },
+];
+
+function logOf(title: string, failed: boolean): UI.LogLine[] {
+  const lines: UI.LogLine[] = [
+    { text: `$ arena check "${title}"`, at: 0 },
+    { text: '連到 node07.cluster', at: 1200 },
+    { text: '開始檢查', at: 2400 },
+  ];
+  return failed
+    ? [
+        ...lines,
+        { text: 'expected: 4.000001', at: 5100 },
+        { text: 'got:      4.000013', at: 5100 },
+        { text: 'FAIL 第 12 行輸出不同', at: 5300, stream: 'stderr' },
+      ]
+    : [...lines, { text: 'OK', at: 6200 }];
+}
+
+/** Checks that run one by one: 「下一項」 moves the run on, every count and bar follows; a row's action opens its
+ *  output in a Drawer. */
+function Demo({ width, start = 6 }: { width?: number; start?: number }) {
+  const [step, setStep] = React.useState(start);
+  const [open, setOpen] = React.useState<number | null>(null);
+  const status = (i: number): UI.ChecklistStatus => (i < step ? (PLAN[i].bad ? 'failed' : 'passed') : i === step ? 'running' : 'waiting');
+  const groups: UI.ChecklistGroup[] = [...new Set(PLAN.map((p) => p.group))].map((g) => ({
+    id: g,
+    title: g,
+    items: PLAN.flatMap((p, i) =>
+      p.group !== g
+        ? []
+        : [
+            {
+              id: String(i),
+              title: p.title,
+              status: status(i),
+              result: status(i) === 'failed' ? p.bad : status(i) === 'passed' ? p.ok : status(i) === 'running' ? '執行中，已 3 秒' : undefined,
+              onOpen: () => setOpen(i),
+            },
+          ],
+    ),
+  }));
+  return (
+    <div style={{ maxWidth: width, display: 'grid', gap: 16 }}>
+      <div>
+        <UI.Button onClick={() => setStep((s) => (s >= PLAN.length ? 0 : s + 1))}>下一項</UI.Button>
+      </div>
+      <UI.Checklist label="提交前檢查" groups={groups} />
+      <UI.Drawer open={open != null} onOpenChange={(o) => !o && setOpen(null)} title={open != null ? PLAN[open].title : ''} width={560}>
+        {open != null ? (
+          <UI.LogView
+            label={`${PLAN[open].title} 的輸出`}
+            title={`${PLAN[open].title} 的輸出`}
+            lines={logOf(PLAN[open].title, status(open) === 'failed')}
+            wrap
+          />
+        ) : null}
+      </UI.Drawer>
+    </div>
+  );
+}
+/** The whole list mid-run, one failure. */
+export const Default = { render: () => <Demo width={820} /> };
+/** Under 560 px of its own width: the result under the name. */
+export const Narrow = { render: () => <Demo width={360} /> };
+/** Everything passed. */
+export const AllPassed = { render: () => <Demo width={820} start={99} /> };
+/** A skipped check does not count; summary={false} leaves out the overall count. */
+export const SkippedNoSummary = {
+  render: () => (
+    <UI.Checklist
+      summary={false}
+      groups={[
+        {
+          id: 'deploy',
+          title: '部署前確認',
+          items: [
+            { id: 'a', title: '設定檔格式', status: 'passed', result: '沒有錯誤' },
+            { id: 'b', title: '資料庫遷移', status: 'skipped', result: '這次沒有遷移' },
+            { id: 'c', title: '金鑰到期日', status: 'passed', result: '還有 82 天' },
+          ],
+        },
+      ]}
+    />
+  ),
+};

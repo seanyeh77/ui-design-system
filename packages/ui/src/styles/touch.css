@@ -16,6 +16,11 @@
     .ui-term:not(.is-inline):not(.is-word)
   ) {
     position: relative;
+    /* The hit area is sized and placed against its own element even when a page's CSS takes the position away
+       (all: unset, position: static), which would otherwise let it grow over the whole page and swallow every tap.
+       perspective makes the element the containing block of its ::after without moving its baseline (contain:
+       layout would); important so a page's unlayered CSS cannot remove it. */
+    perspective: 1000px !important;
   }
   :where(
     button:not(.ui-term):not(.ui-code):not(.ui-cal-day):not(.ui-dt-view),
