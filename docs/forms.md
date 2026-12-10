@@ -9,7 +9,7 @@
 | 一行文字、Email、密碼 | `TextField` |
 | 多行文字 | `TextArea`（預設最多 200 字，最多長到 8 行） |
 | 搜尋 | `SearchField` |
-| 從清單選一個 | `Select`（選項超過 8 個自動加搜尋框）；選項要全部攤開在畫面上時用 `RadioGroup` |
+| 從清單選一個 | `Select`（選項超過 8 個自動加搜尋框）；選項要全部攤開在畫面上時用 `RadioGroup`；每個選項要一兩行說明時用 `ChoiceCard` |
 | 從清單選多個 | `MultiSelect`；名稱、標籤這類使用者自由增加的才開 `creatable`，狀態、權限這類固定清單不開 |
 | 勾選 | `Checkbox` |
 | 是／否，立即生效 | `Switch` |

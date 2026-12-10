@@ -1,0 +1,60 @@
+<!-- @dsCard group="Data" height=260 -->
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>StatEquation — preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      var U = window.UI,
+        h = React.createElement;
+      function D() {
+        return h(
+          'div',
+          { style: { padding: 20 } },
+          h(
+            U.Page,
+            null,
+            h(
+              U.Grid,
+              { columns: 2 },
+              h(
+                U.Card,
+                { title: '本月' },
+                h(U.StatEquation, {
+                  label: '結餘',
+                  format: 'money',
+                  terms: [
+                    { label: '收入', value: 85000 },
+                    { label: '支出', value: 62300, op: '-' },
+                  ],
+                }),
+              ),
+              h(
+                U.Card,
+                { title: '名額' },
+                h(U.StatEquation, {
+                  label: '剩餘名額',
+                  unit: '人',
+                  terms: [
+                    { label: '上限', value: 120 },
+                    { label: '候補遞補', value: 6 },
+                    { label: '已報名', value: 98, op: '-' },
+                  ],
+                }),
+              ),
+            ),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(D));
+    </script>
+  </body>
+</html>

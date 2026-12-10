@@ -1,0 +1,60 @@
+/* StatEquation: a label, the result as big as a KpiCard's number, and one small line with the formula. No card of its
+   own: it sits in a Card or a Grid cell. */
+.ui-stateq {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.ui-stateq-label {
+  font-size: var(--text-compact);
+  color: var(--ink-muted);
+}
+.ui-stateq-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-h2);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  /* A long figure on a narrow screen wraps between the prefix, the digits and the unit, never inside the digits. */
+  overflow-wrap: normal;
+}
+.ui-stateq-num {
+  white-space: nowrap;
+}
+/* NT$ and the unit are words: the text font, half size, muted (as on KpiCard). */
+.ui-stateq-prefix,
+.ui-stateq-unit {
+  font-family: var(--font-sans);
+  font-size: 0.5em;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.ui-stateq-prefix {
+  margin-right: 4px;
+}
+.ui-stateq-unit {
+  margin-left: 4px;
+}
+.ui-stateq-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+.ui-stateq-term {
+  white-space: nowrap;
+}
+.ui-stateq-term-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.ui-stateq-op {
+  font-family: var(--font-mono);
+}

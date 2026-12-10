@@ -1711,3 +1711,12 @@
     margin-right: 8px;
   }
 }
+
+/* Row details in cards: the label and value pairs under the fields, then 「顯示細節」 / 「收合」. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.ui-dt-carddetail {
+  margin-top: var(--space-2);
+}
+:where(.ui-dt.is-cards) .ui-dt-carddetail .ui-dt-detail-cell {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line-soft);
+}

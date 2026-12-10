@@ -1,5 +1,11 @@
 # @seanyeh77/tokens
 
+## 0.82.0
+
+### Minor Changes
+
+- 程式碼的兩套底色：CodeView（和 CodeEditor、DiffView）預設跟頁面主題，`codeTheme="contrast"` 或頁面的 `data-code-theme="contrast"` 改成深黑與淺白。新 token `code-contrast-*`。
+
 ## 0.81.0
 
 No changes in this release.

@@ -77,3 +77,66 @@ test('direction: down makes a drop good and a rise bad; good overrides it; no ch
   expect(change().classList.contains('is-flat')).toBe(true);
   expect(note()).toBe('較上週');
 });
+
+test('hero: a 49 px number, spark as an 80 px area chart across the card with an end dot; no chart without spark', () => {
+  const { container, rerender } = render(
+    <div style={{ width: 600 }}>
+      <KpiCard size="hero" label="本月營收" value={1284000} format="money" delta={8.2} spark={[1, 3, 2, 5]} />
+    </div>,
+  );
+  expect(getComputedStyle(container.querySelector('.ui-kpi-value') as HTMLElement).fontSize).toBe('49px');
+  const area = container.querySelector('.ui-kpi-area') as HTMLElement;
+  expect(area.getBoundingClientRect().height).toBe(80);
+  const card = container.querySelector('.ui-kpi') as HTMLElement;
+  const pad = parseFloat(getComputedStyle(card).paddingLeft) * 2;
+  expect(area.getBoundingClientRect().width).toBe(card.getBoundingClientRect().width - pad);
+  expect(container.querySelector('.ui-kpi-spark')).toBeNull();
+  // The chart under the change line.
+  const delta = container.querySelector('.ui-kpi-delta') as HTMLElement;
+  expect(area.getBoundingClientRect().top).toBeGreaterThan(delta.getBoundingClientRect().bottom);
+  // The last value is the top of the range: the dot sits on the top of the line.
+  const dot = container.querySelector('.ui-kpi-area-dot') as HTMLElement;
+  expect(dot.style.top).toBe('5%');
+  rerender(
+    <div style={{ width: 600 }}>
+      <KpiCard size="hero" label="本月營收" value={1284000} format="money" />
+    </div>,
+  );
+  expect(container.querySelector('.ui-kpi-area')).toBeNull();
+});
+
+test('hero: the number shrinks in a narrow card, down to 28 px', () => {
+  const { container } = render(
+    <div style={{ width: 140 }}>
+      <KpiCard size="hero" label="營收" value={128456789012} format="money" compact={false} />
+    </div>,
+  );
+  expect(getComputedStyle(container.querySelector('.ui-kpi-value') as HTMLElement).fontSize).toBe('28px');
+});
+
+test('hero: two columns of a wide Grid; its own row when the Grid is narrower than 760 px', async () => {
+  const { Grid } = await import('../../index');
+  const { page } = await import('vitest/browser');
+  await page.viewport(1400, 800);
+  const grid = (w: number) => (
+    <div style={{ width: w }}>
+      <Grid columns={4}>
+        <KpiCard size="hero" label="營收" value={100} spark={[1, 2]} />
+        <KpiCard label="訂單" value={3} />
+        <KpiCard label="退貨" value={1} />
+      </Grid>
+    </div>
+  );
+  const { container, rerender } = render(grid(1400));
+  const cards = () => [...container.querySelectorAll('.ui-kpi')].map((c) => c.getBoundingClientRect());
+  let [hero, a] = cards();
+  const b = cards()[2];
+  expect(Math.round(hero.top)).toBe(Math.round(a.top));
+  expect(Math.round(a.top)).toBe(Math.round(b.top));
+  expect(hero.width).toBeGreaterThan(a.width * 2);
+  rerender(grid(700));
+  [hero, a] = cards();
+  expect(a.top).toBeGreaterThanOrEqual(hero.bottom);
+  expect(Math.round(hero.width)).toBe(700);
+  await page.viewport(1280, 800);
+});

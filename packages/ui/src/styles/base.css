@@ -290,3 +290,20 @@ html.ui-theme-fade * {
 .ui-sepdot.is-tight {
   margin-left: 0;
 }
+
+/* Code surfaces (CodeView, CodeEditor, DiffView: class ui-code-ground) have two schemes the page chooses: the page theme's
+   (default) or deep black and pure white, by data-code-theme="contrast" on the component (its codeTheme prop) or on
+   any ancestor (<html> for the whole page). The components take every colour from these variables, so redefining
+   them recolours the code and nothing else. data-code-theme="page" on a component keeps it on the page theme. */
+:where([data-code-theme='contrast']) .ui-code-ground:not([data-code-theme='page']),
+.ui-code-ground[data-code-theme='contrast'] {
+  --surface: var(--code-contrast-bg);
+  --surface-sub: var(--code-contrast-sub);
+  --ink: var(--code-contrast-ink);
+  --ink-muted: var(--code-contrast-muted);
+  --line: var(--code-contrast-line);
+  --line-soft: var(--code-contrast-line);
+  --line-strong: var(--code-contrast-line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}

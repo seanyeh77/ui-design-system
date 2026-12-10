@@ -15,7 +15,7 @@
 ## 外觀
 
 - 暖灰中性色；主題有自動（跟隨系統）、淺色、深色。強調色預設 `#2457d6`，使用者可以自訂；中量使用：主要按鈕、連結、圖示、標籤與選取狀態。
-- 頁面的區塊：桌面上 KPI 是卡片（陰影），其他區塊（Page、Grid 裡的 `Card`）沒有框，用標題、區塊間距和上方一條線分組；手機（600 px 以下）每個區塊是貼齊螢幕左右的區段，中間 8 px 的頁面底色。卡片裡不放卡片：區塊裡再分區用 `surface-sub` 底色或分隔線。
+- 頁面的區塊：桌面上 KPI 是卡片（陰影），其他區塊（Page、Grid 裡的 `Card`）沒有框，用標題、區塊間距和上方一條線分組；手機（600 px 以下）每個區塊是貼齊螢幕左右的區段，中間 8 px 的頁面底色。卡片裡不放卡片：區塊裡再分區用 `surface-sub` 底色或分隔線。手機的第一屏至少一半是內容（`ui check` 在 390 px 量 AppShell、ConsoleLayout 的頁面，外距、內距和間距算空白）：最重要的內容放最上面。
 - 自己的 CSS 只用 token（`var(--surface)`、`var(--space-4)`；Tailwind 用 `bg-surface`、`text-ink-muted`），不用 Tailwind 內建的顏色、圓角和陰影。強調色的文字讀 `accent-text`，不讀 `accent`。
 - 密度（`setDensity`，見 [theme.md](theme.md)）：區塊內距 `card-padding`、區塊間距 `block-gap`、標題到內容 `title-gap` 一起變；標準 16／16／8 px，緊湊 12／8／4，寬鬆 24／24／12，手機區塊間距一律 8 px；區塊間距不大於內距。`Grid` 左右兩欄之間至少 24 px，不跟著密度縮小。預設依裝置：觸控標準、滑鼠緊湊。圓角 `radius-xs` 4 px 到 `radius-lg` 12 px（數值見 [theme.md](theme.md)）。
 

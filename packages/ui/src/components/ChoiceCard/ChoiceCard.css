@@ -1,0 +1,124 @@
+/* ChoiceCard: a radio group drawn as cards. No radio circle: the chosen card has an accent border (1 px border and a
+   1 px inset shadow, so it reads as 2 px without moving the layout) and a 22 px accent check in its top right corner. */
+.ui-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.ui-choices-grid {
+  display: grid;
+  /* Each card at least 220 px; as many columns as fit, one column on a narrow screen. */
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-3);
+}
+.ui-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--touch-target);
+  box-sizing: border-box;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) ease,
+    box-shadow var(--dur-hover) ease;
+}
+.ui-choice:hover:not(:disabled):not(.is-on) {
+  border-color: var(--line-strong);
+}
+.ui-choice.is-on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.ui-choice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  /* Room for the check in the corner. */
+  padding-right: 28px;
+}
+.ui-choice-title {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.ui-choice-note {
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.ui-choice-desc {
+  font-size: var(--text-compact);
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+.ui-choice-meta,
+.ui-choice-reason {
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+.ui-choice-reason {
+  font-weight: 600;
+}
+.ui-choice-check {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--on-accent);
+  animation: ui-choice-check var(--dur-nav) var(--ease-spring) both;
+}
+@keyframes ui-choice-check {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-choice-check {
+    animation: ui-fade var(--dur-hover) ease both;
+  }
+}
+/* Disabled: gray ground, gray text; the reason stays readable. */
+.ui-choice:disabled {
+  background: var(--surface-sub);
+  border-color: var(--line-soft);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+.ui-choice:disabled .ui-choice-note {
+  color: var(--ink-muted);
+}
+@media (forced-colors: active) {
+  .ui-choice.is-on {
+    border-color: Highlight;
+    box-shadow: inset 0 0 0 1px Highlight;
+  }
+  .ui-choice-check {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

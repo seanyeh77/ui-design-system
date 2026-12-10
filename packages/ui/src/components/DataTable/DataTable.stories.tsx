@@ -387,3 +387,43 @@ export const Leaderboard = {
     );
   },
 };
+
+/** Short details under a row: label and value pairs, several rows open at once; cards use 「顯示細節」. */
+export const RowDetails = {
+  render: () => (
+    <div style={{ padding: 20, maxWidth: 760 }}>
+      <UI.Card padding={false}>
+        <UI.DataTable
+          label="測資結果"
+          urlSync={false}
+          rows={[
+            { id: '1', name: '測資 #1 小 n', result: 'done' as UI.BadgeStatus, ms: 40, mem: 3.1 },
+            { id: '2', name: '測資 #2 隨機', result: 'done' as UI.BadgeStatus, ms: 310, mem: 12.4 },
+            { id: '3', name: '測資 #3 大 n', result: 'fail' as UI.BadgeStatus, ms: 2000, mem: 48 },
+            { id: '4', name: '測資 #4 邊界', result: 'fail' as UI.BadgeStatus, ms: 20, mem: 3 },
+          ]}
+          columns={[
+            { key: 'name', label: '測資' },
+            { key: 'result', label: '結果', render: (r) => <UI.Badge status={r.result}>{r.result === 'done' ? '通過' : '失敗'}</UI.Badge> },
+            { key: 'ms', label: '耗時', numeric: true, unit: 'ms' },
+            { key: 'mem', label: '記憶體', numeric: true, unit: 'MB', decimals: 1 },
+          ]}
+          details={(r) =>
+            r.id === '3'
+              ? [
+                  { label: '原因', value: '超過時間上限 2 s，已停止' },
+                  { label: '輸入規模', value: 'n = 10,000,000' },
+                ]
+              : r.id === '4'
+                ? [
+                    { label: '第一個不同', value: '第 3 行' },
+                    { label: '預期', value: <code>-2147483648</code> },
+                    { label: '你的輸出', value: <code>2147483648</code> },
+                  ]
+                : null
+          }
+        />
+      </UI.Card>
+    </div>
+  ),
+};

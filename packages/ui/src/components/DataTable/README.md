@@ -66,6 +66,7 @@ const columns: DataTableColumn<Import>[] = [
 - 手機卡片想把日期、代號、數量併成標題下的一行、桌面仍是各自的欄時：標題欄給 `phoneSecondary: (r) => <InfoLine items={[…]} />`，那幾欄給 `mobile: 'hide'`。`phoneSecondary` 在卡片上取代 `secondary`（不是多一行），在桌面不顯示，也不讓列變高；它重複了卡片上另一個欄位時，開發時警告。
 - 漲跌和收支的欄加 `sign`：`'market'` 用市場色和實心箭頭圖示，`'money'` 用收入、支出色；正數自動加「+」。
 - 失敗的列：原因寫在 `secondary`（第二行），「重試」放 `rowActions`，可勾選時 `bulkActions` 也放。進行中的列：`doing` 的 Badge，進度文字（「匯入中 42%」）寫在 `secondary`，格子裡不放 ProgressBar。
+- 列的短細節（測資的預期與實際輸出、錯誤摘要）給 `details={(r) => [{ label, value }]}`：列前面有展開箭頭，點列或箭頭在列下方展開「欄名｜內容」，可以同時開多列；卡片上是「顯示細節」。沒有細節的列回傳 `null`。長的內容（整份輸出）開在 Drawer。
 - `rowActions` 最多 2 個 IconButton，不占一欄（滑過列時出現在右端）；更多操作由頁面自己放進一個「⋯」`Menu`（第 2 個按鈕的位置）。有自己頁面的列給 `rowHref`，不另加「開啟」按鈕。
 - 載入中給 `loading`：工具列和表頭留著，列的位置是 `loadingRows` 列（預設每頁筆數，最多 10 列）和欄位同形狀的 Skeleton，不另外放一塊 Skeleton。
 - 排行榜（分數、名次）：分數欄給 `standing: true` 加 `better: 'higher' | 'lower'`，表格給 `place`、`isMine`，資料一直更新時給 `holdOrder`。見下面的「排行榜」。

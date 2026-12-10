@@ -70,6 +70,8 @@ export interface CodeViewProps<L extends CodeLink = CodeLink> {
   languageLabel?: string | false;
   /** false: no syntax colors. */
   highlight?: boolean;
+  /** Ground and colours of the code: the page theme's (default) or deep black and pure white ('contrast'). A page sets it for every code view with data-code-theme on <html>. */
+  codeTheme?: 'page' | 'contrast';
   /** Replaces the built-in highlighter, e.g. one built on Shiki that returns the same token classes. */
   tokenizer?: Tokenizer;
   /** Paths in comments and strings (docs/design/ring.md, src/app.c:86) become links: the link of a path, or undefined
@@ -420,6 +422,7 @@ export function CodeView<L extends CodeLink = CodeLink>({
   language,
   languageLabel,
   highlight = true,
+  codeTheme,
   tokenizer = builtIn,
   refHref,
   onRef,
@@ -874,7 +877,8 @@ export function CodeView<L extends CodeLink = CodeLink>({
     );
   return (
     <div
-      className={cx('ui-cv', !lineNumbers && 'no-nums', header === 'float' && 'is-float', className)}
+      className={cx('ui-cv ui-code-ground', !lineNumbers && 'no-nums', header === 'float' && 'is-float', className)}
+      data-code-theme={codeTheme}
       // A region (a landmark) only when it has a name of its own; a nameless block (a fence in Markdown) is a group named by
       // its language, so a document with many code blocks does not get many 「原始碼」 landmarks.
       role={file || title ? 'region' : 'group'}

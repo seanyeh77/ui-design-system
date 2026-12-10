@@ -1,0 +1,209 @@
+/* DiffView: CodeView's ground, font, syntax colours and line numbers, with removed and added lines tinted. */
+.ui-dv {
+  /* Every colour comes from the code variables (surface, surface-sub, ink, ink-muted, line, line-strong, code-*) with
+     danger, success and info-text mixed in, so a data-code-theme="contrast" scope recolours all of it.
+     Line tints mix into surface, which is lighter than the code ground in light themes and darker in dark ones (pure
+     white and deep black in the contrast scheme), so syntax colours keep 4.5:1 on them. On a tinted line the muted
+     parts (line numbers, comments) move a quarter of the way to ink, and the signs are danger or success mixed with
+     ink, for the same reason. Changed words get a stronger tint and are drawn in ink. */
+  --ui-dv-del: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  --ui-dv-add: color-mix(in srgb, var(--success) 8%, var(--surface));
+  --ui-dv-del-strong: color-mix(in srgb, var(--danger) 25%, var(--surface));
+  --ui-dv-add-strong: color-mix(in srgb, var(--success) 25%, var(--surface));
+  --ui-dv-del-ink: color-mix(in srgb, var(--danger) 60%, var(--ink));
+  --ui-dv-add-ink: color-mix(in srgb, var(--success) 60%, var(--ink));
+  --ui-dv-muted: color-mix(in srgb, var(--ink-muted) 75%, var(--ink));
+  border-radius: var(--radius-md);
+  background: var(--surface-sub);
+  overflow: hidden;
+}
+.ui-dv-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-small);
+}
+.ui-dv-file {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+.ui-dv-labels {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+.ui-dv-file + .ui-dv-labels {
+  color: var(--ink-muted);
+}
+.ui-dv-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-dv-arrow {
+  flex: 0 0 auto;
+  color: var(--ink-muted);
+}
+.ui-dv-counts {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-weight: 600;
+}
+.ui-dv-add-n {
+  color: var(--ui-dv-add-ink);
+}
+.ui-dv-del-n {
+  color: var(--ui-dv-del-ink);
+}
+
+.ui-dv-body {
+  padding: 6px 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: 20px;
+  color: var(--ink);
+  tab-size: 4;
+}
+.ui-dv-row,
+.ui-dv-half {
+  display: flex;
+  min-width: 0;
+}
+.ui-dv-row:focus {
+  outline: none;
+}
+.ui-dv-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.ui-dv-row.is-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.ui-dv-half + .ui-dv-half {
+  border-left: 1px solid var(--line);
+}
+.ui-dv-row.is-del,
+.ui-dv-half.is-del {
+  background: var(--ui-dv-del);
+}
+.ui-dv-row.is-add,
+.ui-dv-half.is-add {
+  background: var(--ui-dv-add);
+}
+/* Side by side, a side with no line: a light diagonal hatch. */
+.ui-dv-half.is-empty {
+  background: repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 7px);
+}
+.ui-dv-num {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: var(--ui-dv-num);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  text-align: right;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ui-dv-sign {
+  flex: 0 0 auto;
+  width: 2ch;
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.is-del > .ui-dv-sign {
+  color: var(--ui-dv-del-ink);
+}
+.is-add > .ui-dv-sign {
+  color: var(--ui-dv-add-ink);
+}
+.is-del > .ui-dv-num,
+.is-add > .ui-dv-num,
+.ui-dv :is(.is-del, .is-add) .is-comment {
+  color: var(--ui-dv-muted);
+}
+/* As CodeView: long lines wrap with a 4ch hanging indent and a bar in it, never a sideways scroll. */
+.ui-dv-code {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 var(--space-3) 0 4ch;
+  text-indent: -4ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) no-repeat 1.5ch 20px / 2px calc(100% - 20px);
+}
+.ui-dv-sr {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* The changed words of a line that pairs with one line on the other side. */
+.ui-dv-chg {
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.is-del .ui-dv-chg {
+  background: var(--ui-dv-del-strong);
+}
+.ui-dv .ui-dv-chg,
+.ui-dv .ui-dv-chg :is(.is-keyword, .is-constant, .is-string, .is-comment) {
+  color: var(--ink);
+}
+.is-add .ui-dv-chg {
+  background: var(--ui-dv-add-strong);
+}
+.ui-dv .is-keyword {
+  color: var(--code-keyword);
+}
+.ui-dv .is-constant,
+.ui-dv .is-string {
+  color: var(--code-constant);
+}
+.ui-dv .is-comment {
+  color: var(--ink-muted);
+}
+
+/* A folded run of unchanged lines: a full-width bar that shows them. */
+.ui-dv-fold {
+  margin: 2px 0;
+}
+.ui-dv-more {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: color-mix(in srgb, var(--info-text) 12%, var(--surface));
+  color: color-mix(in srgb, var(--info-text) 70%, var(--ink));
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ui-dv-more:hover {
+  background: color-mix(in srgb, var(--info-text) 18%, var(--surface));
+}
+.ui-dv-note {
+  padding: 0 var(--space-3) var(--space-1);
+  font-family: var(--font-sans);
+  color: var(--ink-muted);
+}

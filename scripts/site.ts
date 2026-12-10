@@ -1,6 +1,6 @@
 // Builds the docs site into site/: Storybook at the root, plus the files agents and plain pages load.
 //   /dist/*            bundle.js (window.UI, React included), styles, tokens, fonts, the ES module and its types (latest)
-//   /dist/<version>/   bundle.js, styles.css, tokens.css and fonts.css of one release, for pages that pin a version.
+//   /dist/<version>/   bundle.js (and codemirror.js), styles.css, tokens.css and fonts.css of one release, for pages that pin a version.
 //                      With SITE_PAST_VERSIONS=1 (the Pages workflow) earlier releases are taken from their npm packages.
 //   /preview/<Name>    each component's plain-HTML preview (the cards of the Design System artifact)
 //   /md/<Name>.md      READMEs (用法 block first) and the guides (docs/*.md) as Markdown
@@ -28,11 +28,14 @@ cpSync(at('packages/tokens/fonts'), new URL('dist/fonts/', site), { recursive: t
 // /dist/<version>/: the files a page without a build step loads, for one release. The fonts do not change between
 // releases: every version's fonts.css points at the shared /dist/fonts/.
 const NO_BUILD_FILES = ['bundle.js', 'styles.css', 'tokens.css'];
+// Loaded by bundle.js from its own folder when a page shows a CodeEditor; releases before it have none.
+const OPTIONAL_FILES = ['codemirror.js'];
 const versionedFonts = readFileSync(at('packages/tokens/fonts.css'), 'utf8').replaceAll('url(./fonts/', 'url(../fonts/');
 function writeVersion(version: string, from: string) {
   const dir = new URL(`dist/${version}/`, site);
   mkdirSync(dir, { recursive: true });
   for (const f of NO_BUILD_FILES) cpSync(join(from, f), new URL(f, dir));
+  for (const f of OPTIONAL_FILES) if (existsSync(join(from, f))) cpSync(join(from, f), new URL(f, dir));
   writeFileSync(new URL('fonts.css', dir), versionedFonts);
 }
 const uiVersion = (JSON.parse(readFileSync(at('packages/ui/package.json'), 'utf8')) as { version: string }).version;
@@ -60,6 +63,12 @@ if (process.env.SITE_PAST_VERSIONS === '1') {
         .split('\n')
         .pop();
       execFileSync('tar', ['-xzf', join(tmp, tgz ?? ''), '-C', tmp, ...NO_BUILD_FILES.map((f) => `package/dist/${f}`)]);
+      for (const f of OPTIONAL_FILES)
+        try {
+          execFileSync('tar', ['-xzf', join(tmp, tgz ?? ''), '-C', tmp, `package/dist/${f}`], { stdio: 'ignore' });
+        } catch {
+          /* a release from before the file */
+        }
       writeVersion(v, join(tmp, 'package/dist'));
     } catch (e) {
       console.warn(`site: left out /dist/${v}/: ${(e as Error).message}`);

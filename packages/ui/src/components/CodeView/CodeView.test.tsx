@@ -538,3 +538,26 @@ test('a CodeView without file or title is a group named by its language, not one
   const comment = group.querySelector('.is-comment') as HTMLElement;
   expect(getComputedStyle(comment).fontStyle).toBe('normal');
 });
+
+test('codeTheme: the page theme by default; contrast (on the view or on an ancestor) gives deep black in dark, and page opts back out', async () => {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  try {
+    const { container } = render(
+      <div>
+        <CodeView code="int x = 1;" language="c" />
+        <CodeView code="int x = 1;" language="c" codeTheme="contrast" />
+        <div data-code-theme="contrast">
+          <CodeView code="int x = 1;" language="c" />
+          <CodeView code="int x = 1;" language="c" codeTheme="page" />
+        </div>
+      </div>,
+    );
+    const bg = [...container.querySelectorAll('.ui-cv')].map((el) => getComputedStyle(el).backgroundColor);
+    expect(bg[1]).toBe('rgb(10, 10, 10)');
+    expect(bg[2]).toBe('rgb(10, 10, 10)');
+    expect(bg[0]).not.toBe(bg[1]);
+    expect(bg[3]).toBe(bg[0]);
+  } finally {
+    document.documentElement.removeAttribute('data-theme');
+  }
+});

@@ -2226,6 +2226,43 @@ SeanYeh 的選擇（原話）：「C2 M2 S1 U3 表格要對齊，現在進度條
 - 單位沿用 DataTable 的單位樣式（和數字同大小），不是實驗室的小字淡色。
 - `holdOrder` 時改排序、搜尋、篩選會立刻重排；只有資料更新時才等「重新排序」。
 
+## 2026-12-10 ui check 的資訊佔比（6B）
+
+照 2026-11-30 間距 lab 的 6B（「1A / 2B / 3C / 4A / 5B / 6B」）：手機第一屏內容 ≥ 50 %，低於就失敗，列出最大的空白。
+
+### AI 定的細節（待確認）
+
+- 內容的量法和 lab 相同：放文字的區塊（標題、表格的列、清單項目、數字）算它的內容框（不含內距），圖、圖表、圖片和控制項算整個框；外距、內距和區塊間距是空白。區塊比裡面的文字高 2.5 倍以上時只算文字那幾行。
+- 只量 AppShell、ConsoleLayout 的頁面，而且內容要填滿第一屏（到底部 64 px 以內）：單一元件的預覽和內容很短的頁面不量。底部的分頁列（MobileTabBar）和固定在下方的列不算頁面內容。
+- 失敗訊息列出最高的 3 段整列空白（16 px 以上）和那裡的元素。
+- 目前的範本：dashboard 55 %、list-detail 52 %、ConsoleLayout 監控 53 %。
+
+## 2026-12-10 CodeEditor、DiffView、DataTable 展開列、ChoiceCard、StatEquation、KpiCard 大卡
+
+hpc-arena 要寫程式的編輯器（CodeMirror 6）、兩份程式的差異、DataTable 列下方的短細節、用卡片選一個；Kura 要把數字的算法寫出來（D1）和一頁最重要數字的大卡（D3，2026-11-30「之後經 option lab 再做」）。實驗室：https://claude.ai/artifact/N7DTBqJ64ctBfv5As6JpTM （E 底色、T 上方工具列、S 下方狀態列、M 錯誤標示、V 差異排法、W 行內改字、F 沒改的段落、R 展開區樣子、O 同時展開幾列、C ChoiceCard 選中樣子、Q StatEquation 排法、H 大卡內容）
+
+SeanYeh 的選擇（原話）：「E2 T2 S1 M2 V3 W2 F2 R1 O1 C3 Q3 H2，之前的 CodeView 不是深色的嗎」。問 CodeView 是否跟著改深色時（原話）：「兩個都是跟著主題，預設是深色與淺色，其次是跟著原本系統的顏色，CodeView 與 CodeEditor 要是一樣的底層」；DiffView：「和 CodeEditor 一樣」。
+
+- 之後補充（原話）：「不是改成 E1，而是可以讓使用這個 ui-design system 自己自己選擇兩套，低一套是現在的頁面主題，另一套是深黑與淺白」。
+- CodeEditor、CodeView、DiffView 用同一套底色和語法顏色，有兩套讓用設計系統的頁面選：預設跟頁面主題（淺色、深色；主題跟系統時照系統）；另一套是深黑與淺白（深色主題純黑底、淺色主題純白底）。
+- CodeEditor：上方一列檔名、語言選單、「重設」「複製」，頁面可以加按鈕（T2）；下方狀態列寫游標位置和錯誤數，點錯誤數跳到那一行（S1）；編譯錯誤整行淡紅底、訊息寫在行尾（M2，和 LogView 的錯誤行一樣）。
+- DiffView：寬度 720 px 以上左右並排、窄時上下合併（V3）；一行只改幾個字時加深改到的字（W2）；沒改的段落只留前後 3 行，中間收成「顯示 n 行未變更」（F2）。
+- DataTable 展開列：灰底、「欄名｜內容」上下排，和長文字欄位的展開相同（R1）；可以同時展開多列（O1）。
+- ChoiceCard：沒有圓鈕，選中時強調色框加右上角打勾（C3）。
+- StatEquation：結果大字，算式一行小字在下面（Q3）。
+- KpiCard `size="hero"`：數字在上，整寬面積圖在下（H2）。
+
+### AI 定的細節（待確認）
+
+- 兩套底色的切換：元件的 `codeTheme="page" | "contrast"`，或頁面在 `<html>`（任何外層）加 `data-code-theme="contrast"` 一次換掉頁面上所有程式碼；元件自己的 `codeTheme="page"` 可以留在頁面主題。
+- 深黑與淺白的顏色：底 #ffffff / #0a0a0a，次要底 #f4f4f4 / #171717，字 #0a0a0a / #fafafa，次要字和行號 #5e5e5e / #a3a3a3，線 #d9d9d9 / #2b2b2b（中性灰，不帶頁面的暖色）；語法顏色沿用 `code-keyword`、`code-constant`。
+- ChoiceCard：間距 12 px，內距上下 12、左右 16 px，圓角 `radius-md`；每張最少 220 px，少的時候撐滿一列；標題 16 px 半粗、說明 14 px、規格和停用原因 12 px；打勾 22 px、離右上 12 px，出現時縮放加淡入（減少動態只淡入）；停用的卡片 `surface-sub` 底；超過 6 個選項、停用沒有原因、都沒有說明時開發時警告。「1×」寫成「1 倍」（× 是特殊字元）。
+- StatEquation：標籤 14 px、結果 31 px Geist Mono 粗體（NT$ 和單位一半大小）、算式 12 px；只有加減；結果不從 0 數上來、不縮寫成「萬」，讓算式加得起來；第一項是減時寫「− 名稱」、念「負」；只有台幣念「元」。不能放進 KpiCard，放在 Card 或 Grid 的格子裡。
+- KpiCard `size="hero"`：數字用 `text-display`（49 px，不是 lab 的 48 px，沿用 token）、卡片窄時縮到最小 28 px；面積圖 80 px 高、內容寬度；在 Grid 裡占 2 欄，Grid 窄於 760 px 時自己一列；金額的 NT$ 照一般 KpiCard（和數字一樣大），不像 lab 的小字；一頁最多一張。
+- CodeEditor：CodeMirror 6 在 bundle.js 之外另一個檔 `codemirror.js`（約 565 KB，gzip 189 KB，含 C、C++、Python、JavaScript），用到時才載入；載入前用 CodeView 的上色顯示同樣的文字，不跳動。程式碼和上方工具列同底色（和 CodeView 一樣是 `surface-sub`；深黑與淺白時是純黑／純白），游標那一行 `surface`，錯誤行是 danger 6 % 混進 `surface`、行號 `danger-text` 半粗、同一行多個錯誤用「；」接起來；選取和配對括號 accent 22 %。長行換行不橫向捲動。語言選單只在 `languages` 有 2 個以上時出現；「重設」只在有 `resetValue` 或 `onReset` 時出現，不再確認、可以 Ctrl Z 復原；「複製」一直在。Tab 縮排 4 格，沒有搜尋面板、自動完成、自動補括號。沒有給 `height` 時跟著程式碼長高，最少 10 行。CodeMirror 會插入 inline `<style>`，禁止 inline style 的 CSP 下編輯器外觀會不對（README 有寫）。
+- DiffView：並排的寬度門檻 720 px（量元件自己的寬度，伺服器和量到之前先上下合併）；Myers 行差異，超過 1000 處改動時中間那段整段當刪除再新增；行內改字以「字、連續空白、連續標點」為單位，沒改的字至少占較長那行的 40 % 才標，超過 1000 字的行或兩版合計超過 5000 行不標；只藏 1 行時不收合，展開後焦點移到第一行；行底色是 danger／success 8 % 混進底色，改到的字 25 % 並改用 `ink`（語法色在那上面不到 4.5:1）；收合列 32 px、`info-text` 12 % 底；檔名和兩個版本名稱之間用 arrow-right 圖示；兩版相同時寫「兩個版本相同」；複製時不含行號、記號，並排時只複製選取開始的那一邊。淺色主題的行底色偏淡（要讓行號和語法色維持 4.5:1），要更明顯需要取捨。
+- DataTable 展開列：API 是 `details={(row) => [{ label, value }]}`，和長文字欄位的細節排在同一個展開區（長文字在前）；沒有細節的列沒有箭頭但保留那一格；卡片上是「顯示細節」／「收合」文字按鈕，放在欄位下面。
+
 ## 待確認清單（2026-11-25 整理）
 
 整份檔案裡標成「AI 定的細節（待確認）」、還沒確認的項目，一項一行；行號指向原文，原文沒有改。實驗室的代號後面括號寫出那個選項是什麼。
@@ -3049,3 +3086,7 @@ SeanYeh 的選擇（原話）：「C2 M2 S1 U3 表格要對齊，現在進度條
 ### 2026-12-10 DataTable 排行榜
 
 - 細條和名次的尺寸、數值更新時的閃色、緊湊的寬度門檻；API 名稱和名次欄寬度；`holdOrder` 改排序時立刻重排
+
+### 2026-12-10 ui check 的資訊佔比（6B）
+
+- 量法（內容框、2.5 倍規則）、只量填滿第一屏的 AppShell 和 ConsoleLayout 頁面、底部分頁列不算

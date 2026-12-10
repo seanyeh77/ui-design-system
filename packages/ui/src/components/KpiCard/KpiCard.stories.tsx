@@ -22,3 +22,22 @@ function D() {
   );
 }
 export const Default = { render: () => <D /> };
+
+export const Hero = {
+  render: () => (
+    <div style={{ padding: 20 }}>
+      <UI.Grid columns={4}>
+        <UI.KpiCard
+          size="hero"
+          label="本月營收"
+          value={1284000}
+          format="money"
+          delta={8.2}
+          spark={[82, 86, 84, 91, 95, 93, 99, 104, 101, 108, 112, 110, 118, 128]}
+        />
+        <UI.KpiCard label="訂單" value={318} unit="筆" delta={3.1} />
+        <UI.KpiCard label="退貨率" value={1.8} unit="%" delta={-0.3} deltaUnit="pt" direction="down" />
+      </UI.Grid>
+    </div>
+  ),
+};

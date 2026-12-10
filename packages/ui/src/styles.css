@@ -56,6 +56,7 @@
 @import './components/Calendar/Calendar.css' layer(ui.components);
 @import './components/DatePicker/DatePicker.css' layer(ui.components);
 @import './components/InfoLine/InfoLine.css' layer(ui.components);
+@import './components/ChoiceCard/ChoiceCard.css' layer(ui.components);
 @import './components/Change/Change.css' layer(ui.components);
 @import './components/DonutChart/DonutChart.css' layer(ui.components);
 @import './components/BarList/BarList.css' layer(ui.components);
@@ -72,6 +73,7 @@
 @import './components/TreeList/TreeList.css' layer(ui.components);
 @import './components/Card/Card.css' layer(ui.components);
 @import './components/KpiCard/KpiCard.css' layer(ui.components);
+@import './components/StatEquation/StatEquation.css' layer(ui.components);
 @import './components/DetailList/DetailList.css' layer(ui.components);
 @import './components/ActionBar/ActionBar.css' layer(ui.components);
 @import './components/CommandPalette/CommandPalette.css' layer(ui.components);
@@ -79,7 +81,9 @@
 @import './components/Tour/Tour.css' layer(ui.components);
 @import './components/Term/Term.css' layer(ui.components);
 @import './components/CodeView/CodeView.css' layer(ui.components);
+@import './components/DiffView/DiffView.css' layer(ui.components);
 @import './components/LogView/LogView.css' layer(ui.components);
+@import './components/CodeEditor/CodeEditor.css' layer(ui.components);
 @import './components/Graph/Graph.css' layer(ui.components);
 @import './components/SegmentedControl/SegmentedControl.css' layer(ui.components);
 @import './components/LayerGraph/LayerGraph.css' layer(ui.components);

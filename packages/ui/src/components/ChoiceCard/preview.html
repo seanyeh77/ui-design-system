@@ -1,0 +1,45 @@
+<!-- @dsCard group="Forms" height=320 -->
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>ChoiceCard — preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      var U = window.UI,
+        h = React.createElement;
+      function D() {
+        var v = React.useState('py');
+        return h(
+          'div',
+          { style: { padding: 20 } },
+          h(U.ChoiceCard, {
+            label: '程式語言',
+            value: v[0],
+            onChange: v[1],
+            options: [
+              { value: 'py', title: 'Python', note: '推薦', description: '語法簡單，適合第一次寫題。', meta: ['時間上限 3 倍', '記憶體 256 MB'] },
+              { value: 'cpp', title: 'C++', description: '執行最快，適合時間限制緊的題目。', meta: ['時間上限 1 倍', '記憶體 256 MB'] },
+              {
+                value: 'go',
+                title: 'Go',
+                description: '標準函式庫完整，編譯快。',
+                meta: ['時間上限 2 倍', '記憶體 512 MB'],
+                disabled: true,
+                reason: '這一題不支援 Go',
+              },
+            ],
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(D));
+    </script>
+  </body>
+</html>

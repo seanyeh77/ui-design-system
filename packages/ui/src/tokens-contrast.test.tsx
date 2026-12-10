@@ -250,3 +250,15 @@ test.each(Object.keys(themes))('%s: LogView text reads 4.5:1 on its dark grounds
   if (contrast(c['log-bg'], c['log-ink']) < 4.5) fails.push('log-bg on log-ink');
   expect(fails).toEqual([]);
 });
+
+test.each(['light', 'dark'])('%s: the contrast code scheme keeps code text, muted text, syntax and status text at 4.5:1 on its grounds', (theme) => {
+  const c = themes[theme];
+  const fails: string[] = [];
+  const texts = ['code-contrast-ink', 'code-contrast-muted', 'code-keyword', 'code-constant', 'danger-text', 'success-text', 'info-text'];
+  for (const text of texts)
+    for (const g of ['code-contrast-bg', 'code-contrast-sub']) {
+      const r = contrast(c[text], c[g]);
+      if (r < 4.5) fails.push(`${text} ${c[text]} on ${g} ${c[g]}: ${r.toFixed(2)}:1`);
+    }
+  expect(fails).toEqual([]);
+});

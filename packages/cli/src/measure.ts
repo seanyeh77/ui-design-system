@@ -35,6 +35,10 @@ export interface Findings {
   /** Characters a word, a figure, ASCII punctuation or an icon can stand in for (guidelines: no special characters):
    *  ⚠ ▲ ▼ → ≤ × ± ・ · — – … § ✓ and emoji, in shown text and in names (aria-label, title). */
   special: string[];
+  /** The first screen's share covered by content (the blocks that hold text, numbers, charts, images and controls),
+   *  against margins, padding and gaps: percent, and the tallest empty bands. Null outside a page frame (AppShell,
+   *  ConsoleLayout) and when the content does not fill the first screen. */
+  contentShare: { pct: number; height: number; gaps: string[] } | null;
 }
 
 export function measure(): Findings {
@@ -59,6 +63,7 @@ export function measure(): Findings {
     docScroll: '',
     blockGaps: [],
     special: [],
+    contentShare: null,
   };
   const describe = (el: Element) => {
     let s = el.tagName.toLowerCase();
@@ -656,6 +661,97 @@ export function measure(): Findings {
     }
     for (const el of document.querySelectorAll('[aria-label], [title], [aria-description], [placeholder]'))
       if (!skip(el)) for (const a of ['aria-label', 'title', 'aria-description', 'placeholder']) add(el, el.getAttribute(a) ?? '');
+  }
+  // 11. Content share of the first screen: the union of what a reader takes in (text lines, images, charts, controls)
+  // on a 2 px grid, against the window's width times the content's height within one screen.
+  {
+    const CELL = 2;
+    const W = innerWidth;
+    const rects: DOMRect[] = [];
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      const el = n.parentElement;
+      if (!el || !n.textContent?.trim() || el.closest('script, style, noscript')) continue;
+      if (!visible(el) || srOnly(el)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const lines = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+      if (!lines.length) continue;
+      // As the lab measured it: the block that holds the text counts across its content box (a table row, a title, a
+      // list item), without its padding or the gaps around it. A tall block (a card with text in one corner) counts
+      // only as high as the text's lines.
+      let block: Element | null = el;
+      while (block && block !== document.body && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement;
+      const top = Math.min(...lines.map((r) => r.top));
+      const bot = Math.max(...lines.map((r) => r.bottom));
+      if (!block || block === document.body) {
+        rects.push(...lines);
+        continue;
+      }
+      const cs = getComputedStyle(block);
+      const b = block.getBoundingClientRect();
+      const px = (v: string) => parseFloat(v) || 0;
+      const box = new DOMRect(
+        b.left + px(cs.borderLeftWidth) + px(cs.paddingLeft),
+        b.top + px(cs.borderTopWidth) + px(cs.paddingTop),
+        b.width - px(cs.borderLeftWidth) - px(cs.paddingLeft) - px(cs.borderRightWidth) - px(cs.paddingRight),
+        b.height - px(cs.borderTopWidth) - px(cs.paddingTop) - px(cs.borderBottomWidth) - px(cs.paddingBottom),
+      );
+      const tall = box.height > 2.5 * (bot - top);
+      rects.push(new DOMRect(box.left, tall ? top : box.top, box.width, tall ? bot - top : box.height));
+    }
+    const things =
+      'img, svg, canvas, video, input, select, textarea, button, [role=button], [role=switch], [role=checkbox], [role=radio], [role=slider], [role=tab], [role=img], [role=progressbar], [role=meter]';
+    for (const el of document.body.querySelectorAll(things)) {
+      if (el.parentElement?.closest('svg, button, [role=button], [role=img]') || !visible(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 1 && r.height > 1) rects.push(r);
+    }
+    // The page's own end: a bar along the bottom of the window (MobileTabBar, a fixed or sticky bar) is not where the
+    // content stops.
+    const bars = [...document.querySelectorAll('.ui-tabbar, nav, [role=tablist], [role=toolbar]')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.top > innerHeight / 2 && r.bottom >= innerHeight - 2;
+    });
+    for (const e of document.body.querySelectorAll('*'))
+      if (/fixed|sticky/.test(getComputedStyle(e).position) && e.getBoundingClientRect().top > innerHeight / 2) bars.push(e);
+    const barTop = Math.min(innerHeight, ...bars.map((e) => e.getBoundingClientRect().top));
+    const pinned = (r: DOMRect) => barTop < innerHeight && r.top >= barTop - 1;
+    const bottom = Math.min(innerHeight, Math.max(0, ...rects.filter((r) => !pinned(r)).map((r) => r.bottom)));
+    // Only pages in a page frame (AppShell, ConsoleLayout), and only when their content fills the first screen (reaches
+    // within 64 px of its end): a component's own preview is not a page, and a short page has nothing below to bring up.
+    const frame = document.querySelector('.ui-shell, .ui-console');
+    if (frame && bottom >= barTop - 64) {
+      const cols = Math.ceil(W / CELL);
+      const rows = Math.ceil(bottom / CELL);
+      const grid = new Uint8Array(cols * rows);
+      for (const r of rects) {
+        const x0 = Math.max(0, Math.floor(r.left / CELL));
+        const x1 = Math.min(cols, Math.ceil(r.right / CELL));
+        const y0 = Math.max(0, Math.floor(r.top / CELL));
+        const y1 = Math.min(rows, Math.ceil(r.bottom / CELL));
+        for (let y = y0; y < y1; y++) grid.fill(1, y * cols + x0, y * cols + Math.max(x0, x1));
+      }
+      let covered = 0;
+      for (const v of grid) covered += v;
+      // Empty bands: runs of whole rows with nothing on them, tallest first, each named by what lies there.
+      const bands: [number, number][] = [];
+      let start = -1;
+      for (let y = 0; y <= rows; y++) {
+        const empty = y < rows && !grid.subarray(y * cols, (y + 1) * cols).some((v) => v);
+        if (empty && start < 0) start = y;
+        if (!empty && start >= 0) {
+          if ((y - start) * CELL >= 16) bands.push([start * CELL, y * CELL]);
+          start = -1;
+        }
+      }
+      bands.sort((a, b) => b[1] - b[0] - (a[1] - a[0]));
+      const gaps = bands.slice(0, 3).map(([a, b]) => {
+        const at = document.elementFromPoint(W / 2, (a + b) / 2);
+        return `${b - a} px empty at ${a}-${b} px${at && at !== document.body ? ' (' + describe(at).slice(0, 48) + ')' : ''}`;
+      });
+      out.contentShare = { pct: Math.round((covered / (cols * rows)) * 100), height: Math.round(bottom), gaps };
+    }
   }
   return out;
 }

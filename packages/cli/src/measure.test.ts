@@ -359,3 +359,26 @@ test('special characters in shown text and names are reported; CJK punctuation, 
   // One per element: the first special character in it (①, then ＝ ＋ are the same element).
   assert.deepEqual(res.special.map((x) => x.slice(1, 2)).sort(), ['≤', '⚠', '›', '①'].sort());
 });
+
+test('content share: a phone page of padded cards is under 50 %, dense sections pass; short pages and previews are not judged', async (t) => {
+  if (skip) return t.skip(skip);
+  const shell = (inner: string) => `<div class="ui-shell"><main style="padding:16px">${inner}</main></div>`;
+  const airy = shell(
+    Array.from(
+      { length: 9 },
+      (_, i) => `<section style="padding:40px 24px;margin-bottom:24px"><div style="font-size:14px;line-height:20px">項目 ${i}</div></section>`,
+    ).join(''),
+  );
+  const low = await run(airy, 390);
+  assert.ok(low.contentShare && low.contentShare.pct < 50, `airy page: ${JSON.stringify(low.contentShare)}`);
+  assert.ok(low.contentShare.gaps.length > 0);
+  const rows = Array.from(
+    { length: 24 },
+    (_, i) => `<div style="height:40px;display:flex;align-items:center;border-bottom:1px solid #ddd">第 ${i} 列的名稱與數值 1,234</div>`,
+  ).join('');
+  const dense = await run(shell(rows), 390);
+  assert.ok(dense.contentShare && dense.contentShare.pct >= 50, `dense page: ${JSON.stringify(dense.contentShare)}`);
+  // A page whose content stops early, and a component outside a page frame, are not judged.
+  assert.equal((await run(shell('<section style="padding:40px">一張卡片</section>'), 390)).contentShare, null);
+  assert.equal((await run(airy.replace('ui-shell', 'demo'), 390)).contentShare, null);
+});

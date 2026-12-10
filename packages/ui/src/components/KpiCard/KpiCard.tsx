@@ -39,8 +39,9 @@ export interface KpiCardProps {
   compareLabel?: string;
   /** Its own class names. */
   className?: string;
-  /** `compact`: a 22 px number for a top bar, no sparkline; with verdict and target below. Default 'default' (31 px). */
-  size?: 'default' | 'compact';
+  /** `compact`: a 22 px number for a top bar, no sparkline; with verdict and target below. `hero`: the one most important
+   *  number of a page, 49 px, with spark as an 80 px area chart under it; two columns wide in a Grid. Default 'default' (31 px). */
+  size?: 'default' | 'compact' | 'hero';
   /** How the figure is judged, in words: 「預測準確」(success), 「偏差變大」(warning), 「需要校正」(danger). Shown only
    *  when it is not success, in place of the target line and in its color; screen readers always hear it. `backticks` are code. */
   verdict?: { tone: 'success' | 'warning' | 'danger'; text: string };
@@ -82,11 +83,13 @@ export function KpiCard(props: KpiCardProps) {
     className,
   } = props;
   const compact = size === 'compact';
+  const hero = size === 'hero';
   devWarn(compact && !!spark, 'KpiCard', 'size="compact" draws no sparkline, so spark is ignored. Drop spark, or use the default size.');
   devWarn(props.format === 'percent' && !unit, 'KpiCard', 'format=\'percent\' shows the number only; pass unit="%" for the smaller % after it.');
   const t = useCountUp(value, 900);
   const valRef = React.useRef<HTMLDivElement>(null);
-  useFitText(valRef, [value, props.format, unit, decimals, props.compact, props.currency, I18N.locale]);
+  // The hero number shrinks to 28 px at the least: below that it is no bigger than a normal KPI's.
+  useFitText(valRef, [value, props.format, unit, decimals, props.compact, props.currency, I18N.locale, size], hero ? 28 : 20);
   const hasDelta = typeof delta === 'number';
   const up = hasDelta && delta > 0;
   const flat = hasDelta && delta === 0;
@@ -99,14 +102,22 @@ export function KpiCard(props: KpiCardProps) {
       : format.percent(Math.abs(delta), props.decimals ?? 1)
     : '';
   let sparkD: string | null = null;
-  if (!compact && spark && spark.length > 1) {
+  let area: { line: string; fill: string; y: number } | null = null;
+  if (hero && spark && spark.length > 1) {
+    // 300 by 80 stretched to the card's width; 4 px kept above and below so the 2 px line and the end dot fit.
+    const mx = Math.max(...spark);
+    const mn = Math.min(...spark);
+    const pts = spark.map((v, i): Point => [(i * 300) / (spark.length - 1), mx === mn ? 40 : 76 - ((v - mn) / (mx - mn)) * 72]);
+    const line = smoothPath(pts);
+    area = { line, fill: line + ' L300,80 L0,80 Z', y: pts[pts.length - 1][1] };
+  } else if (!compact && spark && spark.length > 1) {
     const mx = Math.max(...spark);
     const mn = Math.min(...spark);
     sparkD = smoothPath(spark.map((v, i): Point => [(i * 160) / (spark.length - 1), 32 - ((v - mn) / (mx - mn || 1)) * 28]));
   }
   const showUnit = unit && props.format !== 'money';
   return (
-    <section className={cx('ui-kpi', compact && 'is-compact', className)}>
+    <section className={cx('ui-kpi', compact && 'is-compact', hero && 'is-hero', className)}>
       <div className="ui-kpi-label">{label}</div>
       <div ref={valRef} className="ui-kpi-value">
         {/* The final figure for screen readers, as text (an aria-label on a div without a role is not read); the
@@ -155,6 +166,16 @@ export function KpiCard(props: KpiCardProps) {
             {codeText(target)}
           </div>
         )
+      ) : null}
+      {area ? (
+        <div className="ui-kpi-area" aria-hidden="true">
+          <svg width="100%" height="100%" viewBox="0 0 300 80" preserveAspectRatio="none">
+            <path className="ui-kpi-area-fill" d={area.fill} />
+            <path d={area.line} fill="none" stroke="var(--chart-1)" strokeWidth={2} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+          {/* An HTML dot: an SVG circle would stretch with the chart. */}
+          <span className="ui-kpi-area-dot" style={{ top: (area.y / 80) * 100 + '%' }} />
+        </div>
       ) : null}
     </section>
   );

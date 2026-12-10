@@ -45,8 +45,9 @@ const HELP_CHECK = `ui check <file or URL>... | --dir DIR [path]... [--shots DIR
   Markdown, native controls the design system replaces, wrapped buttons, tabs, table headers or interface headings
   (headings in Markdown content may wrap), interface text cut off with no tooltip or title, text outside its card,
   controls of different heights in one toolbar row or one form row (a FormGrid row, fields side by side), paragraphs
-  of two or more lines centered at 390 px (EmptyState and ErrorPage excepted), a document that scrolls around
-  AppShell, a status badge with a shadow in a table or card, page CSS outside a cascade layer on element selectors (a
+  of two or more lines centered at 390 px (EmptyState and ErrorPage excepted), a first screen at 390 px that is
+  less than 50 % content (an AppShell or ConsoleLayout page whose content fills that screen; margins, padding and
+  gaps are the rest), a document that scrolls around AppShell, a status badge with a shadow in a table or card, page CSS outside a cascade layer on element selectors (a
   reset, normalize or starter CSS: button, *, h1) that overrides a component, and the axe-core rules of WCAG 2.0, 2.1
   and 2.2 A and AA.
   Each measurement waits until the page's animations and transitions end (up to 1.5 s), so a fade is not measured
@@ -404,6 +405,11 @@ function problemsOf(res: Findings, phone: boolean, strict: boolean): string[] {
     if (res.centered.length)
       problems.push('long text centered on a phone: ' + res.centered.join('; ') + '. Align paragraphs of two or more lines to the start (text-align: start).');
     if (res.inline.length && strict) problems.push('inline targets under 48 px: ' + list(res.inline));
+    if (res.contentShare && res.contentShare.pct < 50)
+      problems.push(
+        `first screen only ${res.contentShare.pct} % content (at least 50 %): ${res.contentShare.gaps.join('; ') || 'padding and gaps throughout'}. ` +
+          'Let the page sections run edge to edge (no card margins on phones), shorten the space above the first section, or put the content people need first on top.',
+      );
   }
   if (!phone && res.small24.length) problems.push(`targets under 24 px next to another target (WCAG 2.5.8): ${list(res.small24, 8)}`);
   return problems;

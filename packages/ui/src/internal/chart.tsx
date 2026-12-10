@@ -60,8 +60,8 @@ export function kpiText(v: number, p: KpiCardProps, dec?: number): string {
   return big ? format.compact(v, p.value) : format.number(v, dec);
 }
 
-/** Shrinks the KPI number (31 px down to 20 px) when the final value is wider than the card. */
-export function useFitText(ref: React.RefObject<HTMLElement | null>, deps: React.DependencyList): void {
+/** Shrinks the KPI number (31 px down to 20 px, or to min) when the final value is wider than the card. */
+export function useFitText(ref: React.RefObject<HTMLElement | null>, deps: React.DependencyList, min = 20): void {
   React.useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -72,7 +72,7 @@ export function useFitText(ref: React.RefObject<HTMLElement | null>, deps: React
       const unit = el.querySelector<HTMLElement>('.ui-kpi-unit');
       const need = (sizer ? sizer.scrollWidth : 0) + (unit ? unit.offsetWidth + 4 : 0);
       const have = el.clientWidth;
-      const next = need > have && have > 0 ? Math.max(20, Math.floor((base * have) / need)) : null;
+      const next = need > have && have > 0 ? Math.max(min, Math.floor((base * have) / need)) : null;
       el.style.fontSize = next ? next + 'px' : '';
     };
     fit();

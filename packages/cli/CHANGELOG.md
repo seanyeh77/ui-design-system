@@ -1,5 +1,20 @@
 # @seanyeh77/ui-cli
 
+## 0.82.0
+
+### Minor Changes
+
+- `ui check` 在 390 px 檢查資訊佔比：AppShell、ConsoleLayout 的頁面內容填滿第一屏時，內容要佔至少 50 %，否則失敗並列出最高的空白。
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @seanyeh77/ui@0.82.0
+
 ## 0.81.0
 
 ### Patch Changes

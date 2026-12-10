@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=360 -->
+<!-- @dsCard group="Data" height=640 -->
 <!doctype html>
 <html lang="zh-Hant">
   <head>
@@ -23,6 +23,21 @@
           h(
             U.Page,
             null,
+            // size="hero": the one most important number, two columns wide, spark as an area chart.
+            h(
+              U.Grid,
+              { columns: 4 },
+              h(U.KpiCard, {
+                size: 'hero',
+                label: '本月營收',
+                value: 1284000,
+                format: 'money',
+                delta: 8.2,
+                spark: [82, 86, 84, 91, 95, 93, 99, 104, 101, 108, 112, 110, 118, 128],
+              }),
+              h(U.KpiCard, { label: '訂單', value: 318, unit: '筆', delta: 3.1 }),
+              h(U.KpiCard, { label: '退貨率', value: 1.8, unit: '%', delta: -0.3, deltaUnit: 'pt', direction: 'down' }),
+            ),
             h(
               U.Grid,
               { columns: 3 },

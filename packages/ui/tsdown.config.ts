@@ -42,7 +42,28 @@ export default defineConfig([
         resolveId: (id: string, importer?: string) =>
           id === './names' && importer?.endsWith('/icons/store.ts') ? fileURLToPath(new URL('src/icons/names-inline.ts', import.meta.url)) : null,
       },
+      // CodeMirror stays out of bundle.js: CodeEditor loads dist/codemirror.js (the next build) with a <script> from the
+      // folder of bundle.js, in place of the dynamic import of its own module.
+      {
+        name: 'codemirror-script',
+        resolveId: (id: string, importer?: string) =>
+          id === './load' && importer?.endsWith('/CodeEditor/CodeEditor.tsx')
+            ? fileURLToPath(new URL('src/components/CodeEditor/load-script.ts', import.meta.url))
+            : null,
+      },
     ],
+    outputOptions: { entryFileNames: '[name].js' },
+  },
+  {
+    // dist/codemirror.js: CodeEditor's CodeMirror module for pages on bundle.js (window.UICodeMirror), loaded on first use.
+    entry: { codemirror: 'src/components/CodeEditor/cm-iife.ts' },
+    format: 'iife',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    sourcemap: true,
+    clean: false,
+    deps: { alwaysBundle: [/.*/] },
     outputOptions: { entryFileNames: '[name].js' },
   },
 ]);

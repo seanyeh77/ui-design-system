@@ -1,5 +1,20 @@
 # @seanyeh77/ui
 
+## 0.82.0
+
+### Minor Changes
+
+- 新元件 ChoiceCard（用卡片選一個，選中時強調色框加打勾）和 StatEquation（結果大字、算式在下面一行）；KpiCard `size="hero"`（一頁最重要的數字，數字在上、整寬面積圖在下）。
+- 程式碼的兩套底色：CodeView（和 CodeEditor、DiffView）預設跟頁面主題，`codeTheme="contrast"` 或頁面的 `data-code-theme="contrast"` 改成深黑與淺白。新 token `code-contrast-*`。
+- 新元件 CodeEditor（CodeMirror 6）：上方檔名、語言、「重設」「複製」和頁面的按鈕；下方游標位置和錯誤數；`errors` 把編譯錯誤標在那一行（淡紅底、訊息在行尾）。CodeMirror 在另一個檔（`codemirror.js`，沒有 build step 的頁面放在 bundle.js 旁邊），用到時才載入。
+- DataTable `details={(row) => [{ label, value }]}`：列下方的短細節，點列或展開箭頭打開，可以同時開多列；卡片上是「顯示細節」。
+- 新元件 DiffView：兩個版本的程式碼差異。寬度 720 px 以上左右並排、窄時上下合併；行裡改到的字加深；沒改的段落只留前後 3 行。和 CodeView 同一套底色（`codeTheme`）。
+
+### Patch Changes
+
+- Updated dependencies
+  - @seanyeh77/tokens@0.82.0
+
 ## 0.81.0
 
 ### Minor Changes

@@ -134,3 +134,55 @@
   border-left: 0;
   border-right: 0;
 }
+
+/* KpiCard size="hero": the one most important number of a page. The number at the display size (49 px), the label
+   above and the change under it as on every KPI, then spark as an 80 px area chart across the card. */
+.ui-kpi.is-hero .ui-kpi-value {
+  font-size: var(--text-display);
+  line-height: 1.1;
+}
+.ui-kpi-area {
+  position: relative;
+  height: 80px;
+  margin-top: var(--space-2);
+}
+.ui-kpi-area > svg {
+  display: block;
+  overflow: visible;
+}
+.ui-kpi-area-fill {
+  fill: var(--chart-1);
+  fill-opacity: 0.12;
+}
+.ui-kpi-area-dot {
+  position: absolute;
+  left: 100%;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--chart-1);
+  /* A ring of the card's ground keeps the dot apart from the line under it. */
+  box-shadow: 0 0 0 2px var(--surface);
+  transform: translate(-50%, -50%);
+}
+/* In a Grid the hero takes two columns; its own full row when the Grid is narrower than 760 px, has one column, or is
+   a ratio Grid stacked into one column (under 960 px). */
+.ui-grid:has(> .ui-kpi.is-hero) {
+  container: ui-kpi-grid / inline-size;
+}
+.ui-grid > .ui-kpi.is-hero {
+  grid-column: span 2;
+}
+.ui-grid.is-1 > .ui-kpi.is-hero {
+  grid-column: 1 / -1;
+}
+@media (max-width: 959px) {
+  .ui-grid.is-ratio > .ui-kpi.is-hero {
+    grid-column: 1 / -1;
+  }
+}
+@container ui-kpi-grid (width < 760px) {
+  .ui-grid > .ui-kpi.is-hero {
+    grid-column: 1 / -1;
+  }
+}

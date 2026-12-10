@@ -1,0 +1,209 @@
+/* CodeEditor: CodeView's ground and syntax colours in a frame, with a 44 px top bar and a 28 px status bar. The
+   CodeMirror parts that its base theme styles (gutter, cursor, selection, active line) are set in cm.ts's theme, with
+   the same tokens: its base theme is unlayered and would win over this file. */
+.ui-ce {
+  /* The code's ground is CodeView's (surface-sub); the cursor line is surface, a step further from the text in both
+     themes, so the syntax colours keep their contrast on it. */
+  --ce-ground: var(--surface-sub);
+  --ce-active: var(--surface);
+  --ce-selection: color-mix(in srgb, var(--accent) 22%, transparent);
+  /* An error line: a light red tint of surface (not of the ground), which keeps the syntax colours, comments and the
+     danger message at 4.5:1 in both themes. */
+  --ce-error: color-mix(in srgb, var(--danger) 6%, var(--surface));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--ce-ground);
+  overflow: hidden;
+}
+/* Contrast scheme (data-code-theme, styles/base.css): the ground is the deep black or pure white surface, and the cursor
+   line the step above it. */
+.ui-ce[data-code-theme='contrast'],
+:where([data-code-theme='contrast']) .ui-ce:not([data-code-theme='page']) {
+  --ce-ground: var(--surface);
+  --ce-active: var(--surface-sub);
+}
+/* Top bar: file name, language menu, then 「重設」「複製」 and the page's buttons at the right. */
+.ui-ce-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--ce-ground);
+  font-size: var(--text-compact);
+}
+.ui-ce-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.ui-ce-bar .ui-ce-lang {
+  min-width: 0;
+  flex-direction: row;
+}
+.ui-ce-bar .ui-select-trigger {
+  font-size: var(--text-compact);
+  background: var(--surface);
+}
+.ui-ce-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+.ui-ce-tools .ui-btn {
+  font-size: var(--text-compact);
+}
+.ui-ce-tools .ui-btn-quiet:hover:not(:disabled) {
+  background: var(--surface);
+}
+.ui-ce-tools .ui-btn-quiet.is-copied {
+  color: var(--success-text);
+}
+@media (min-width: 600px) {
+  .ui-ce-bar .ui-select-trigger,
+  .ui-ce-tools .ui-btn {
+    height: 32px;
+    padding: 0 var(--space-3);
+  }
+}
+@media (max-width: 599px) {
+  .ui-ce-bar {
+    padding-block: var(--space-1);
+  }
+}
+
+/* The code: Geist Mono 13 px on 22 px lines (a size of its own, as the lab chose), CodeView's ground. Grows with the
+   code from 10 lines, or scrolls inside the page's height. */
+.ui-ce-body {
+  position: relative;
+  min-height: calc(10 * 22px + 16px);
+  font-size: 13px; /* token-exempt: the editor's code size, chosen in the option lab */
+}
+.ui-ce.has-height .ui-ce-body {
+  height: var(--ce-height);
+  min-height: 0;
+}
+.ui-ce-host:empty {
+  display: none;
+}
+.ui-ce.has-height .ui-ce-host,
+.ui-ce.has-height .ui-ce-static {
+  height: 100%;
+}
+.ui-ce:not(.has-height) .cm-editor {
+  min-height: calc(10 * 22px + 16px);
+}
+.ui-ce-host:not(:empty) + .ui-ce-static {
+  display: none;
+}
+.ui-ce .cm-content {
+  font-family: var(--font-mono);
+}
+
+/* The same lines as plain text while CodeMirror loads (and on the server): no jump when it takes over. */
+.ui-ce-static {
+  box-sizing: border-box;
+  min-height: inherit;
+  padding: 8px 0;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  line-height: 22px;
+  color: var(--ink);
+  tab-size: 4;
+}
+.ui-ce-sline {
+  display: flex;
+  min-height: 22px;
+}
+.ui-ce-snum {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: calc(var(--ce-digits) * 1ch + 28px);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  text-align: right;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ui-ce-stext {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: var(--space-3);
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+.ui-ce-sline.is-error {
+  background: var(--ce-error);
+}
+.ui-ce-sline.is-error .ui-ce-snum {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+
+/* A compile error's message at the end of its line, like LogView's error lines: small danger text. */
+.ui-ce-msg {
+  margin-left: var(--space-4);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  color: var(--danger-text);
+  white-space: normal;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ui-ce-msgcode {
+  font-family: var(--font-mono);
+}
+
+/* CodeView's syntax colours. Comments are upright, as in CodeView. */
+.ui-ce .is-keyword {
+  color: var(--code-keyword);
+}
+.ui-ce .is-constant,
+.ui-ce .is-string {
+  color: var(--code-constant);
+}
+.ui-ce .is-comment {
+  color: var(--ink-muted);
+}
+
+/* Status bar: cursor position, language, and the error count, which moves the cursor to the first error. */
+.ui-ce-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-small);
+  line-height: 16px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ui-ce-errors {
+  margin-left: auto;
+  min-height: 24px;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--danger-text);
+  cursor: pointer;
+}
+.ui-ce-errors:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

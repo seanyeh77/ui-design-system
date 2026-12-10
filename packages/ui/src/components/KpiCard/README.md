@@ -15,7 +15,7 @@ KPI 卡片，放在 Dashboard 最上方，用 `Grid` 排成一列。本身就是
 - 變化的顏色看好壞、不看方向：`direction` 是哪個方向比較好，預設 `'up'`（營收、人數）；錯誤率、回應時間、成本這種越低越好的指標設 `direction="down"`，下降就是綠色「改善」。`good` 只在要直接指定這次是好（`true`）或壞（`false`）時才給，會蓋過 `direction`。股價、淨值這種只有漲跌、沒有好壞的設 `direction="market"`：用市場色（預設紅漲綠跌），後面寫「（上漲）」「（下跌）」。
 - 變化後面的比較期間寫在 `compareLabel`，預設「較上週」；期間選擇是「今天」時給「較昨天」。
 - 單位寫在 `unit`（人、ms、%）；金額用 `format="money"`；百分比的指標，變化用 `deltaUnit="pt"`（「個百分點」）。
-- 監控畫面的頂列用 `size="compact"`（見下方）。
+- 監控畫面的頂列用 `size="compact"`；一頁最重要的那一個數字用 `size="hero"`（見下方）。
 
 ## 細節
 
@@ -26,6 +26,21 @@ KPI 卡片，放在 Dashboard 最上方，用 `Grid` 排成一列。本身就是
 - 卡片太窄、最終數字放不下時，字級自動從 31 px 縮小，最小 20 px。
 - 變化：實心箭頭圖示表示方向，加百分比，後面接灰色「較上週（改善）」或「較上週（變差）」：好壞除了顏色也用灰色文字寫出來（WCAG 1.4.1），箭頭只表示方向。給了 `decimals` 時變化也用同樣的小數位數（`decimals={1}` 寫「0.4 個百分點」，不寫「0.40」）；沒給時百分比 1 位、百分點 2 位。`delta={0}` 沒有箭頭、不寫好壞，整行灰色。
 - 螢幕閱讀器念最後的數字和單位（一段只給螢幕閱讀器的文字）；跳動中的數字不念。
+
+## 主數字（`size="hero"`）
+
+一頁最重要的那一個數字，一頁最多一張：數字 49 px（`text-display`，一般 KPI 31 px），單位一半大小；標籤在上、變化在下，和一般 KPI 一樣；下面是 `spark` 畫的面積圖，和卡片內容一樣寬、80 px 高（2 px `chart-1` 線、12 % 的 `chart-1` 填色、最後一點一個圓點）。沒給 `spark` 就沒有圖。
+
+- 在 `Grid` 裡佔兩欄；Grid 窄於 760 px、只有一欄，或比例 Grid 在 960 px 以下排成一欄時，自己佔一整列。
+- 數字一樣從 0 數上來；卡片太窄時字級縮小，最小 28 px。
+
+```tsx
+<Grid columns={4}>
+  <KpiCard size="hero" label="本月營收" value={1284000} format="money" delta={8.2} spark={revenue} />
+  <KpiCard label="訂單" value={318} unit="筆" delta={3.1} />
+  <KpiCard label="退貨率" value={1.8} unit="%" delta={-0.3} deltaUnit="pt" direction="down" />
+</Grid>
+```
 
 ## 緊湊版（`size="compact"`）
 

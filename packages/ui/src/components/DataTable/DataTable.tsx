@@ -80,6 +80,10 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
   /** IconButtons over the row's right end, shown while the row is hovered or has keyboard focus (always on touch
    *  screens and phone cards). They take no column of their own. */
   rowActions?: (row: R) => React.ReactNode;
+  /** Short details under a row (a test's time and memory, the first wrong line): label and value pairs, opened by the
+   *  caret at the row's start or a click on the row; in cards by 「顯示細節」. Several rows can be open. Long output
+   *  belongs in a Drawer. Return nothing for a row without details. */
+  details?: (row: R) => ReadonlyArray<{ label: string; value: React.ReactNode }> | null | undefined;
   /** px kept free at the end of each row's last cell for the row actions, so they never cover its content. Default:
    *  the width the actions take, measured. */
   actionsWidth?: number;
@@ -957,7 +961,9 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const longCols = shownCols.filter((c) => c.long || c.fullText);
   // A long column only needs the caret while a cell on the page is cut (measured below; null until measured, and where
   // layout cannot be measured). fullText always says more than the cell, so it keeps the caret. An open row keeps it.
-  const expander = longCols.length > 0 && !narrow && (clipped !== false || longCols.some((c) => c.fullText) || visIds.some((id) => opened[id]));
+  const detailsOf = (r: R) => p.details?.(r) ?? [];
+  const expander =
+    !narrow && ((longCols.length > 0 && (clipped !== false || longCols.some((c) => c.fullText) || visIds.some((id) => opened[id]))) || !!p.details);
   // Reorder: the shown page's rows, back into their own places in rows (a filtered page keeps the hidden rows where
   // they are). Not while a column sorts the table (its order is not the rows' own) or a row's details are open.
   const canReorder = !!p.onReorder && !sort.length && !visIds.some((id) => opened[id]);
@@ -1782,7 +1788,9 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                 vis.map((x, i) => {
                   const id = visIds[i];
                   const on = !!sel[id];
-                  const open = expander && !!opened[id];
+                  const extra = detailsOf(x.r);
+                  const canOpen = longCols.length > 0 || extra.length > 0;
+                  const open = expander && canOpen && !!opened[id];
                   const detailId = `${pfx}-d-${idPart(id)}`;
                   const rowName = shownCols[0] ? String(cellText(shownCols[0], get(x.r, shownCols[0].key)) ?? '') : '';
                   return (
@@ -1806,7 +1814,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                           hasAct && 'has-acts',
                           on && 'is-selected',
                           selectable && 'has-sel',
-                          expander && !p.rowHref && 'has-exp',
+                          expander && canOpen && !p.rowHref && 'has-exp',
                           p.rowHref && 'has-href',
                           p.isMine?.(x.r) && 'is-mine',
                         )}
@@ -1816,7 +1824,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                         // the click opens the row's page instead (its first cell's link, or onRowOpen); Ctrl, ⌘,
                         // Shift and the middle button open it in a new tab, as on a link.
                         onClick={
-                          expander || p.rowHref
+                          (expander && canOpen) || p.rowHref
                             ? (e) => {
                                 if (!rowClick(e)) return;
                                 if (p.rowHref) return openRow(x.r, e);
@@ -1854,16 +1862,18 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                         ) : null}
                         {expander ? (
                           <div className={cx('ui-dt-cell ui-dt-exp', lead('exp').className)} style={lead('exp').style} role="cell">
-                            <button
-                              type="button"
-                              className={cx('ui-dt-exp-btn', open && 'is-open')}
-                              aria-expanded={open}
-                              aria-controls={open ? detailId : undefined}
-                              aria-label={tr(open ? '收合 {name}' : '展開 {name}', { name: rowName })}
-                              onClick={() => setOpened({ ...opened, [id]: !open })}
-                            >
-                              <Icon name="caret-right" size={16} />
-                            </button>
+                            {canOpen ? (
+                              <button
+                                type="button"
+                                className={cx('ui-dt-exp-btn', open && 'is-open')}
+                                aria-expanded={open}
+                                aria-controls={open ? detailId : undefined}
+                                aria-label={tr(open ? '收合 {name}' : '展開 {name}', { name: rowName })}
+                                onClick={() => setOpened({ ...opened, [id]: !open })}
+                              >
+                                <Icon name="caret-right" size={16} />
+                              </button>
+                            ) : null}
                           </div>
                         ) : null}
                         {selectable ? (
@@ -1895,6 +1905,33 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                             {cell(x.r, c, ci)}
                           </div>
                         ))}
+                        {narrow && extra.length ? (
+                          // Cards have no caret: the details open under the fields, by a text button like 「顯示全部」.
+                          <div className="ui-dt-cell ui-dt-carddetail" role="cell">
+                            {opened[id] ? (
+                              <div id={detailId} className="ui-dt-detail-cell">
+                                {extra.map((d, k) => (
+                                  <div key={k} className="ui-dt-detail-item">
+                                    <div className="ui-dt-detail-label">{d.label}</div>
+                                    <div className="ui-dt-detail-text">{d.value}</div>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : null}
+                            <button
+                              type="button"
+                              className="ui-dt-more"
+                              aria-expanded={!!opened[id]}
+                              aria-controls={opened[id] ? detailId : undefined}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpened({ ...opened, [id]: !opened[id] });
+                              }}
+                            >
+                              {opened[id] ? tr('清單::收合') : tr('顯示細節')}
+                            </button>
+                          </div>
+                        ) : null}
                         {hasAct ? (
                           <div className="ui-dt-cell ui-dt-acts" role="cell">
                             {p.rowActions?.(x.r)}
@@ -1908,6 +1945,12 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                               <div key={c.key} className="ui-dt-detail-item">
                                 <div className="ui-dt-detail-label">{c.label}</div>
                                 <div className="ui-dt-detail-text">{c.fullText ? c.fullText(x.r) : cellInner(x.r, c)}</div>
+                              </div>
+                            ))}
+                            {extra.map((d, k) => (
+                              <div key={'x' + k} className="ui-dt-detail-item">
+                                <div className="ui-dt-detail-label">{d.label}</div>
+                                <div className="ui-dt-detail-text">{d.value}</div>
                               </div>
                             ))}
                           </div>
