@@ -26,14 +26,23 @@ import { includeIcons } from '../../icons/store';
 import phCaretRight from '../../icons/ph/caret-right';
 import phCheck from '../../icons/ph/check';
 import phX from '../../icons/ph/x';
+import phArrowUp from '../../icons/ph/arrow-up';
+import phArrowDown from '../../icons/ph/arrow-down';
 import { TrendIcon } from '../../internal/glyphs';
 
 import phCaretLeft from '../../icons/ph/caret-left';
 
-includeIcons(phCaretLeft, phCaretRight, phCheck, phX);
+includeIcons(phArrowDown, phArrowUp, phCaretLeft, phCaretRight, phCheck, phX);
 
 // The checkbox column (px): the 22 px box with 9 px on each side.
 const SEL = 40;
+// The place column (px, `place`): up to 4 digits and a move such as 「↑12」; compact (cards={false} under 640 px) 56.
+const PLACE = 72;
+const PLACE_COMPACT = 56;
+// cards={false}: under this width (px) of its own the table is compact, and its main column may be as narrow as
+// MAIN_MIN_COMPACT, so the columns kept in view (stickyFirst) leave room for the ones that scroll.
+const COMPACT_BELOW = 640;
+const MAIN_MIN_COMPACT = 120;
 
 export type { DataTableColumn, DataTableFilter, DataTableView, FilterOption, FilterValue, RangeValue, Row, RowKey, Total } from './types';
 
@@ -108,6 +117,26 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
   /** How many columns can sort at once (the 「排序」 panel, Shift + click on a heading). Default: no limit, every sortable
    *  column. */
   maxSort?: number;
+  /** The sort, held by the page (controlled), first level first; with onSortChange. Default: the table keeps its own,
+   *  starting from defaultSort. */
+  sort?: readonly { key: RowKey<R>; dir: 'asc' | 'desc' }[];
+  /** Called with the sort a heading or 「排序」 asks for, first level first; [] when it is cleared. */
+  onSortChange?: (sort: { key: RowKey<R>; dir: 'asc' | 'desc' }[]) => void;
+  /** Live rows (a leaderboard): new rows change their cells in place, and a changed value flashes, but the rows keep
+   *  their order, so the row someone is reading does not move. 「重新排序」 in the toolbar gets a dot and sorts them
+   *  again; the place column shows how far each row will move. A new sort, search or filter sorts at once. */
+  holdOrder?: boolean;
+  /** A first column with each row's place in the order shown (1, 2, 3…). true heads it 「名次」; a string is the
+   *  heading. */
+  place?: boolean | string;
+  /** The signed-in reader's own row: a 3 px accent bar on its left and 「你」 after its first cell. In a table that
+   *  scrolls in its own box (no page numbers), it stays at the bottom of the box while its place is below the rows shown. */
+  isMine?: (row: R) => boolean;
+  /** The word after the reader's own row's first cell. Default 「你」. */
+  mineLabel?: string;
+  /** false: never cards. A table too narrow for its columns scrolls sideways (with stickyFirst the first columns
+   *  stay), and under 640 px of its own width it is compact (44 px rows, 2 px bars). For a leaderboard. Default true. */
+  cards?: boolean;
   /** Saved views shown as tabs above the table. */
   views?: DataTableView<R>[];
   /** Totals row: 'sum', 'avg' or a function per column key. */
@@ -151,7 +180,7 @@ const parseObject = (raw: string) => {
 };
 const parseToggled = (raw: string) => parseObject(raw) as Record<string, boolean>;
 const parseWidths = (raw: string) => parseObject(raw) as Record<string, number>;
-const isNum = (c: DataTableColumn<never>) => c.numeric || c.format === 'money' || c.format === 'percent' || c.format === 'duration';
+const isNum = (c: DataTableColumn<never>) => c.numeric || c.standing || c.format === 'money' || c.format === 'percent' || c.format === 'duration';
 // Short by what it holds: numbers, units, dates, durations and status. It hugs its content instead of taking the room
 // left (see widths below). A width is only a least width: it never makes a column short.
 const isShort = (c: DataTableColumn<never>) => isNum(c) || !!c.unit || isDateCol(c) || c.mobile === 'status';
@@ -320,7 +349,22 @@ function useSameWhile<T>(value: T, sig: string): T {
 function columnsSig(cols: readonly DataTableColumn<never>[]): string {
   return cols
     .map((c) =>
-      [c.key, c.label, c.format, c.numeric, c.mono, c.unit, c.currency, c.decimals, c.sortable, !!c.sortValue, !!c.searchText, !!c.render].join('\u0002'),
+      [
+        c.key,
+        c.label,
+        c.format,
+        c.numeric,
+        c.mono,
+        c.unit,
+        c.currency,
+        c.decimals,
+        c.sortable,
+        c.better,
+        c.standing,
+        !!c.sortValue,
+        !!c.searchText,
+        !!c.render,
+      ].join('\u0002'),
     )
     .join('\u0001');
 }
@@ -338,6 +382,20 @@ interface Snapshot {
 /** The table for records: sort, search, filters, page numbers, selection with a bulk bar, row actions. Cards (one per
  *  row) on phones, and wherever the table itself is under 960 px and too narrow for its columns at their least widths
  *  (a settings page, a side panel): its own width decides, not the screen's. */
+/** How far a row moves when sorted again (holdOrder): 「↑2」 in the success color, 「↓1」 in the danger color, said in
+ *  words to screen readers. */
+function PlaceMove({ d }: { d: number }) {
+  const up = d > 0;
+  const n = Math.abs(d);
+  return (
+    <span className={cx('ui-dt-move', up ? 'is-up' : 'is-down')}>
+      <Icon name={up ? 'arrow-up' : 'arrow-down'} size={12} />
+      <span aria-hidden="true">{n}</span>
+      <span className="ui-visually-hidden">{tr(up ? '，重新排序後上升 {n} 名' : '，重新排序後下降 {n} 名', { n })}</span>
+    </span>
+  );
+}
+
 /** onRowOpen without rowHref leaves the rows unclickable, so it does not compile: the row needs its link first. */
 type RowOpenNeedsHref<R> = { rowHref: (row: R) => string } | { rowHref?: undefined; onRowOpen?: undefined };
 
@@ -377,8 +435,13 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const unitOf = (n: number) => unitFor(countUnit, n);
   const fromUrl = () => (urlSync && typeof location !== 'undefined' ? readUrl(urlKey, filters) : { q: '', values: {} });
   const maxSort = Math.max(1, p.maxSort ?? Infinity);
-  const sortCols = cols.filter((c) => c.sortable !== false).map((c) => ({ key: c.key, label: c.label, numeric: isNum(c) }));
-  const firstDir = (key: string): SortLevel['dir'] => (sortCols.find((c) => c.key === key)?.numeric ? 'desc' : 'asc');
+  // better: the first sort puts the best first ('lower' from the smallest).
+  const firstOf = (c: DataTableColumn<R>): SortLevel['dir'] | undefined => (c.better ? (c.better === 'lower' ? 'asc' : 'desc') : undefined);
+  const sortCols = cols.filter((c) => c.sortable !== false).map((c) => ({ key: c.key, label: c.label, numeric: isNum(c), first: firstOf(c) }));
+  const firstDir = (key: string): SortLevel['dir'] => {
+    const c = sortCols.find((x) => x.key === key);
+    return c?.first ?? (c?.numeric ? 'desc' : 'asc');
+  };
   // Only sortable columns, each once, at most maxSort.
   const validSort = (l: readonly { key: string; dir?: SortLevel['dir'] }[]): SortLevel[] =>
     l
@@ -386,7 +449,21 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       .slice(0, maxSort)
       .map((x) => ({ key: x.key, dir: x.dir ?? firstDir(x.key) }));
   const initialSort = validSort(p.defaultSort ?? []);
-  const [sort, setSort] = React.useState<SortLevel[]>(() => validSort((urlSync && typeof location !== 'undefined' ? readSort(urlKey) : null) ?? initialSort));
+  const [sortOwn, setSortOwn] = React.useState<SortLevel[]>(() =>
+    validSort((urlSync && typeof location !== 'undefined' ? readSort(urlKey) : null) ?? initialSort),
+  );
+  // sort given (controlled): the page's sort; else the table's own. The same array while it says the same.
+  const sortGiven = p.sort ? validSort(p.sort) : null;
+  const sort = useSameWhile(sortGiven ?? sortOwn, JSON.stringify(sortGiven ?? sortOwn));
+  const setSort = (next: SortLevel[]) => {
+    if (!p.sort) setSortOwn(next);
+    p.onSortChange?.(next as { key: RowKey<R>; dir: SortLevel['dir'] }[]);
+  };
+  devWarn(
+    p.sort !== undefined && !p.onSortChange,
+    'DataTable',
+    'sort is given without onSortChange, so clicking a heading cannot change it. Pass onSortChange={(sort) => …} too, or use defaultSort.',
+  );
   const [page, setPage] = React.useState(0);
   const [q, setQ] = React.useState(() => fromUrl().q);
   const [values, setValues] = React.useState<Record<string, FilterValue>>(() => fromUrl().values);
@@ -419,7 +496,8 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const narrow = phone || (boxW > 0 && boxW < CARDS_BELOW && boxW < tableMin);
+  const narrow = p.cards !== false && (phone || (boxW > 0 && boxW < CARDS_BELOW && boxW < tableMin));
+  const compact = p.cards === false && boxW > 0 && boxW < COMPACT_BELOW;
   const [sel, setSel] = React.useState<Record<string, boolean>>({});
   const [sumVal, setSumVal] = React.useState('all');
   // What the measuring effect reads from the drawn table, in one state so one measure is one render (see below).
@@ -462,7 +540,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     setPage(0);
     setSel({});
     setSumVal('all');
-    setSort(initialSort);
+    setSortOwn(initialSort);
     // Remembered columns (storageKey) are the reader's own, like the widths: a new data set keeps them.
     if (!colsKey) setToggled({});
     setOpened({});
@@ -566,7 +644,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   // View, summary, search, filters and sort run again only when one of them or the rows change, not on every render
   // (a hover, a selection, a measured width).
   const views = useSameWhile(p.views, p.views ? p.views.map((v) => v.id + '\u0002' + !!v.filter).join('\u0001') : '');
-  const { all, sumAll, list } = React.useMemo(() => {
+  const { all, sumAll, sorted } = React.useMemo(() => {
     const cols = memoCols;
     let all = rows.map((r, i) => ({ r, i }));
     const viewObj = views?.find((v) => v.id === view);
@@ -599,13 +677,46 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
         return a.i - b.i;
       });
     }
-    return { all, sumAll, list };
+    return { all, sumAll, sorted: list };
   }, [rows, memoCols, filters, values, q, searching, searchKeysKey, sort, view, views, sumKey, sumVal]);
   const baseCount = all.length;
   const activeN = filters.filter((f) => isActive(values[f.key])).length;
   // After the search, a filter, the summary or the view changes (not on first render): 「顯示 6 筆」.
   const shownKey = `${q}|${valuesKey}|${sumVal}|${view}`;
   const firstKey = React.useRef(shownKey);
+  const idOf = (x: { r: R; i: number }) => {
+    const id = get(x.r, 'id');
+    return id != null ? String(id) : String(x.i);
+  };
+  // holdOrder: the rows keep the order they were last sorted in (held) while their values change; a new sort, search,
+  // filter, summary tab, view or data set sorts them at once. Rows that were not there yet come after, in sorted order.
+  const holdSig = `${sortKey}|${shownKey}|${String(p.resetKey)}`;
+  const freshIds = sorted.map(idOf);
+  const [held, setHeld] = React.useState<{ sig: string; ids: string[] } | null>(null);
+  const holding = !!p.holdOrder && held?.sig === holdSig;
+  if (p.holdOrder && !holding) setHeld({ sig: holdSig, ids: freshIds });
+  const list = React.useMemo(() => {
+    if (!holding || !held) return sorted;
+    const at = new Map(held.ids.map((id, k) => [id, k]));
+    const n = held.ids.length;
+    const keyOf = (x: { r: R; i: number }, k: number) => {
+      const id = get(x.r, 'id');
+      return at.get(id != null ? String(id) : String(x.i)) ?? n + k;
+    };
+    return sorted
+      .map((x, k) => ({ x, o: keyOf(x, k) }))
+      .sort((a, b) => a.o - b.o)
+      .map((y) => y.x);
+  }, [sorted, holding, held]);
+  // How far each row moves when sorted again (+ up, − down), by its index in list; null while nothing is held.
+  const freshAt = new Map(freshIds.map((id, k) => [id, k]));
+  const moves = holding ? list.map((x, k) => k - (freshAt.get(idOf(x)) ?? k)) : null;
+  const pending = !!moves?.some((d) => d !== 0);
+  const wasPending = React.useRef(false);
+  React.useEffect(() => {
+    if (pending && !wasPending.current) announce(tr('名次有變動，可以重新排序'));
+    wasPending.current = pending;
+  }, [pending]);
   const shownN = list.length;
   const shownText = tr('顯示 {n} {unit}', { n: format.number(shownN), unit: unitOf(shownN) });
   React.useEffect(() => {
@@ -618,10 +729,65 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const pageNow = Math.min(page, pages - 1);
   const start = pageNow * pageSize;
   const vis = React.useMemo(() => list.slice(start, start + pageSize), [list, start, pageSize]);
-  const idOf = (x: { r: R; i: number }) => {
-    const id = get(x.r, 'id');
-    return id != null ? String(id) : String(x.i);
-  };
+  // standing columns: each row's place among all the rows (not only those a search or filter keeps; equal values
+  // share a place, the next one skipped: 1, 2, 2, 4), the best value, and the widest number (characters) and place
+  // (digits and 「#」), so every row draws its parts at one width.
+  const standings = React.useMemo(() => {
+    const out: Record<string, { rank: Map<R, number>; best: number; nw: number; rw: number }> = {};
+    for (const c of memoCols) {
+      if (!c.standing) continue;
+      const lower = c.better === 'lower';
+      const vals = rows
+        .map((r) => ({ r, v: get(r, c.key) }))
+        .filter((x): x is { r: R; v: number } => typeof x.v === 'number' && Number.isFinite(x.v))
+        .sort((a, b) => (lower ? a.v - b.v : b.v - a.v));
+      const rank = new Map<R, number>();
+      vals.forEach((x, k) => rank.set(x.r, k > 0 && x.v === vals[k - 1].v ? (rank.get(vals[k - 1].r) ?? k + 1) : k + 1));
+      const nw = Math.max(1, ...vals.map((x) => [...cellText({ ...c, unit: undefined }, x.v)].length));
+      out[c.key] = { rank, best: vals[0]?.v ?? 0, nw, rw: String(vals.length).length + 1 };
+    }
+    return out;
+  }, [rows, memoCols]);
+  devWarn(
+    () => cols.some((c) => c.standing && !c.better),
+    'DataTable',
+    "a column has standing but no better, so it ranks the largest first. Say which is better: better: 'higher' (a score) or 'lower' (a time).",
+  );
+  // holdOrder: a value that changed in a row already shown flashes (is-changed, 1.6 s), so new results are seen
+  // without the rows moving.
+  const lastVals = React.useRef<Map<string, unknown[]> | null>(null);
+  React.useLayoutEffect(() => {
+    if (!p.holdOrder) {
+      lastVals.current = null;
+      return;
+    }
+    const prev = lastVals.current;
+    const next = new Map<string, unknown[]>();
+    for (const x of rows.map((r, i) => ({ r, i })))
+      next.set(
+        idOf(x),
+        memoCols.map((c) => get(x.r, c.key)),
+      );
+    lastVals.current = next;
+    const body = bodyRef.current;
+    if (!prev || !body) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    for (const [id, vals] of next) {
+      const old = prev.get(id);
+      if (!old) continue;
+      memoCols.forEach((c, k) => {
+        if (Object.is(old[k], vals[k])) return;
+        const el = body.querySelector<HTMLElement>(`[data-rid="${CSS.escape(id)}"] > [data-col="${CSS.escape(c.key)}"]`);
+        if (!el) return;
+        el.classList.remove('is-changed');
+        void el.offsetWidth;
+        el.classList.add('is-changed');
+        timers.push(setTimeout(() => el.classList.remove('is-changed'), 1600));
+      });
+    }
+    // Timers are not cleared on the next change: a cell changed again restarts its own flash above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- compared when the rows change
+  }, [rows]);
   // Only rows the filters, search, view and summary still show (any page) stay selected: rows filtered out or
   // deleted are unchecked, so bulkActions acts only on what the person can see.
   const present = new Set(list.map(idOf));
@@ -740,6 +906,12 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     else if (sort[0].dir === first) changeSort([{ key: c.key, dir: flip }]);
     else changeSort([]);
   };
+  // 「重新排序」: the held order gives way to the sorted one, the rows moving to their new places.
+  const resort = () => {
+    capture('sort');
+    setHeld({ sig: holdSig, ids: freshIds });
+    announce(tr('已重新排序'));
+  };
   const goPage = (n: number) => {
     if (n === pageNow || n < 0 || n >= pages) return;
     capture(n > pageNow ? 'next' : 'prev');
@@ -830,25 +1002,33 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   // ask: with what the main and long columns ask for while everything fits (roomy); without it, the true least width.
   const minOf = (c: DataTableColumn<R>, ask = true) => {
     if (grows(c))
-      return Math.max(c.width || (isNum(c) ? 96 : c.key === mainKey && !c.long ? MAIN_MIN : 120), fit[c.key] || 0, ask && roomy ? want[c.key] || 0 : 0);
+      return Math.max(
+        c.width || (isNum(c) ? 96 : c.key === mainKey && !c.long ? (compact ? MAIN_MIN_COMPACT : MAIN_MIN) : 120),
+        fit[c.key] || 0,
+        ask && roomy ? want[c.key] || 0 : 0,
+      );
     const text = c.width == null && !isShort(c);
     const cap = text ? TEXT_HUG_MAX : Infinity;
     return Math.max(c.width || 0, MIN_COL, text ? TEXT_HUG_MIN : 0, Math.min(fit[c.key] ?? c.width ?? HUG_START, cap));
   };
   // Dragged widths (A2) fix every shown column in px; a column shown later starts at its least width.
+  const placeW = p.place ? (compact ? PLACE_COMPACT : PLACE) : 0;
+  const placeLabel = typeof p.place === 'string' ? p.place : tr('名次');
   const layout = (w: Record<string, number> | null) => {
     const colW = (c: DataTableColumn<R>) => (w ? `${w[c.key] ?? minOf(c)}px` : grows(c) ? `minmax(${minOf(c)}px, ${c.grow || 1}fr)` : `${minOf(c)}px`);
     // Row actions take no column: they show over the row's end (see .ui-dt-acts). On touch screens, where they always
     // show, the rows keep --dt-acts-w free at their end instead.
-    const template = [expander ? EXP + 'px' : null, selectable ? SEL + 'px' : null, ...shownCols.map(colW)].filter(Boolean).join(' ');
-    const minW = (expander ? EXP : 0) + (selectable ? SEL : 0) + shownCols.reduce((a, c) => a + (w ? (w[c.key] ?? minOf(c)) : minOf(c)), 0);
+    const template = [placeW ? placeW + 'px' : null, expander ? EXP + 'px' : null, selectable ? SEL + 'px' : null, ...shownCols.map(colW)]
+      .filter(Boolean)
+      .join(' ');
+    const minW = placeW + (expander ? EXP : 0) + (selectable ? SEL : 0) + shownCols.reduce((a, c) => a + (w ? (w[c.key] ?? minOf(c)) : minOf(c)), 0);
     return { gridTemplateColumns: template, minWidth: minW };
   };
   const pageGrid = layout(widths);
   // As a table: remember what its columns need (read at once, so a table that does not fit turns into cards before it
   // paints squeezed).
   const leastW =
-    (expander ? EXP : 0) + (selectable ? SEL : 0) + shownCols.reduce((a, c) => a + (widths ? (widths[c.key] ?? minOf(c, false)) : minOf(c, false)), 0);
+    placeW + (expander ? EXP : 0) + (selectable ? SEL : 0) + shownCols.reduce((a, c) => a + (widths ? (widths[c.key] ?? minOf(c, false)) : minOf(c, false)), 0);
   if (!narrow && leastW !== tableMin) setTableMin(leastW);
   const zoomGrid = layout(zoomWidths);
   // The drawn width of each shown column (px), read from its header cell: where a first drag starts.
@@ -1033,7 +1213,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   React.useLayoutEffect(() => {
     measureRef.current();
   }, [contentKey, rows]);
-  const stickyStyle = (ci: number) => (ci === 0 && sticky ? { left: (expander ? EXP : 0) + (selectable ? SEL : 0) } : undefined);
+  const stickyStyle = (ci: number) => (ci === 0 && sticky ? { left: placeW + (expander ? EXP : 0) + (selectable ? SEL : 0) } : undefined);
   const cellClass = (c: DataTableColumn<R>, ci: number, ...more: unknown[]) =>
     cx(
       'ui-dt-cell',
@@ -1045,8 +1225,16 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       ...more,
     );
   // stickyFirst: the caret and checkbox columns before the first column stay too, so nothing scrolls under them.
-  const lead = (what: 'exp' | 'sel') =>
-    sticky ? { className: 'is-sticky', style: { left: what === 'sel' && expander ? EXP : 0 } } : { className: undefined, style: undefined };
+  const lead = (what: 'place' | 'exp' | 'sel') =>
+    sticky
+      ? { className: 'is-sticky', style: { left: what === 'place' ? 0 : placeW + (what === 'sel' && expander ? EXP : 0) } }
+      : { className: undefined, style: undefined };
+  const placeHead = (role: 'columnheader' | 'cell', text?: React.ReactNode) =>
+    placeW ? (
+      <div className={cx('ui-dt-cell ui-dt-place', lead('place').className)} style={lead('place').style} role={role}>
+        {text}
+      </div>
+    ) : null;
 
   const headOf = (inZoom: boolean) => {
     const gridStyle = inZoom ? zoomGrid : pageGrid;
@@ -1055,6 +1243,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     const root = () => (inZoom ? zoomRef.current : rootRef.current);
     return (
       <div className="ui-dt-row ui-dt-head" role="row" style={gridStyle}>
+        {placeHead('columnheader', placeLabel)}
         {expander ? (
           <div className={cx('ui-dt-cell ui-dt-exp', lead('exp').className)} style={lead('exp').style} role="columnheader">
             <span className="ui-visually-hidden">{tr('展開')}</span>
@@ -1154,6 +1343,30 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       ) : (
         t
       );
+    } else if (c.standing && typeof raw === 'number' && standings[c.key]) {
+      // standing: bar, number, unit and place, each as wide in every row of the column (see DataTable.css).
+      const s = standings[c.key];
+      const n = s.rank.get(r);
+      // Against the best value: the best is a full bar, half as good half a bar (at least 4 %, so every value shows).
+      const rel = c.better === 'lower' ? (raw > 0 && s.best > 0 ? s.best / raw : raw <= s.best ? 1 : 0) : s.best > 0 ? raw / s.best : 0;
+      const w = Math.max(4, Math.min(100, Math.round(rel * 100)));
+      v = (
+        <span className="ui-dt-standing" style={{ '--dt-nw': s.nw, '--dt-rw': s.rw } as React.CSSProperties}>
+          <span className="ui-dt-bar" aria-hidden="true">
+            <span style={{ width: w + '%' }} />
+          </span>
+          <span className="ui-dt-standing-n">{markMatch(cellText({ ...c, unit: undefined }, raw), mark)}</span>
+          <span className="ui-unit">{c.unit ?? ''}</span>
+          <span className={cx('ui-dt-rank', n !== undefined && n <= 3 && 'is-top')}>
+            {n !== undefined ? (
+              <>
+                <span aria-hidden="true">#{n}</span>
+                <span className="ui-visually-hidden">{tr('，第 {n} 名', { n })}</span>
+              </>
+            ) : null}
+          </span>
+        </span>
+      );
     } else if (c.unit && raw !== null && raw !== undefined && raw !== '')
       // One inline element: the cell is a flex box, which drops a bare space between the number and the unit.
       v = (
@@ -1221,6 +1434,13 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
         >
           {v}
         </a>
+      );
+    if (ci === 0 && p.isMine?.(r))
+      v = (
+        <>
+          {v}
+          <span className="ui-dt-mine">{p.mineLabel ?? tr('你')}</span>
+        </>
       );
     const given = (x: React.ReactNode) => x != null && x !== '' && x !== false;
     const sub = c.secondary?.(r);
@@ -1459,6 +1679,12 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
             <span className="ui-visually-hidden">{countText}</span>
           </span>
         ) : null}
+        {p.holdOrder ? (
+          <Button className="ui-dt-resort" disabled={!pending} onClick={resort}>
+            {tr('重新排序')}
+            {pending ? <span className="ui-dt-dot" aria-hidden="true" /> : null}
+          </Button>
+        ) : null}
         {sortCols.length ? <SortButton cols={sortCols} levels={sort} max={maxSort} onChange={changeSort} boundary={inZoom ? zoomRef : rootRef} /> : null}
         {narrow ? null : (
           <MoreMenu
@@ -1529,6 +1755,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       </div>,
       ...Array.from({ length: n }, (_, i) => (
         <div key={'skel' + i} aria-hidden="true" className={cx('ui-dt-row ui-dt-skelrow', i % 2 && 'is-even')} style={grid}>
+          {placeHead('cell')}
           {expander ? <div className={cx('ui-dt-cell ui-dt-exp', lead('exp').className)} style={lead('exp').style} /> : null}
           {selectable ? <div className={cx('ui-dt-cell ui-dt-sel', lead('sel').className)} style={lead('sel').style} /> : null}
           {shownCols.map((c, ci) => (
@@ -1581,6 +1808,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                           selectable && 'has-sel',
                           expander && !p.rowHref && 'has-exp',
                           p.rowHref && 'has-href',
+                          p.isMine?.(x.r) && 'is-mine',
                         )}
                         style={!inZoom && reorder.rowProps(i).style ? { ...grid, ...reorder.rowProps(i).style } : grid}
                         // EC: a click anywhere on the row opens or closes its details, except on its own controls
@@ -1613,6 +1841,17 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                             : undefined
                         }
                       >
+                        {placeW ? (
+                          <div
+                            className={cx('ui-dt-cell ui-dt-place', lead('place').className)}
+                            style={lead('place').style}
+                            role="cell"
+                            data-label={placeLabel}
+                          >
+                            <span className="ui-dt-place-n">{format.number(start + i + 1)}</span>
+                            {moves?.[start + i] ? <PlaceMove d={moves[start + i]} /> : null}
+                          </div>
+                        ) : null}
                         {expander ? (
                           <div className={cx('ui-dt-cell ui-dt-exp', lead('exp').className)} style={lead('exp').style} role="cell">
                             <button
@@ -1664,7 +1903,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                       </div>
                       {open ? (
                         <div id={detailId} role="row" className={cx('ui-dt-detail', i % 2 && 'is-even')} style={{ minWidth: grid.minWidth }}>
-                          <div role="cell" className="ui-dt-detail-cell" style={{ paddingLeft: EXP + (selectable ? SEL : 0) + 12 }}>
+                          <div role="cell" className="ui-dt-detail-cell" style={{ paddingLeft: placeW + EXP + (selectable ? SEL : 0) + 12 }}>
                             {longCols.map((c) => (
                               <div key={c.key} className="ui-dt-detail-item">
                                 <div className="ui-dt-detail-label">{c.label}</div>
@@ -1693,6 +1932,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
             </div>
             {p.totals && list.length ? (
               <div className="ui-dt-row ui-dt-total" role="row" style={grid}>
+                {placeHead('cell')}
                 {expander ? <div className={cx('ui-dt-cell ui-dt-exp', lead('exp').className)} style={lead('exp').style} role="cell" /> : null}
                 {selectable ? <div className={cx('ui-dt-cell ui-dt-sel', lead('sel').className)} style={lead('sel').style} role="cell" /> : null}
                 {shownCols.map((c, ci) => (
@@ -1755,7 +1995,15 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   return (
     <div
       ref={rootRef}
-      className={cx('ui-dt', narrow && 'is-cards', search === false && 'is-nosearch', selIds.length && 'has-sel', hasAct && 'has-acts', p.className)}
+      className={cx(
+        'ui-dt',
+        narrow && 'is-cards',
+        p.cards === false && 'is-tableonly',
+        search === false && 'is-nosearch',
+        selIds.length && 'has-sel',
+        hasAct && 'has-acts',
+        p.className,
+      )}
       style={hasAct ? ({ '--dt-acts-w': (p.actionsWidth ?? actsW ?? 72) + 'px' } as React.CSSProperties) : undefined}
       // Selected text copied with the keyboard or the menu: 「−」 goes out as 「-」, so a spreadsheet reads the number.
       onCopy={(e) => {

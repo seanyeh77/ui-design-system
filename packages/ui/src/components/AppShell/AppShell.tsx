@@ -25,7 +25,7 @@ export interface AppShellProps {
   /** Called with the id of the nav item the person picks. */
   onNavigate: (id: string) => void;
   /** The product at the top of the sidebar: { mark, name, href } (see SideNav's NavBrand). Collapsed it shows the mark
-   *  alone, a link named by `name`; open or pinned, the name fades in beside it. Plain text gets its first character as
+   *  alone, a link named by `name`; open, the name fades in beside it. Plain text gets its first character as
    *  the mark. */
   brand?: React.ReactNode | NavBrand;
   /** The page title, shown once in the top bar. Leave it out when the page has its own title (PageHeader with
@@ -46,14 +46,18 @@ export interface AppShellProps {
   children: React.ReactNode;
   /** Labels under the phone tab bar's icons (MobileTabBar labels). Default true. */
   tabLabels?: boolean;
-  /** Desktop: whether the sidebar starts pinned (240 px, or 72 px collapsed, beside the content) until the reader
-   *  pins or unpins it; their choice is kept in the browser. Default false: a 72 px strip of icons that opens to
-   *  240 px over the content while the pointer or the keyboard focus is on it. */
+  /** Desktop: whether the sidebar starts expanded (208 px beside the content) until the reader uses the button at
+   *  its bottom left; their choice is kept in the browser. Default false: a 72 px strip of icons that opens to 208 px
+   *  over the content while the pointer or the keyboard focus is on it. */
+  defaultExpanded?: boolean;
+  /** @deprecated Use `defaultExpanded`. */
   defaultPinned?: boolean;
   /** Extra class on the root element. */
   className?: string;
 }
 
+const EXPANDED_KEY = 'ui-nav-expanded';
+// Kept from the pin button: read once, for someone who has not used the one button yet.
 const COLLAPSE_KEY = 'ui-nav-collapsed';
 const PIN_KEY = 'ui-nav-pinned';
 /** Pointer on the strip this long before it opens (passing over it on the way to the browser's edge does not). */
@@ -80,7 +84,8 @@ export function AppShell({
   actions,
   children,
   tabLabels,
-  defaultPinned = false,
+  defaultExpanded,
+  defaultPinned,
   className,
 }: AppShellProps) {
   devWarn(
@@ -88,23 +93,28 @@ export function AppShell({
     'AppShell',
     '`breadcrumb` is deprecated: in the top bar it repeats the page title. Put <Breadcrumb items={…} /> first in the page content instead.',
   );
+  devWarn(defaultPinned !== undefined, 'AppShell', '`defaultPinned` is deprecated: the pin button is gone. Pass defaultExpanded instead.');
   const phone = useNarrow();
   // 600 to 1024 px (tablets, narrow windows, a 1024 px tablet in landscape included): no sidebar; the top bar's menu
   // button opens the whole nav in a drawer. 1024 px is the navigation's own edge, separate from the page-layout
   // breakpoint bp-desktop (960 px).
   const tablet = useMedia('(min-width: 600px) and (max-width: 1024px)');
   // Stored choices: the same on the server and the first render in the browser (none stored), then the stored ones.
-  const [storedCollapsed, setStoredCollapsed] = useStored<string | null>(COLLAPSE_KEY, asText, null);
-  const [storedPin, setStoredPin] = useStored<string | null>(PIN_KEY, asText, null);
-  const userCollapsed = storedCollapsed === '1';
-  // Pinned: the sidebar sits beside the content as before (240 px, or 72 px collapsed). Not pinned: a 72 px strip of
-  // icons that opens over the content. Someone who already chose collapsed or expanded keeps a pinned sidebar.
-  const pinned = storedPin != null ? storedPin === '1' : storedCollapsed != null || defaultPinned;
+  const [storedExpanded, setStoredExpanded] = useStored<string | null>(EXPANDED_KEY, asText, null);
+  const [storedCollapsed] = useStored<string | null>(COLLAPSE_KEY, asText, null);
+  const [storedPin] = useStored<string | null>(PIN_KEY, asText, null);
+  // Expanded: the sidebar sits beside the content (208 px). Collapsed: a 72 px strip of icons that opens over the
+  // content. Before the one button: pinned and open counts as expanded; unpinned, or pinned and collapsed, as collapsed.
+  const fromPin = storedPin === '0' ? false : storedPin === '1' || storedCollapsed != null ? storedCollapsed !== '1' : null;
+  const expanded = storedExpanded != null ? storedExpanded === '1' : (fromPin ?? defaultExpanded ?? defaultPinned ?? false);
   React.useEffect(installFocusMain, []);
   const [open, setOpen] = React.useState(false);
   const openTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   const closeTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Just collapsed with the pointer still on the sidebar: the strip opens again only once the pointer has left it.
+  const quiet = React.useRef(false);
   const later = (show: boolean) => {
+    if (show && quiet.current) return;
     clearTimeout(openTimer.current);
     clearTimeout(closeTimer.current);
     if (show) openTimer.current = setTimeout(() => setOpen(true), OPEN_DELAY);
@@ -119,11 +129,26 @@ export function AppShell({
     },
     [],
   );
-  const collapsed = pinned ? userCollapsed : !open;
-  const togglePin = () => {
-    setStoredPin(pinned ? '0' : '1');
+  // The button keeps its focus across the switch (the sidebar moves in or out of the strip).
+  const refocus = React.useRef(false);
+  const moving = React.useRef(false);
+  const shellRef = React.useRef<HTMLDivElement>(null);
+  const setExpanded = (next: boolean) => {
+    clearTimeout(openTimer.current);
+    clearTimeout(closeTimer.current);
+    refocus.current = document.activeElement?.closest('.ui-nav-foot') != null;
+    quiet.current = !next;
+    setStoredExpanded(next ? '1' : '0');
     setOpen(false);
   };
+  React.useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    // Moved there, not Tabbed in: the strip stays shut (it opens when the focus moves on or the pointer rests on it).
+    moving.current = true;
+    shellRef.current?.querySelector<HTMLElement>('.ui-nav-foot .ui-nav-collapse')?.focus();
+    moving.current = false;
+  }, [expanded]);
   const top = nav.flatMap((s) => s.items);
   const parentOf = (id: string) => top.find((it) => it.children?.some((c) => c.id === id));
   // Phones: top-level items with an icon become tabs (a group opens its first page).
@@ -171,7 +196,7 @@ export function AppShell({
   // whenever it holds something (actions, search, tags, the tablet's menu button).
   const bare = !title && !tags && !actions && !onSearch && !breadcrumb?.length && !tablet;
   return (
-    <div className={cx('ui-shell', phone && 'is-phone', bare && 'is-bare', className)}>
+    <div ref={shellRef} className={cx('ui-shell', phone && 'is-phone', bare && 'is-bare', className)}>
       {/* First stop for the keyboard: skips the navigation. */}
       <a
         className="ui-skip"
@@ -183,27 +208,21 @@ export function AppShell({
       >
         {tr('跳到主要內容')}
       </a>
-      {phone || tablet ? null : pinned ? (
-        <SideNav
-          sections={nav}
-          value={value}
-          onChange={onNavigate}
-          brand={brand}
-          account={account}
-          collapsed={collapsed}
-          pinned
-          onPinnedChange={togglePin}
-          onCollapsedChange={(c) => setStoredCollapsed(c ? '1' : '0')}
-        />
+      {phone || tablet ? null : expanded ? (
+        <SideNav sections={nav} value={value} onChange={onNavigate} brand={brand} account={account} onCollapsedChange={(c) => setExpanded(!c)} />
       ) : (
-        // Not pinned: the strip keeps its 72 px in the layout; the sidebar inside opens over the content and closes
+        // Collapsed: the strip keeps its 72 px in the layout; the sidebar inside opens over the content and closes
         // again when the pointer and the focus have left it, after a page is chosen, or on Esc.
         <div
           className={cx('ui-shell-rail', open && 'is-open')}
           onPointerEnter={(e) => e.pointerType === 'mouse' && later(true)}
-          onPointerLeave={(e) => e.pointerType === 'mouse' && later(false)}
+          onPointerLeave={(e) => {
+            if (e.pointerType !== 'mouse') return;
+            quiet.current = false;
+            later(false);
+          }}
           onFocus={(e) => {
-            if (!(e.target as Element).matches(':focus-visible')) return;
+            if (moving.current || !(e.target as Element).matches(':focus-visible')) return;
             clearTimeout(closeTimer.current);
             setOpen(true);
           }}
@@ -229,8 +248,9 @@ export function AppShell({
             }}
             brand={brand}
             account={account}
-            collapsed={collapsed}
-            onPinnedChange={togglePin}
+            collapsed={!open}
+            overlay
+            onCollapsedChange={(c) => setExpanded(!c)}
           />
         </div>
       )}

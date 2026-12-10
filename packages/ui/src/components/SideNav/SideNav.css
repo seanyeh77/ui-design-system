@@ -224,9 +224,8 @@
 .ui-nav-collapse:hover {
   background: var(--surface-sub);
 }
-/* Pin and collapse at the bottom left: side by side at 240 px, one above the other at 72 px. Their 22 px icons sit on
-   the same vertical line as the item icons above (10 px item padding + half the icon = 21 px from the list's edge),
-   so the 48 px buttons start 3 px left of the list. */
+/* The collapse button at the bottom left. Its 22 px icon sits on the same vertical line as the item icons above
+   (10 px item padding + half the icon = 21 px from the list's edge), so the 48 px button starts 3 px left of the list. */
 .ui-nav-foot {
   flex: 0 0 auto;
   display: flex;
@@ -237,9 +236,6 @@
 }
 .ui-nav-foot > .ui-nav-collapse {
   margin-top: 0;
-}
-.ui-nav-pin.is-on {
-  color: var(--accent-text);
 }
 .ui-nav-collapse .ui-icon {
   transition: transform var(--dur-toggle) ease;

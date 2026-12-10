@@ -350,3 +350,40 @@ export const Reorder = {
     );
   },
 };
+
+/** A live leaderboard: standing bars, the reader's own row, and rows that hold still until 「重新排序」. */
+export const Leaderboard = {
+  render: function Leaderboard() {
+    const [rows, setRows] = React.useState(() =>
+      ['阿明', '小華', '佳穎', '志豪', '雅婷', '冠宇', '怡君', '建宏', '淑芬', '俊傑', '美玲', '家豪'].map((name, i) => ({
+        id: name,
+        name,
+        score: 980 - i * 47 - (i % 3) * 11,
+        ms: 120 + i * 9,
+      })),
+    );
+    return (
+      <div style={{ padding: 20, maxWidth: 760 }}>
+        <UI.Card padding={false}>
+          <UI.DataTable
+            label="排行榜"
+            urlSync={false}
+            rows={rows}
+            place
+            holdOrder
+            isMine={(r) => r.id === '俊傑'}
+            defaultSort={[{ key: 'score' }]}
+            action={
+              <UI.Button onClick={() => setRows((rs) => rs.map((r, i) => (i % 4 === 1 ? { ...r, score: r.score + 90 + i * 7 } : r)))}>更新分數</UI.Button>
+            }
+            columns={[
+              { key: 'name', label: '隊伍' },
+              { key: 'score', label: '分數', numeric: true, standing: true, better: 'higher', unit: '分' },
+              { key: 'ms', label: '耗時', numeric: true, better: 'lower', unit: 'ms' },
+            ]}
+          />
+        </UI.Card>
+      </div>
+    );
+  },
+};

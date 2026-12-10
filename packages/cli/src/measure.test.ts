@@ -334,6 +334,14 @@ test('a tooltip with a shadow inside a card is no nested card; a real card insid
   assert.equal(card.nested.length, 1);
 });
 
+test("a sticky column's edge shadow inside a card is no nested card", async (t) => {
+  if (skip) return t.skip(skip);
+  const res = await run(
+    `<section class="ui-card" style="box-shadow:0 8px 24px rgba(0,0,0,.2);padding:16px"><div style="box-shadow:6px 0 8px -6px rgba(0,0,0,.3)">隊伍</div></section>`,
+  );
+  assert.deepEqual(res.nested, []);
+});
+
 test('special characters in shown text and names are reported; CJK punctuation, units, the minus sign and code are not', async (t) => {
   if (skip) return t.skip(skip);
   const res = await run(`

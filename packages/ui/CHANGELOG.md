@@ -1,5 +1,20 @@
 # @seanyeh77/ui
 
+## 0.81.0
+
+### Minor Changes
+
+- DataTable 排行榜：欄位 `better`（點標題第一下把好的排前面）、`standing`（長條、數字、單位、名次對齊）；表格 `place`（名次欄）、`isMine`／`mineLabel`（讀者自己的列，捲出畫面時貼在底部）、`holdOrder`（更新時列不跳，↑n／↓n 加「重新排序」）、`sort`／`onSortChange`（由頁面控制排序）、`cards={false}`（窄的地方改成較密的表格左右捲動）。
+- AppShell 的側邊欄拿掉圖釘按鈕，左下角只留一個按鈕：收合時「展開側邊欄」，側邊欄固定在內容旁邊（208 px）；展開時「收合側邊欄」，回到 72 px 的圖示列（滑過或 Tab 移進去時展開，疊在內容上）。
+  
+  - AppShell 的 `defaultPinned` 改名 `defaultExpanded`，舊名稱仍可用，開發時 console 提醒。
+  - SideNav 的 `pinned`、`onPinnedChange`、`onPin` 不再有作用，開發時 console 提醒；新的 `overlay` 讓疊在內容上的側邊欄按鈕寫「展開側邊欄」。
+  - 存過的選擇照舊：釘選且展開的人看到展開；沒釘選、或釘選後收合的人看到收合（滑過時會展開）。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.81.0
+
 ## 0.80.0
 
 ### Minor Changes

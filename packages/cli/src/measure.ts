@@ -236,7 +236,9 @@ export function measure(): Findings {
     if (!sh || sh === 'none') return false;
     return sh.split(/,(?![^(]*\))/).some((x) => {
       const px = x.match(/(-?[\d.]+)px/g) || [];
-      return !/inset/.test(x) && px.length >= 3 && parseFloat(px[2]) >= 4;
+      // A one-edge shadow (a sticky column's edge: negative spread that hides most of the blur) is no card.
+      const blur = parseFloat(px[2] ?? '0');
+      return !/inset/.test(x) && px.length >= 3 && blur >= 4 && parseFloat(px[3] ?? '0') > -blur / 2;
     });
   };
   for (const el of document.body.querySelectorAll('*')) {

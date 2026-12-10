@@ -68,6 +68,7 @@ const columns: DataTableColumn<Import>[] = [
 - 失敗的列：原因寫在 `secondary`（第二行），「重試」放 `rowActions`，可勾選時 `bulkActions` 也放。進行中的列：`doing` 的 Badge，進度文字（「匯入中 42%」）寫在 `secondary`，格子裡不放 ProgressBar。
 - `rowActions` 最多 2 個 IconButton，不占一欄（滑過列時出現在右端）；更多操作由頁面自己放進一個「⋯」`Menu`（第 2 個按鈕的位置）。有自己頁面的列給 `rowHref`，不另加「開啟」按鈕。
 - 載入中給 `loading`：工具列和表頭留著，列的位置是 `loadingRows` 列（預設每頁筆數，最多 10 列）和欄位同形狀的 Skeleton，不另外放一塊 Skeleton。
+- 排行榜（分數、名次）：分數欄給 `standing: true` 加 `better: 'higher' | 'lower'`，表格給 `place`、`isMine`，資料一直更新時給 `holdOrder`。見下面的「排行榜」。
 - 同一個條件只放一個地方：狀態用 `summary` 時，`filters` 和 `views` 不再篩選同一欄（開發時 console 會警告）。
 
 ## 參考
@@ -87,5 +88,12 @@ const columns: DataTableColumn<Import>[] = [
 - `emptyText`：搜尋或篩選後沒有結果的一句話（預設「沒有符合的資料」）。完全沒有資料時用 EmptyState，見 guidelines。
 - 「⋯」裡的放大表格（`zoom`）、複製成 Markdown（`copy`、`copyText`、`onCopyError`）預設開；`columnMenu={false}` 拿掉「欄位」。
 - 不放在 Card 裡、直接放在頁面上的表格用 `caption` 當標題。
+
+## 排行榜
+
+- `place`：最前面加「名次」欄（字串換欄名）。欄位 `better`：點標題第一下把好的排前面。`standing: true`（要有 `better`）：長條、數字、單位、「#名次」每列對齊，同分同名次。
+- `isMine`：讀者的列左邊 accent 線、第一格「你」（`mineLabel`），捲出畫面時貼在表格底部。
+- `holdOrder`：資料更新時列不跳，改變的格子閃一下，會移動的列寫 ↑n / ↓n，按工具列的「重新排序」才重排。`sort`、`onSortChange` 由頁面控制排序。
+- `cards={false}`：窄的地方不變卡片，改成較密的表格左右捲動。
 
 外觀、欄寬計算、工具列排法、動畫與手機卡片的完整規格在 repo 的 `docs/maintaining/DataTable.md`。

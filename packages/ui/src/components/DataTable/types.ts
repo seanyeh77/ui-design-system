@@ -17,6 +17,13 @@ interface ColumnBase<R extends Row> {
   unit?: string;
   /** false: the heading does not sort, and the column is left out of 「排序」. Default true. */
   sortable?: boolean;
+  /** Which values are better: the first click on the heading puts the best first ('higher': from the largest; 'lower':
+   *  from the smallest, e.g. a time), and `standing` ranks by it. Default: numbers from the largest, text from A. */
+  better?: 'higher' | 'lower';
+  /** A leaderboard cell: a thin bar against the best value of the column (by `better`), the number, its unit and the
+   *  row's place in this column (「#2」), each part lined up from row to row. For a number field; needs `better`. Ranks
+   *  count every row, not only those a search or filter keeps; equal values share a place. */
+  standing?: boolean;
   /** What to sort by when it is not the field itself. */
   sortValue?: (row: R) => number | string;
   /** Least width (px), for any column. It does not change which column takes the room left: the first text column

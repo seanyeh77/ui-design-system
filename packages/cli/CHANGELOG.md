@@ -1,5 +1,14 @@
 # @seanyeh77/ui-cli
 
+## 0.81.0
+
+### Patch Changes
+
+- `ui check` 不再把卡片裡固定第一欄的邊緣陰影當成「卡片裡的卡片」。
+- Updated dependencies
+- Updated dependencies
+  - @seanyeh77/ui@0.81.0
+
 ## 0.80.0
 
 ### Patch Changes

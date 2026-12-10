@@ -15,7 +15,7 @@ const SECTIONS = [
 test('Focus: every control reached by Tab in a SideNav and a SearchField shows a focus ring', async () => {
   const { container } = render(
     <>
-      <SideNav sections={SECTIONS} value="home" onCollapsedChange={() => {}} onPinnedChange={() => {}} />
+      <SideNav sections={SECTIONS} value="home" onCollapsedChange={() => {}} />
       <SearchField value="api" onChange={() => {}} />
       <button type="button" className="ui-link-btn">
         重看導覽
@@ -35,25 +35,25 @@ test('Focus: every control reached by Tab in a SideNav and a SearchField shows a
     const cs = getComputedStyle(el);
     if (cs.boxShadow === 'none' && (cs.outlineStyle === 'none' || cs.outlineWidth === '0px')) bare.push(name);
   }
-  expect(seen).toEqual(expect.arrayContaining(['釘選側邊欄', '收合側邊欄', '清除搜尋', '重看導覽']));
+  expect(seen).toEqual(expect.arrayContaining(['收合側邊欄', '清除搜尋', '重看導覽']));
   expect(bare).toEqual([]);
 });
 
-test('SideNav: the pin and collapse buttons name themselves with a Tooltip on the right, not a native title', async () => {
-  const { container } = render(<SideNav sections={SECTIONS} value="home" onCollapsedChange={() => {}} onPinnedChange={() => {}} />);
-  const pin = container.querySelector('.ui-nav-pin') as HTMLElement;
+test('SideNav: the collapse button names itself with a Tooltip on the right, not a native title', async () => {
+  const { container } = render(<SideNav sections={SECTIONS} value="home" onCollapsedChange={() => {}} />);
+  const btn = container.querySelector('.ui-nav-collapse') as HTMLElement;
   expect(container.querySelector('.ui-nav-collapse[title]')).toBeNull();
-  pin.focus();
-  await userEvent.hover(pin);
-  await expect.poll(() => document.querySelector('.ui-tooltip')?.textContent).toBe('釘選側邊欄');
+  btn.focus();
+  await userEvent.hover(btn);
+  await expect.poll(() => document.querySelector('.ui-tooltip')?.textContent).toBe('收合側邊欄');
   expect(document.querySelector('.ui-tooltip')?.getAttribute('data-side')).toBe('right');
 });
 
-test('SideNav: the pin and collapse icons sit on the same vertical line as the item icons, open and collapsed', async () => {
+test('SideNav: the collapse icon sits on the same vertical line as the item icons, open and collapsed', async () => {
   for (const collapsed of [false, true]) {
     const { container, unmount } = render(
       <div style={{ height: 600, display: 'flex' }}>
-        <SideNav sections={SECTIONS} value="home" collapsed={collapsed} onCollapsedChange={() => {}} onPinnedChange={() => {}} />
+        <SideNav sections={SECTIONS} value="home" collapsed={collapsed} onCollapsedChange={() => {}} />
       </div>,
     );
     const centre = (el: Element) => {
@@ -61,9 +61,9 @@ test('SideNav: the pin and collapse icons sit on the same vertical line as the i
       return r.left + r.width / 2;
     };
     const item = centre(container.querySelector('.ui-nav-icon') as Element);
-    // Open, they sit side by side: the first lines up; collapsed, they stack and both line up.
     const icons = Array.from(container.querySelectorAll('.ui-nav-collapse .ui-icon'));
-    for (const icon of collapsed ? icons : icons.slice(0, 1)) {
+    expect(icons).toHaveLength(1);
+    for (const icon of icons) {
       expect(Math.abs(centre(icon) - item)).toBeLessThan(0.6);
       expect(icon.getBoundingClientRect().width).toBe(22);
     }
@@ -71,26 +71,27 @@ test('SideNav: the pin and collapse icons sit on the same vertical line as the i
   }
 });
 
-test('SideNav: onCollapsedChange and onPinnedChange get the state to set; the old onToggle and onPin still work and warn', async () => {
+test('SideNav: onCollapsedChange gets the state to set; overlay always asks to expand; no pin button, and the old pin props warn', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const onCollapsedChange = vi.fn();
-  const onPinnedChange = vi.fn();
-  const { unmount } = render(
-    <SideNav sections={SECTIONS} value="home" collapsed pinned onCollapsedChange={onCollapsedChange} onPinnedChange={onPinnedChange} />,
-  );
+  const a = render(<SideNav sections={SECTIONS} value="home" collapsed onCollapsedChange={onCollapsedChange} />);
   screen.getByRole('button', { name: '展開側邊欄' }).click();
-  expect(onCollapsedChange).toHaveBeenCalledWith(false);
-  screen.getByRole('button', { name: '取消釘選' }).click();
-  expect(onPinnedChange).toHaveBeenCalledWith(false);
-  unmount();
+  expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
+  a.unmount();
+  // Open over the content (AppShell's strip): the one button keeps it open beside the content.
+  const b = render(<SideNav sections={SECTIONS} value="home" overlay onCollapsedChange={onCollapsedChange} />);
+  expect(screen.queryByRole('button', { name: '收合側邊欄' })).toBeNull();
+  screen.getByRole('button', { name: '展開側邊欄' }).click();
+  expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
+  b.unmount();
   const onToggle = vi.fn();
   const onPin = vi.fn();
-  render(<SideNav sections={SECTIONS} value="home" onToggle={onToggle} onPin={onPin} />);
+  const { container } = render(<SideNav sections={SECTIONS} value="home" pinned onToggle={onToggle} onPin={onPin} />);
   screen.getByRole('button', { name: '收合側邊欄' }).click();
-  screen.getByRole('button', { name: '釘選側邊欄' }).click();
   expect(onToggle).toHaveBeenCalledTimes(1);
-  expect(onPin).toHaveBeenCalledTimes(1);
+  expect(container.querySelectorAll('.ui-nav-collapse')).toHaveLength(1);
   expect(warn.mock.calls.some((c) => String(c[0]).includes('`onToggle` is deprecated'))).toBe(true);
+  expect(warn.mock.calls.some((c) => String(c[0]).includes('the pin button is gone'))).toBe(true);
   warn.mockRestore();
 });
 

@@ -9,11 +9,10 @@ import { Tooltip } from '../Tooltip/Tooltip';
 import { Menu, type MenuItem } from '../Menu/Menu';
 import { includeIcons } from '../../icons/store';
 import phCaretRight from '../../icons/ph/caret-right';
-import phPushPin from '../../icons/ph/push-pin';
 import phSidebarSimple from '../../icons/ph/sidebar-simple';
 import phCaretUp from '../../icons/ph/caret-up';
 
-includeIcons(phCaretRight, phCaretUp, phPushPin, phSidebarSimple);
+includeIcons(phCaretRight, phCaretUp, phSidebarSimple);
 
 export interface NavItem {
   id: string;
@@ -91,14 +90,17 @@ export interface SideNavProps {
   collapsed?: boolean;
   /** Adds the collapse button at the bottom left; called with the state it asks for. */
   onCollapsedChange?: (collapsed: boolean) => void;
-  /** Whether the sidebar is pinned: the pin button is filled and says 「取消釘選」. */
+  /** Open over the content only for now (AppShell's 72 px strip while the pointer or the focus is on it): the button
+   *  says 「展開側邊欄」 whatever the width and asks for collapsed = false, keeping the sidebar open beside the
+   *  content. */
+  overlay?: boolean;
+  /** @deprecated The pin button is gone: the collapse button alone switches the sidebar. Ignored. */
   pinned?: boolean;
-  /** Adds the pin button at the bottom left (AppShell): pinned, the sidebar stays; not pinned, it hides to icons.
-   *  Called with the state it asks for. */
+  /** @deprecated The pin button is gone: pass `onCollapsedChange`. Ignored. */
   onPinnedChange?: (pinned: boolean) => void;
   /** @deprecated Use `onCollapsedChange`. */
   onToggle?: () => void;
-  /** @deprecated Use `onPinnedChange`. */
+  /** @deprecated The pin button is gone: pass `onCollapsedChange`. Ignored. */
   onPin?: () => void;
   /** The product at the top. Prefer { mark, name, href }: collapsed (72 px) it shows only the mark, still a link
    *  named by `name`; open, the mark with the name fading in beside it. Text alone gets its first character in an
@@ -131,7 +133,8 @@ export function SideNav({
   onChange,
   collapsed = false,
   onCollapsedChange,
-  pinned = false,
+  overlay = false,
+  pinned,
   onPinnedChange,
   onToggle,
   onPin,
@@ -141,9 +144,12 @@ export function SideNav({
   className,
 }: SideNavProps) {
   devWarn(onToggle && !onCollapsedChange, 'SideNav', '`onToggle` is deprecated. Pass onCollapsedChange={(collapsed) => …}: it gets the state to set.');
-  devWarn(onPin && !onPinnedChange, 'SideNav', '`onPin` is deprecated. Pass onPinnedChange={(pinned) => …}: it gets the state to set.');
-  const toggle = onCollapsedChange ? () => onCollapsedChange(!collapsed) : onToggle;
-  const pin = onPinnedChange ? () => onPinnedChange(!pinned) : onPin;
+  devWarn(
+    pinned !== undefined || onPinnedChange || onPin,
+    'SideNav',
+    '`pinned`, `onPinnedChange` and `onPin` are ignored: the pin button is gone. Pass collapsed and onCollapsedChange={(collapsed) => …}: one button switches the sidebar.',
+  );
+  const toggle = onCollapsedChange ? () => onCollapsedChange(overlay ? false : !collapsed) : onToggle;
   const refs = React.useRef<Record<string, HTMLButtonElement | null>>({});
   const wrap = React.useRef<HTMLDivElement>(null);
   const [bar, setBar] = React.useState({ top: 0, bottom: 0, show: false, down: true });
@@ -215,7 +221,7 @@ export function SideNav({
     return out;
   };
 
-  const toggleLabel = collapsed ? tr('展開側邊欄') : tr('收合側邊欄');
+  const toggleLabel = collapsed || overlay ? tr('展開側邊欄') : tr('收合側邊欄');
   return (
     <aside className={cx('ui-sidenav', collapsed && 'is-collapsed', className)}>
       {brand ? <NavBrandRow brand={brand} collapsed={collapsed} /> : null}
@@ -267,28 +273,13 @@ export function SideNav({
           ) : null}
         </div>
       ) : null}
-      {toggle || pin ? (
+      {toggle ? (
         <div className="ui-nav-foot">
-          {pin ? (
-            <Tooltip label={pinned ? tr('取消釘選') : tr('釘選側邊欄')} side="right" describe={false}>
-              <button
-                type="button"
-                className={cx('ui-nav-collapse', 'ui-nav-pin', pinned && 'is-on')}
-                aria-pressed={pinned}
-                aria-label={pinned ? tr('取消釘選') : tr('釘選側邊欄')}
-                onClick={pin}
-              >
-                <Icon name="push-pin" size={22} filled={pinned} />
-              </button>
-            </Tooltip>
-          ) : null}
-          {toggle ? (
-            <Tooltip label={toggleLabel} side="right" describe={false}>
-              <button type="button" className="ui-nav-collapse" aria-label={toggleLabel} onClick={toggle}>
-                <Icon name="sidebar-simple" size={22} />
-              </button>
-            </Tooltip>
-          ) : null}
+          <Tooltip label={toggleLabel} side="right" describe={false}>
+            <button type="button" className="ui-nav-collapse" aria-label={toggleLabel} onClick={toggle}>
+              <Icon name="sidebar-simple" size={22} />
+            </button>
+          </Tooltip>
         </div>
       ) : null}
     </aside>

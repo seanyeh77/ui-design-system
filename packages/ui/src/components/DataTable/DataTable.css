@@ -1557,3 +1557,157 @@
   vertical-align: middle;
   margin: -4px 4px -4px -6px;
 }
+
+/* ---------- Leaderboards: place, standing, the reader's own row, live order (holdOrder) ---------- */
+/* place: each row's place in the order shown, and while the order is held how far it moves when sorted again. */
+.ui-dt-cell.ui-dt-place {
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.ui-dt-head .ui-dt-cell.ui-dt-place {
+  font-family: var(--font-sans);
+}
+.ui-dt-move {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-mini);
+  font-weight: 600;
+}
+.ui-dt-move.is-up {
+  color: var(--success-text);
+}
+.ui-dt-move.is-down {
+  color: var(--danger-text);
+}
+/* standing: bar, number, unit, place. Each part is as wide in every row of the column (the number and the place by
+   their widest, --dt-nw and --dt-rw characters; the unit is the same text), and the cell is right-aligned, so every
+   part lines up from row to row; the number and the unit share a baseline. */
+.ui-dt-standing {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: baseline;
+}
+.ui-dt-bar {
+  align-self: center;
+  width: 56px;
+  height: 4px;
+  margin-right: 10px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.ui-dt-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--chart-1);
+  transition: width var(--dur-bar) var(--ease-standard);
+}
+.ui-dt-standing-n {
+  width: calc(var(--dt-nw) * 1ch);
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.ui-dt-standing > .ui-unit:not(:empty) {
+  margin-left: 0.3em;
+}
+.ui-dt-rank {
+  box-sizing: content-box;
+  width: calc(var(--dt-rw) * 1ch);
+  padding-left: 8px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+  color: var(--ink-muted);
+}
+.ui-dt-rank.is-top {
+  color: var(--accent-text);
+}
+/* Bold on the text, not the box: 1ch of the bold face is wider, which would move the top three's parts. */
+.ui-dt-rank.is-top > [aria-hidden] {
+  font-weight: 600;
+}
+/* isMine: the bar where a selected row has its own, and 「你」 after the first cell. */
+.ui-dt-body .ui-dt-row.is-mine {
+  --dt-mark: inset 3px 0 0 var(--accent);
+}
+.ui-dt-mine {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: var(--text-mini);
+  font-weight: 700;
+  line-height: 1;
+}
+/* In a table that scrolls in its own box: while its place is below the rows shown, the row stays at the bottom, with a
+   line above it while it is held there. */
+.ui-dt:not(.is-cards) .ui-dt-scroll:not(.is-paged) .ui-dt-body .ui-dt-row.is-mine {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  container-type: scroll-state;
+}
+@container scroll-state(stuck: bottom) {
+  .ui-dt-row.is-mine > .ui-dt-cell {
+    background-image: linear-gradient(var(--line-strong), var(--line-strong));
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+  }
+}
+/* holdOrder: 「重新排序」 with a dot while the order shown is not the sorted one; a value that changed flashes. */
+.ui-dt-resort {
+  position: relative;
+}
+.ui-dt-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+@keyframes ui-dt-changed {
+  from {
+    background-color: color-mix(in srgb, var(--warning) 30%, var(--dt-row-bg));
+  }
+}
+.ui-dt-body .ui-dt-cell.is-changed {
+  animation: ui-dt-changed 1.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-dt-body .ui-dt-cell.is-changed {
+    animation: none;
+    outline: 2px solid var(--warning);
+    outline-offset: -2px;
+  }
+  .ui-dt-bar > span {
+    transition: none;
+  }
+}
+/* cards={false}: under 640 px of its own width the table is compact rather than cards. */
+@container ui-dt (max-width: 639px) {
+  .ui-dt.is-tableonly .ui-dt-body .ui-dt-row {
+    min-height: 44px;
+  }
+  .ui-dt.is-tableonly .ui-dt-cell {
+    padding-inline: 10px;
+  }
+  .ui-dt.is-tableonly .ui-dt-bar {
+    width: 36px;
+    height: 2px;
+    margin-right: 8px;
+  }
+}

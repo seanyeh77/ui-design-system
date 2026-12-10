@@ -110,6 +110,14 @@
   - `copyText: (rows) => string` 自訂內容，拿到同樣的列（例如把位置寫成 `harness/controller.py:540`、函式帶 `fn:` 連結）。
   - `onCopyError`：瀏覽器不允許寫入剪貼簿時呼叫，用 Toast 說明。
 
+## 排行榜
+
+- 名次欄（`place`）寬 72 px，`cards={false}` 而表格小於 640 px 時 56 px；和展開、勾選欄一樣是前導欄，`stickyFirst` 時一起固定。數字是目前畫面上的順序（`start + i + 1`），不是分數的名次。
+- `standing` 的格子是 inline-grid：長條 56 px（高 4 px，軌道 7 % ink，填色 `chart-1`）、數字（寬度是這一欄最長的格式化數字，`ch`）、單位、名次（位數＋1 個 `ch`，左邊 8 px）；`align-items: baseline`，所以每列的長條、數字、單位和名次對齊。長條長度是和最好的值的比例（`better: 'lower'` 時是最好值 ÷ 這個值），最短 4 %。前三名的「#n」是 `accent-text` 粗體，粗體只在內層的字上，不改變寬度。螢幕閱讀器念「，第 n 名」。名次是 competition ranking（1、1、3）。
+- `isMine` 的列：`box-shadow: inset 3px 0 0 var(--accent)`；不分頁時 `position: sticky; bottom: 0`，捲動容器是 `container-type: scroll-state`，貼住時上緣加一條線（`@container scroll-state(stuck: bottom)`）。
+- `holdOrder`：保留上一次排好的 id 順序，新的列接在後面；排序、搜尋、篩選或 `resetKey` 改變時重新排。每列算出排好後的位置和現在的差，`PlaceMove` 顯示 ↑n（`success-text`）/ ↓n（`danger-text`），12 px 圖示，螢幕閱讀器念「，重新排序後上升 n 名」。第一次出現待重排時 `announce`「名次有變動，可以重新排序」，按「重新排序」時 FLIP 動畫並念「已重新排序」。值改變的格子加 `is-changed` 1.6 秒（`warning` 30 % 背景淡出；減少動態時改成 2 px 外框）。
+- `cards={false}` 而表格小於 640 px：列高 44 px、左右 padding 10 px、長條 36 × 2 px，主要欄最小 120 px。
+
 ## 動畫
 
 - 排序：留在本頁的列由上往下依序滑到新位置，每列 320 ms，間隔 25 ms；底色跟著從舊位置的顏色轉成新位置的顏色。還原（第三下）用同樣的動畫。

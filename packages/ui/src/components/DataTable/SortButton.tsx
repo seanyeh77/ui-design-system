@@ -20,6 +20,8 @@ export interface SortColumn {
   label: string;
   /** Numbers start from the largest; text from A. */
   numeric?: boolean;
+  /** Where the first sort of this column starts, when not by numeric (a column's `better`). */
+  first?: 'asc' | 'desc';
 }
 
 /** 「由小到大」 or 「由大到小」. */
@@ -54,7 +56,10 @@ export function SortButton({ cols, levels, max, onChange, boundary }: SortButton
     if (adding) firstAdd.current?.focus();
   }, [adding]);
   const name = (k: string) => cols.find((c) => c.key === k)?.label ?? k;
-  const first = (k: string): SortLevel['dir'] => (cols.find((c) => c.key === k)?.numeric ? 'desc' : 'asc');
+  const first = (k: string): SortLevel['dir'] => {
+    const c = cols.find((x) => x.key === k);
+    return c?.first ?? (c?.numeric ? 'desc' : 'asc');
+  };
   const rest = cols.filter((c) => !levels.some((l) => l.key === c.key));
   // focus: the control to focus in the moved level afterwards (its grip after Alt + ↑ ↓, the same 上移 or 下移 button,
   // or the other one when the level reached the top or the bottom).

@@ -139,7 +139,7 @@ const STORED: [prefix: string, value: string][] = [
   ['ui-theme', 'dark'],
   ['ui-accent', '#027874'],
   ['ui-nav-collapsed', '1'],
-  ['ui-nav-pinned', '1'],
+  ['ui-nav-expanded', '1'],
   ['ui-section:', '1'],
   ['ui-tour:', '1'],
   ['ui-dt-cols:', '{"owner":false}'],
