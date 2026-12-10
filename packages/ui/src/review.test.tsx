@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { expect, onTestFinished, test, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent as browserUser } from 'vitest/browser';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import {
@@ -176,6 +176,12 @@ test('Calendar: one day in the Tab order; arrows, Home, End and PageDown move it
 });
 
 test('BarChart and LineChart: Tab to the plot, the left and right arrow keys show and announce each value', async () => {
+  // An earlier test leaves the real pointer where these charts appear; its hover would pick a bar before the keyboard.
+  const corner = document.createElement('div');
+  corner.style.cssText = 'position:fixed;right:0;bottom:0;width:4px;height:4px';
+  document.body.append(corner);
+  onTestFinished(() => corner.remove());
+  await browserUser.hover(corner);
   const user = userEvent.setup();
   render(
     <>
