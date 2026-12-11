@@ -154,6 +154,51 @@ const theme = EditorView.theme({
   '.cm-nonmatchingBracket, &.cm-focused .cm-nonmatchingBracket': { backgroundColor: 'transparent' },
 });
 
+/* CodeMirror mounts its styles with style-mod, which puts a <style> in <head> when the root is a Document: a page
+   whose CSP allows only its own style sheets (style-src 'self') blocks it and the editor loses its layout. Handed a
+   root with no `head` that has `adoptedStyleSheets`, style-mod writes the same rules to a constructed CSSStyleSheet
+   instead, which CSP does not block. So while the view mounts its styles, its root reads as such a stand-in for the
+   document (one per document: style-mod keeps its sheet on it). A shadow root already takes that path. */
+const sheetRoots = new WeakMap<Document, object>();
+function sheetRoot(doc: Document): object {
+  let root = sheetRoots.get(doc);
+  if (!root) {
+    root = {
+      ownerDocument: doc,
+      get adoptedStyleSheets() {
+        return doc.adoptedStyleSheets;
+      },
+      set adoptedStyleSheets(sheets: CSSStyleSheet[]) {
+        doc.adoptedStyleSheets = sheets;
+      },
+    };
+    sheetRoots.set(doc, root);
+  }
+  return root;
+}
+
+class SheetView extends EditorView {}
+// mountStyles is private in CodeMirror's types, so it is defined on the subclass's prototype rather than overridden.
+const baseMount = (EditorView.prototype as unknown as { mountStyles(this: EditorView): void }).mountStyles;
+Object.defineProperty(SheetView.prototype, 'mountStyles', {
+  configurable: true,
+  writable: true,
+  value(this: EditorView) {
+    const view = this as unknown as { _root: Document | ShadowRoot };
+    const root = view._root;
+    if (root.nodeType !== 9 || !Array.isArray((root as Document).adoptedStyleSheets) || !(root as Document).defaultView?.CSSStyleSheet) {
+      baseMount.call(this);
+      return;
+    }
+    view._root = sheetRoot(root as Document) as Document;
+    try {
+      baseMount.call(this);
+    } finally {
+      view._root = root;
+    }
+  },
+});
+
 /** A change CodeEditor makes to match its `value` prop: not the reader's, so onChange is not called and Ctrl Z skips it. */
 const fromProps = Annotation.define<boolean>();
 
@@ -163,7 +208,7 @@ function createEditor(options: EditorOptions): EditorInstance {
   const label = new Compartment();
   const readOnlyExt = (ro: boolean) => [EditorState.readOnly.of(ro), EditorView.contentAttributes.of(ro ? { 'aria-readonly': 'true' } : {})];
   const labelExt = (l: string) => EditorView.contentAttributes.of({ 'aria-label': l });
-  const view = new EditorView({
+  const view = new SheetView({
     parent: options.parent,
     state: EditorState.create({
       doc: options.doc,

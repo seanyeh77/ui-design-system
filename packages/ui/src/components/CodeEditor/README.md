@@ -50,4 +50,4 @@
 
 - CodeMirror 在元件第一次出現時才載入；載入前（以及伺服器渲染、jsdom 測試裡）同一個外框先顯示一樣的行號、顏色和錯誤標示的唯讀文字，載入後換成編輯器，版面不跳動。
 - 用 bundler 時是另一個 chunk。用 `bundle.js` 的頁面會從 `bundle.js` 所在的資料夾載入 `codemirror.js`（約 560 KB，gzip 約 190 KB）：自己架設檔案時兩個放在一起。
-- CodeMirror 會在 `<head>` 加自己的 `<style>`：CSP 只允許自己的樣式表（`style-src 'self'`）時，編輯器少了版面樣式。
+- CodeMirror 的樣式寫進 `document.adoptedStyleSheets`，不加 `<style>`：CSP 只允許自己的樣式表（`style-src 'self'`）的頁面不用 nonce。不支援 `adoptedStyleSheets` 的瀏覽器（Safari 16.4 以前）才改用 `<style>`。

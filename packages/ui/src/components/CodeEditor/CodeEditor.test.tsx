@@ -157,3 +157,14 @@ test('codeTheme: the root is a code surface with data-code-theme; contrast chang
     document.documentElement.removeAttribute('data-theme');
   }
 });
+
+test('mounts CodeMirror styles without a <style> element, so a CSP of style-src self keeps them', async () => {
+  const { content } = await editor({ defaultValue: 'int a;' });
+  // CodeMirror's own rules are scoped by its generated classes, which start with ͼ.
+  const styleTags = [...document.querySelectorAll('style')].filter((s) => s.textContent?.includes('ͼ'));
+  expect(styleTags).toHaveLength(0);
+  const rules = document.adoptedStyleSheets.flatMap((s) => [...s.cssRules].map((r) => r.cssText));
+  expect(rules.some((r) => r.includes('ͼ') && r.includes('.cm-content'))).toBe(true);
+  // A CodeMirror base rule and the lineWrapping rule apply.
+  expect(getComputedStyle(content).whiteSpace).toMatch(/pre-wrap|break-spaces/);
+});

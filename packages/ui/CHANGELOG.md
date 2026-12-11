@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.82.1
+
+### Patch Changes
+
+- CodeEditor：CodeMirror 的樣式改寫進 `document.adoptedStyleSheets`，不再在 `<head>` 加 `<style>`，CSP 為 `style-src 'self'` 的頁面不會擋掉編輯器的版面樣式。
+- @seanyeh77/tokens@0.82.1
+
 ## 0.82.0
 
 ### Minor Changes
