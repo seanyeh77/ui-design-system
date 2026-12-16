@@ -593,8 +593,10 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.ui-dt-cell.is-num .ui-dt-sort {
-  flex-direction: row-reverse;
+/* Every heading starts on the left, a number column's too (its numbers stay on the right), on one line. */
+.ui-dt-head .ui-dt-cell.is-num {
+  justify-content: flex-start;
+  text-align: left;
 }
 .ui-dt-sort > span:first-child {
   min-width: 0;
@@ -626,6 +628,88 @@
 .ui-dt-check {
   padding: 0;
   cursor: pointer;
+}
+/* headerCheck: the column's name on the left, its check at the right end, 12 px at least between them; the rows'
+   checkboxes at the right end too, on the same line. While the columns are measured the check follows the name at
+   those 12 px, so the column's width holds both. */
+.ui-dt-headcheck {
+  flex: none;
+  display: flex;
+  margin-left: auto;
+  padding-left: 12px;
+}
+.ui-dt.is-measuring .ui-dt-headcheck {
+  margin-left: 0;
+}
+.ui-dt-body .ui-dt-cell.is-checkcol {
+  justify-content: flex-end;
+}
+/* The column border's 24 px hit area reaches 12 px into the heading: 16 px at the end keeps the 22 px check 24 px clear
+   of it (WCAG 2.5.8), in the heading and the rows alike, so they stay on one line. */
+:where(.ui-dt:not(.is-cards)) .ui-dt-row > .ui-dt-cell.is-checkcol:not(.is-lastcol) {
+  padding-right: 16px;
+}
+/* A column of only checkboxes (a Checkbox with no visible text) without a heading check: in the middle of the cell. */
+:where(.ui-dt:not(.is-cards)) .ui-dt-body .ui-dt-cell:not(.is-checkcol):has(> .ui-check:only-child > .ui-check-box:only-child) {
+  justify-content: center;
+}
+/* The last column keeps 24 px at its end for the column border: as much on its left, so the box is in the cell's middle. */
+:where(.ui-dt:not(.is-cards):not(.has-acts)) .ui-dt-body .ui-dt-cell.is-lastcol:not(.is-checkcol):has(> .ui-check:only-child > .ui-check-box:only-child) {
+  padding-left: 24px;
+}
+/* A field or a select in a row fills its cell, but for the cell's padding. */
+:where(.ui-dt:not(.is-cards)) .ui-dt-body :is(.ui-dt-cell, .ui-dt-main) > :is(.ui-field, .ui-select) {
+  flex: 1 1 auto;
+}
+/* Cards have no headings: the heading checks are the cards' heading bar, at the top of the cards' box with the table
+   heading's gray and the stronger line under it, so the list reads the same on a phone (the box on a Card's surface)
+   and wider (the box on the page's ground). */
+.ui-dt-headchecks {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: inherit;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  background: var(--surface-sub);
+}
+/* Each heading check on a line of its own, its label on the left and its box on the right, inset like the cards'
+   content so the box is over the cards' boxes. The whole line, 44 px at least, is the check. */
+.ui-dt-headcheck-line {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-compact);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.ui-dt-headcheck-line > .ui-check-box {
+  flex: none;
+}
+/* A card's checkbox of a headerCheck column: at the card's right edge, where its fields end. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-checkcol {
+  display: flex;
+  justify-content: flex-end;
+}
+/* A field whose value is a control (a field, a select, a checkbox, a switch, a button): its name in the middle of the
+   control's height, not on its top edge. Text values keep the name on their first line. */
+:where(.ui-dt.is-cards)
+  .ui-dt-body
+  .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status):has(> :is(.ui-field, .ui-select, .ui-check, .ui-switch, .ui-btn, .ui-iconbtn))::before {
+  bottom: 0;
+  display: flex;
+  align-items: center;
 }
 /* The checkbox column: 40 px, no border of its own (it belongs to the row, like the caret). The header's checkbox is
    always shown, so the column reads as a column of checkboxes; a row's shows when the row is hovered or has keyboard
@@ -911,6 +995,16 @@
 :is(.ui-card, .ui-settings-section) .ui-dt.is-cards .ui-dt-scroll {
   box-shadow: none;
   border-radius: 0;
+}
+/* A Card that is a block of a Page or a Grid has no frame at any width (styles/base.css): it is no box, so the cards
+   keep a box of their own, the table's (1 px line, radius-md), without the floating shadow. Not in a Card beside KPI
+   cards (framed) or a padless Card (the table reaches its edges). */
+:is(.ui-page, .ui-grid)
+  > .ui-card:not(.is-flush, :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+  .ui-dt.is-cards
+  .ui-dt-scroll {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 .ui-card.is-flush > .ui-dt.is-cards > .ui-dt-scroller > .ui-dt-scroll {
   border-top: 1px solid var(--line);

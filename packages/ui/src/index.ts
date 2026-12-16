@@ -46,6 +46,7 @@ export { DataTable } from './components/DataTable/DataTable';
 export type {
   DataTableColumn,
   DataTableFilter,
+  DataTableHeaderCheck,
   DataTableProps,
   DataTableView,
   FilterOption,

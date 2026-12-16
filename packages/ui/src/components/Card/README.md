@@ -2,7 +2,7 @@
 
 ## 用法
 
-頁面上的區塊容器：每個區塊一張 Card，用 `Page`、`Grid` 排。放在 Page 或 Grid 裡時，桌面上沒有框（標題、上方一條線、區塊間距分組），手機上是貼齊螢幕左右的區段；其他地方是 `surface` 底、`shadow-card` 陰影、12 px 圓角的卡片。內距是 `card-padding`（依密度 12～24 px）。
+頁面上的區塊容器：每個區塊一張 Card，用 `Page`、`Grid` 排。放在 Page 或 Grid 裡時，每個寬度都沒有框、在頁面底色上（標題、上方一條線、區塊間距分組；和 KpiCard 同一個 Grid 時保留卡片框，手機上是貼齊螢幕左右的區段）；其他地方是 `surface` 底、`shadow-card` 陰影、12 px 圓角的卡片。內距是 `card-padding`（依密度 12～24 px）。
 
 ```tsx
 <Card title="每個程式的耗時" actions={<Button icon="download-simple">匯出</Button>} padding={false}>

@@ -21,7 +21,18 @@ import { ColResize, MIN_COL, TableDialog, markdownTable } from '../../internal/t
 import { asDate, cellText, isActive, isDateCol, matches, readSort, readUrl, resolveFilters, searchHit, writeSort, writeUrl, type SortLevel } from './filters';
 import { FilterButton, FilterChips, FullText, LongText, MoreMenu, markMatch, type FilterChip } from './parts';
 import { SortButton, dirWord, sortSentence } from './SortButton';
-import type { DataTableColumn, DataTableFilter, DataTableView, FilterOption, FilterValue, ResolvedFilter, Row, RowKey, Total } from './types';
+import type {
+  DataTableColumn,
+  DataTableFilter,
+  DataTableHeaderCheck,
+  DataTableView,
+  FilterOption,
+  FilterValue,
+  ResolvedFilter,
+  Row,
+  RowKey,
+  Total,
+} from './types';
 import { includeIcons } from '../../icons/store';
 import phCaretRight from '../../icons/ph/caret-right';
 import phCheck from '../../icons/ph/check';
@@ -44,7 +55,7 @@ const PLACE_COMPACT = 56;
 const COMPACT_BELOW = 640;
 const MAIN_MIN_COMPACT = 120;
 
-export type { DataTableColumn, DataTableFilter, DataTableView, FilterOption, FilterValue, RangeValue, Row, RowKey, Total } from './types';
+export type { DataTableColumn, DataTableFilter, DataTableHeaderCheck, DataTableView, FilterOption, FilterValue, RangeValue, Row, RowKey, Total } from './types';
 
 export interface DataTableProps<R extends Row = Record<string, unknown>> {
   /** The columns, in order; key names a field of the row (checked by TypeScript). */
@@ -187,7 +198,8 @@ const parseWidths = (raw: string) => parseObject(raw) as Record<string, number>;
 const isNum = (c: DataTableColumn<never>) => c.numeric || c.standing || c.format === 'money' || c.format === 'percent' || c.format === 'duration';
 // Short by what it holds: numbers, units, dates, durations and status. It hugs its content instead of taking the room
 // left (see widths below). A width is only a least width: it never makes a column short.
-const isShort = (c: DataTableColumn<never>) => isNum(c) || !!c.unit || isDateCol(c) || c.mobile === 'status';
+// A column of checkboxes with a check in its heading hugs its heading (name, gap, check) and is never the main column.
+const isShort = (c: DataTableColumn<never>) => isNum(c) || !!c.unit || isDateCol(c) || c.mobile === 'status' || !!c.headerCheck;
 // A plain text column that is not the main one hugs its content up to this width (px); longer text wraps.
 const TEXT_HUG_MAX = 280;
 // Columns sized by props only, before the first measure (px).
@@ -294,14 +306,22 @@ const newTab = (e: React.MouseEvent) => e.ctrlKey || e.metaKey || e.shiftKey || 
 const ROW_CONTROLS =
   'a, button, input, select, textarea, label, [role="checkbox"], [role="button"], [role="menuitem"], [role="link"], [role="combobox"], [role="switch"], [role="radio"], [role="slider"], [role="tab"], [contenteditable]';
 
-function RowCheck({ v, label, onClick }: { v: boolean | 'mixed'; label: string; onClick: (e: React.MouseEvent) => void }) {
+// Other props go to the button: a Tooltip around it hands it its handlers and ref.
+function RowCheck({
+  v,
+  label,
+  onClick,
+  className,
+  ...rest
+}: { v: boolean | 'mixed'; label: string; onClick: (e: React.MouseEvent) => void } & Omit<React.ComponentPropsWithRef<'button'>, 'onClick'>) {
   return (
     <button
+      {...rest}
       type="button"
       role="checkbox"
       aria-checked={v}
       aria-label={label}
-      className={cx('ui-check-box', 'ui-dt-check', v && 'is-on')}
+      className={cx('ui-check-box', 'ui-dt-check', v && 'is-on', className)}
       // Shift + click picks a range: no text selection from it.
       onMouseDown={(e) => e.shiftKey && e.preventDefault()}
       onClick={(e) => {
@@ -314,6 +334,28 @@ function RowCheck({ v, label, onClick }: { v: boolean | 'mixed'; label: string; 
   );
 }
 
+/** The least width of a heading (px): its name, its heading check (with the 12 px before it) and its padding. */
+function headLeast(th: HTMLElement): number {
+  const name = th.querySelector<HTMLElement>(':scope > :first-child:not(.ui-dt-headcheck)');
+  if (!name) return 0;
+  const check = th.querySelector<HTMLElement>(':scope > .ui-dt-headcheck');
+  const st = getComputedStyle(th);
+  const pad = (parseFloat(st.paddingLeft) || 0) + (parseFloat(st.paddingRight) || 0) + (parseFloat(st.borderRightWidth) || 0);
+  return Math.ceil(name.getBoundingClientRect().width + (check ? check.getBoundingClientRect().width : 0) + pad);
+}
+
+/** headerCheck: the heading's check, the same box as 「全選」, its label in a Tooltip on hover (the name says it to
+ *  screen readers). In its own span, so a click never reaches the sort button. */
+function HeadCheck({ checked, onChange, label, touch }: DataTableHeaderCheck & { touch: boolean }) {
+  return (
+    <span className="ui-dt-headcheck">
+      <Tooltip label={label} describe={false} disabled={touch}>
+        <RowCheck v={checked} label={label} onClick={() => onChange(checked !== true)} />
+      </Tooltip>
+    </span>
+  );
+}
+
 interface Measured {
   fit: Record<string, number>;
   clipped: boolean | null;
@@ -321,8 +363,10 @@ interface Measured {
   roomy: boolean;
   actsW: number | null;
   onerow: boolean;
+  /** The least width of each hugging column's heading (name, heading check, padding), read unclipped. */
+  heads: Record<string, number>;
 }
-const UNMEASURED: Measured = { fit: {}, clipped: null, want: {}, roomy: false, actsW: null, onerow: false };
+const UNMEASURED: Measured = { fit: {}, clipped: null, want: {}, roomy: false, actsW: null, onerow: false, heads: {} };
 
 /** A date with its time, 「2026/11/18（三）04:51」: the date and the time each stay whole, and a phone card that has no
  *  room for both breaks the line between them only. Text without 「）」 (other locales, 「2 小時前」) as it is. */
@@ -510,7 +554,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   // page is cut at its column's edge (desktop; null until measured). want, roomy: what the main and long columns ask for
   // (px), and whether every column gets it. actsW: the row actions' width (px), kept free at the end of the last cell.
   // onerow: the summary tabs, the search field and the buttons fit on one row.
-  const { fit, clipped, want, roomy, actsW, onerow: onerowState } = measured;
+  const { fit, clipped, want, roomy, actsW, onerow: onerowState, heads } = measured;
   const wantRef = React.useRef(want);
   // A2: widths readers dragged (px per column key); null = width and grow decide. Remembered under storageKey.
   const [widths, setWidths] = useStored<Record<string, number> | null>(storageKey ? 'ui-dt-width:' + storageKey : undefined, parseWidths, null);
@@ -1047,9 +1091,11 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     return out;
   };
   // A column is never narrower than its heading and sort arrow (headings do not wrap), nor than 48 px.
+  // A heading with a check keeps room for it too: the gap and the check after the name.
+  // The live reading can be cut (a sort button shrinks with its column): the measured one, read unclipped, wins.
   const headMin = (root: HTMLElement | null, key: string) => {
-    const el = root?.querySelector<HTMLElement>(`.ui-dt-head [data-col="${CSS.escape(key)}"] > :first-child`);
-    return Math.max(MIN_COL, el ? Math.ceil(el.getBoundingClientRect().width) + 24 : MIN_COL);
+    const th = root?.querySelector<HTMLElement>(`.ui-dt-head [data-col="${CSS.escape(key)}"]`);
+    return Math.max(MIN_COL, heads[key] ?? 0, th ? headLeast(th) : 0);
   };
   // Desktop rows: a cell whose content cannot wrap and is wider than the cell (InlineCode, a path) widens its column
   // instead of being cut. Long columns truncate on purpose and are left alone. Widths only grow, until resetKey.
@@ -1081,10 +1127,12 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       // The main and long columns: their content on one line too, what they ask for before the room is shared.
       const growCells = root.querySelectorAll<HTMLElement>(':scope > .ui-dt-scroller .ui-dt-cell.is-grow[data-col]');
       const asks: Record<string, number> = {};
+      const headW: Record<string, number> = {};
       if (hugs.length || growCells.length) {
         root.classList.add('is-measuring');
         for (const el of hugs) {
           const key = el.dataset.col;
+          if (key && el.getAttribute('role') === 'columnheader') headW[key] = headLeast(el);
           const inner = el.querySelector(':scope > .ui-dt-stack > .ui-dt-main') ?? el;
           const w = contentWidth(inner);
           if (key && w !== null) need[key] = Math.max(need[key] ?? 0, Math.ceil(w + pad(el)));
@@ -1151,11 +1199,13 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       setMeasured((m) => {
         const grow = Object.entries(need).filter(([k, w]) => w > (m.fit[k] ?? 0));
         if (grow.length) next.fit = { ...m.fit, ...Object.fromEntries(grow) };
+        if (Object.entries(headW).some(([k, w]) => w !== m.heads[k])) next.heads = { ...m.heads, ...headW };
         const aw2 = next.actsW;
         const actsSame = aw2 == null || (m.actsW !== null && Math.abs(m.actsW - aw2) <= 1);
         const same =
           !next.fit &&
           !next.want &&
+          !next.heads &&
           (next.roomy === undefined || next.roomy === m.roomy) &&
           actsSame &&
           (next.onerow === undefined || next.onerow === m.onerow) &&
@@ -1228,6 +1278,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       grows(c) ? 'is-grow' : 'is-hug',
       ci === 0 && sticky && 'is-sticky is-sticky-end',
       ci === shownCols.length - 1 && 'is-lastcol',
+      c.headerCheck && 'is-checkcol',
       ...more,
     );
   // stickyFirst: the caret and checkbox columns before the first column stay too, so nothing scrolls under them.
@@ -1276,7 +1327,8 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
               data-col={c.key}
             >
               {c.sortable === false ? (
-                c.label
+                // In a span of its own, so the heading's least width can read the name (see headMin).
+                <span className="ui-dt-headlabel">{c.label}</span>
               ) : (
                 <button
                   type="button"
@@ -1300,9 +1352,11 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                   ) : null}
                 </button>
               )}
+              {c.headerCheck ? <HeadCheck {...c.headerCheck} touch={touch} /> : null}
               {narrow ? null : (
                 <ColResize
                   name={c.label}
+                  min={Math.max(MIN_COL, heads[c.key] ?? 0)}
                   width={w?.[c.key] ?? minOf(c)}
                   start={() => (w ?? drawn(root()))[c.key] ?? minOf(c)}
                   onWidth={(px) => setW({ ...(w ?? drawn(root())), [c.key]: Math.max(headMin(root(), c.key), px) })}
@@ -1741,6 +1795,32 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
         </button>
       </div>
     ) : null;
+  // headerCheck on cards (no heading row): a heading bar at the top of the cards' box, the table heading's gray, with a
+  // line per such column, its label on the left and its box on the right, over the cards' boxes (which sit at the
+  // card's right edge). The whole line is the check.
+  const headChecked = narrow ? shownCols.filter((c) => c.headerCheck) : [];
+  const headChecksView = headChecked.length ? (
+    <div className="ui-dt-headchecks">
+      {headChecked.map((c) => {
+        const h = c.headerCheck as DataTableHeaderCheck;
+        return (
+          <button
+            key={c.key}
+            type="button"
+            role="checkbox"
+            aria-checked={h.checked}
+            className="ui-dt-headcheck-line"
+            onClick={() => h.onChange(h.checked !== true)}
+          >
+            <span className="ui-dt-headcheck-text">{h.label}</span>
+            <span className={cx('ui-check-box', h.checked && 'is-on')} aria-hidden="true">
+              <CheckMark v={h.checked} />
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  ) : null;
   // loading: rows of the columns' shape, each cell a bar as wide as what it will hold. One row says 「載入中」 to screen
   // readers; the bars are hidden from them.
   const skeletonRows = (grid: React.CSSProperties) => {
@@ -1779,6 +1859,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     return (
       <div className={cx('ui-dt-scroller', scrollMore && !inZoom && 'has-more')}>
         <div className={cx('ui-dt-scroll', pages > 1 && 'is-paged')} ref={inZoom ? undefined : scrollRef} onScroll={inZoom ? undefined : onScroll}>
+          {inZoom ? null : headChecksView}
           <div className="ui-dt-table" role="table" aria-label={p.label || p.caption} aria-busy={p.loading || undefined}>
             {headOf(inZoom)}
             <div ref={inZoom ? undefined : bodyRef} className="ui-dt-body" role="rowgroup">

@@ -427,3 +427,48 @@ export const RowDetails = {
     </div>
   ),
 };
+
+type Level = { id: string; level: number; on: boolean; name: string; zones: number };
+function Levels() {
+  const [rows, setRows] = React.useState<Level[]>([
+    { id: 'L0', level: 0, on: true, name: '1F', zones: 12 },
+    { id: 'L1', level: 3.6, on: true, name: '2F', zones: 18 },
+    { id: 'L2', level: 7.2, on: false, name: '', zones: 18 },
+    { id: 'L3', level: 10.8, on: true, name: 'RF', zones: 3 },
+  ]);
+  const n = rows.filter((r) => r.on).length;
+  const set = (id: string, patch: Partial<Level>) => setRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  return (
+    <div style={{ padding: 20, maxWidth: 760 }}>
+      <UI.DataTable
+        caption="層清單"
+        urlSync={false}
+        toolbar={false}
+        rows={rows}
+        columns={[
+          { key: 'level', label: '高度', numeric: true, unit: 'm', decimals: 1 },
+          {
+            key: 'on',
+            label: '建立',
+            sortable: false,
+            headerCheck: {
+              checked: n === rows.length ? true : n ? 'mixed' : false,
+              label: `全部建立（已勾 ${n} 層，共 ${rows.length} 層）`,
+              onChange: (v) => setRows(rows.map((r) => ({ ...r, on: v }))),
+            },
+            render: (r) => <UI.Checkbox checked={r.on} aria-label={`建立 ${r.level} m`} onChange={(v) => set(r.id, { on: v })} />,
+          },
+          {
+            key: 'name',
+            label: '名稱',
+            sortable: false,
+            render: (r) => <UI.TextField label="名稱" hideLabel value={r.name} placeholder="例如 3F" onChange={(v) => set(r.id, { name: v })} />,
+          },
+          { key: 'zones', label: '區域數', numeric: true },
+        ]}
+      />
+    </div>
+  );
+}
+/** headerCheck: a column of checkboxes with a three-state check in its heading. */
+export const HeaderCheck = { render: () => <Levels /> };

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=2560 -->
+<!-- @dsCard group="Data" height=2960 -->
 <!doctype html>
 <html lang="zh-Hant">
   <head>
@@ -368,7 +368,85 @@
           }),
         );
       }
-      ReactDOM.createRoot(document.getElementById('root')).render(h('div', null, h(Jobs), h(D), h(Long), h(LongLinks), h(Summary)));
+      // headerCheck: a column of checkboxes with a three-state check in its heading; a name field filling its cell.
+      function Levels() {
+        var st = React.useState([
+          { id: 'L0', level: 0, on: true, name: '1F', zones: 12, area: 820.5 },
+          { id: 'L1', level: 3.6, on: true, name: '2F', zones: 18, area: 790 },
+          { id: 'L2', level: 7.2, on: false, name: '', zones: 18, area: 790 },
+          { id: 'L3', level: 10.8, on: true, name: 'RF', zones: 3, area: 120.25 },
+        ]);
+        var rows = st[0],
+          setRows = st[1];
+        var n = rows.filter(function (r) {
+          return r.on;
+        }).length;
+        var all = n === rows.length;
+        var set = function (id, patch) {
+          setRows(
+            rows.map(function (r) {
+              return r.id === id ? Object.assign({}, r, patch) : r;
+            }),
+          );
+        };
+        return h(
+          'div',
+          { style: { padding: '0 20px 20px', maxWidth: 760 } },
+          h(U.DataTable, {
+            caption: '層清單',
+            rows: rows,
+            urlSync: false,
+            toolbar: false,
+            columns: [
+              { key: 'level', label: '高度', numeric: true, unit: 'm', decimals: 1 },
+              {
+                key: 'on',
+                label: '建立',
+                sortable: false,
+                headerCheck: {
+                  checked: all ? true : n ? 'mixed' : false,
+                  label: '全部建立（已勾 ' + n + ' 層，共 ' + rows.length + ' 層）',
+                  onChange: function (v) {
+                    setRows(
+                      rows.map(function (r) {
+                        return Object.assign({}, r, { on: v });
+                      }),
+                    );
+                  },
+                },
+                render: function (r) {
+                  return h(U.Checkbox, {
+                    checked: r.on,
+                    'aria-label': '建立 ' + r.level + ' m',
+                    onChange: function (v) {
+                      set(r.id, { on: v });
+                    },
+                  });
+                },
+              },
+              {
+                key: 'name',
+                label: '名稱',
+                sortable: false,
+                render: function (r) {
+                  return h(U.TextField, {
+                    label: '名稱',
+                    hideLabel: true,
+                    value: r.name,
+                    placeholder: '例如 3F',
+                    onChange: function (v) {
+                      set(r.id, { name: v });
+                    },
+                  });
+                },
+              },
+              { key: 'zones', label: '區域數', numeric: true },
+              { key: 'area', label: '面積', numeric: true, unit: '平方公尺', decimals: 1 },
+            ],
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h('div', null, h(Jobs), h(D), h(Long), h(LongLinks), h(Summary), h(Levels)));
     </script>
   </body>
 </html>

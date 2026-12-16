@@ -1,5 +1,18 @@
 # @seanyeh77/ui
 
+## 0.83.0
+
+### Minor Changes
+
+- DataTable：欄位標題一律靠左（數字欄也是，數字仍靠右）；只有勾選框的欄，勾選框在格子正中間；格子裡的 TextField、Select 填滿欄寬。新的欄選項 `headerCheck: { checked, onChange, label }`：欄標題的三態勾選框，在標題右端、和各列的勾選框對齊，自動欄寬和拖曳欄寬的下限（`aria-valuemin`）都容得下欄名、12 px 和勾選框；卡片版面在卡片清單最上面有灰底的標題列（表頭的底色和下緣線），每欄一行（`label` 在左、勾選框在右），卡片裡的勾選框靠右，和輸入框右緣、上方那一行對齊；卡片裡值是控制項時欄名垂直置中。新型別 `DataTableHeaderCheck`。
+- 頁面區塊在每個寬度同一個底色：Page、Grid 裡的 Card 在手機上也沒有框、在頁面底色上、上方一條線（和桌面相同），不再在 600 px 從 `surface` 變成 `bg`。KpiCard、SettingsSection、Alert、DangerZone、設定頁的 Card 和 KpiCard 同一個 Grid 的 Card 在手機上仍是貼齊螢幕左右的 `surface` 區段。
+  
+  DataTable 的卡片版面在 Page、Grid 裡沒有框的 Card 中有自己的框：和表格版面一樣 1 px 邊框、`radius-md` 圓角，不再是直角。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.83.0
+
 ## 0.82.1
 
 ### Patch Changes

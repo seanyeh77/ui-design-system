@@ -59,9 +59,24 @@ interface ColumnBase<R extends Row> {
   /** The whole text behind a short cell (a file name standing for its full path): shown in a Tooltip on hover or
    *  keyboard focus, read by screen readers as the cell's description, and listed in the row's details. */
   fullText?: (row: R) => string;
+  /** A three-state check in the heading of a column of checkboxes, to check or clear them all: the column's name
+   *  on the left, the check at the right end, over the rows' checkboxes (give the column only a Checkbox). Phone cards,
+   *  which have no headings, show it with its label above the list. A click on it never sorts. */
+  headerCheck?: DataTableHeaderCheck;
   /** Hidden at first; still listed in the 「欄位」 menu, where people can turn it on. Back to hidden on a new
    *  `resetKey`. Not for the first column, which is always shown. Default false. */
   hidden?: boolean;
+}
+
+/** The heading's check of a column of checkboxes. What it does is yours: usually, if any row is unchecked, check them
+ *  all, else clear them all; leave out disabled rows; with a search or filter, act on every row they keep. */
+export interface DataTableHeaderCheck {
+  /** true when every row is checked, false when none is, 'mixed' between. */
+  checked: boolean | 'mixed';
+  /** Receives the new state: from 'mixed' or false, true; from true, false. */
+  onChange: (checked: boolean) => void;
+  /** Its name for screen readers and the hover tip, and its visible text on phone cards: 「全部建立（已勾 14 層，共 15 層）」. */
+  label: string;
 }
 
 /** A column shows a field of the row (key is checked against the row type), or computes its cell with render (any key). */

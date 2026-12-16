@@ -2,7 +2,7 @@ import type * as React from 'react';
 import { afterEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from '@testing-library/react';
-import { Alert, Card, DangerZone, Grid, KpiCard, Page, setDensity, storedDensity, themeScript } from '../../index';
+import { Alert, Card, DangerZone, DataTable, Grid, KpiCard, Page, setDensity, storedDensity, themeScript } from '../../index';
 
 afterEach(() => {
   localStorage.removeItem('ui-density');
@@ -46,26 +46,63 @@ test("'auto' follows the pointer (compact with a mouse) and is not stored; theme
   expect(document.documentElement.getAttribute('data-density')).toBe('comfortable');
 });
 
-test('phones: blocks of a page are edge-to-edge sections (no radius or shadow) with an 8 px band between them', async () => {
+test('phones: KPI cards are edge-to-edge sections (no radius or shadow) with an 8 px band between them', async () => {
   await page.viewport(390, 844);
   const { container } = render(
     <div style={{ '--page-gutter': '16px', padding: '0 16px' } as React.CSSProperties}>
       <Page>
-        <Card title="收支">
-          <div style={{ height: 40 }} />
-        </Card>
-        <Card title="帳戶">
-          <div style={{ height: 40 }} />
-        </Card>
+        <KpiCard label="淨資產" value={1245789} />
+        <KpiCard label="本月支出" value={48200} />
       </Page>
     </div>,
   );
-  const [a, b] = [...container.querySelectorAll<HTMLElement>('.ui-card')];
+  const [a, b] = [...container.querySelectorAll<HTMLElement>('.ui-kpi')];
   expect(Math.round(a.getBoundingClientRect().width)).toBe(390);
   expect(getComputedStyle(a).boxShadow).toBe('none');
   expect(getComputedStyle(a).borderTopLeftRadius).toBe('0px');
   expect(Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom)).toBe(8);
   await page.viewport(1280, 800);
+});
+
+test('a Card in a Page has one ground at every width: no frame, the page ground, a line above, inside the side padding', async () => {
+  const look = () => {
+    const { container, unmount } = render(
+      <div style={{ '--page-gutter': '16px', padding: '0 16px' } as React.CSSProperties}>
+        <Page>
+          <Card title="收支">x</Card>
+        </Page>
+      </div>,
+    );
+    const card = container.querySelector('.ui-card') as HTMLElement;
+    const s = getComputedStyle(card);
+    const r = { bg: s.backgroundColor, shadow: s.boxShadow, line: s.borderTopWidth, inset: Math.round(card.getBoundingClientRect().left) };
+    unmount();
+    return r;
+  };
+  await page.viewport(390, 844);
+  const phone = look();
+  await page.viewport(1280, 800);
+  const desk = look();
+  expect(phone).toEqual({ bg: 'rgba(0, 0, 0, 0)', shadow: 'none', line: '1px', inset: 16 });
+  expect(desk).toEqual(phone);
+});
+
+test('a DataTable in card layout inside a frameless page Card keeps a box of its own: the table line and radius, no shadow', async () => {
+  await page.viewport(390, 844);
+  const { container } = render(
+    <Page>
+      <Card title="樓層">
+        <DataTable rows={[{ id: 1, name: '1F' }]} columns={[{ key: 'name', label: '名稱' }]} />
+      </Card>
+    </Page>,
+  );
+  await expect.poll(() => container.querySelector('.ui-dt.is-cards')).not.toBeNull();
+  const s = getComputedStyle(container.querySelector('.ui-dt-scroll') as Element);
+  expect({ radius: s.borderTopLeftRadius, line: s.borderTopWidth, shadow: s.boxShadow }).toEqual({
+    radius: px(document.documentElement, '--radius-md') + 'px',
+    line: '1px',
+    shadow: 'none',
+  });
 });
 
 test('desktop: KPI cards stay cards; other page blocks lose their frame and get a line above; cards inside components keep theirs', async () => {
