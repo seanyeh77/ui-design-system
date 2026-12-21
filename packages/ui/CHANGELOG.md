@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.83.1
+
+### Patch Changes
+
+- DataTable 卡片版面：卡片裡的 TextField、Select 和值的欄位一樣寬，右緣對齊勾選框。窄螢幕上不再被 220 px 的最小寬度撐出卡片右緣。
+- @seanyeh77/tokens@0.83.1
+
 ## 0.83.0
 
 ### Minor Changes

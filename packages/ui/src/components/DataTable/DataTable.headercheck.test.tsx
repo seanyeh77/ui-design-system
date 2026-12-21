@@ -6,7 +6,7 @@
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { page } from 'vitest/browser';
-import { Checkbox, DataTable, Select, TextField } from '../../index';
+import { Card, Checkbox, DataTable, Select, TextField } from '../../index';
 import type { DataTableColumn } from '../../index';
 
 type Level = { id: string; level: number; on: boolean; also: boolean; name: string; zones: number };
@@ -267,4 +267,20 @@ test('cards: the checkbox of a headerCheck column at the right edge of the card,
   const before = getComputedStyle(cell, '::before');
   const mid = cell.getBoundingClientRect().top + parseFloat(before.top) + parseFloat(before.height) / 2;
   expect(Math.abs(mid - (cb.top + cb.bottom) / 2)).toBeLessThanOrEqual(2);
+});
+
+test.each([390, 340, 300])('cards %i px wide: a field or a select stays in the card and ends where the checkboxes do', async (width) => {
+  await page.viewport(390, 800);
+  const { container } = render(
+    <Card>
+      <Table width={width - 64} />
+    </Card>,
+  );
+  await settle();
+  const card = container.querySelector('.ui-dt.is-cards .ui-dt-body .ui-dt-row') as HTMLElement;
+  const edge = box(card.querySelector('[data-col="on"] .ui-check-box')).right;
+  expect(edge).toBeLessThan(box(card).right);
+  for (const control of ['[data-col="name"] input', '[data-col="code"] input', '[data-col="kind"] .ui-select-trigger']) {
+    expect(Math.abs(box(card.querySelector(control)).right - edge), control).toBeLessThanOrEqual(1);
+  }
 });

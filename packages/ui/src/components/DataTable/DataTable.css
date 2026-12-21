@@ -702,6 +702,12 @@
   display: flex;
   justify-content: flex-end;
 }
+/* A field or a select in a card is as wide as the value's column: its own 220 px minimum is wider than that column on
+   a phone, and ran past the card's right edge. Not beside the title, where it is as wide as its content. */
+:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell:not(.is-m-status) > :is(.ui-field, .ui-select) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 /* A field whose value is a control (a field, a select, a checkbox, a switch, a button): its name in the middle of the
    control's height, not on its top edge. Text values keep the name on their first line. */
 :where(.ui-dt.is-cards)
