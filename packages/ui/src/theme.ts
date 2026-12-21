@@ -279,8 +279,8 @@ const ACCENT_VARS = ['--accent', '--accent-hover', '--accent-press', '--accent-s
 
 /** Every accent token for one color on one theme's grounds. */
 function accentVars(hex: string, dark: boolean, surface: string, bg: string, sub: string, chrome: string): Record<string, string> {
-  // Dark: the accent 18 % into the page ground, so muted and status text still read 4.5:1 on a selected row.
-  const soft = dark ? mixHex(bg, hex, 0.18) : mixHex('#ffffff', hex, 0.12);
+  // Dark: the accent 26 % into the page ground (black), enough to see a selected row; text still reads 4.5:1 on it.
+  const soft = dark ? mixHex(bg, hex, 0.26) : mixHex('#ffffff', hex, 0.12);
   // Text in the accent also sits on zebra rows, code blocks, the top bar and its own soft fill (a selected row).
   const text = accentText(hex, dark, bg, surface, sub, chrome, soft);
   // The fill reaches 3:1 on the same grounds (a checked box in a selected row); hover and press go away from the page:

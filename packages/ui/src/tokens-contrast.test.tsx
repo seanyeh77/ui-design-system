@@ -153,8 +153,8 @@ test('light and teaching: every preset swatch and the teaching accent read as te
 });
 
 // Non-text UI (WCAG 1.4.11, 3:1). The grounds a control or mark can sit on: the page, cards, gray areas, the frame,
-// a selected row, and DataTable's rows: the hover wash (6 % ink on surface in light, 5 % in dark) and, in dark, the
-// zebra row (half surface, half surface-sub; in light it is surface-sub).
+// a selected row, and DataTable's rows: the hover row (6 % ink on surface in light, surface-sub in dark) and the
+// zebra row (surface-sub in light; dark has no zebra, its rows are surface).
 const mixHex = (a: string, b: string, t: number) =>
   '#' +
   [1, 3, 5]
@@ -173,8 +173,8 @@ const rowGrounds = (theme: string) => {
     'surface-sub': c['surface-sub'],
     'surface-chrome': c['surface-chrome'],
     'accent-soft': c['accent-soft'],
-    'row hover': mixHex(c.surface, c.ink, dark ? 0.05 : 0.06),
-    'row zebra': dark ? mixHex(c.surface, c['surface-sub'], 0.5) : c['surface-sub'],
+    'row hover': dark ? c['surface-sub'] : mixHex(c.surface, c.ink, 0.06),
+    'row zebra': dark ? c.surface : c['surface-sub'],
   };
 };
 const below3 = (theme: string, names: string[], grounds: Record<string, string>) => {

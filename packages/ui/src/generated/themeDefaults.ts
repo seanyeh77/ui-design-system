@@ -7,23 +7,23 @@ export const DEFAULT_ACCENT = '#2457d6';
 export const GROUNDS = {
   bg: {
     light: '#fcfbfb',
-    dark: '#292725',
+    dark: '#000000',
   },
   surface: {
     light: '#ffffff',
-    dark: '#393632',
+    dark: '#000000',
   },
   'surface-sub': {
     light: '#f6f5f4',
-    dark: '#413d38',
+    dark: '#141414',
   },
   'surface-chrome': {
     light: '#ffffff',
-    dark: '#34312e',
+    dark: '#0d0d0d',
   },
   ink: {
     light: '#171512',
-    dark: '#f6f5f4',
+    dark: '#f5f5f5',
   },
 } as const;
 

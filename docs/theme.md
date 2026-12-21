@@ -35,7 +35,7 @@ Server render 的頁面（Next.js 等）在 `<head>` 放一段 inline script：`
 
 文字 token 在兩套主題都對它的底色達到 4.5:1。不是文字但要看得出來的東西（控制項邊框、焦點外框、填色、狀態記號）達到 3:1：
 
-- 底色指 `bg`、`surface`、`surface-sub`、`surface-chrome`、`accent-soft`（選中的列），以及表格的列：滑過時 `surface` 混入 6%（淺色）或 5%（深色）的 `ink`，深色主題的斑馬紋為 `surface` 與 `surface-sub` 各半。
+- 底色指 `bg`、`surface`、`surface-sub`、`surface-chrome`、`accent-soft`（選中的列），以及表格的列：滑過時淺色是 `surface` 混入 6% 的 `ink`、深色是 `surface-sub`；斑馬紋只有淺色有（`surface-sub`），深色的列靠分隔線分開。
 - `line-strong`（輸入框、外框按鈕、勾選框、開關關閉時的框）在上述底色和 `surface-input` 上都至少 3:1。
 - `accent`、`accent-hover`、`accent-press`（主要按鈕、開關、進度條、選中的頁碼）在上述底色上至少 3:1，`on-accent` 在它們上面至少 4.5:1。
 - `success`、`warning`、`danger` 的實色（填色、橫條、圖示）在 `bg`、`surface`、`surface-sub`、`surface-chrome` 和表格的列上至少 3:1，`on-danger` 在 `danger` 上至少 4.5:1。放在文字旁邊的狀態記號改用 `-text`，所以在 `accent-soft` 上也至少 3:1。
@@ -105,7 +105,7 @@ import './ui.css';
 
 ## 間距、圓角與陰影
 
-區塊間距 `block-gap` 16 px（手機 8 px；Page、Grid 的列與欄、設定頁的區塊都用它）；圓角 `radius-xs` 4 px（行內程式碼、鍵帽、分段控制）、`radius-sm` 8 px、`radius-md` 10 px、`radius-lg` 12 px；表面用柔和陰影 `shadow-card`。每個 token 的數值與用途在 `tokens.json`（`usage`）。
+區塊間距 `block-gap` 16 px（手機 8 px；Page、Grid 的列與欄、設定頁的區塊都用它）；圓角 `radius-xs` 4 px（行內程式碼、鍵帽、分段控制）、`radius-sm` 8 px、`radius-md` 10 px、`radius-lg` 12 px；表面用 `shadow-card`：淺色是柔和陰影，深色是 1 px 框線。深色的 `bg` 和 `surface` 都是 `#000000`，陰影在黑底上看不見，所以自己寫的卡片和浮層一定要用 `shadow-card`、`shadow-overlay`，不要只靠底色分開。每個 token 的數值與用途在 `tokens.json`（`usage`）。
 
 ## 字型
 
@@ -134,11 +134,11 @@ import './ui.css';
 
 使用者換強調色時（`setAccent()`），其他強調相關 token 依下列方式重新計算：
 
-- `accent`：填色用的強調色（主要按鈕、開關、勾選框、進度條、選中的頁碼）。對 `bg`、`surface`、`surface-sub`、`surface-chrome` 與換算出的 `accent-soft` 都至少 3:1，而且 `on-accent` 在它上面至少 4.5:1。強調色本身已經達標時就等於強調色（8 個推薦色在淺色主題都不變）；不夠時，淺色主題混入黑色、每步 4%，深色主題混入白色、每步 5%，直到兩個條件都成立。例如深色主題預設 `#2457d6` → `#6689e2`（在 `surface-sub` 上 3.09:1，`ink` 字在上面 5.42:1）、`#1a1a6e` → `#8d8db7`；淺色主題 `#ffe066` → `#99863d`。
+- `accent`：填色用的強調色（主要按鈕、開關、勾選框、進度條、選中的頁碼）。對 `bg`、`surface`、`surface-sub`、`surface-chrome` 與換算出的 `accent-soft` 都至少 3:1，而且 `on-accent` 在它上面至少 4.5:1。強調色本身已經達標時就等於強調色（8 個推薦色在淺色主題都不變）；不夠時，淺色主題混入黑色、每步 4%，深色主題混入白色、每步 5%，直到兩個條件都成立。深色主題的填色等於 `accent-text`，例如預設 `#2457d6` → `#5b81e0`、`#1a1a6e` → `#8d8db7`；淺色主題 `#ffe066` → `#99863d`。
 - `accent-hover`、`accent-press`：由換算後的 `accent` 混入 12% 與 22%，淺色主題混黑色、深色主題混白色（往遠離頁面底色的方向，比例不會掉到 3:1 以下）。
 - `on-accent`：白色與 `ink`（`#171512`）中對比較高者。深色主題的強調色一定夠亮，所以是 `ink`。
-- `accent-soft`：淺色主題為白色混入 12% 強調色；深色主題為 `surface` 混入 22% 強調色（選中的列多半在卡片上，以卡片底色為準）。
-- `accent-text`：強調色的文字色，對 `bg`、`surface`、`surface-sub`、`surface-chrome` 與換算出的 `accent-soft` 都要至少 4.5:1。強調色本身已經達標時就等於強調色（預設 `#2457d6` 在淺色主題不變）；不夠時，淺色主題混入黑色、每步 4%，深色主題混入白色、每步 5%，直到全部都達 4.5:1。例如淺色主題 `#ffe066` → `#7a6c31`、`#c4600f` → `#a5510d`、`#0f8a85` → `#0d7975`；深色主題 `#1a1a6e` → `#afafcc`，預設 `#2457d6` → `#92abeb`。讀 `bg`、`surface` 時接受 `#rgb`（打包工具會把 `#ffffff` 縮成 `#fff`）、`#rrggbb` 與 `rgb()`；讀不出來時 `accent-text` 就用強調色本身，不往黑或白混。
+- `accent-soft`：淺色主題為白色混入 12% 強調色；深色主題為 `bg`（純黑）混入 26% 強調色。
+- `accent-text`：強調色的文字色，對 `bg`、`surface`、`surface-sub`、`surface-chrome` 與換算出的 `accent-soft` 都要至少 4.5:1。強調色本身已經達標時就等於強調色（預設 `#2457d6` 在淺色主題不變）；不夠時，淺色主題混入黑色、每步 4%，深色主題混入白色、每步 5%，直到全部都達 4.5:1。例如淺色主題 `#ffe066` → `#7a6c31`、`#c4600f` → `#a5510d`、`#0f8a85` → `#0d7975`；深色主題 `#1a1a6e` → `#afafcc`，預設 `#2457d6` → `#5b81e0`。讀 `bg`、`surface` 時接受 `#rgb`（打包工具會把 `#ffffff` 縮成 `#fff`）、`#rrggbb` 與 `rgb()`；讀不出來時 `accent-text` 就用強調色本身，不往黑或白混。
 - `focus`（和別名 `focus-ring`）：等於 `accent-text`。
 - 用強調色寫的文字、緊貼文字的圖示和狀態記號一律讀 `accent-text`，不讀 `accent`。
 

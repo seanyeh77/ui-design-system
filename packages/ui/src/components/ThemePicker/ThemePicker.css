@@ -53,13 +53,13 @@
   background: #e2dfdc;
 }
 .ui-themepick-mini.is-dark {
-  background: #2f2a25;
+  background: #000000;
 }
 .ui-themepick-mini.is-dark span {
-  background: #4c4844;
+  background: #333333;
 }
 .ui-themepick-mini.is-auto {
-  background: linear-gradient(135deg, #fcfbfb 50%, #2f2a25 50%);
+  background: linear-gradient(135deg, #fcfbfb 50%, #000000 50%);
 }
 .ui-themepick-mini.is-auto span {
   background: #8c8073;

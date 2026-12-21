@@ -194,6 +194,12 @@ html.ui-theme-fade * {
     border-radius: 0;
     box-shadow: none;
   }
+  /* Dark: the surface is the page's black, so each section has a line above it, as a Card has. */
+  [data-theme='dark'] :is(.ui-page, .ui-grid, .ui-settings-content) > :is(.ui-kpi, .ui-settings-section, .ui-alert, .ui-danger),
+  [data-theme='dark'] .ui-settings-content > .ui-card,
+  [data-theme='dark'] :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card) {
+    box-shadow: 0 -1px 0 var(--line);
+  }
   .ui-settings-content > .ui-card.is-flush,
   :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card).is-flush {
     padding-inline: 0;

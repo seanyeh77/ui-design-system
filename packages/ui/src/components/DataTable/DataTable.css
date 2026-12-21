@@ -12,11 +12,10 @@
   --dt-zebra: var(--surface-sub);
   --dt-hover: color-mix(in srgb, var(--surface), var(--ink) 6%);
 }
-/* Dark: rows go darker, toward the page ground, not lighter. Text colors are made to read on both the surface and the
-   page ground, so every row between them keeps 4.5:1 for ink-muted and every accent and *-text color. */
+/* Dark: the surface is the page's black, so rows are told apart by their lines (no zebra) and hover goes lighter. */
 [data-theme='dark'] .ui-dt {
-  --dt-zebra: color-mix(in srgb, var(--surface), var(--bg) 30%);
-  --dt-hover: color-mix(in srgb, var(--surface), var(--bg) 60%);
+  --dt-zebra: var(--surface);
+  --dt-hover: var(--surface-sub);
 }
 .ui-dt-caption {
   /* The same size as a Card title: a table's heading is a block heading whether or not it sits in a card. */

@@ -1,5 +1,11 @@
 # @seanyeh77/tokens
 
+## 0.84.0
+
+### Minor Changes
+
+- 深色主題改成純黑：頁面和卡片都是 `#000000`，灰階改成中性灰，側欄和頂部列是 `#0d0d0d`。卡片和浮層靠 1 px 框線分開，框線在 `shadow-card`、`shadow-overlay` 裡：自己寫的卡片只用 `surface` 底色時，在深色會看不到邊界，要加上 `box-shadow: var(--shadow-card)`。深色表格不再有斑馬紋，滑過列用 `surface-sub`。
+
 ## 0.83.1
 
 No changes in this release.

@@ -66,14 +66,14 @@ test('setAccent: the fill reaches 3:1 and its text 4.5:1; a fill that does not i
   setAccent('#1a1a6e', true);
   // Dark uses one accent color: the text color, mixed with white 5 % at a time until 4.5:1 on every ground; the fill
   // is the same.
-  expect(varOf('--accent')).toBe('#afafcc');
+  expect(varOf('--accent')).toBe('#8181af');
   expect(varOf('--accent')).toBe(varOf('--accent-text'));
   expect(varOf('--on-accent')).toBe('#171512');
   // Hover and press go lighter in dark, so they keep 3:1 on the page.
   expect(contrast(varOf('--accent-hover'), DARK.surface)).toBeGreaterThan(contrast(varOf('--accent'), DARK.surface));
-  // Lighter than accentText on bg and surface alone (#a3a3c5): it must also read on surface-sub.
-  expect(varOf('--accent-text')).toBe('#afafcc');
-  expect(varOf('--focus')).toBe('#afafcc');
+  // 4.5:1 on black, surface-sub, surface-chrome and its own accent-soft.
+  expect(varOf('--accent-text')).toBe('#8181af');
+  expect(varOf('--focus')).toBe('#8181af');
 });
 
 test('bundlers shorten #ffffff to #fff: with --surface #fff the default accent-text is still #2457d6, not black', () => {
