@@ -25,6 +25,7 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "22",
     "@typescript/native": "npm:typescript@^7.0.2",
+    "esbuild": "^0.28.2",
     "eslint": "^10.14.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",

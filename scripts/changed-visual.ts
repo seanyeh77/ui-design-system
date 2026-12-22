@@ -16,7 +16,7 @@ const COMP = 'packages/ui/src/components/';
 const components = readdirSync(new URL(COMP, root), { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => d.name);
-const withPreview = components.filter((n) => existsSync(new URL(`${COMP}${n}/preview.html`, root)));
+const withPreview = components.filter((n) => existsSync(new URL(`${COMP}${n}/${n}.preview.tsx`, root)));
 
 // Files that never change a rendered page: docs, stories, tests, changesets, the lint rules, CI and the other scripts.
 const notVisual = (f: string) =>
@@ -52,7 +52,7 @@ for (const f of files) {
 const importers = new Map<string, Set<string>>();
 for (const n of components) {
   for (const file of readdirSync(new URL(`${COMP}${n}/`, root))) {
-    if (!/\.tsx?$/.test(file) || /\.(test|stories)\.tsx?$/.test(file)) continue;
+    if (!/\.tsx?$/.test(file) || /\.(test|stories|preview)\.tsx?$/.test(file)) continue;
     const src = readFileSync(new URL(`${COMP}${n}/${file}`, root), 'utf8');
     for (const [, dep] of src.matchAll(/from '\.\.\/([A-Za-z]+)\//g)) {
       if (dep === n) continue;
@@ -69,9 +69,9 @@ const previews = all.length
   ? withPreview
   : withPreview.filter((p) => {
       if (affected.has(p)) return true;
-      // A preview that uses an affected component directly (UI.Name, or Name taken from UI).
-      const html = readFileSync(new URL(`${COMP}${p}/preview.html`, root), 'utf8');
-      return [...affected].some((n) => new RegExp(String.raw`\b${n}\b`).test(html));
+      // A preview that uses an affected component directly (UI.Name).
+      const src = readFileSync(new URL(`${COMP}${p}/${p}.preview.tsx`, root), 'utf8');
+      return [...affected].some((n) => new RegExp(String.raw`\b${n}\b`).test(src));
     });
 
 const visualFiles = files.filter((f) => !notVisual(f));

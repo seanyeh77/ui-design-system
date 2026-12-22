@@ -1,7 +1,9 @@
 // Joins the style files into dist/styles.css and the per-component files in dist/css/, copies tokens.css and points
 // fonts.css at @seanyeh77/tokens in dist/, and the component READMEs and the guides into docs/ so an agent can read them
-// from node_modules/@seanyeh77/ui/docs.
+// from node_modules/@seanyeh77/ui/docs. previews.ts, which it imports, writes the preview pages.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+// Writes previews/ first: components.json below reads the groups from its pages.
+import './previews.ts';
 import { componentDependencies, componentSource, styleFiles, LAYER_ORDER, LAYER } from './styles.ts';
 
 const root = new URL('../', import.meta.url);
@@ -137,14 +139,14 @@ for (const [name, what] of [
 const docs = new URL('docs/', root);
 mkdirSync(docs, { recursive: true });
 const componentDir = new URL('components/', src);
-// components.json: each component's group (from the first line of its preview.html), for `ui list`.
+// components.json: each component's group (from the first line of its page in previews/), for `ui list`.
 const groups: { name: string; group: string }[] = [];
 for (const name of readdirSync(componentDir).sort()) {
   const readme = new URL(`${name}/README.md`, componentDir);
   if (!existsSync(readme)) continue;
   cpSync(readme, new URL(`${name}.md`, docs));
-  const preview = new URL(`${name}/preview.html`, componentDir);
-  // The same rule as groupOf in packages/cli/src/usage.ts: the @dsCard line of preview.html, else of the README.
+  const preview = new URL(`previews/${name}.html`, root);
+  // The same rule as groupOf in packages/cli/src/usage.ts: the @dsCard line of the preview page, else of the README.
   const group = /<!-- @dsCard group="([^"]+)"/.exec(readFileSync(existsSync(preview) ? preview : readme, 'utf8'))?.[1] ?? 'Other';
   groups.push({ name, group });
 }

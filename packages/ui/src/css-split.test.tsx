@@ -8,7 +8,7 @@ import index from './index.ts?raw';
 // gets every rule a component needs, in the order of styles.css. Each component preview is rendered with both, and
 // every element's computed style compared. Needs the build (pnpm check builds first).
 
-const previews = import.meta.glob<string>('./components/*/preview.html', { query: '?raw', import: 'default', eager: true });
+const previews = import.meta.glob<string>('../previews/*.html', { query: '?raw', import: 'default', eager: true });
 const order = [...manifest.matchAll(/components\/(\w+)\/\1\.css/g)].map((m) => m[1]);
 const position = new Map(order.map((n, i) => [n, i]));
 // Every component has a file in dist/css/; those without styles of their own (LineChart…) only import others.
@@ -125,7 +125,7 @@ function differences(doc: Document, limit = 8) {
 }
 
 const names = Object.keys(previews)
-  .map((p) => p.split('/')[2])
+  .map((p) => p.slice('../previews/'.length, -'.html'.length))
   .sort();
 
 test('dist/ is built', () => {
@@ -134,11 +134,11 @@ test('dist/ is built', () => {
 
 for (const name of names) {
   test(`${name}: base.css + its component files + end.css render as styles.css`, async () => {
-    const src = previews[`./components/${name}/preview.html`];
+    const src = previews[`../previews/${name}.html`];
     const open = /<body[^>]*>/.exec(src);
     const body = src.slice(open ? open.index + open[0].length : 0, src.indexOf('</body>'));
-    // The components the preview renders itself: its own and every U.<Name> it calls, as a page would import them.
-    const used = new Set([name, ...[...body.matchAll(/\bU\.([A-Z]\w*)/g)].map((m) => home.get(m[1]) ?? m[1])].filter((n) => components.has(n)));
+    // The components the preview renders itself: its own and every UI.<Name> it uses, as a page would import them.
+    const used = new Set([name, ...[...body.matchAll(/\bUI\.([A-Z]\w*)/g)].map((m) => home.get(m[1]) ?? m[1])].filter((n) => components.has(n)));
     const files = [...used].sort((x, y) => at(x) - at(y)).map((n) => `/dist/css/${n}.css`);
     const whole = text('/dist/styles.css');
     const split = bundle(['/dist/css/base.css', ...files, '/dist/css/end.css']);

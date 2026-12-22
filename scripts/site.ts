@@ -2,7 +2,7 @@
 //   /dist/*            bundle.js (window.UI, React included), styles, tokens, fonts, the ES module and its types (latest)
 //   /dist/<version>/   bundle.js (and codemirror.js), styles.css, tokens.css and fonts.css of one release, for pages that pin a version.
 //                      With SITE_PAST_VERSIONS=1 (the Pages workflow) earlier releases are taken from their npm packages.
-//   /preview/<Name>    each component's plain-HTML preview (the cards of the Design System artifact)
+//   /preview/<Name>    each component's preview on bundle.js (the cards of the Design System artifact)
 //   /md/<Name>.md      READMEs (用法 block first) and the guides (docs/*.md) as Markdown
 //   /r/<name>.json     the shadcn registry of page templates
 //   /llms.txt          an index of all of the above
@@ -81,38 +81,18 @@ mkdirSync(new URL('preview/', site), { recursive: true });
 mkdirSync(new URL('md/', site), { recursive: true });
 mkdirSync(new URL('tokens/', site), { recursive: true });
 
-const head = (name: string) => `<!doctype html>
-<html lang="zh-Hant">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name}</title>
-<link rel="stylesheet" href="../dist/fonts.css"><link rel="stylesheet" href="../dist/tokens.css"><link rel="stylesheet" href="../dist/styles.css">
-<style>body{margin:0;padding:24px;font-family:var(--font-sans);color:var(--ink);background:var(--bg)}</style>
-<script>try{var t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<script src="../dist/bundle.js"></script>
-</head>
-<body>
-`;
-
 const components: { name: string; group: string; summary: string }[] = [];
 const compDir = at('packages/ui/src/components/');
+// Written by packages/ui's build (scripts/previews.ts); their ../dist/ is the site's.
+const previews = at('packages/ui/previews/');
 for (const name of readdirSync(compDir).sort()) {
   const dir = new URL(`${name}/`, compDir);
-  const preview = new URL('preview.html', dir);
+  const preview = new URL(`${name}.html`, previews);
   const readme = new URL('README.md', dir);
   let group = 'Other';
   if (existsSync(preview)) {
-    const src = readFileSync(preview, 'utf8');
-    group = groupOf(src);
-    // <body> may carry attributes (<body style="padding: 0">): they are kept, on the site's own <body>.
-    const open = /<body[^>]*>/.exec(src);
-    const body = src.slice(open ? open.index + open[0].length : 0, src.indexOf('</body>'));
-    // The preview's own <head> is replaced by the site's (self-hosted fonts, tokens, bundle.js), but its <style>
-    // elements are the page's layout (Cover): they move into the body, after the site's styles. A <script> in the head
-    // would be lost: it belongs in the body.
-    const ownHead = open ? src.slice(0, open.index) : '';
-    if (/<script\b/i.test(ownHead)) throw new Error(`${name}/preview.html: move the <script> in <head> into <body>; the site keeps only <style> from the head`);
-    const styles = (ownHead.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) ?? []).join('\n');
-    const page = head(name).replace(/<body>\n$/, `${open?.[0] ?? '<body>'}\n`) + (styles ? styles + '\n' : '') + body;
-    writeFileSync(new URL(`preview/${name}.html`, site), page + '</body>\n</html>\n');
+    group = groupOf(readFileSync(preview, 'utf8'));
+    cpSync(preview, new URL(`preview/${name}.html`, site));
   } else if (existsSync(readme)) group = groupOf(readFileSync(readme, 'utf8'));
   if (existsSync(readme)) {
     const md = readFileSync(readme, 'utf8');

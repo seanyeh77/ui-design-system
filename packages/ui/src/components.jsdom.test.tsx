@@ -16,7 +16,7 @@ import * as UI from './index';
 
 type StoryModule = Parameters<typeof composeStories>[0];
 const modules = import.meta.glob<StoryModule>('./components/*/*.stories.tsx', { eager: true });
-const sources = import.meta.glob<string>('./components/*/*.stories.tsx', { eager: true, query: '?raw', import: 'default' });
+const sources = import.meta.glob<string>('./components/*/*.{stories,preview}.tsx', { eager: true, query: '?raw', import: 'default' });
 
 let errors: string[] = [];
 const onError = (e: ErrorEvent) => errors.push('uncaught: ' + (e.error?.stack ?? e.message));

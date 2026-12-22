@@ -1,7 +1,10 @@
 import * as React from 'react';
 import * as UI from '../../index';
+import Preview from './RelativeTime.preview';
 
 export default { title: 'Data/RelativeTime', component: UI.RelativeTime };
+
+export const Default = { render: () => <Preview /> };
 
 const MIN = 60_000;
 
@@ -9,8 +12,6 @@ function Times() {
   // Fixed offsets from when the story opens: each text moves on by itself once a minute.
   const [now] = React.useState(() => Date.now());
   const rows: [string, number][] = [
-    ['剛才', 20_000],
-    ['分鐘', 5 * MIN],
     ['小時', 3 * 60 * MIN],
     ['昨天', 26 * 60 * MIN],
     ['幾天前', 3 * 24 * 60 * MIN],
@@ -29,5 +30,4 @@ function Times() {
     </dl>
   );
 }
-
-export const Default = { render: () => <Times /> };
+export const LongerAges = { render: () => <Times /> };

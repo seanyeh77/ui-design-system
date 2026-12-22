@@ -3,7 +3,7 @@
    `pnpm test:changed [ref]`; `--list` prints the commands without running them.
    - @seanyeh77/ui: the fast checks of its `test` script, then the test files of each changed component's folder, the
      other test files that name the component (a11y, touch, overlays…), the changed test files and the jsdom render of
-     every story. Not `vitest --changed`: almost every test imports src/index.ts, which imports every component, so
+     every story (all that a changed story or preview needs). Not `vitest --changed`: almost every test imports src/index.ts, which imports every component, so
      it would run the whole suite for any change. A change outside the component folders (shared code and CSS, tokens,
      dependencies, test setup) runs the whole ui suite.
    - @seanyeh77/eslint-plugin-ui: `vitest run --changed` (its tests import only the rule they test).
@@ -32,7 +32,7 @@ let ran = 0;
 // ui: which tests a change reaches.
 const UI = 'packages/ui/';
 const COMP = `${UI}src/components/`;
-const notCode = (f: string) => /\.(md|stories\.tsx)$/.test(f) || /\/preview\.html$/.test(f) || f === `${UI}CHANGELOG.md`;
+const notCode = (f: string) => f.endsWith('.md') || f === `${UI}CHANGELOG.md`;
 const uiFiles = code.filter((f) => f.startsWith(UI) && !notCode(f));
 const comps = new Set<string>();
 const tests = new Set<string>();
@@ -41,6 +41,7 @@ for (const f of uiFiles) {
   const rel = f.slice(UI.length);
   if (f === `${UI}package.json`) continue;
   if (/\.test\.tsx?$/.test(f)) tests.add(rel);
+  else if (/\.(stories|preview)\.tsx$/.test(f)) tests.add('src/components.jsdom.test.tsx');
   else if (f.startsWith(COMP) && /^[A-Z]\w*\//.test(f.slice(COMP.length))) comps.add(f.slice(COMP.length).split('/')[0]);
   else uiAll = true;
 }

@@ -123,7 +123,7 @@ test('ph/, names.ts and all.ts list the same icons', async () => {
 
 // A component that always shows an icon includes it, so the icon is in the browser's first paint. The
 // check looks for names in icon positions (name=, icon=, icon:, a *_ICONS constant) and asks for the module import.
-const sources = import.meta.glob<string>(['../components/**/*.tsx', '../internal/*.tsx', '!../**/*.test.tsx', '!../**/*.stories.tsx'], {
+const sources = import.meta.glob<string>(['../components/**/*.tsx', '../internal/*.tsx', '!../**/*.test.tsx', '!../**/*.stories.tsx', '!../**/*.preview.tsx'], {
   query: '?raw',
   import: 'default',
   eager: true,

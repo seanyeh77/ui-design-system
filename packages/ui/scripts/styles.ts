@@ -126,7 +126,7 @@ export function componentDependencies(
 }
 
 /**
- * A component's modules (not its tests or stories), the modules they import that are not another component's main
+ * A component's modules (not its tests, stories or preview), the modules they import that are not another component's main
  * module (internal/, icons/, another component's helper file), and the components with a CSS file they render.
  * Type-only imports do not count.
  */
@@ -150,6 +150,6 @@ export function componentSource(src: URL, name: string, hasCss: Set<string>): Co
     }
   };
   const dir = new URL(`components/${name}/`, src);
-  for (const n of readdirSync(dir)) if (/\.tsx?$/.test(n) && !/\.(test|stories)\./.test(n)) visit(new URL(n, dir));
+  for (const n of readdirSync(dir)) if (/\.tsx?$/.test(n) && !/\.(test|stories|preview)\./.test(n)) visit(new URL(n, dir));
   return { code, renders: [...renders] };
 }

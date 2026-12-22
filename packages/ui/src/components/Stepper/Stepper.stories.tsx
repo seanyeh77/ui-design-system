@@ -1,7 +1,10 @@
 import * as React from 'react';
 import * as UI from '../../index';
+import Preview from './Stepper.preview';
 
 export default { title: 'Navigation/Stepper', component: UI.Stepper };
+
+export const Default = { render: () => <Preview /> };
 
 const steps = (onNext: () => void): UI.StepperStep[] => [
   {
@@ -47,6 +50,7 @@ const steps = (onNext: () => void): UI.StepperStep[] => [
   { id: 'bench', title: '多節點評測', status: 'locked' },
 ];
 const ids = ['read', 'setup', 'submit', 'tune'];
+
 function Demo({ width, orientation }: { width?: number; orientation?: 'vertical' }) {
   const [at, setAt] = React.useState(2);
   return (
@@ -55,24 +59,12 @@ function Demo({ width, orientation }: { width?: number; orientation?: 'vertical'
     </div>
   );
 }
+
 /** Horizontal: one line of steps, the current one written out under it. */
 export const Horizontal = { render: () => <Demo width={820} /> };
+
 /** Under 560 px of its own width: the vertical list. */
 export const Narrow = { render: () => <Demo width={360} /> };
+
 /** orientation="vertical" at any width. */
 export const Vertical = { render: () => <Demo orientation="vertical" width={640} /> };
-/** A step that does not apply (skipped) and one that is locked. */
-export const SkippedAndLocked = {
-  render: () => (
-    <UI.Stepper
-      value="tune"
-      steps={[
-        { id: 'read', title: '了解題目' },
-        { id: 'setup', title: '準備環境', status: 'skipped' },
-        { id: 'submit', title: '提交程式' },
-        { id: 'tune', title: '改進效能', description: '看評測紀錄，找出最慢的部分。' },
-        { id: 'bench', title: '多節點評測', status: 'locked' },
-      ]}
-    />
-  ),
-};

@@ -1,57 +1,29 @@
-import * as React from 'react';
 import * as UI from '../../index';
+import Preview from './SideNav.preview';
 
 export default { title: 'Navigation/SideNav', component: UI.SideNav };
 
-const I = {
-  home: 'house',
-  proj: 'folder',
-  users: 'users',
-  chart: 'chart-column',
-  gauge: 'gauge',
-  set: 'sliders-horizontal',
-} as const;
-function Demo() {
-  const [val, setVal] = React.useState('home');
-  const [col, setCol] = React.useState(false);
-  return (
-    <div style={{ height: 520, display: 'flex' }}>
+export const Default = { render: () => <Preview /> };
+
+/** Without an account at the bottom. */
+export const NoAccount = {
+  render: () => (
+    <div style={{ height: 400, display: 'flex' }}>
       <UI.SideNav
-        value={val}
-        onChange={setVal}
-        collapsed={col}
-        onCollapsedChange={setCol}
-        brand={{
-          mark: <span style={{ display: 'block', width: 24, height: 24, borderRadius: 6, background: 'var(--accent)' }} />,
-          name: '專案中心',
-          href: '#',
-        }}
+        value="home"
+        onChange={() => {}}
+        collapsed={false}
+        onCollapsedChange={() => {}}
+        brand={{ name: '專案中心', href: '#' }}
         sections={[
           {
             items: [
-              { id: 'home', label: '首頁', icon: I.home },
-              {
-                id: 'proj',
-                label: '專案',
-                icon: I.proj,
-                children: [
-                  { id: 'active', label: '進行中' },
-                  { id: 'archived', label: '已封存' },
-                ],
-              },
-              { id: 'users', label: '成員', icon: I.users },
+              { id: 'home', label: '首頁', icon: 'house' },
+              { id: 'users', label: '成員', icon: 'users' },
             ],
           },
-          {
-            items: [
-              { id: 'report', label: '報表', icon: I.chart },
-              { id: 'usage', label: '用量', icon: I.gauge },
-            ],
-          },
-          { items: [{ id: 'settings', label: '設定', icon: I.set }] },
         ]}
       />
     </div>
-  );
-}
-export const Default = { render: () => <Demo /> };
+  ),
+};

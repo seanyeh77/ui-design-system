@@ -1,115 +1,10 @@
 import * as React from 'react';
 import * as UI from '../../index';
+import Preview, { card, nodes4, edges4 } from './LayerGraph.preview';
 
 export default { title: 'Data/LayerGraph', component: UI.LayerGraph };
 
-const nodes = [
-  { id: 'cli', name: 'src/cli', code: true, layer: 0, size: 34 },
-  { id: 'server', name: 'src/server', code: true, layer: 0, size: 88 },
-  { id: 'parser', name: 'src/parser', code: true, layer: 1, size: 61 },
-  { id: 'net', name: 'src/net', code: true, layer: 1, size: 47 },
-  { id: 'storage', name: 'src/storage', code: true, layer: 2, size: 52 },
-  { id: 'metrics', name: 'src/metrics', code: true, layer: 2, size: 19 },
-  { id: 'util', name: 'src/util', code: true, shared: true },
-  { id: 'inc', name: 'include/common', code: true, shared: true },
-];
-const edges = [
-  { from: 'cli', to: 'parser', count: 12 },
-  { from: 'cli', to: 'net', count: 3 },
-  { from: 'server', to: 'parser', count: 5 },
-  { from: 'server', to: 'net', count: 18 },
-  { from: 'parser', to: 'storage', count: 9 },
-  { from: 'net', to: 'storage', count: 6 },
-  { from: 'net', to: 'metrics', inferred: true, label: '經由 `on_packet` 回呼' },
-  { from: 'parser', to: 'metrics', count: 2 },
-  { from: 'server', to: 'metrics', count: 4 },
-  { from: 'cli', to: 'util', count: 8 },
-  { from: 'server', to: 'util', count: 20 },
-  { from: 'net', to: 'util', count: 13 },
-  { from: 'server', to: 'inc', count: 9 },
-  { from: 'parser', to: 'inc', count: 8 },
-];
-// two labelled lines into one box: labels split left and right
-const nodes2 = [
-  { id: 'src/worker', name: 'src/worker', code: true, layer: 0, size: 91 },
-  { id: 'src/ucx_ib_test', name: 'src/ucx_ib_test', code: true, layer: 0, size: 22 },
-  { id: 'src/server', name: 'src/server', code: true, layer: 1, size: 114 },
-  { id: 'src/common', name: 'src/common', code: true, shared: true },
-];
-const edges2 = [
-  { from: 'src/worker', to: 'src/server', inferred: true, label: '環境變數 `APP_SHM`' },
-  { from: 'src/ucx_ib_test', to: 'src/server', inferred: true, label: '攔截 17 個 `ucp` 呼叫' },
-  { from: 'src/worker', to: 'src/common', count: 6 },
-];
-// two labelled lines on the left half of one box: the second label moves up a line
-const nodes3 = [
-  { id: 'a', name: 'src/loader', code: true, layer: 0, size: 12 },
-  { id: 'b', name: 'src/hooks', code: true, layer: 0, size: 40 },
-  { id: 'c', name: 'src/cli', code: true, layer: 0, size: 18 },
-  { id: 'd', name: 'src/tools', code: true, layer: 0, size: 9 },
-  { id: 't', name: 'src/runtime', code: true, layer: 1, size: 75 },
-];
-const edges3 = [
-  { from: 'a', to: 't', inferred: true, label: '經由 `dlsym` 取得' },
-  { from: 'b', to: 't', inferred: true, label: '函式指標表 `ops`' },
-  { from: 'c', to: 't', count: 7 },
-  { from: 'd', to: 't', count: 2 },
-];
-const card = { maxWidth: 640, padding: 16, marginBottom: 16, borderRadius: 'var(--radius-lg)', background: 'var(--surface)', boxShadow: 'var(--shadow-card)' };
-function Demo() {
-  const [s, setS] = React.useState<string | null>('net');
-  return (
-    <div>
-      <div style={card}>
-        <UI.LayerGraph labels={{ inferredText: '由規則推得，編譯器無法確認。' }} nodes={nodes} edges={edges} value={s} onChange={setS} />
-      </div>
-      <div style={card}>
-        <UI.LayerGraph nodes={nodes2} edges={edges2} legend={false} />
-      </div>
-      <div style={card}>
-        <UI.LayerGraph nodes={nodes3} edges={edges3} legend={false} />
-      </div>
-    </div>
-  );
-}
-export const Default = { render: () => <Demo /> };
-
-// Click a line (or its label) and the app shows its details beside the diagram. One inferred line and one plain call.
-const nodes4 = [
-  { id: 'worker', name: 'src/worker', code: true, layer: 0, size: 91 },
-  { id: 'cli', name: 'src/cli', code: true, layer: 0, size: 18 },
-  { id: 'lib', name: 'src/server', code: true, layer: 1, size: 114 },
-];
-const edges4 = [
-  { id: 'shm', from: 'worker', to: 'lib', inferred: true, label: '環境變數 `APP_SHM`' },
-  { from: 'cli', to: 'lib', count: 7 },
-];
-const DETAILS: Record<string, { label: string; value: React.ReactNode }[]> = {
-  shm: [
-    { label: '關係', value: '環境變數 APP_SHM' },
-    { label: '設定', value: <UI.InlineCode href="#child.c:141">child.c:141</UI.InlineCode> },
-    { label: '讀取', value: <UI.InlineCode href="#shm.c:58">shm.c:58</UI.InlineCode> },
-  ],
-  'cli->lib': [
-    { label: '關係', value: '函式呼叫' },
-    { label: '次數', value: '7 次' },
-  ],
-};
-function SelectEdge() {
-  const [box, setBox] = React.useState<string | null>(null);
-  const [edge, setEdge] = React.useState<string | null>('shm');
-  return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-      <div style={{ ...card, flex: '1 1 460px', minWidth: 0, marginBottom: 0 }}>
-        <UI.LayerGraph nodes={nodes4} edges={edges4} value={box} onChange={setBox} selectedEdge={edge} onSelectEdge={setEdge} legend={false} />
-      </div>
-      <div style={{ ...card, flex: '1 1 260px', marginBottom: 0 }}>
-        {edge ? <UI.DetailList items={DETAILS[edge]} /> : <span style={{ color: 'var(--ink-muted)' }}>選一條線查看細節。</span>}
-      </div>
-    </div>
-  );
-}
-export const SelectEdges = { render: () => <SelectEdge /> };
+export const Default = { render: () => <Preview /> };
 
 // Only inferred lines, as in a diagram built from rules: the legend lists 「推測的關係」 alone.
 const edges5 = [
@@ -193,6 +88,7 @@ const nodes7 = [
   { id: 'lib', name: 'src/server', code: true, layer: 1, size: 114 },
 ];
 const upLine = { id: 'ring', from: 'lib', to: 'worker', inferred: true, label: '經由 `src/common` 傳資料（ring）' };
+
 function UpLine() {
   const [edge, setEdge] = React.useState<string | null>(null);
   return (
@@ -228,83 +124,6 @@ function BothWays() {
   );
 }
 export const BothDirections = { render: () => <BothWays /> };
-
-// The same pair both ways in a phone-width box: the label of the line up stays off the line down. It goes on one line
-// when a spot is clear, else on 2 to 4 lines, else the gap between the layers grows.
-const nodes8 = [
-  { id: 'worker', name: 'src/worker', code: true, layer: 0, size: 91 },
-  { id: 'ucx', name: 'src/ucx_ib_test', code: true, layer: 0, size: 22 },
-  { id: 'lib', name: 'src/server', code: true, layer: 1, size: 114 },
-  { id: 'common', name: 'src/common', code: true, shared: true },
-];
-const edges8 = [
-  { id: 'env', from: 'worker', to: 'lib', inferred: true, label: '環境變數 `APP_SHM`' },
-  { id: 'hook', from: 'ucx', to: 'lib', inferred: true, label: '攔截 17 個 `ucp` 呼叫' },
-  { from: 'worker', to: 'common', count: 6 },
-  upLine,
-];
-function BothWaysNarrow() {
-  const [edge, setEdge] = React.useState<string | null>(null);
-  return (
-    <div style={{ ...card, maxWidth: 358 }}>
-      <UI.LayerGraph labels={{ size: '{n} 個函式', external: 'repo 外' }} nodes={nodes8} edges={edges8} selectedEdge={edge} onSelectEdge={setEdge} />
-    </div>
-  );
-}
-export const BothDirectionsNarrow = { render: () => <BothWaysNarrow /> };
-
-// A box outside the repository (external): above every layer, dashed, its label under the name (labels.external, here 「repo 外」), no size bar. Its lines
-// work like any other; here three intercepted calls into the library, and the library's line back up to the program.
-const nodes9 = [
-  { id: 'app', name: '被追蹤的程式', external: true },
-  { id: 'worker', name: 'src/worker', code: true, layer: 0, size: 91 },
-  { id: 'lib', name: 'src/server', code: true, layer: 1, size: 114 },
-  { id: 'common', name: 'src/common', code: true, shared: true },
-];
-const edges9 = [
-  { id: 'verbs', from: 'app', to: 'lib', inferred: true, label: '攔截 `verbs`' },
-  { id: 'ucp', from: 'app', to: 'lib', inferred: true, label: '攔截 `ucp`' },
-  { id: 'uct', from: 'app', to: 'lib', inferred: true, label: '攔截 `uct`' },
-  { id: 'env', from: 'worker', to: 'lib', inferred: true, label: '環境變數 `APP_SHM`' },
-  { from: 'worker', to: 'common', count: 6 },
-  { from: 'lib', to: 'common', count: 7 },
-];
-function External() {
-  const [sel, setSel] = React.useState<string | null>(null);
-  const [edge, setEdge] = React.useState<string | null>(null);
-  return (
-    <div style={card}>
-      <UI.LayerGraph
-        labels={{ size: '{n} 個函式', external: 'repo 外' }}
-        nodes={nodes9}
-        edges={edges9}
-        value={sel}
-        onChange={setSel}
-        selectedEdge={edge}
-        onSelectEdge={setEdge}
-      />
-    </div>
-  );
-}
-export const ExternalBox = { render: () => <External /> };
-function HoverLabels() {
-  const [edge, setEdge] = React.useState<string | null>(null);
-  return (
-    <div style={card}>
-      <UI.LayerGraph
-        labels={{ size: '{n} 個函式' }}
-        nodes={nodes9}
-        edges={edges9}
-        selectedEdge={edge}
-        onSelectEdge={setEdge}
-        edgeLabels="hover"
-        storageKey="labels-on-hover"
-      />
-    </div>
-  );
-}
-/** edgeLabels="hover": line labels appear while a line is hovered, focused or selected. */
-export const LabelsOnHover = { render: () => <HoverLabels /> };
 
 // The checks of a grading run: each box is a step with its state.
 const checks: UI.LayerGraphNode[] = [
@@ -367,7 +186,9 @@ function Run({ step: start = 3, width }: { step?: number; width?: number }) {
     </div>
   );
 }
+
 /** status, statusText and progress on each box: the state of a step in a run; lines labelled 「需要」. */
 export const RunStatus = { render: () => <Run /> };
+
 /** Under timelineBelow (480 px here): a vertical timeline with each step's state and 「需要 …」. */
 export const RunTimeline = { render: () => <Run width={360} /> };

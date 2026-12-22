@@ -1,19 +1,9 @@
-import * as React from 'react';
 import * as UI from '../../index';
+import Preview from './Link.preview';
 
 export default { title: 'Navigation/Link', component: UI.Link };
 
-export const Default = {
-  render: () => (
-    <p style={{ margin: 0 }}>
-      這筆訂單已出貨，<UI.Link href="#order">查看訂單</UI.Link>；退貨規定見
-      <UI.Link href="https://example.com/help" external>
-        使用說明
-      </UI.Link>
-      。
-    </p>
-  ),
-};
+export const Default = { render: () => <Preview /> };
 
 export const RouterLink = {
   // The <a> stands in for a router's link component (NextLink, react-router Link).

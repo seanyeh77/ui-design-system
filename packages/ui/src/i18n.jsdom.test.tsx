@@ -11,7 +11,7 @@ function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
     if (statSync(p).isDirectory()) return sources(p);
-    return /\.tsx?$/.test(f) && !/\.(test|stories)\.tsx?$/.test(f) ? [p] : [];
+    return /\.tsx?$/.test(f) && !/\.(test|stories|preview)\.tsx?$/.test(f) ? [p] : [];
   });
 }
 

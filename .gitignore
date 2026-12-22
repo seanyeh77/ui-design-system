@@ -1,6 +1,7 @@
 node_modules/
 dist/
 site/
+packages/ui/previews/
 *.tsbuildinfo
 .DS_Store
 .vitest/

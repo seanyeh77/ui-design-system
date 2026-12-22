@@ -1,6 +1,9 @@
 import * as UI from '../../index';
+import Preview from './Change.preview';
 
 export default { title: 'Data/Change', component: UI.Change };
+
+export const Default = { render: () => <Preview /> };
 
 /** Market moves (red up, green down) and money in and out. */
 export const Kinds = {

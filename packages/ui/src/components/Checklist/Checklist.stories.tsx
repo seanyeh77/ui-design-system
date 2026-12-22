@@ -1,7 +1,10 @@
 import * as React from 'react';
 import * as UI from '../../index';
+import Preview from './Checklist.preview';
 
 export default { title: 'Status/Checklist', component: UI.Checklist };
+
+export const Default = { render: () => <Preview /> };
 
 const PLAN = [
   { group: '環境', title: 'SSH 連線', ok: '連線 38 ms' },
@@ -14,7 +17,6 @@ const PLAN = [
   { group: '正確性', title: '大測資', ok: '答案正確，14.6 秒' },
   { group: '正確性', title: '記憶體用量', ok: '最高 2.1 GB，上限 4 GB' },
 ];
-
 function logOf(title: string, failed: boolean): UI.LogLine[] {
   const lines: UI.LogLine[] = [
     { text: `$ arena check "${title}"`, at: 0 },
@@ -33,14 +35,14 @@ function logOf(title: string, failed: boolean): UI.LogLine[] {
 
 /** Checks that run one by one: 「下一項」 moves the run on, every count and bar follows; a row's action opens its
  *  output in a Drawer. */
-function Demo({ width, start = 6 }: { width?: number; start?: number }) {
+function Demo({ width, start = 6, plan = PLAN }: { width?: number; start?: number; plan?: { group: string; title: string; ok: string; bad?: string }[] }) {
   const [step, setStep] = React.useState(start);
   const [open, setOpen] = React.useState<number | null>(null);
-  const status = (i: number): UI.ChecklistStatus => (i < step ? (PLAN[i].bad ? 'failed' : 'passed') : i === step ? 'running' : 'waiting');
-  const groups: UI.ChecklistGroup[] = [...new Set(PLAN.map((p) => p.group))].map((g) => ({
+  const status = (i: number): UI.ChecklistStatus => (i < step ? (plan[i].bad ? 'failed' : 'passed') : i === step ? 'running' : 'waiting');
+  const groups: UI.ChecklistGroup[] = [...new Set(plan.map((p) => p.group))].map((g) => ({
     id: g,
     title: g,
-    items: PLAN.flatMap((p, i) =>
+    items: plan.flatMap((p, i) =>
       p.group !== g
         ? []
         : [
@@ -57,15 +59,15 @@ function Demo({ width, start = 6 }: { width?: number; start?: number }) {
   return (
     <div style={{ maxWidth: width, display: 'grid', gap: 16 }}>
       <div>
-        <UI.Button onClick={() => setStep((s) => (s >= PLAN.length ? 0 : s + 1))}>下一項</UI.Button>
+        <UI.Button onClick={() => setStep((s) => (s >= plan.length ? 0 : s + 1))}>下一項</UI.Button>
       </div>
       <UI.Checklist label="提交前檢查" groups={groups} />
-      <UI.Drawer open={open != null} onOpenChange={(o) => !o && setOpen(null)} title={open != null ? PLAN[open].title : ''} width={560}>
+      <UI.Drawer open={open != null} onOpenChange={(o) => !o && setOpen(null)} title={open != null ? plan[open].title : ''} width={560}>
         {open != null ? (
           <UI.LogView
-            label={`${PLAN[open].title} 的輸出`}
-            title={`${PLAN[open].title} 的輸出`}
-            lines={logOf(PLAN[open].title, status(open) === 'failed')}
+            label={`${plan[open].title} 的輸出`}
+            title={`${plan[open].title} 的輸出`}
+            lines={logOf(plan[open].title, status(open) === 'failed')}
             wrap
           />
         ) : null}
@@ -73,12 +75,18 @@ function Demo({ width, start = 6 }: { width?: number; start?: number }) {
     </div>
   );
 }
+
 /** The whole list mid-run, one failure. */
-export const Default = { render: () => <Demo width={820} /> };
+export const MidRun = { render: () => <Demo width={820} /> };
+
 /** Under 560 px of its own width: the result under the name. */
 export const Narrow = { render: () => <Demo width={360} /> };
+
 /** Everything passed. */
-export const AllPassed = { render: () => <Demo width={820} start={99} /> };
+export const AllPassed = {
+  render: () => <Demo width={820} start={99} plan={PLAN.map(({ group, title, ok }) => ({ group, title, ok: ok || '答案正確，1.1 秒' }))} />,
+};
+
 /** A skipped check does not count; summary={false} leaves out the overall count. */
 export const SkippedNoSummary = {
   render: () => (

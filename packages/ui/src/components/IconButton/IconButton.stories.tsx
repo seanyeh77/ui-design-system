@@ -1,17 +1,10 @@
 import * as React from 'react';
 import * as UI from '../../index';
+import Preview from './IconButton.preview';
 
 export default { title: 'Actions/IconButton', component: UI.IconButton };
 
-export const Default = {
-  render: () => (
-    <div className="ui-row">
-      <UI.IconButton variant="quiet" label="設定" icon={'sliders-horizontal'} />
-      <UI.IconButton variant="quiet" label="關閉" icon={'x'} />
-      <UI.IconButton variant="quiet" label="收合側邊欄" icon={'panel-left-close'} />
-    </div>
-  ),
-};
+export const Default = { render: () => <Preview /> };
 
 function WithHint() {
   const [hint, setHint] = React.useState(true);

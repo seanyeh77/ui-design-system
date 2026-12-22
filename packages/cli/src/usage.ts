@@ -43,7 +43,7 @@ export function summary(md: string): string {
 }
 
 /** The groups of the component list, in order, with their Chinese names (llms.txt and ui list use the same). A
-    component's group is the `group` of the @dsCard line of its preview.html (see groupOf). */
+    component's group is the `group` of its preview's dsCard (see groupOf). */
 export const GROUPS: Record<string, string> = {
   Foundations: '基礎',
   Layout: '版面與外框',
@@ -73,8 +73,9 @@ export const GUIDES: [string, string][] = [
   ['motion', 'Animation durations and effects, when you animate something yourself'],
 ];
 
-/** A component's group, from the first line of its preview.html: <!-- @dsCard group="Data" height=400 -->. A module
-    without a preview (a hook) names it in a comment line of its README: <!-- @dsCard group="Forms" -->. */
+/** A component's group, from the first line of its preview page (written from the dsCard export of <Name>.preview.tsx):
+    <!-- @dsCard group="Data" height=400 -->. A module without a preview (a hook) names it in a comment line of its
+    README: <!-- @dsCard group="Forms" -->. */
 export const groupOf = (previewOrReadme: string) => /<!-- @dsCard group="([^"]+)"/.exec(previewOrReadme)?.[1] ?? 'Other';
 
 /** The Markdown without its HTML comments (the @dsCard line of a hook's README, notes to maintainers); comments inside

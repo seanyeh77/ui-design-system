@@ -6,7 +6,7 @@ import globals from 'globals';
 import ui from './packages/eslint-plugin-ui/src/index.ts';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', 'site/**', 'labs/**', '**/*.html'] },
+  { ignores: ['**/dist/**', '**/node_modules/**', 'site/**', 'packages/ui/previews/**', 'labs/**', '**/*.html'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
@@ -23,7 +23,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
-  { ...ui.configs.recommended, files: ['packages/blocks/src/**/*.tsx', 'packages/ui/src/**/*.stories.tsx'] },
+  { ...ui.configs.recommended, files: ['packages/blocks/src/**/*.tsx', 'packages/ui/src/**/*.{stories,preview}.tsx'] },
   // The components' own text follows the no-special-characters rule too (tests keep their fixtures).
   {
     files: ['packages/ui/src/**/*.{ts,tsx}'],
@@ -52,6 +52,6 @@ export default tseslint.config(
       ],
     },
   },
-  // Stories frame their examples with plain padding and font sizes; the templates, which projects copy, get the full set.
-  { files: ['packages/ui/src/**/*.stories.tsx'], rules: { 'ui/no-raw-size': 'off' } },
+  // Stories and previews frame their examples with plain padding and font sizes; the templates, which projects copy, get the full set.
+  { files: ['packages/ui/src/**/*.{stories,preview}.tsx'], rules: { 'ui/no-raw-size': 'off' } },
 );

@@ -1,31 +1,9 @@
-import * as React from 'react';
 import * as UI from '../../index';
+import Preview from './BarList.preview';
 
 export default { title: 'Data/BarList', component: UI.BarList };
 
-const SPEND = [
-  { label: '餐飲', value: 18420 },
-  { label: '居家', value: 12900 },
-  { label: '交通', value: 6350 },
-  { label: '購物', value: 5120 },
-  { label: '醫療保健', value: 2980 },
-  { label: '娛樂', value: 1840 },
-  { label: '其他', value: 140 },
-];
-
-/** Spending by category, in the donut's colors; a click picks a category. */
-export const Default = {
-  render: function Default() {
-    const [sel, setSel] = React.useState<string | null>(null);
-    return (
-      <div style={{ padding: 20, maxWidth: 480 }}>
-        <UI.Card title="支出分類">
-          <UI.BarList label="本月支出分類" currency="TWD" colors="category" items={SPEND} value={sel} onChange={setSel} />
-        </UI.Card>
-      </div>
-    );
-  },
-};
+export const Default = { render: () => <Preview /> };
 
 /** Merchants: no fixed colors, so every bar is chart-1; the share is of all spending (total). */
 export const Merchants = {
@@ -45,5 +23,21 @@ export const Merchants = {
         />
       </UI.Card>
     </div>
+  ),
+};
+
+/** One bar picked from the start. */
+export const Picked = {
+  render: () => (
+    <UI.BarList
+      label="本月支出分類"
+      currency="TWD"
+      items={[
+        { label: '居住', value: 18000 },
+        { label: '餐飲', value: 12800 },
+      ]}
+      value="餐飲"
+      onChange={() => {}}
+    />
   ),
 };
