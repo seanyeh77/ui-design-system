@@ -16,7 +16,8 @@ export function useScrollHint<E extends HTMLElement = HTMLDivElement>() {
   const [overflows, setOverflows] = React.useState(false);
   const measure = React.useCallback(() => {
     const el = ref.current;
-    if (!el) return;
+    // Hidden (width 0): whether it overflows is not known, so the last answer stays and the hint keeps its line.
+    if (!el || el.clientWidth === 0) return;
     // Only a box that scrolls sideways can have more to the right: with overflow visible (DataTable's phone cards)
     // scrollWidth still counts content past the edge, which drew a fade and 「左右滑動」 where nothing scrolls.
     const ox = getComputedStyle(el).overflowX;

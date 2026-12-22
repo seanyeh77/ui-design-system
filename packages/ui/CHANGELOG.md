@@ -1,5 +1,13 @@
 # @seanyeh77/ui
 
+## 0.85.1
+
+### Patch Changes
+
+- 元件放在關著的分頁或面板裡（寬度 0）時，維持隱藏前的畫面，再打開不會閃一下：SplitPane、DiffView、LayerGraph、ConsoleLayout、LogView 的版面，SegmentedControl 和 Tabs 的選中記號，「向右捲動」提示。Workbench 隱藏時不再當成手機，讀者打開的面板不會被關掉。
+- 90697bb: DataTable：卡片版面的表格暫時隱藏（關著的分頁、面板，寬度 0）再出現時維持卡片，不再閃一下變成表格並顯示「向右捲動」。
+- @seanyeh77/tokens@0.85.1
+
 ## 0.85.0
 
 ### Minor Changes

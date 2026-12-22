@@ -68,7 +68,10 @@ export function SplitPane({ a, b, defaultB = 420, minA = 360, minB = 280, storag
   React.useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const measure = () => setWidth(el.clientWidth);
+    // 0 is hidden (a closed tab or panel): the last width stays.
+    const measure = () => {
+      if (el.clientWidth > 0) setWidth(el.clientWidth);
+    };
     measure();
     const ro = resizeObserver(measure);
     ro?.observe(el);

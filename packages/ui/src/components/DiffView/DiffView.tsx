@@ -225,7 +225,10 @@ export function DiffView({
   React.useLayoutEffect(() => {
     const el = root.current;
     if (layout !== 'auto' || !el) return;
-    const measure = () => setWide(el.clientWidth >= SPLIT_FROM);
+    // 0 is hidden (a closed tab or panel): the last width stays.
+    const measure = () => {
+      if (el.clientWidth > 0) setWide(el.clientWidth >= SPLIT_FROM);
+    };
     measure();
     const ro = resizeObserver(measure);
     ro?.observe(el);

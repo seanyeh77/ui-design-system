@@ -1903,7 +1903,10 @@ export function LayerGraph(props: LayerGraphProps) {
   React.useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el || !p.timelineBelow) return;
-    const measure = () => setRootW(el.clientWidth);
+    // 0 is hidden (a closed tab or panel): the last width stays.
+    const measure = () => {
+      if (el.clientWidth > 0) setRootW(el.clientWidth);
+    };
     measure();
     const ro = resizeObserver(measure);
     ro?.observe(el);
@@ -1999,7 +2002,10 @@ export function LayerGraph(props: LayerGraphProps) {
   React.useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const measure = () => setAvail(el.clientWidth);
+    // 0 is hidden (a closed tab or panel): the last width stays.
+    const measure = () => {
+      if (el.clientWidth > 0) setAvail(el.clientWidth);
+    };
     measure();
     const ro = resizeObserver(measure);
     ro?.observe(el);

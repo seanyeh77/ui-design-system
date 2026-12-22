@@ -1115,6 +1115,8 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     // A new resetKey (or the table back from phone cards): what the columns ask for is measured afresh.
     wantRef.current = {};
     const measure = () => {
+      // Hidden (width 0): nothing to read. Measured when it shows again, since its width changes then.
+      if (root.clientWidth === 0) return;
       const need: Record<string, number> = {};
       for (const el of root.querySelectorAll<HTMLElement>(':scope > .ui-dt-scroller .ui-dt-body .ui-dt-cell[data-col]:not(.is-long):not(.is-hug)')) {
         const over = el.scrollWidth - el.clientWidth;

@@ -1,5 +1,13 @@
 # @seanyeh77/ui-cli
 
+## 0.85.1
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies [90697bb]
+  - @seanyeh77/ui@0.85.1
+
 ## 0.85.0
 
 ### Patch Changes

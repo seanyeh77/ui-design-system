@@ -99,7 +99,10 @@ export function ConsoleLayout({
   React.useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    // Width 0 is hidden (a closed tab or panel): the last size stays.
+    const measure = () => {
+      if (el.clientWidth > 0) setSize({ w: el.clientWidth, h: el.clientHeight });
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(measure);
@@ -202,6 +205,8 @@ function useExtrasFit(sideRef: React.RefObject<HTMLElement | null>, n: number, k
     const side = sideRef.current;
     if (!side || n <= 0) return setFit(0);
     const measure = () => {
+      // Hidden: nothing has a height, so every card would seem to fit.
+      if (side.clientWidth === 0) return;
       const cs = getComputedStyle(side);
       const gap = parseFloat(cs.rowGap) || 0;
       const room = side.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);

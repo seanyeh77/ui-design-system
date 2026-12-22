@@ -327,7 +327,8 @@ function TabRow(p: {
 
   const measure = React.useCallback(() => {
     const tr2 = track.current;
-    if (!tr2) return;
+    // Hidden (width 0): the line under the active tab and the tabs that fit stay as they were.
+    if (!tr2 || tr2.clientWidth === 0) return;
     const el = p.active ? tabs.current[p.active] : null;
     const b = el ? { left: el.offsetLeft + 10, right: tr2.clientWidth - el.offsetLeft - el.offsetWidth + 10 } : null;
     setBox((m) => (m === b || (m && b && m.left === b.left && m.right === b.right) ? m : b));
@@ -622,8 +623,11 @@ export function Workbench({ ref, ...p }: WorkbenchProps) {
   React.useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const read = () =>
+    // Width 0 is hidden (a closed tab or panel), not a phone: the last size stays, and with it what the reader opened.
+    const read = () => {
+      if (el.clientWidth === 0) return;
       setDim((d) => (d.measured && d.w === el.clientWidth && d.h === el.clientHeight ? d : { w: el.clientWidth, h: el.clientHeight, measured: true }));
+    };
     read();
     const ro = resizeObserver(read);
     ro?.observe(el);

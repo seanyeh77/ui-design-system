@@ -190,7 +190,10 @@ export function LogView({
   React.useLayoutEffect(() => {
     const el = bodyRef.current;
     if (!wrap || !el) return;
-    const measure = () => setSized((s) => (s.w === el.clientWidth ? s : { w: el.clientWidth, h: new Map() }));
+    // Width 0 is hidden (a closed tab or panel): the measured rows stay.
+    const measure = () => {
+      if (el.clientWidth > 0) setSized((s) => (s.w === el.clientWidth ? s : { w: el.clientWidth, h: new Map() }));
+    };
     measure();
     const ro = resizeObserver(measure);
     ro?.observe(el);

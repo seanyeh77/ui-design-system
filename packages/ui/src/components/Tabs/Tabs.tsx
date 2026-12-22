@@ -81,6 +81,8 @@ export function Tabs<V extends string = string>({ items, value, onChange, label,
     if (!el || !tr) return;
     // Counts, fonts and the container change tab widths without changing the selection.
     const measure = () => {
+      // Hidden (width 0): the underline stays where it was, so it does not slide in when shown again.
+      if (tr.clientWidth === 0) return;
       // Both sides from the row's own box: a tab past the visible part gets a negative right, and scrolls with the row.
       setBox({ left: el.offsetLeft, right: tr.clientWidth - el.offsetLeft - el.offsetWidth });
       edges();

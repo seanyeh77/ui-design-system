@@ -68,7 +68,10 @@ export function SegmentedControl<V extends string = string>({
   React.useLayoutEffect(() => {
     const el = refs.current[idx];
     if (!el) return;
-    const measure = () => setBox({ left: el.offsetLeft, width: el.offsetWidth });
+    // Hidden (width 0): the block stays where it was, so it does not slide in from the left when shown again.
+    const measure = () => {
+      if (el.offsetWidth > 0) setBox({ left: el.offsetLeft, width: el.offsetWidth });
+    };
     measure();
     const ro = resizeObserver(measure);
     ro?.observe(el);
