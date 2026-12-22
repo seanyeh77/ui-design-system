@@ -8,7 +8,7 @@ import { cx, IS_MAC, resizeObserver, watchSize } from '../../internal/util';
 import { readStored, useStored } from '../../internal/stored';
 import { devWarn } from '../../internal/dev';
 import { announce } from '../../announce';
-import { DRAG_MIN, nextPreset } from '../../internal/clickSteps';
+import { nextPreset, useDivider } from '../../internal/divider';
 import { tr } from '../../i18n';
 import { dropTransition } from '../../motion';
 import { includeIcons } from '../../icons/store';
@@ -123,7 +123,6 @@ const BAR = 36;
 const REACH = 16;
 const LIM: Record<WorkbenchRegion, [number, number]> = { explorer: [180, 480], side: [240, 560], panel: [120, Infinity] };
 const DEF_SIZE: Record<WorkbenchRegion, number> = { explorer: 260, side: 320, panel: 220 };
-const STEP = 16;
 
 // Layout toggles: a frame, its region filled while open (256 viewBox, Phosphor's 16 px stroke).
 const FRAME = '<rect x="24" y="40" width="208" height="176" rx="20" fill="none" stroke="currentColor" stroke-width="16"/>';
@@ -202,63 +201,34 @@ function Splitter(p: {
   onDrag: (on: boolean) => void;
   style: React.CSSProperties;
 }) {
-  const start = React.useRef<{ at: number; v: number; moved: boolean } | null>(null);
-  const [on, setOn] = React.useState(false);
-  const pos = (e: React.PointerEvent) => (p.vertical ? e.clientX : e.clientY);
-  const end = () => {
-    start.current = null;
-    setOn(false);
-    p.onDrag(false);
-  };
+  const divider = useDivider({
+    axis: p.vertical ? 'x' : 'y',
+    grow: p.grow,
+    size: () => p.value,
+    onSize: (v) => p.onChange(clamp(v, p.min, p.max)),
+    onClick: () => {
+      const v = clamp(nextPreset(p.value, [p.min, p.def, p.def * 1.5]), p.min, p.max);
+      p.onChange(v);
+      announce(tr('{label} {n} px', { label: p.label, n: v }));
+    },
+    onReset: p.onReset,
+    onDragging: p.onDrag,
+    ends: { home: p.min, end: p.max },
+    shiftSteps: true,
+    noEnter: true,
+    anyModifier: true,
+    keepMouseDown: true,
+  });
   return (
     <div
-      className={cx('ui-wb-split', p.vertical ? 'is-v' : 'is-h', on && 'is-on')}
-      role="separator"
-      aria-orientation={p.vertical ? 'vertical' : 'horizontal'}
+      {...divider.props}
+      className={cx('ui-wb-split', p.vertical ? 'is-v' : 'is-h', divider.dragging && 'is-on')}
       aria-label={p.label}
       aria-valuenow={p.value}
       aria-valuemin={p.min}
       aria-valuemax={p.max}
       aria-description={tr('拖曳或按方向鍵調整；按一下切換預設大小，按兩下還原')}
-      tabIndex={0}
       style={p.style}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        start.current = { at: pos(e), v: p.value, moved: false };
-        setOn(true);
-        p.onDrag(true);
-      }}
-      onPointerMove={(e) => {
-        const s = start.current;
-        if (!s || (!s.moved && Math.abs(pos(e) - s.at) < DRAG_MIN)) return;
-        s.moved = true;
-        p.onChange(clamp(s.v + (pos(e) - s.at) * p.grow, p.min, p.max));
-      }}
-      onPointerUp={() => {
-        const clicked = start.current && !start.current.moved;
-        end();
-        if (!clicked) return;
-        const v = clamp(nextPreset(p.value, [p.min, p.def, p.def * 1.5]), p.min, p.max);
-        p.onChange(v);
-        announce(tr('{label} {n} px', { label: p.label, n: v }));
-      }}
-      onPointerCancel={end}
-      onDoubleClick={p.onReset}
-      onKeyDown={(e) => {
-        const step = e.shiftKey ? STEP * 4 : STEP;
-        // The key pointing away from the region grows it.
-        const grow = p.vertical ? (p.grow > 0 ? 'ArrowRight' : 'ArrowLeft') : p.grow > 0 ? 'ArrowDown' : 'ArrowUp';
-        const shrink = p.vertical ? (p.grow > 0 ? 'ArrowLeft' : 'ArrowRight') : p.grow > 0 ? 'ArrowUp' : 'ArrowDown';
-        let v: number | null = null;
-        if (e.key === grow) v = p.value + step;
-        else if (e.key === shrink) v = p.value - step;
-        else if (e.key === 'Home') v = p.min;
-        else if (e.key === 'End') v = p.max;
-        if (v == null) return;
-        e.preventDefault();
-        p.onChange(clamp(v, p.min, p.max));
-      }}
     >
       <span className="ui-wb-split-line" aria-hidden="true" />
     </div>
@@ -453,6 +423,7 @@ function TabRow(p: {
           pr.timer = setTimeout(() => {
             if (press.current === pr && !pr.mode && pr.id) {
               pr.mode = 'drag';
+              // eslint-disable-next-line no-restricted-syntax -- a tab held and moved, not a divider
               c.setPointerCapture?.(e.pointerId);
               navigator.vibrate?.(10);
               setHold({ id: pr.id, at: ids.indexOf(pr.id) });

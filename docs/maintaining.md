@@ -24,6 +24,7 @@ pnpm workspace。`pnpm install` 之後，`pnpm check` 依序 build、型別檢�
 - 新元件要有 `README.md`、story 和 `preview.html`，`preview.html` 第一行是 `<!-- @dsCard group="Data" height=400 -->`；有行為時加測試（`src/**/*.test.tsx`，Vitest 跑在真的 Chromium）。每個 story 也會在 jsdom 裡渲染、點擊和伺服器渲染（`src/components.jsdom.test.tsx`）：呼叫只有瀏覽器有的 API（`ResizeObserver`、Range 量測、canvas、`scrollIntoView`、pointer capture）前先檢查，不 polyfill 全域。
 - 分組：`group` 是 `ui list` 和 `llms.txt` 的分組，名稱在 `packages/cli/src/usage.ts` 的 `GROUPS`。沒有預覽的模組（hook）在 README 最後加一行同樣的 `@dsCard` 註解。
 - 依元件寬度改變版面時用 `internal/util` 的 `useWidth` 或 `watchSize`，不自己開 `ResizeObserver`（lint 會擋）：隱藏的元件寬度是 0，要沿用上次量到的。`src/hidden.test.tsx` 檢查隱藏再顯示的畫面不變，新的這類元件加一個 case。
+- 可以拖曳的分隔線用 `internal/divider` 的 `useDivider`（拖曳、點一下換預設大小、按兩下還原、方向鍵、`role="separator"`），不自己呼叫 `setPointerCapture`（lint 會擋）：各元件不同的行為是它的選項。其他手勢（平移、捲動圖表、排序）在那一行寫 `eslint-disable-next-line` 和原因。
 - `@media`、`@container` 裡的規則寫在同一個 selector 的一般規則後面，否則會被蓋掉（`pnpm test` 會擋）。
 - 名稱和預設文字不限專案：不用某個專案的詞（不把「函式」「編譯器」寫成內建文字），專案用 props 傳自己的字。
 

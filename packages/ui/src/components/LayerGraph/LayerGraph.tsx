@@ -380,10 +380,9 @@ export function LayerGraph(p: LayerGraphProps) {
           value={Math.round(drawnH + Math.min(0, dh))}
           min={Math.round(Math.min(MIN_FRAME, drawnH))}
           max={Math.round(drawnH - Math.max(0, dh) + MAX_EXTRA * between * scale)}
-          onDrag={(d) => setDh(dragTo(d))}
-          onKey={(step) => setDh(dragTo(dh + step))}
+          delta={dh}
+          onDelta={(d) => setDh(dragTo(d))}
           onReset={() => setDh(0)}
-          start={() => dh}
           presets={[dragTo(-Infinity), 0, dragTo(Infinity)]}
           onStep={(d) => {
             const next = dragTo(d);

@@ -639,6 +639,7 @@ export function FloorPlan({
     const g = gesture.current;
     if (!g.moved && Math.hypot(now[0] - g.start[0], now[1] - g.start[1]) > 4) {
       g.moved = true;
+      // eslint-disable-next-line no-restricted-syntax -- pans and zooms the plan, not a divider
       if (typeof svg.current?.setPointerCapture === 'function') for (const pid of pointers.current.keys()) svg.current.setPointerCapture(pid);
     }
     if (!g.moved) {

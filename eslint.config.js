@@ -32,9 +32,10 @@ export default tseslint.config(
     rules: { 'ui/no-special-chars': 'error' },
   },
   // One place measures: watchSize and useWidth ignore a hidden element (width 0), which hand-written effects forget.
+  // One place drags dividers. The other gestures that capture the pointer say so with an eslint-disable comment.
   {
-    files: ['packages/ui/src/**/*.tsx'],
-    ignores: ['**/*.test.tsx', 'packages/ui/src/internal/util.tsx'],
+    files: ['packages/ui/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', 'packages/ui/src/internal/util.tsx', 'packages/ui/src/internal/divider.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
@@ -42,6 +43,11 @@ export default tseslint.config(
           selector: "NewExpression[callee.name='ResizeObserver']",
           message:
             'Use watchSize or useWidth (internal/util): they keep the last measure while the element is hidden. resizeObserver only for what is not a width.',
+        },
+        {
+          selector: "CallExpression[callee.property.name='setPointerCapture']",
+          message:
+            'Use useDivider (internal/divider) for a divider: it brings the drag, the click steps, the double-click, the keys and role="separator". Another gesture: disable this line and say which one.',
         },
       ],
     },

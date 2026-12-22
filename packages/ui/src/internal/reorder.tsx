@@ -187,6 +187,7 @@ export function useReorder({
       e.preventDefault();
       const grip = e.currentTarget;
       try {
+        // eslint-disable-next-line no-restricted-syntax -- a row moved in a list, not a divider
         grip.setPointerCapture?.(e.pointerId);
       } catch {
         /* the browser no longer tracks this pointer: the drag still follows it inside the list */

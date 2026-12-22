@@ -4,7 +4,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { Switch } from '../Switch/Switch';
 import { tr } from '../../i18n';
 import { cx } from '../../internal/util';
-import { DRAG_MIN, nextPreset } from '../../internal/clickSteps';
+import { nextPreset, useDivider } from '../../internal/divider';
 import { includeIcons } from '../../icons/store';
 import phTag from '../../icons/ph/tag';
 import type { LayerGraphProps } from './types';
@@ -59,63 +59,33 @@ export function HeightHandle(p: {
   value: number;
   min: number;
   max: number;
-  start: () => number;
+  /** The change from the drawn height now (px). */
+  delta: number;
   /** The change from the drawn height (px) that each click step goes to, smallest first. */
   presets: number[];
   /** Sets the change from the drawn height (px) of a click step. */
   onStep: (d: number) => void;
-  onDrag: (d: number) => void;
-  onKey: (step: number) => void;
+  /** Sets it from a drag or a key. */
+  onDelta: (d: number) => void;
   onReset: () => void;
 }) {
-  const [dragging, setDragging] = React.useState(false);
-  const from = React.useRef<{ y: number; d: number; moved: boolean } | null>(null);
+  const divider = useDivider({
+    axis: 'y',
+    size: () => p.delta,
+    onSize: p.onDelta,
+    onClick: (d) => p.onStep(nextPreset(d, p.presets)),
+    onReset: p.onReset,
+  });
   return (
     <div
-      className={cx('ui-lg-resize', dragging && 'is-dragging')}
+      {...divider.props}
+      className={cx('ui-lg-resize', divider.dragging && 'is-dragging')}
       aria-description={tr('拖曳或按上下方向鍵調整；按一下切換預設高度，按 Enter 還原')}
-      role="separator"
-      aria-orientation="horizontal"
       aria-label={tr('調整架構圖高度')}
       aria-valuenow={p.value}
       aria-valuemin={p.min}
       aria-valuemax={p.max}
       aria-valuetext={tr('{n} px', { n: p.value })}
-      tabIndex={0}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        e.preventDefault();
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        from.current = { y: e.clientY, d: p.start(), moved: false };
-        setDragging(true);
-      }}
-      onPointerMove={(e) => {
-        const f = from.current;
-        if (!f || (!f.moved && Math.abs(e.clientY - f.y) < DRAG_MIN)) return;
-        f.moved = true;
-        p.onDrag(f.d + e.clientY - f.y);
-      }}
-      onPointerUp={() => {
-        const f = from.current;
-        from.current = null;
-        setDragging(false);
-        if (f && !f.moved) p.onStep(nextPreset(f.d, p.presets));
-      }}
-      onPointerCancel={() => {
-        from.current = null;
-        setDragging(false);
-      }}
-      onDoubleClick={p.onReset}
-      onKeyDown={(e) => {
-        if (e.altKey || e.metaKey || e.ctrlKey) return;
-        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-          e.preventDefault();
-          p.onKey(e.key === 'ArrowUp' ? -16 : 16);
-        } else if (e.key === 'Enter') {
-          e.preventDefault();
-          p.onReset();
-        }
-      }}
     >
       <span className="ui-lg-resize-grip" aria-hidden="true">
         <i />

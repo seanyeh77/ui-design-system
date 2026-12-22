@@ -1,10 +1,10 @@
 import * as React from 'react';
 import { tr } from '../../i18n';
-import { browserKey, cssZoom, cx, useWidth } from '../../internal/util';
+import { cssZoom, cx, useWidth } from '../../internal/util';
 import { useStored } from '../../internal/stored';
 import { devWarn } from '../../internal/dev';
 import { announce } from '../../announce';
-import { DRAG_MIN, nextPreset } from '../../internal/clickSteps';
+import { nextPreset, useDivider } from '../../internal/divider';
 
 export interface SplitPaneProps {
   /** The main area, on the left. */
@@ -31,8 +31,6 @@ export interface SplitPaneProps {
 const HANDLE = 16;
 /** Narrower than this (px, the component's own width), the two areas stack and the divider goes away. */
 const STACK = 960;
-/** One arrow key press, in px. */
-const STEP = 16;
 
 const parseWidth = (raw: string): number => {
   const v = Number(raw);
@@ -52,99 +50,55 @@ export function SplitPane({ a, b, defaultB = 420, minA = 360, minB = 280, storag
   const [stored, setStored] = useStored<number | null>(storageKey ? 'ui-split:' + storageKey : undefined, parseWidth, null);
   const [live, setLive] = React.useState<number | null>(null);
   const side = live ?? stored ?? defaultB;
-  const [drag, setDrag] = React.useState(false);
-  // Read by the move and up handlers: a move can come before the render that follows the press. `moved` turns a press
-  // into a drag once the pointer has gone DRAG_MIN px; released before that it was a click.
-  const dragging = React.useRef<{ x: number; moved: boolean } | null>(null);
   const id = React.useId();
   const stacked = width > 0 && width < STACK;
   // The side panel's width as it can be now: both areas keep their minimum.
   const maxB = Math.max(minB, width - HANDLE - minA);
   const shown = Math.round(Math.min(maxB, Math.max(minB, side)));
   const valueA = Math.max(0, width - HANDLE - shown);
-  // The width after the last move, for the release that stores it (the render with it may not have happened yet).
-  const latest = React.useRef(shown);
-  const set = (v: number, keep = true) => {
+  // The width after the last move of a drag, for the release that stores it (the render with it may not have happened yet).
+  const latest = React.useRef<number | null>(null);
+  const set = (v: number, live = false) => {
     const next = Math.round(Math.min(maxB, Math.max(minB, v)));
-    latest.current = next;
-    setLive(keep ? null : next);
-    if (keep) setStored(next);
+    latest.current = live ? next : null;
+    setLive(latest.current);
+    if (!live) setStored(next);
     onResize?.(next);
+    return next;
   };
-  const onKey = (e: React.KeyboardEvent) => {
-    if (browserKey(e)) return;
-    // The value is the main area's width: ← makes it narrower (the panel wider), Home makes it as narrow as it goes.
-    const to =
-      e.key === 'ArrowLeft'
-        ? shown + STEP
-        : e.key === 'ArrowRight'
-          ? shown - STEP
-          : e.key === 'Home'
-            ? maxB
-            : e.key === 'End'
-              ? minB
-              : e.key === 'Enter'
-                ? defaultB
-                : null;
-    if (to == null) return;
-    e.preventDefault();
-    set(to);
-  };
-  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    // Keeps getting the moves when the pointer leaves the divider (a fast drag).
-    try {
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-    } catch {
-      // No such pointer (a synthetic event): moves still come while over the divider.
-    }
-    e.currentTarget.focus({ preventScroll: true });
-    dragging.current = { x: e.clientX, moved: false };
-    setDrag(true);
-  };
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const d = dragging.current;
-    if (!d || !root.current) return;
-    if (!d.moved && Math.abs(e.clientX - d.x) < DRAG_MIN) return;
-    d.moved = true;
-    const r = root.current.getBoundingClientRect();
-    set((r.right - e.clientX) / cssZoom(root.current) - HANDLE / 2, false);
-  };
-  // A click without dragging (WCAG 2.5.7): the next preset width of the panel, announced.
-  const presets = [minB, defaultB, defaultB * 1.5];
-  const onUp = (e: React.PointerEvent<HTMLDivElement>, cancel = false) => {
-    const d = dragging.current;
-    if (!d) return;
-    dragging.current = null;
-    setDrag(false);
-    if (!d.moved && !cancel) {
-      const next = Math.round(Math.min(maxB, Math.max(minB, nextPreset(shown, presets))));
-      set(next);
-      announce(tr('面板 {n} px', { n: next }));
-    }
-    try {
-      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {
-      // Already released.
-    }
-    if (d.moved) {
+  // The size is the panel's width, the aria value the main area's: Home makes the main area as narrow as it goes.
+  const divider = useDivider({
+    axis: 'x',
+    grow: -1,
+    size: () => shown,
+    onSize: set,
+    // The middle of the divider under the pointer.
+    sizeAt: (e) => (root.current ? (root.current.getBoundingClientRect().right - e.clientX) / cssZoom(root.current) - HANDLE / 2 : shown),
+    // A click without dragging (WCAG 2.5.7): the next preset width of the panel, announced.
+    onClick: () => announce(tr('面板 {n} px', { n: set(nextPreset(shown, [minB, defaultB, defaultB * 1.5])) })),
+    onReset: () => set(defaultB),
+    onDragging: (on) => {
+      if (on || latest.current == null) return;
       setStored(latest.current);
       setLive(null);
-    }
-  };
+      latest.current = null;
+    },
+    ends: { home: maxB, end: minB },
+  });
   return (
     <div
       ref={root}
-      className={cx('ui-split', stacked && 'is-stacked', drag && 'is-dragging', className)}
+      className={cx('ui-split', stacked && 'is-stacked', divider.dragging && 'is-dragging', className)}
       style={stacked || !width ? undefined : { gridTemplateColumns: `minmax(0, 1fr) ${HANDLE}px ${shown}px` }}
     >
       <div className="ui-split-a">{a}</div>
       {stacked ? null : (
         <div
-          role="separator"
-          tabIndex={0}
-          aria-orientation="vertical"
+          {...divider.props}
+          onPointerDown={(e) => {
+            divider.props.onPointerDown(e);
+            if (e.button === 0) e.currentTarget.focus({ preventScroll: true });
+          }}
           aria-label={label || tr('調整面板寬度')}
           aria-controls={id}
           aria-valuenow={valueA}
@@ -153,12 +107,6 @@ export function SplitPane({ a, b, defaultB = 420, minA = 360, minB = 280, storag
           aria-valuetext={tr('主要區域 {a} px，面板 {b} px', { a: valueA, b: shown })}
           aria-description={tr('拖曳或按左右方向鍵調整；按一下切換預設寬度，按兩下或 Enter 還原')}
           className="ui-split-handle"
-          onKeyDown={onKey}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={(e) => onUp(e, true)}
-          onDoubleClick={() => set(defaultB)}
         >
           {/* GB: a small handle in the middle of the line, so the divider reads as something to drag. */}
           <span className="ui-split-grip" aria-hidden="true">

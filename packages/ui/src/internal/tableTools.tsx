@@ -4,6 +4,7 @@ import { CHECK } from '../icons/Icon';
 import { Dialog } from '../components/Dialog/Dialog';
 import { IconButton } from '../components/IconButton/IconButton';
 import { announce } from '../announce';
+import { useDivider } from './divider';
 import { copyText, cx } from './util';
 import { plainMinus } from '../format';
 import { includeIcons } from '../icons/store';
@@ -17,8 +18,6 @@ includeIcons(phCopy, phCornersOut);
 
 /** The narrowest a dragged column gets (px); a DataTable column also never gets narrower than its heading. */
 export const MIN_COL = 48;
-/** One ← or → on a column border (px). */
-export const COL_STEP = 16;
 
 /** The right border of a header cell, dragged to set the column's width. ← → 16 px, Enter or a double-click back
  *  to the widths by content. A click without dragging (one pointer, WCAG 2.5.7) steps the width up: 1.5 times, twice,
@@ -39,16 +38,9 @@ export function ColResize(p: {
   /** A drag starts (true) or ends (false). */
   onDragging?: (on: boolean) => void;
 }) {
-  const [on, setOn] = React.useState(false);
-  const from = React.useRef<{ x: number; w: number; moved: boolean } | null>(null);
   // The click steps: the width they started from and the last one set, so a drag or a key in between starts over.
   const steps = React.useRef<{ base: number; n: number; last: number } | null>(null);
   const min = p.min ?? MIN_COL;
-  const set = (w: number) => p.onWidth(Math.max(min, Math.round(w)));
-  const drag = (v: boolean) => {
-    setOn(v);
-    p.onDragging?.(v);
-  };
   const step = () => {
     const cur = steps.current && Math.abs(steps.current.last - p.width) <= 1 ? steps.current : { base: p.start(), n: 0, last: -1 };
     const n = cur.n + 1;
@@ -63,71 +55,36 @@ export function ColResize(p: {
     p.onWidth(w);
     announce(tr('「{name}」欄寬 {n} px', { name: p.name, n: w }));
   };
+  const divider = useDivider({
+    axis: 'x',
+    size: p.start,
+    onSize: (w) => {
+      steps.current = null;
+      p.onWidth(Math.max(min, Math.round(w)));
+    },
+    onClick: step,
+    onReset: () => {
+      steps.current = null;
+      p.onReset();
+    },
+    onDragging: p.onDragging,
+    contained: true,
+  });
   return (
     <span
-      className={cx('ui-col-resize', on && 'is-dragging')}
-      role="separator"
-      aria-orientation="vertical"
+      {...divider.props}
+      className={cx('ui-col-resize', divider.dragging && 'is-dragging')}
       aria-label={tr('調整「{name}」欄寬', { name: p.name })}
       aria-description={tr('拖曳或按左右方向鍵調整；按一下依序加寬，按 Enter 還原')}
       aria-valuenow={Math.round(p.width)}
       aria-valuemin={min}
-      tabIndex={0}
       onClick={(e) => e.stopPropagation()}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        e.preventDefault();
-        e.stopPropagation();
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        from.current = { x: e.clientX, w: p.start(), moved: false };
-        drag(true);
-      }}
-      onPointerMove={(e) => {
-        const f = from.current;
-        if (!f) return;
-        // A few px of jitter in a click is not a drag.
-        if (!f.moved && Math.abs(e.clientX - f.x) < DRAG_MIN) return;
-        f.moved = true;
-        steps.current = null;
-        set(f.w + e.clientX - f.x);
-      }}
-      onPointerUp={() => {
-        const clicked = from.current && !from.current.moved;
-        from.current = null;
-        drag(false);
-        if (clicked) step();
-      }}
-      onPointerCancel={() => {
-        from.current = null;
-        drag(false);
-      }}
-      onDoubleClick={(e) => {
-        e.stopPropagation();
-        steps.current = null;
-        p.onReset();
-      }}
-      onKeyDown={(e) => {
-        if (e.altKey || e.metaKey || e.ctrlKey) return;
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-          e.preventDefault();
-          e.stopPropagation();
-          steps.current = null;
-          set(p.start() + (e.key === 'ArrowRight' ? COL_STEP : -COL_STEP));
-        } else if (e.key === 'Enter') {
-          e.preventDefault();
-          e.stopPropagation();
-          steps.current = null;
-          p.onReset();
-        }
-      }}
     />
   );
 }
 
 // A click on a column border: the width it started from times these, then back to the width by content.
 const STEPS = [1.5, 2];
-// A pointer that moves less than this (px) between down and up clicked.
-const DRAG_MIN = 4;
 
 /** The 「放大表格」 icon: 32 px, no border, at a Markdown table's top right; in a DataTable's toolbar (inToolbar) it is a
  *  toolbar button like 「複製成 Markdown」. */

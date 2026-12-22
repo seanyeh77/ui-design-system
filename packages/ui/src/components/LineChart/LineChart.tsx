@@ -322,6 +322,7 @@ export function LineChart({
                 if (e.button !== 0) return;
                 dragging.current = true;
                 try {
+                  // eslint-disable-next-line no-restricted-syntax -- scrubs the chart, not a divider
                   e.currentTarget.setPointerCapture?.(e.pointerId);
                 } catch {
                   /* a pointer the browser no longer tracks: dragging still works inside the chart */
