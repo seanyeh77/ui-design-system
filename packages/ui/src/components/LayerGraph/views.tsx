@@ -7,7 +7,7 @@ import { Icon } from '../../icons/Icon';
 import { includeIcons } from '../../icons/store';
 import phLock from '../../icons/ph/lock';
 import phArrowRight from '../../icons/ph/arrow-right';
-import { edgeId, isRule, sizeOf, type Rows } from './grid';
+import { byId, edgeId, isRule, sizeOf, type Rows } from './grid';
 import type { PlacedLabel } from './labels';
 import type { GraphLayout } from './layout';
 import { byCount, labelPieces, withNum } from './text';
@@ -98,10 +98,10 @@ function Tag({ n }: { n: LayerGraphNode }) {
 /** 「91 個項目」, the number in the mono font. */
 const sizeText = (p: LayerGraphProps, n: number) =>
   monoNums(
-    withNum(p.sizeLabel, n, () => byCount(n, '1 個項目', '{n} 個項目')),
+    withNum(p.labels?.size, n, () => byCount(n, '1 個項目', '{n} 個項目')),
     [format.number(n)],
   );
-const externalText = (p: LayerGraphProps) => p.externalLabel ?? tr('外部');
+const externalText = (p: LayerGraphProps) => p.labels?.external ?? tr('外部');
 
 /** A name that may wrap after `_`, `/`, `.` and `-` (an id like slurm_multinode_bench), and anywhere as a last resort. */
 function breakable(text: string): React.ReactNode[] {
@@ -157,7 +157,7 @@ export function Boxes({ m, rows, boxes }: { m: GraphModel; rows: Rows; boxes: Gr
           {st ? <StatusMark status={st} /> : null}
           <span className={cx('ui-lg-name', n.code && 'is-code')}>{p.nameLines === 2 ? breakable(n.name || n.id) : n.name || n.id}</span>
           {rows.tagLine ? null : <Tag n={n} />}
-          {used ? <span className="ui-lg-use">{monoNums((p.useLabel ?? tr('使用 {n} 次')).replace('{n}', '\u0001'), [used])}</span> : null}
+          {used ? <span className="ui-lg-use">{monoNums((p.labels?.use ?? tr('使用 {n} 次')).replace('{n}', '\u0001'), [used])}</span> : null}
         </span>
         {rows.tagLine ? <Tag n={n} /> : null}
         {n.external ? <span className="ui-lg-ext">{externalText(p)}</span> : null}
@@ -306,18 +306,18 @@ export function SharedItems({ m }: { m: GraphModel }) {
   const { p, sel, selShared, uses, pick } = m;
   const shared = p.nodes.filter((n) => n.shared);
   if (!shared.length) return null;
-  const sharedMeta = p.sharedMeta ?? tr('{a} 個項目使用，共 {b} 次');
+  const sharedMeta = p.labels?.sharedMeta ?? tr('{a} 個項目使用，共 {b} 次');
   return (
     <div className="ui-lg-shared">
-      <div className="ui-lg-shared-title">{p.sharedLabel || tr('共用項目')}</div>
+      <div className="ui-lg-shared-title">{p.labels?.shared || tr('共用項目')}</div>
       <div className="ui-lg-chips">
         {shared.map((s) => {
-          const by = uses[s.id] ?? {};
+          const by = uses[s.id] ?? byId<number>();
           const total = Object.values(by).reduce((a, b) => a + b, 0);
           const on = s.id === sel;
           // A selected box dims the shared items it does not use; a selected shared item keeps the shared items it uses or
           // that use it.
-          const dim = !!m.selEdge || (sel != null && !on && (selShared != null ? !(s.id in (uses[selShared] ?? {})) && !(selShared in by) : !(sel in by)));
+          const dim = !!m.selEdge || (sel != null && !on && (selShared != null ? !(s.id in (uses[selShared] ?? byId())) && !(selShared in by) : !(sel in by)));
           return (
             <button
               key={s.id}
@@ -377,7 +377,7 @@ export function ListView({ m, uid }: { m: GraphModel; uid: string }) {
     <div className="ui-lg-list">
       <section aria-labelledby={`${uid}-ln`}>
         <h3 id={`${uid}-ln`} className="ui-lg-listtitle">
-          {p.listLabels?.nodes ?? tr('項目')}
+          {p.labels?.listNodes ?? tr('項目')}
         </h3>
         <ul>
           {p.nodes.map((n) => {
@@ -423,7 +423,7 @@ export function ListView({ m, uid }: { m: GraphModel; uid: string }) {
       </section>
       <section aria-labelledby={`${uid}-le`}>
         <h3 id={`${uid}-le`} className="ui-lg-listtitle">
-          {p.listLabels?.edges ?? tr('關係')}
+          {p.labels?.listEdges ?? tr('關係')}
         </h3>
         <ul>
           {p.edges

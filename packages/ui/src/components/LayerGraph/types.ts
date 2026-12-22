@@ -13,10 +13,10 @@ export interface LayerGraphNode {
   /** How big it is (functions, files, endpoints): drawn as the size bar. */
   size?: number;
   /** Used by most others: not drawn as a layer; shown as a small box under the diagram with how often it is used.
-   *  Selectable like the other boxes (same selected and onSelect): the boxes that use it show 「使用 N 次」. */
+   *  Selectable like the other boxes (same value and onChange): the boxes that use it show 「使用 N 次」. */
   shared?: boolean;
   /** Outside the repository (a traced program, a library): drawn above every layer with a dashed outline and
-   *  「外部」 (externalLabel) under the name. Not in any layer and no size bar; its lines, selection and list entry
+   *  「外部」 (labels.external) under the name. Not in any layer and no size bar; its lines, selection and list entry
    *  work like any box's. */
   external?: boolean;
   /** A short tag beside the name (「可修改」「受保護」): on the same line, never cut; the name is cut first. In the list
@@ -97,11 +97,7 @@ export interface LayerGraphProps {
   /** A box picked (its id) or picked again (null). Selecting a box dims everything unrelated and turns its lines
    *  accent; it clears the selected edge. */
   onChange?: (id: string | null) => void;
-  /** @deprecated use value. */
-  selected?: string | null;
-  /** @deprecated use onChange. */
-  onSelect?: (id: string | null) => void;
-  /** The selected edge's id (controlled, like selected). */
+  /** The selected edge's id (controlled, like value). */
   selectedEdge?: string | null;
   /** Makes edges selectable: a click on a line or its label, Enter or Space. null when it is clicked again, on a click on
    *  the empty diagram or on Escape. Clears the selected box. Without it, edges cannot be clicked. */
@@ -129,28 +125,6 @@ export interface LayerGraphProps {
   timelineBelow?: number;
   /** Your words for every text LayerGraph writes: { size: '{n} 個函式', count: '呼叫 {n} 次', … }. */
   labels?: Partial<LayerGraphLabels>;
-  /** @deprecated use labels.size. */
-  sizeLabel?: string | ((n: number) => string);
-  /** @deprecated use labels.count. */
-  countLabel?: string | ((n: number) => string);
-  /** @deprecated use labels.external. */
-  externalLabel?: string;
-  /** @deprecated use labels.shared. */
-  sharedLabel?: string;
-  /** @deprecated use labels.sharedMeta. */
-  sharedMeta?: string;
-  /** @deprecated use labels.use. */
-  useLabel?: string;
-  /** @deprecated use labels.inferred. */
-  inferredLabel?: string;
-  /** @deprecated use labels.inferredText. */
-  inferredText?: string;
-  /** @deprecated use labels.declared. */
-  declaredLabel?: string;
-  /** @deprecated use labels.declaredLegend. */
-  declaredLegend?: string;
-  /** @deprecated use labels.declaredText. */
-  declaredText?: string;
   /** false hides the legend. By default it lists only the kinds of line the diagram has. */
   legend?: boolean;
   /** Your own legend entries instead of the kinds of line the diagram has. */
@@ -168,15 +142,9 @@ export interface LayerGraphProps {
    *  line-label switch (ui-lg-labels:<name>); it also names the diagram's sideways scroll, kept while the page lives.
    *  Without it nothing is stored. */
   storageKey?: string;
-  /** @deprecated use storageKey. */
-  heightKey?: string;
   /** Controls of the page on the same row as 「圖／清單」, at its left, such as the page's own 「依元件／依檔案」 Tabs,
    *  so two switches do not sit on two rows. */
   toolbar?: React.ReactNode;
-  /** @deprecated use labels.listNodes and labels.listEdges. */
-  listLabels?: { nodes?: string; edges?: string };
-  /** @deprecated use storageKey. */
-  scrollKey?: string;
   /** Extra class on the root element. */
   className?: string;
 }

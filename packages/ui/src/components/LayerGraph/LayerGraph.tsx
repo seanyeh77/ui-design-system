@@ -2,7 +2,7 @@ import * as React from 'react';
 import { GraphLegend } from '../Graph/Graph';
 import { tr } from '../../i18n';
 import { format } from '../../format';
-import { cx, resizeObserver, useFontLoads } from '../../internal/util';
+import { cx, useFontLoads, useWidth, watchSize } from '../../internal/util';
 import { ScrollHint, useScrollHint } from '../../internal/scrollHint';
 import { devWarn } from '../../internal/dev';
 import { announce } from '../../announce';
@@ -10,7 +10,7 @@ import { useStored } from '../../internal/stored';
 import { includeIcons } from '../../icons/store';
 import phTag from '../../icons/ph/tag';
 import { HeightHandle, Toolbar } from './controls';
-import { boxRows, edgeId, isRule } from './grid';
+import { boxRows, byId, edgeId, isRule } from './grid';
 import { layoutGraph } from './layout';
 import { byCount } from './text';
 import type { LayerGraphEdge, LayerGraphProps } from './types';
@@ -19,55 +19,6 @@ import { Boxes, ListView, SharedItems, Timeline, drawLines, labelParts, type Gra
 export type { LayerGraphEdge, LayerGraphLabels, LayerGraphNode, LayerGraphProps, LayerGraphStatus } from './types';
 
 includeIcons(phTag);
-
-// The props each old name moved to (labels, value, onChange, storageKey): read through one object inside.
-const OLD_LABELS = {
-  sizeLabel: 'size',
-  countLabel: 'count',
-  externalLabel: 'external',
-  sharedLabel: 'shared',
-  sharedMeta: 'sharedMeta',
-  useLabel: 'use',
-  inferredLabel: 'inferred',
-  inferredText: 'inferredText',
-  declaredLabel: 'declared',
-  declaredLegend: 'declaredLegend',
-  declaredText: 'declaredText',
-} as const;
-
-/** The props with the new names folded into the ones the drawing reads: labels.* into the text props, value and
- *  onChange into selected and onSelect, storageKey into the storage names (nothing stored without one). */
-function resolveProps(q: LayerGraphProps): LayerGraphProps {
-  const old = (Object.keys(OLD_LABELS) as (keyof typeof OLD_LABELS)[]).filter((k) => q[k] !== undefined);
-  devWarn(
-    old.length > 0 || q.listLabels !== undefined,
-    'LayerGraph',
-    `${[...old, ...(q.listLabels ? ['listLabels'] : [])].join(', ')} moved into labels: pass labels={{ ${old.map((k) => OLD_LABELS[k] + ': …').join(', ')}${q.listLabels ? (old.length ? ', ' : '') + 'listNodes: …, listEdges: …' : ''} }}. The old props work until the next release.`,
-  );
-  devWarn(q.selected !== undefined || q.onSelect !== undefined, 'LayerGraph', 'selected and onSelect are renamed value and onChange; pass those instead.');
-  devWarn(q.heightKey !== undefined || q.scrollKey !== undefined, 'LayerGraph', 'heightKey and scrollKey are one prop now: pass storageKey.');
-  const l = q.labels ?? {};
-  const key = q.storageKey ?? q.heightKey ?? q.scrollKey;
-  return {
-    ...q,
-    selected: q.value !== undefined ? q.value : q.selected,
-    onSelect: q.onChange ?? q.onSelect,
-    sizeLabel: l.size ?? q.sizeLabel,
-    countLabel: l.count ?? q.countLabel,
-    externalLabel: l.external ?? q.externalLabel,
-    sharedLabel: l.shared ?? q.sharedLabel,
-    sharedMeta: l.sharedMeta ?? q.sharedMeta,
-    useLabel: l.use ?? q.useLabel,
-    inferredLabel: l.inferred ?? q.inferredLabel,
-    inferredText: l.inferredText ?? q.inferredText,
-    declaredLabel: l.declared ?? q.declaredLabel,
-    declaredLegend: l.declaredLegend ?? q.declaredLegend,
-    declaredText: l.declaredText ?? q.declaredText,
-    listLabels: { nodes: l.listNodes ?? q.listLabels?.nodes, edges: l.listEdges ?? q.listLabels?.edges },
-    heightKey: key,
-    scrollKey: key,
-  };
-}
 
 // Sideways scroll of each diagram, kept while the page lives: by storageKey, or by a short hash of the box ids. At most
 // MEMORY diagrams, the oldest forgotten first, so a page that draws many diagrams does not keep growing it.
@@ -107,8 +58,8 @@ const parseHeight = (raw: string) => {
 /** Architecture as layers of boxes with arrows. Line width shows how often; inferred relations are dashed and labelled;
  *  shared items are listed under the diagram instead of drawn. Wider than its box: the boxes narrow (down to 120 px),
  *  then the whole diagram scales down (to 0.75 at least); past that it scrolls sideways at full width (PM, WA). */
-export function LayerGraph(props: LayerGraphProps) {
-  const p = resolveProps(props);
+export function LayerGraph(p: LayerGraphProps) {
+  const words = p.labels ?? {};
   // PM: the width of the box the diagram sits in, and the fit worked out for that width.
   const [avail, setAvail] = React.useState(0);
   // Text is measured on a canvas: until the web fonts load it gets the fallback font's widths. Each finished font load
@@ -120,8 +71,8 @@ export function LayerGraph(props: LayerGraphProps) {
   const NW = fitted?.nw ?? (p.nodeWidth || 200);
   // HC: the dragged height, in screen px from the drawn one: above 0 spreads the layers apart, below 0 makes a
   // shorter frame the diagram scrolls in.
-  // 0 on the server and the first browser render, then the stored height (heightKey).
-  const [dh, setDh] = useStored(p.resizable && p.heightKey ? 'ui-lg-height:' + p.heightKey : undefined, parseHeight, 0, (v) => String(Math.round(v)));
+  // 0 on the server and the first browser render, then the stored height (storageKey).
+  const [dh, setDh] = useStored(p.resizable && p.storageKey ? 'ui-lg-height:' + p.storageKey : undefined, parseHeight, 0, (v) => String(Math.round(v)));
   // Space added between boxes, 24 px at a time (up to 5 times), while a label still has to cover a line.
   // Kept per diagram and per width: other boxes or lines, or a resized box, start again from no added space.
   const spreadKey = fitAt + '#' + p.nodes.map((n) => n.id).join('|') + '#' + p.edges.map((e) => e.from + '>' + e.to + ':' + (e.label ?? '')).join('|');
@@ -130,7 +81,7 @@ export function LayerGraph(props: LayerGraphProps) {
   const COL = (fitted?.col ?? 40) + spread * 24;
   const scale = fitted?.scale ?? 1;
   const all = p.nodes;
-  const sel = p.selected ?? null;
+  const sel = p.value ?? null;
   devWarn(() => all.some((n) => n.external && n.shared), 'LayerGraph', 'a node is both external and shared; it is drawn as shared. Keep one of the two.');
   const rows = boxRows(all, NW, p.nameLines);
   const { cols } = rows;
@@ -147,7 +98,7 @@ export function LayerGraph(props: LayerGraphProps) {
   const pickEdge = p.onSelectEdge;
   // edgeLabels on the server and the first browser render, then the reader's stored choice. Remembered only with
   // storageKey: without one nothing is read or written.
-  const [labelsOn, setLabelsOn] = useStored(p.scrollKey ? LABELS_KEY + p.scrollKey : undefined, parseOnOff, p.edgeLabels !== 'hover', (v) => (v ? '1' : '0'));
+  const [labelsOn, setLabelsOn] = useStored(p.storageKey ? LABELS_KEY + p.storageKey : undefined, parseOnOff, p.edgeLabels !== 'hover', (v) => (v ? '1' : '0'));
   const peek = !labelsOn;
   const switchLabels = () => setLabelsOn(!labelsOn);
   // The hovered line: every part of it (line, label, number) gets is-hl straight in the DOM, so a hover never renders
@@ -172,7 +123,7 @@ export function LayerGraph(props: LayerGraphProps) {
   const { ref: scrollRef, more: scrollMore, overflows, scrolled, onScroll, measure: measureHint } = useScrollHint();
   const uid = React.useId().replace(/:/g, '');
   const [view, setView] = React.useState<'graph' | 'list'>('graph');
-  const memKey = p.scrollKey ?? idsKey(all.map((n) => n.id));
+  const memKey = p.storageKey ?? idsKey(all.map((n) => n.id));
   // Back to the same diagram: where it was scrolled to (FB).
   React.useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -188,9 +139,9 @@ export function LayerGraph(props: LayerGraphProps) {
   const nodeIdsAll = new Set(all.map((n) => n.id));
   // How often each item uses each shared item (edges into a shared item are not drawn). Other shared items count too,
   // so the shared item's line and the list (which shows every edge) give the same numbers.
-  const uses: Record<string, Record<string, number>> = {};
+  const uses = byId<Record<string, number>>();
   for (const e of p.edges)
-    if (sharedIds.has(e.to) && e.from !== e.to && nodeIdsAll.has(e.from)) (uses[e.to] ??= {})[e.from] = (uses[e.to]?.[e.from] ?? 0) + (e.count || 0);
+    if (sharedIds.has(e.to) && e.from !== e.to && nodeIdsAll.has(e.from)) (uses[e.to] ??= byId())[e.from] = (uses[e.to]?.[e.from] ?? 0) + (e.count || 0);
   const selShared = !selEdge && sel != null && sharedIds.has(sel) ? sel : null;
   // A selected box highlights its edges; a selected edge highlights itself, and both of its boxes stay undimmed;
   // a selected shared item keeps the boxes that use it and dims every line.
@@ -200,23 +151,23 @@ export function LayerGraph(props: LayerGraphProps) {
     selEdge
       ? id === selEdge.from || id === selEdge.to
       : selShared
-        ? id === selShared || id in (uses[selShared] ?? {})
+        ? id === selShared || id in (uses[selShared] ?? byId())
         : !sel || id === sel || edges.some((e) => related(e) && (e.from === id || e.to === id));
   const pick = (id: string) => {
     const on = id === sel;
     if (!on && p.selectedEdge != null) pickEdge?.(null);
-    p.onSelect?.(on ? null : id);
+    p.onChange?.(on ? null : id);
   };
   const choose = (e: LayerGraphEdge) => {
     const id = edgeId(e);
     const next = p.selectedEdge === id ? null : id;
-    if (next && sel != null) p.onSelect?.(null);
+    if (next && sel != null) p.onChange?.(null);
     pickEdge?.(next);
   };
   const nameOf = (id: string) => all.find((n) => n.id === id)?.name || id;
   const countText = (e: LayerGraphEdge) => {
     const n = e.count ?? 0;
-    return typeof p.countLabel === 'function' ? p.countLabel(n) : (p.countLabel ?? byCount(n, '1 次', '{n} 次')).replace('{n}', format.number(n));
+    return typeof words.count === 'function' ? words.count(n) : (words.count ?? byCount(n, '1 次', '{n} 次')).replace('{n}', format.number(n));
   };
   // The label a line down gets: its own label for an inferred line, else its count (when related to the selection).
   // Two or more lines with the same label (「執行 worker」 from two boxes) cannot be told apart: each gets its source in
@@ -226,7 +177,7 @@ export function LayerGraph(props: LayerGraphProps) {
   // Only labels the app wrote: lines without one all show the same 「推測」, and that needs no source.
   const sameLabel = new Map<string, number>();
   for (const e of drawnEdges) if (isRule(e) && e.label) sameLabel.set(e.label, (sameLabel.get(e.label) ?? 0) + 1);
-  const kindWord = (e: LayerGraphEdge) => (e.declared ? p.declaredLabel || tr('宣告') : p.inferredLabel || tr('推測'));
+  const kindWord = (e: LayerGraphEdge) => (e.declared ? words.declared || tr('宣告') : words.inferred || tr('推測'));
   const inferredText = (e: LayerGraphEdge) =>
     e.label && (sameLabel.get(e.label) ?? 0) > 1 ? tr('來自 {from}，{label}', { from: nameOf(e.from), label: midSentence(e.label) }) : e.label || kindWord(e);
   const markText = (e: LayerGraphEdge) => (marked(e) ? inferredText(e) : countText(e));
@@ -239,7 +190,7 @@ export function LayerGraph(props: LayerGraphProps) {
     focus,
     near,
     related,
-    pick: p.onSelect && pick,
+    pick: p.onChange && pick,
     choose: pickEdge && choose,
     nameOf,
     countText,
@@ -248,6 +199,8 @@ export function LayerGraph(props: LayerGraphProps) {
   // Layout and routing, and the lines and labels drawn from them. Worked out again only when what it depends on changes
   // (boxes, lines, the fit, the added space, the dragged height, the labels' switch, the selection and the label texts),
   // never on a hover.
+  // The default words (「推測」, 「{n} 次」) follow the language, which can change without new props.
+  const locale = format.locale();
   const { layout, paths, labels, hits } = React.useMemo(() => {
     // The lines that get a label: marked, or related to the selection, which shows the count.
     const texts = new Map(drawnEdges.filter((e) => marked(e) || related(e)).map((e) => [e, markText(e)]));
@@ -265,12 +218,13 @@ export function LayerGraph(props: LayerGraphProps) {
     sel,
     p.selectedEdge,
     pickEdge,
-    p.onSelect,
-    p.countLabel,
-    p.inferredLabel,
-    p.declaredLabel,
+    p.onChange,
+    words.count,
+    words.inferred,
+    words.declared,
     p.nodeWidth,
     fontLoads,
+    locale,
   ]);
   const { W, H, boxes, numbers } = layout;
   // Where the boxes start, and where the selected one is: the diagram scrolls there (below).
@@ -280,19 +234,7 @@ export function LayerGraph(props: LayerGraphProps) {
   // TL: under timelineBelow px of the diagram's box, a vertical timeline instead of the diagram. Measured on the root,
   // which keeps its width while the diagram is hidden.
   const rootRef = React.useRef<HTMLDivElement>(null);
-  const [rootW, setRootW] = React.useState(0);
-  React.useLayoutEffect(() => {
-    const el = rootRef.current;
-    if (!el || !p.timelineBelow) return;
-    // 0 is hidden (a closed tab or panel): the last width stays.
-    const measure = () => {
-      if (el.clientWidth > 0) setRootW(el.clientWidth);
-    };
-    measure();
-    const ro = resizeObserver(measure);
-    ro?.observe(el);
-    return () => ro?.disconnect();
-  }, [p.timelineBelow]);
+  const rootW = useWidth(rootRef);
   const tl = !showList && !!p.timelineBelow && rootW > 0 && rootW < p.timelineBelow;
   // The graph hidden: the list or the timeline shows instead.
   const noGraph = showList || tl;
@@ -326,14 +268,7 @@ export function LayerGraph(props: LayerGraphProps) {
   React.useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    // 0 is hidden (a closed tab or panel): the last width stays.
-    const measure = () => {
-      if (el.clientWidth > 0) setAvail(el.clientWidth);
-    };
-    measure();
-    const ro = resizeObserver(measure);
-    ro?.observe(el);
-    return () => ro?.disconnect();
+    return watchSize(el, () => setAvail(el.clientWidth));
   }, [scrollRef, showList]);
   React.useLayoutEffect(() => {
     if (!avail || showList) return;
@@ -483,10 +418,10 @@ export function LayerGraph(props: LayerGraphProps) {
               // Only kinds of line the diagram has: a diagram of inferred lines alone gets no 「次數越多線越粗」.
               ...(drawnEdges.some((e) => !isRule(e) && !(e.label && e.count == null)) ? [{ type: 'weight' as const, label: tr('次數越多線越粗') }] : []),
               ...(drawnEdges.some((e) => e.inferred && !e.declared)
-                ? [{ type: 'inferred' as const, label: p.inferredLabel || tr('推測的關係'), text: p.inferredText }]
+                ? [{ type: 'inferred' as const, label: words.inferred || tr('推測的關係'), text: words.inferredText }]
                 : []),
               ...(drawnEdges.some((e) => e.declared)
-                ? [{ type: 'declared' as const, label: p.declaredLegend || tr('專案宣告的關係'), text: p.declaredText }]
+                ? [{ type: 'declared' as const, label: words.declaredLegend || tr('專案宣告的關係'), text: words.declaredText }]
                 : []),
             ]
           }

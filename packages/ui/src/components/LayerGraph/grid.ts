@@ -110,6 +110,9 @@ export interface LayoutInput {
   extra: number;
 }
 
+/** An empty record keyed by box id. Without Object's own properties, so a box called `constructor` has no entry yet. */
+export const byId = <T>(): Record<string, T> => Object.create(null) as Record<string, T>;
+
 type EdgesOf<K extends string | number> = Record<K, LayerGraphEdge[]>;
 
 /** The diagram while it is laid out. pos, gaps, W and H change from one drawing to the next (see layoutGraph); the
@@ -146,8 +149,8 @@ export function makeGrid(input: LayoutInput): Grid {
   const W = PAD * 2 + cols * NW + (cols - 1) * COL;
   // HC: dragged down, the extra height is shared by the gaps between layers.
   const between = Math.max(0, layers.length - 1);
-  const pos: Grid['pos'] = {};
-  const layerIndex: Record<string, number> = {};
+  const pos: Grid['pos'] = byId();
+  const layerIndex = byId<number>();
   layers.forEach((l, k) => {
     const row = byLayer.get(l) ?? [];
     const off = (W - (row.length * NW + (row.length - 1) * COL)) / 2;
@@ -160,15 +163,15 @@ export function makeGrid(input: LayoutInput): Grid {
     ...input,
     extW: Math.max(NW, Math.min(input.fullW, W - PAD)),
     layerIndex,
-    outs: {},
-    ins: {},
-    upOut: {},
-    upIn: {},
+    outs: byId(),
+    ins: byId(),
+    upOut: byId(),
+    upIn: byId(),
     upsL: [],
     upsR: [],
-    flatIn: {},
+    flatIn: byId(),
     flatRow: {},
-    laneGroups: {},
+    laneGroups: byId(),
     laned: new Set(),
     pos,
     gaps: layers.map((_, k) => GAP + (k < between ? input.extra : 0)),
@@ -201,7 +204,7 @@ export function makeGrid(input: LayoutInput): Grid {
     grid.W += shift;
   }
   if (upsR.length) grid.W = Math.max(grid.W, boxesRight(grid) + LANE + (upsR.length - 1) * LANE_STEP + PAD);
-  const into: EdgesOf<string> = {};
+  const into: EdgesOf<string> = byId();
   for (const e of edges) if (ins[e.to]?.includes(e) && texts.has(e)) (into[e.to] ??= []).push(e);
   for (const id in into) {
     if (into[id].length < 2) continue;

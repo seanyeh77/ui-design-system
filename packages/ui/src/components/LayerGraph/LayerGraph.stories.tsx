@@ -253,7 +253,7 @@ function BothWaysNarrow() {
 }
 export const BothDirectionsNarrow = { render: () => <BothWaysNarrow /> };
 
-// A box outside the repository (external): above every layer, dashed, its label under the name (externalLabel, here 「repo 外」), no size bar. Its lines
+// A box outside the repository (external): above every layer, dashed, its label under the name (labels.external, here 「repo 外」), no size bar. Its lines
 // work like any other; here three intercepted calls into the library, and the library's line back up to the program.
 const nodes9 = [
   { id: 'app', name: '被追蹤的程式', external: true },

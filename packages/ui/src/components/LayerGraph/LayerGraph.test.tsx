@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { LayerGraph, addMessages, format, setLocale, type LayerGraphEdge } from '../../index';
 import { idsKey } from './LayerGraph';
@@ -1272,7 +1272,7 @@ test('LayerGraph: dimmed boxes keep their text at 4.5:1 (ink-muted), only shapes
   expect(onBox).toHaveBeenCalled();
 });
 
-test('LayerGraph: nothing is stored without storageKey; old prop names still work', async () => {
+test('LayerGraph: nothing is stored without storageKey', async () => {
   localStorage.clear();
   const a = render(<LayerGraph nodes={nodes} edges={edges} legend={false} />);
   await user.click(screen.getByRole('switch', { name: '線上文字' }));
@@ -1282,10 +1282,47 @@ test('LayerGraph: nothing is stored without storageKey; old prop names still wor
   await user.click(screen.getByRole('switch', { name: '線上文字' }));
   expect(localStorage.getItem('ui-lg-labels:arch')).toBe('0');
   b.unmount();
-  render(<LayerGraph nodes={nodes} edges={edges} legend={false} sizeLabel="{n} 個函式" selected="cli" onSelect={() => {}} />);
+  render(<LayerGraph nodes={nodes} edges={edges} legend={false} labels={{ size: '{n} 個函式' }} value="cli" onChange={() => {}} />);
   expect(screen.getByRole('button', { name: /src\/cli/ }).textContent).toContain('18 個函式');
   expect(screen.getByRole('button', { name: /src\/cli/ }).getAttribute('aria-pressed')).toBe('true');
   localStorage.clear();
+});
+
+test('LayerGraph: ids that are names of built-in object properties are ordinary ids', async () => {
+  const onChange = vi.fn();
+  const ids = ['constructor', 'toString', 'valueOf'];
+  const own = [
+    { id: 'constructor', name: 'constructor', layer: 0 },
+    { id: 'toString', name: 'toString', layer: 1 },
+    { id: 'valueOf', name: 'valueOf', shared: true },
+  ];
+  const lines = [
+    { from: 'constructor', to: 'toString', count: 2 },
+    { from: 'toString', to: 'constructor', count: 1 },
+    { from: 'constructor', to: 'valueOf', count: 3 },
+  ];
+  const { rerender } = render(<LayerGraph nodes={own} edges={lines} value={null} onChange={onChange} />);
+  for (const name of ids) expect(screen.getByRole('button', { name: new RegExp(name) })).toBeTruthy();
+  // Only constructor uses the shared item: the other box is dimmed.
+  rerender(<LayerGraph nodes={own} edges={lines} value="valueOf" onChange={onChange} />);
+  expect(screen.getByRole('button', { name: /constructor/ }).classList.contains('is-dim')).toBe(false);
+  expect(screen.getByRole('button', { name: /toString/ }).classList.contains('is-dim')).toBe(true);
+});
+
+test('LayerGraph: the default words on lines follow a change of language without new props', () => {
+  const was = format.locale();
+  const two = [
+    { id: 'a', name: 'a', layer: 0 },
+    { id: 'b', name: 'b', layer: 1 },
+  ];
+  const guess = [{ from: 'a', to: 'b', inferred: true }];
+  const labels = () => [...container.querySelectorAll('.ui-lg-canvas [data-hl]')].map((e) => e.textContent).join('');
+  const { container, rerender } = render(<LayerGraph nodes={two} edges={guess} legend={false} />);
+  expect(labels()).toContain('推測');
+  act(() => setLocale('en'));
+  rerender(<LayerGraph nodes={two} edges={guess} legend={false} />);
+  expect(labels()).not.toContain('推測');
+  act(() => setLocale(was));
 });
 
 test('LayerGraph scroll memory: a short key per diagram, not every box id joined', () => {
