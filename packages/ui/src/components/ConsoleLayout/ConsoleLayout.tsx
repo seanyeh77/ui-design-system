@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { IconButton } from '../IconButton/IconButton';
 import { devWarn } from '../../internal/dev';
-import { cx } from '../../internal/util';
+import { cx, watchSize } from '../../internal/util';
 import { tr } from '../../i18n';
 import { includeIcons } from '../../icons/store';
 import phCornersIn from '../../icons/ph/corners-in';
@@ -99,15 +99,7 @@ export function ConsoleLayout({
   React.useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // Width 0 is hidden (a closed tab or panel): the last size stays.
-    const measure = () => {
-      if (el.clientWidth > 0) setSize({ w: el.clientWidth, h: el.clientHeight });
-    };
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
+    return watchSize(el, () => setSize({ w: el.clientWidth, h: el.clientHeight }));
   }, []);
 
   React.useEffect(() => {
@@ -205,8 +197,6 @@ function useExtrasFit(sideRef: React.RefObject<HTMLElement | null>, n: number, k
     const side = sideRef.current;
     if (!side || n <= 0) return setFit(0);
     const measure = () => {
-      // Hidden: nothing has a height, so every card would seem to fit.
-      if (side.clientWidth === 0) return;
       const cs = getComputedStyle(side);
       const gap = parseFloat(cs.rowGap) || 0;
       const room = side.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
@@ -230,15 +220,11 @@ function useExtrasFit(sideRef: React.RefObject<HTMLElement | null>, n: number, k
       }
       setFit((f) => (f === count ? f : count));
     };
-    measure();
-    if (typeof ResizeObserver !== 'function') return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(side);
-    for (const k of side.children) {
-      ro.observe(k);
-      if (k.firstElementChild) ro.observe(k.firstElementChild);
-    }
-    return () => ro.disconnect();
+    return watchSize(
+      side,
+      measure,
+      [...side.children].flatMap((k) => (k.firstElementChild ? [k, k.firstElementChild] : [k])),
+    );
   }, [sideRef, n, key]);
   return n < 0 ? 0 : fit;
 }

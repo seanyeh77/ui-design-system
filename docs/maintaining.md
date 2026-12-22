@@ -23,6 +23,8 @@ pnpm workspace。`pnpm install` 之後，`pnpm check` 依序 build、型別檢�
 - 每個 prop 一行 JSDoc（會變成 props 表格）；`scripts/check-jsdoc.ts` 在 `pnpm test` 檢查每個匯出的 `*Props`。寫錯就編譯不過的型別優於 README 的一句話；型別擋不住的加 `devWarn`，寫原因和修法（英文）。
 - 新元件要有 `README.md`、story 和 `preview.html`，`preview.html` 第一行是 `<!-- @dsCard group="Data" height=400 -->`；有行為時加測試（`src/**/*.test.tsx`，Vitest 跑在真的 Chromium）。每個 story 也會在 jsdom 裡渲染、點擊和伺服器渲染（`src/components.jsdom.test.tsx`）：呼叫只有瀏覽器有的 API（`ResizeObserver`、Range 量測、canvas、`scrollIntoView`、pointer capture）前先檢查，不 polyfill 全域。
 - 分組：`group` 是 `ui list` 和 `llms.txt` 的分組，名稱在 `packages/cli/src/usage.ts` 的 `GROUPS`。沒有預覽的模組（hook）在 README 最後加一行同樣的 `@dsCard` 註解。
+- 依元件寬度改變版面時用 `internal/util` 的 `useWidth` 或 `watchSize`，不自己開 `ResizeObserver`（lint 會擋）：隱藏的元件寬度是 0，要沿用上次量到的。`src/hidden.test.tsx` 檢查隱藏再顯示的畫面不變，新的這類元件加一個 case。
+- `@media`、`@container` 裡的規則寫在同一個 selector 的一般規則後面，否則會被蓋掉（`pnpm test` 會擋）。
 - 名稱和預設文字不限專案：不用某個專案的詞（不把「函式」「編譯器」寫成內建文字），專案用 props 傳自己的字。
 
 ## 文件
@@ -42,15 +44,15 @@ pnpm workspace。`pnpm install` 之後，`pnpm check` 依序 build、型別檢�
 ## 發布
 
 - 改到已發布的套件就加 changeset（`pnpm changeset`）；不需要發布的改動加空的（`pnpm changeset --empty`）。
-- 同一批改動一起發布：每次有畫面變更的發布固定要約 15 分鐘（CI 約 6 分，npm 開始提供下載約 10 分），同一批回饋做完再一起發一版，不要一個請求發一版。
+- 同一批改動一起發布：每次有畫面變更的發布固定要約 9 分鐘（CI 約 4 分，npm 開始提供下載約 4 到 5 分），同一批回饋做完再一起發一版，不要一個請求發一版。
 - 發布不開 PR：同一個 commit 裡跑 `pnpm version-packages`，也就是 `changeset version`（升版、寫 CHANGELOG、刪掉 changeset）之後 `scripts/pin-version.ts` 把 AGENTS.md 和 README.md 釘住的版本（`/dist/<version>/`、jsDelivr 的 `@<version>`）改成新版本；`pnpm lint` 檢查兩者一致。
-- 推之前在本機跑 `pnpm build`、`pnpm typecheck`、`pnpm lint`、`pnpm test:changed`。`test:changed`（`scripts/test-changed.ts`）只跑和 `origin/main` 相比改到的檔案相關的測試；全部測試在 CI 跑（2 核心的電腦上要 13 分鐘以上，CI 約 2.5 分鐘）。要在本機跑全部時用 `pnpm check`。
+- 推之前在本機跑 `pnpm build`、`pnpm typecheck`、`pnpm lint`，以及改到的元件自己的測試和新加的測試（在 `packages/ui` 跑 `npx vitest run src/components/<Name>`）；全部測試在 CI 跑（約 2.5 分鐘），本機不重跑。改到很多元件都用的共用程式時用 `pnpm test:changed`（`scripts/test-changed.ts`，只跑和 `origin/main` 相比有關的測試），要跑全部時用 `pnpm check`。
 - 視覺變更：改到 CSS（元件的 `.css`、`packages/ui/src/styles/`）、元件畫出的 markup（`packages/ui/src/components/<Name>/` 裡的 `.tsx`、`.ts`，不含 story 和測試）、`preview.html` 或 token 和字型（`packages/tokens/`）；`packages/ui/src` 的共用程式、`scripts/site.ts`、`ui shots` 的程式和相依套件也算（會影響所有預覽）。README、文件、測試、story、lint 規則、`ui check` 和 CI 設定不算。`pnpm changed:visual` 列出改到的視覺檔案和可能改變的預覽。
   - 視覺變更：`git push -f origin <branch>:ci-shots`，在 `ci-shots` 跑 Update visual baselines（見「畫面比對」），那一次 CI 通過（包含 commit 基準圖）、看過變化的圖後，把 `main` 快轉到 `ci-shots`。
   - 其他改動：直接 push `main`。判斷錯了只會讓 `main` 的 CI 畫面比對失敗，Release 不會跑。
 - `main` 的 CI 沿用同一個 commit 在 `ci-shots` 的結果：push `main` 時，`reuse` job 找到同一個 SHA 在其他分支成功的 CI（`check` 和 `pages` 都成功）就跳過這兩個 job，「更新畫面基準圖」commit（只改 `tests/visual/baseline/`、作者是 github-actions[bot]、只有一個 parent）找的是 parent 的 baselines 那次 CI，條件是它的 `pages` 確實 commit 了基準圖。整個 workflow 約 1 分鐘內以 `success` 結束，Release 和 Docs site 照常開始；找不到、失敗或被取消的都不算，照舊完整跑。若 branch protection 把 `check`、`pages` 設為必要檢查，被跳過的 job 對必要檢查算通過。
 - Release（`publish.yml`）和 Docs site（`pages.yml`）都在 `main` 的 push 跑完 CI 且成功後才開始（`workflow_run`），用的是 CI 測過的那個 commit；CI 失敗時兩者都不跑。Docs site 也可以在 Actions 手動執行，重建目前的 `main`。
-- Release 沒有找到 changeset 時跑 `pnpm release`：發布 npm 上還沒有的版本，經由 trusted publishing（每個套件在 npmjs.com 把這個 repo 的 `publish.yml` 設為 Trusted Publisher，不用 token），並推送 git tag。之後等到每個發布的套件都能從 npm 下載（tarball 回 200，最多 20 分鐘；tokens 帶字型，npm 有時晚幾分鐘才提供），有一個下載不到就失敗並列出：ui 依賴同版本的 tokens，tokens 還下載不到時，安裝這個版本一律失敗。
+- Release 沒有找到 changeset 時跑 `pnpm release`：發布 npm 上還沒有的版本，經由 trusted publishing（每個套件在 npmjs.com 把這個 repo 的 `publish.yml` 設為 Trusted Publisher，不用 token），並推送 git tag。之後等到每個發布的套件都能從 npm 下載（tarball 回 200，最多 20 分鐘；ui 和 tokens 通常要 4 分鐘左右。npm 會把 404 快取約 5 分鐘，所以每次檢查都帶不同的 query；自己用 `curl` 查時也要帶，否則會讓下載更晚開始），有一個下載不到就失敗並列出：ui 依賴同版本的 tokens，tokens 還下載不到時，安裝這個版本一律失敗。
 - 保底：`main` 上還有 changeset（沒跑 `pnpm version-packages`）時，Release 開或更新「Version packages」PR，裡面跑同一個 `pnpm run version-packages`。這個 PR 由 workflow token 推送，GitHub 不會自動對它跑 CI，所以 Release 用 `workflow_dispatch` 在 `changeset-release/main` 上啟動 CI，結果掛在 PR 的 commit 上。合併後照上一條發布。
 - commit 不加 Claude 的 co-author 或 Claude-Session trailer。
 

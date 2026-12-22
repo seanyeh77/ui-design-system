@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { cx } from '../../internal/util';
+import { cx, resizeObserver } from '../../internal/util';
 import { format } from '../../format';
 import { tr } from '../../i18n';
 import { WarnIcon } from '../../internal/glyphs';
@@ -59,7 +59,7 @@ export function Meter({ label, value, min, max, warn, limit, unit, decimals = 0,
       setStack(!!a && !!b && a.right + 8 > b.left && a.left < b.right + 8);
     };
     check();
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(check) : null;
+    const ro = resizeObserver(check);
     ro?.observe(box);
     return () => ro?.disconnect();
   }, [warn, limit, min, max]);

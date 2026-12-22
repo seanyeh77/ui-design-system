@@ -31,6 +31,21 @@ export default tseslint.config(
     plugins: { ui },
     rules: { 'ui/no-special-chars': 'error' },
   },
+  // One place measures: watchSize and useWidth ignore a hidden element (width 0), which hand-written effects forget.
+  {
+    files: ['packages/ui/src/**/*.tsx'],
+    ignores: ['**/*.test.tsx', 'packages/ui/src/internal/util.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='ResizeObserver']",
+          message:
+            'Use watchSize or useWidth (internal/util): they keep the last measure while the element is hidden. resizeObserver only for what is not a width.',
+        },
+      ],
+    },
+  },
   // Stories frame their examples with plain padding and font sizes; the templates, which projects copy, get the full set.
   { files: ['packages/ui/src/**/*.stories.tsx'], rules: { 'ui/no-raw-size': 'off' } },
 );

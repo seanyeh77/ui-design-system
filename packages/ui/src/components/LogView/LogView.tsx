@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { announce } from '../../announce';
 import { tr } from '../../i18n';
-import { cx, resizeObserver } from '../../internal/util';
+import { cx, watchSize } from '../../internal/util';
 import { useCopied } from '../../internal/useCopied';
 import { CHECK } from '../../icons/Icon';
 import { Button } from '../Button/Button';
@@ -190,14 +190,7 @@ export function LogView({
   React.useLayoutEffect(() => {
     const el = bodyRef.current;
     if (!wrap || !el) return;
-    // Width 0 is hidden (a closed tab or panel): the measured rows stay.
-    const measure = () => {
-      if (el.clientWidth > 0) setSized((s) => (s.w === el.clientWidth ? s : { w: el.clientWidth, h: new Map() }));
-    };
-    measure();
-    const ro = resizeObserver(measure);
-    ro?.observe(el);
-    return () => ro?.disconnect();
+    return watchSize(el, () => setSized((s) => (s.w === el.clientWidth ? s : { w: el.clientWidth, h: new Map() })));
   }, [wrap]);
   const offsets = React.useMemo(() => {
     if (!wrap) return null;

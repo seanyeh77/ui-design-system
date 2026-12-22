@@ -93,6 +93,27 @@ export function resizeObserver(cb: ResizeObserverCallback): ResizeObserver | nul
   return typeof ResizeObserver === 'function' ? new ResizeObserver(cb) : null;
 }
 
+/** Calls measure now and whenever el (or one of also) changes size; returns the cleanup, so a layout effect can return
+ *  it. Not while el has no width: a closed tab or panel (display: none) is not a narrow screen, so what was measured
+ *  last stays and nothing flashes when it shows again. */
+export function watchSize(el: HTMLElement, measure: () => void, also: Iterable<Element> = []): () => void {
+  const read = () => {
+    if (el.clientWidth > 0) measure();
+  };
+  read();
+  const ro = resizeObserver(read);
+  ro?.observe(el);
+  for (const e of also) ro?.observe(e);
+  return () => ro?.disconnect();
+}
+
+/** The width (px) of an element that is always rendered, kept while it is hidden; 0 until it is first measured. */
+export function useWidth(ref: React.RefObject<HTMLElement | null>): number {
+  const [width, setWidth] = React.useState(0);
+  React.useLayoutEffect(() => (ref.current ? watchSize(ref.current, () => setWidth(ref.current?.clientWidth ?? 0)) : undefined), [ref]);
+  return width;
+}
+
 // Web fonts that finished loading since this module ran: text measured on a canvas before then used the fallback font.
 let fontLoads = 0;
 const fontListeners = new Set<() => void>();

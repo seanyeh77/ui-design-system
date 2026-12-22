@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { dropTransition } from '../../motion';
-import { cx, resizeObserver } from '../../internal/util';
+import { cx, watchSize } from '../../internal/util';
 import { useRovingRadio } from '../../internal/roving';
 import { devWarn } from '../../internal/dev';
 import { IconOf, type IconSource } from '../../icons/Icon';
@@ -68,14 +68,7 @@ export function SegmentedControl<V extends string = string>({
   React.useLayoutEffect(() => {
     const el = refs.current[idx];
     if (!el) return;
-    // Hidden (width 0): the block stays where it was, so it does not slide in from the left when shown again.
-    const measure = () => {
-      if (el.offsetWidth > 0) setBox({ left: el.offsetLeft, width: el.offsetWidth });
-    };
-    measure();
-    const ro = resizeObserver(measure);
-    ro?.observe(el);
-    return () => ro?.disconnect();
+    return watchSize(el, () => setBox({ left: el.offsetLeft, width: el.offsetWidth }));
   }, [idx, items.length]);
   const go = (i: number) => {
     if (i === idx || !items[i]) return;

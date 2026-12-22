@@ -22,8 +22,8 @@ test('a wrapped line never splits an operator, and its continuation is marked', 
   );
   const text = container.querySelector<HTMLElement>('.ui-cv-text');
   if (!text) throw new Error('no line');
-  // It wraps: more than one 20 px line.
-  expect(text.getBoundingClientRect().height).toBeGreaterThan(40);
+  // It wraps: more than one 20 px line (two or three, by the font of the machine).
+  expect(text.getBoundingClientRect().height).toBeGreaterThanOrEqual(40);
   const ops = container.querySelectorAll('.ui-cv-op');
   expect([...ops].filter((o) => o.textContent === '->').length).toBe(6);
   for (const op of ops) expect(op.getClientRects().length).toBe(1);

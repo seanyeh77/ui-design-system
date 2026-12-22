@@ -4,6 +4,8 @@
 // Also fails when a .css file under src/components or src/styles is missing from src/styles.css, and when a rule has a
 // -webkit- property after its standard one, or -webkit-backdrop-filter without backdrop-filter: a minifier
 // (lightningcss) keeps only the last of the pair, so the standard one must come last (checked in the built CSS too).
+// Also fails when a rule in @media or @container is written before the same selector's plain rule that sets the same
+// property: the later one wins, so the narrow layout never shows (Section's summary under its title).
 // Run: node scripts/check-css-tokens.ts [file] (part of `pnpm test`).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { styleFiles } from './styles.ts';
@@ -48,11 +50,52 @@ if (!process.argv[2])
         problems.push(`src/${f}: ${m[1].trim()} sets width: 100% with padding but no box-sizing: border-box, so it is wider than its parent`);
     }
   }
+if (!process.argv[2]) checkOrder();
 // The built files, when there are any (pnpm check builds before it tests).
 const css = new URL('dist/css/', root);
 if (!process.argv[2] && existsSync(css))
   for (const file of [new URL('dist/styles.css', root), ...readdirSync(css).map((n) => new URL(n, css))])
     checkPrefixes(readFileSync(file, 'utf8'), file.pathname.split('/packages/ui/').pop() ?? '');
+
+/** Every rule of the listed files in cascade order: one in @media or @container must not be undone by a later plain rule
+ *  with the same selector. */
+function checkOrder() {
+  // A shorthand also sets its longhands (padding undoes padding-left).
+  const sets = (later: string, prop: string) => later === prop || prop.startsWith(`${later}-`) || (later === 'inset' && /^(top|right|bottom|left)$/.test(prop));
+  const plain = new Map<string, { n: number; props: string[] }[]>();
+  const inQuery: { n: number; selector: string; props: string[]; at: string; file: string }[] = [];
+  let n = 0;
+  const walk = (css: string, at: string, file: string) => {
+    for (let i = 0, open = css.indexOf('{'); open >= 0; open = css.indexOf('{', i)) {
+      const head = css.slice(i, open).split(';').pop()?.trim() ?? '';
+      let end = open + 1;
+      for (let depth = 1; depth && end < css.length; end++) depth += css[end] === '{' ? 1 : css[end] === '}' ? -1 : 0;
+      const body = css.slice(open + 1, end - 1);
+      if (/^@(media|container)/.test(head)) walk(body, head, file);
+      else if (!head.startsWith('@') && !body.includes('{')) {
+        const props = body
+          .split(';')
+          .filter((d) => d.includes(':') && !d.includes('!important'))
+          .map((d) => d.slice(0, d.indexOf(':')).trim());
+        for (const one of head.split(/,(?![^(]*\))/)) {
+          const selector = one.trim().replace(/\s+/g, ' ');
+          n++;
+          if (at) inQuery.push({ n, selector, props, at, file });
+          else plain.set(selector, [...(plain.get(selector) ?? []), { n, props }]);
+        }
+      }
+      i = end;
+    }
+  };
+  for (const f of listed) walk(readFileSync(new URL(`src/${f}`, root), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), '', f);
+  for (const r of inQuery) {
+    const lost = r.props.filter((p) => (plain.get(r.selector) ?? []).some((q) => q.n > r.n && q.props.some((l) => sets(l, p))));
+    if (lost.length)
+      problems.push(
+        `src/${r.file}: ${r.selector} in ${r.at} sets ${lost.join(', ')}, but a later plain rule sets it again and wins: move the ${r.at.split(' ')[0]} block after it`,
+      );
+  }
+}
 
 /** Each rule block: a -webkit- property comes before its standard one, and -webkit-backdrop-filter has one. */
 function checkPrefixes(

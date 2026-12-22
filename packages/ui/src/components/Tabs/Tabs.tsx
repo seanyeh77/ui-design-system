@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { format } from '../../format';
 import { dropTransition, useMoving } from '../../motion';
-import { cx, browserKey, resizeObserver } from '../../internal/util';
+import { cx, browserKey, watchSize } from '../../internal/util';
 import { devWarn } from '../../internal/dev';
 import { useFocusRescue } from '../../internal/focus';
 import { announce } from '../../announce';
@@ -81,20 +81,19 @@ export function Tabs<V extends string = string>({ items, value, onChange, label,
     if (!el || !tr) return;
     // Counts, fonts and the container change tab widths without changing the selection.
     const measure = () => {
-      // Hidden (width 0): the underline stays where it was, so it does not slide in when shown again.
-      if (tr.clientWidth === 0) return;
       // Both sides from the row's own box: a tab past the visible part gets a negative right, and scrolls with the row.
       setBox({ left: el.offsetLeft, right: tr.clientWidth - el.offsetLeft - el.offsetWidth });
       edges();
     };
-    measure();
+    const stop = watchSize(
+      tr,
+      measure,
+      refs.current.filter((t) => t !== null),
+    );
     // The selected tab in view, without scrolling the page.
     if (el.offsetLeft < tr.scrollLeft) tr.scrollLeft = el.offsetLeft - 4;
     else if (el.offsetLeft + el.offsetWidth > tr.scrollLeft + tr.clientWidth) tr.scrollLeft = el.offsetLeft + el.offsetWidth - tr.clientWidth + 4;
-    const ro = resizeObserver(measure);
-    ro?.observe(tr);
-    for (const t of refs.current) if (t) ro?.observe(t);
-    return () => ro?.disconnect();
+    return stop;
   }, [idx, items.length, edges]);
   const go = (i: number) => {
     if (i === idx || !items[i]) return;

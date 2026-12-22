@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { tr } from '../../i18n';
-import { cx } from '../../internal/util';
+import { cx, resizeObserver } from '../../internal/util';
 import { codeText } from '../InlineCode/InlineCode';
 import { Stepper, stepsWidth, type StepperStep } from '../Stepper/Stepper';
 
@@ -57,12 +57,11 @@ export function AuthLayout({ logo, brand, title, description, steps, value, step
     fit();
     let live = true;
     document.fonts?.ready.then(() => live && fit());
-    if (typeof ResizeObserver === 'undefined') return () => void (live = false);
-    const ro = new ResizeObserver(fit);
-    ro.observe(p);
+    const ro = resizeObserver(fit);
+    ro?.observe(p);
     return () => {
       live = false;
-      ro.disconnect();
+      ro?.disconnect();
     };
   });
   return (

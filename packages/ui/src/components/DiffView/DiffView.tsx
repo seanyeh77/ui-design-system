@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { tr } from '../../i18n';
-import { cx, monoNums, resizeObserver } from '../../internal/util';
+import { cx, monoNums, watchSize } from '../../internal/util';
 import { devWarn } from '../../internal/dev';
 import { Icon } from '../../icons/Icon';
 import { includeIcons } from '../../icons/store';
@@ -225,14 +225,7 @@ export function DiffView({
   React.useLayoutEffect(() => {
     const el = root.current;
     if (layout !== 'auto' || !el) return;
-    // 0 is hidden (a closed tab or panel): the last width stays.
-    const measure = () => {
-      if (el.clientWidth > 0) setWide(el.clientWidth >= SPLIT_FROM);
-    };
-    measure();
-    const ro = resizeObserver(measure);
-    ro?.observe(el);
-    return () => ro?.disconnect();
+    return watchSize(el, () => setWide(el.clientWidth >= SPLIT_FROM));
   }, [layout]);
   const split = layout === 'split' || (layout === 'auto' && wide);
 

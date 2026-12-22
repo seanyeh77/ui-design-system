@@ -208,10 +208,6 @@
     flex: 1 1 0;
     min-width: 100px;
   }
-  /* The summary tabs keep a row of their own above. */
-  .ui-dt-tools.has-summary {
-    flex-wrap: wrap;
-  }
   .ui-dt-tools > .ui-dt-search + .ui-dt-actions {
     flex: none;
     flex-wrap: nowrap;

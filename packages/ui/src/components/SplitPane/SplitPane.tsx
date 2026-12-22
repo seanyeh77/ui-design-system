@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { tr } from '../../i18n';
-import { browserKey, cssZoom, cx, resizeObserver } from '../../internal/util';
+import { browserKey, cssZoom, cx, useWidth } from '../../internal/util';
+import { useStored } from '../../internal/stored';
 import { devWarn } from '../../internal/dev';
 import { announce } from '../../announce';
 import { DRAG_MIN, nextPreset } from '../../internal/clickSteps';
@@ -33,22 +34,10 @@ const STACK = 960;
 /** One arrow key press, in px. */
 const STEP = 16;
 
-const read = (key: string | undefined): number | null => {
-  if (!key) return null;
-  try {
-    const v = Number(window.localStorage.getItem('ui-split:' + key));
-    return Number.isFinite(v) && v > 0 ? v : null;
-  } catch {
-    return null;
-  }
-};
-const write = (key: string | undefined, v: number) => {
-  if (!key) return;
-  try {
-    window.localStorage.setItem('ui-split:' + key, String(Math.round(v)));
-  } catch {
-    // Storage blocked or full: the width still changes, it is just not remembered.
-  }
+const parseWidth = (raw: string): number => {
+  const v = Number(raw);
+  if (!(Number.isFinite(v) && v > 0)) throw new Error('not a width');
+  return v;
 };
 
 /** A main area and a side panel with a divider between them that can be dragged, moved with the arrow keys, stepped
@@ -56,27 +45,18 @@ const write = (key: string | undefined, v: number) => {
 export function SplitPane({ a, b, defaultB = 420, minA = 360, minB = 280, storageKey, label, onResize, className }: SplitPaneProps) {
   devWarn(defaultB < minB, 'SplitPane', `defaultB (${defaultB} px) is under minB (${minB} px): the panel starts at ${minB} px. Raise defaultB or lower minB.`);
   const root = React.useRef<HTMLDivElement>(null);
-  const [width, setWidth] = React.useState(0);
-  // The stored width, read on the first render in the browser. The grid columns are set only once the component has
-  // measured itself, so the server's render and the first one in the browser match.
-  const [side, setSide] = React.useState(() => (typeof window === 'undefined' ? null : read(storageKey)) ?? defaultB);
+  const width = useWidth(root);
+  // The width the reader chose, remembered under storageKey; while dragging, the width under the pointer. The grid
+  // columns are set only once the component has measured itself, so the server's render and the first one in the
+  // browser match.
+  const [stored, setStored] = useStored<number | null>(storageKey ? 'ui-split:' + storageKey : undefined, parseWidth, null);
+  const [live, setLive] = React.useState<number | null>(null);
+  const side = live ?? stored ?? defaultB;
   const [drag, setDrag] = React.useState(false);
   // Read by the move and up handlers: a move can come before the render that follows the press. `moved` turns a press
   // into a drag once the pointer has gone DRAG_MIN px; released before that it was a click.
   const dragging = React.useRef<{ x: number; moved: boolean } | null>(null);
   const id = React.useId();
-  React.useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    // 0 is hidden (a closed tab or panel): the last width stays.
-    const measure = () => {
-      if (el.clientWidth > 0) setWidth(el.clientWidth);
-    };
-    measure();
-    const ro = resizeObserver(measure);
-    ro?.observe(el);
-    return () => ro?.disconnect();
-  }, []);
   const stacked = width > 0 && width < STACK;
   // The side panel's width as it can be now: both areas keep their minimum.
   const maxB = Math.max(minB, width - HANDLE - minA);
@@ -87,8 +67,8 @@ export function SplitPane({ a, b, defaultB = 420, minA = 360, minB = 280, storag
   const set = (v: number, keep = true) => {
     const next = Math.round(Math.min(maxB, Math.max(minB, v)));
     latest.current = next;
-    setSide(next);
-    if (keep) write(storageKey, next);
+    setLive(keep ? null : next);
+    if (keep) setStored(next);
     onResize?.(next);
   };
   const onKey = (e: React.KeyboardEvent) => {
@@ -148,7 +128,10 @@ export function SplitPane({ a, b, defaultB = 420, minA = 360, minB = 280, storag
     } catch {
       // Already released.
     }
-    if (root.current) write(storageKey, latest.current);
+    if (d.moved) {
+      setStored(latest.current);
+      setLive(null);
+    }
   };
   return (
     <div

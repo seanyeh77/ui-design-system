@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { tr } from '../../i18n';
-import { cx } from '../../internal/util';
+import { cx, resizeObserver } from '../../internal/util';
 import { devWarn } from '../../internal/dev';
 import { CHECK, Icon } from '../../icons/Icon';
 import { includeIcons } from '../../icons/store';
@@ -87,12 +87,11 @@ export function Stepper({ steps, value, label, orientation = 'horizontal', compa
     fit();
     let live = true;
     document.fonts?.ready.then(() => live && fit());
-    if (typeof ResizeObserver === 'undefined') return () => void (live = false);
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
+    const ro = resizeObserver(fit);
+    ro?.observe(el);
     return () => {
       live = false;
-      ro.disconnect();
+      ro?.disconnect();
     };
   });
   return (

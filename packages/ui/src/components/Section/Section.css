@@ -23,18 +23,6 @@
   align-items: center;
   gap: var(--space-1);
 }
-/* AY: under 480 px the summary goes under the title, whole, lined up with it. */
-@container (max-width: 479px) {
-  .ui-sec-btn {
-    flex-wrap: wrap;
-    row-gap: 0;
-  }
-  .ui-sec-sum {
-    flex-basis: 100%;
-    padding-left: 26px;
-    white-space: normal;
-  }
-}
 .ui-sec-btn {
   box-sizing: border-box;
   display: flex;
@@ -80,6 +68,18 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* AY: under 480 px the summary goes under the title, whole, lined up with it. */
+@container (max-width: 479px) {
+  .ui-sec-btn {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .ui-sec-sum {
+    flex-basis: 100%;
+    padding-left: 26px;
+    white-space: normal;
+  }
 }
 .ui-sec-body {
   display: grid;

@@ -2,7 +2,7 @@ import * as React from 'react';
 import { format } from '../format';
 import { tr } from '../i18n';
 import { announce } from '../announce';
-import { cssZoom, cx, reduced, useMedia } from './util';
+import { cssZoom, cx, reduced, resizeObserver, useMedia } from './util';
 import type { KpiCardProps } from '../components/KpiCard/KpiCard';
 
 /** 0 → 1 with an ease-out over ms, restarted when target changes; 1 at once with reduced motion. */
@@ -76,7 +76,7 @@ export function useFitText(ref: React.RefObject<HTMLElement | null>, deps: React
       el.style.fontSize = next ? next + 'px' : '';
     };
     fit();
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    const ro = resizeObserver(fit);
     ro?.observe((el.parentNode as Element | null) || el);
     return () => ro?.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller lists what changes the text
@@ -162,9 +162,9 @@ export function useAxisWidth(ref: React.RefObject<HTMLElement | null>, labels: s
     };
     read();
     const probe = root.querySelector('.ui-chart-tick');
-    if (!probe || typeof ResizeObserver !== 'function') return;
+    const ro = probe && resizeObserver(read);
+    if (!ro) return;
     // SVG text has no box to observe: the root's size stands in (text spacing and zoom change it too), and fonts.
-    const ro = new ResizeObserver(read);
     ro.observe(root);
     document.fonts?.ready.then(read).catch(() => {});
     return () => ro.disconnect();

@@ -4,7 +4,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { SearchField } from '../SearchField/SearchField';
 import { Breadcrumb, type BreadcrumbItem } from '../Breadcrumb/Breadcrumb';
 import { Icon, type CustomIcon } from '../../icons/Icon';
-import { cx, IS_MAC, resizeObserver } from '../../internal/util';
+import { cx, IS_MAC, resizeObserver, watchSize } from '../../internal/util';
 import { readStored, useStored } from '../../internal/stored';
 import { devWarn } from '../../internal/dev';
 import { announce } from '../../announce';
@@ -624,14 +624,9 @@ export function Workbench({ ref, ...p }: WorkbenchProps) {
     const el = root.current;
     if (!el) return;
     // Width 0 is hidden (a closed tab or panel), not a phone: the last size stays, and with it what the reader opened.
-    const read = () => {
-      if (el.clientWidth === 0) return;
-      setDim((d) => (d.measured && d.w === el.clientWidth && d.h === el.clientHeight ? d : { w: el.clientWidth, h: el.clientHeight, measured: true }));
-    };
-    read();
-    const ro = resizeObserver(read);
-    ro?.observe(el);
-    return () => ro?.disconnect();
+    return watchSize(el, () =>
+      setDim((d) => (d.measured && d.w === el.clientWidth && d.h === el.clientHeight ? d : { w: el.clientWidth, h: el.clientHeight, measured: true })),
+    );
   }, []);
 
   // Reported only when the layout's content changed, not when the page passes a new function or a new object with the

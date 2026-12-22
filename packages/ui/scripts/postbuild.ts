@@ -9,7 +9,11 @@ const tokens = new URL('../tokens/', root);
 const dist = new URL('dist/', root);
 const src = new URL('src/', root);
 const read = (path: string) => readFileSync(new URL(path, src), 'utf8');
-const wrap = (body: string) => `@layer ${LAYER} {\n${body}}\n`;
+// The shipped CSS has no comments and no indentation (about half the size after gzip). Strings and url() are kept as
+// they are; nothing else is rewritten, so the rules are exactly those of src/.
+const slim = (css: string) =>
+  css.replace(/("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|url\([^)]*\))|\/\*[\s\S]*?\*\//g, (_, keep?: string) => keep ?? '').replace(/^\s+|[ \t]+$/gm, '');
+const wrap = (body: string) => `@layer ${LAYER} {\n${slim(body)}}\n`;
 
 // dist/styles.css: every file in the order of src/styles.css, in one layer block.
 const files = styleFiles();

@@ -75,7 +75,8 @@ jobs:
               .map((f) => JSON.parse(fs.readFileSync(f, "utf8")))
               .filter((p) => !p.private);
             const url = (p) => `https://registry.npmjs.org/${p.name}/-/${p.name.split("/").pop()}-${p.version}.tgz`;
-            const ok = async (p) => (await fetch(url(p), { method: "HEAD" })).ok;
+            // A new query each time: npm caches a 404 for about 5 min, for this check and for everyone who installs.
+            const ok = async (p) => (await fetch(`${url(p)}?t=${Date.now()}`, { method: "HEAD" })).ok;
             (async () => {
               let left = pkgs;
               for (let t = 0; t < 80 && left.length; t++) {

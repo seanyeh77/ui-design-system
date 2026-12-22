@@ -14,7 +14,7 @@ import {
   type ChartFormat,
   type Point,
 } from '../../internal/chart';
-import { cx, digits } from '../../internal/util';
+import { cx, digits, useWidth } from '../../internal/util';
 import { format } from '../../format';
 import { tr } from '../../i18n';
 import { announce } from '../../announce';
@@ -160,19 +160,8 @@ export function LineChart({
   const [off, setOff] = React.useState<ReadonlySet<number>>(() => new Set());
   const on = (i: number) => !off.has(i);
   const plot = React.useRef<HTMLDivElement>(null);
-  const [W, setW] = React.useState(640);
-  React.useLayoutEffect(() => {
-    const el = plot.current;
-    if (!el) return;
-    const fit = () => {
-      if (el.clientWidth > 0) setW(el.clientWidth);
-    };
-    fit();
-    if (typeof ResizeObserver !== 'function') return;
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  // 640 px until measured, and where there is no layout (jsdom, the server).
+  const W = useWidth(plot) || 640;
   const all = series.flatMap((s, i) => (on(i) ? s.values.filter((v): v is number => v != null) : []));
   const ticks = axisTicks(min, Math.max(min + 1, ...all, ...(thresholds ?? []).map((t) => t.value)), { top: max, dec: decimals });
   const top = ticks[ticks.length - 1];
