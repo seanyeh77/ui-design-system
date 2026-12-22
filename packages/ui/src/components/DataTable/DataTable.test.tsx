@@ -1626,3 +1626,33 @@ test('onRowOpen: a Select in a row (its button and its options) is a control, no
   expect(onRowOpen).toHaveBeenCalledTimes(1);
   cleanup();
 });
+
+test('cards whose table is hidden for a moment (a tab, a panel, width 0) stay cards: no flash as a table, no scroll hint', async () => {
+  await page.viewport(1280, 900);
+  const wide: DataTableColumn<{ id: string; a: string; b: string }>[] = [
+    { key: 'a', label: '位置', width: 300, grow: 0 },
+    { key: 'b', label: '說明', width: 400, grow: 0 },
+  ];
+  const { container } = render(
+    <div data-testid="box" style={{ width: 500 }}>
+      <DataTable columns={wide} rows={[{ id: '1', a: 'ring.c:12', b: '相同' }]} urlSync={false} />
+    </div>,
+  );
+  const table = container.querySelector<HTMLElement>('.ui-dt') as HTMLElement;
+  await waitFor(() => expect(table.classList.contains('is-cards')).toBe(true));
+  const seen: string[] = [];
+  const mo = new MutationObserver(() => {
+    if (!table.classList.contains('is-cards')) seen.push('table');
+    if (table.querySelector('.ui-scroll-hint')) seen.push('hint');
+  });
+  mo.observe(table, { attributes: true, childList: true, subtree: true });
+  const settle = () => new Promise((r) => setTimeout(r, 150));
+  const box = screen.getByTestId('box');
+  box.style.display = 'none';
+  await settle();
+  box.style.display = '';
+  await settle();
+  mo.disconnect();
+  expect(seen).toEqual([]);
+  expect(table.classList.contains('is-cards')).toBe(true);
+});

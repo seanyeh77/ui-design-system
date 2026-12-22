@@ -538,7 +538,12 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   React.useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el || typeof ResizeObserver !== 'function') return;
-    const read = () => setBoxW(Math.round(el.getBoundingClientRect().width / cssZoom(el)));
+    // Width 0 is a hidden table (a closed tab or panel, a window with no room), not a narrow one: the last width stays,
+    // so cards do not turn into a table that scrolls sideways, and back, when it shows again.
+    const read = () => {
+      const w = Math.round(el.getBoundingClientRect().width / cssZoom(el));
+      if (w > 0) setBoxW(w);
+    };
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);
