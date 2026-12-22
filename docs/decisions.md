@@ -451,4 +451,14 @@ agent 提議：(1) 移除全部標成 `@deprecated` 的名稱，另外發一版 
 ### AI 定的細節（待確認）
 
 - SegmentedControl 的 `options` 改成必填；Dialog 傳 `onClose` 時編譯不過（`modal={false}` 的 `onClose` 不變）。
-- Dialog `tone="default"`、DataTable `format: 'datetime'`、FileUpload `status: 'error'` 三個舊寫法沒有標 `@deprecated`，不在這次的範圍，照舊可用。
+- Dialog `tone="default"`、DataTable `format: 'datetime'`、FileUpload `status: 'error'` 三個舊寫法沒有標 `@deprecated`，不在這次的範圍；下一版移除（見「2026-12-22 DataTable 的簡化」）。
+
+## 2026-12-22 DataTable 的簡化
+
+agent 量過整個 repo 後列出方向（範例只寫一份、DataTable 簡化、共用拖曳、大型元件分開載入、精簡這份紀錄），建議先做範例、拖曳和紀錄，並整理 DataTable 的清單。使用者回覆：「要」。
+
+DataTable 的清單，agent 建議做 1 到 7、不做 8 到 10，並讓只有搜尋的表格也把搜尋寫進網址。使用者回覆：「好」。
+
+- 做：拿掉 `selectable`（有 `bulkActions` 就能勾選）；`copyText` 併進 `copy`；拿掉 `actionsWidth`、`summary.unit`、`loadingRows`；拿掉舊寫法 Dialog `tone="default"`、DataTable `format: 'datetime'`、FileUpload `status: 'error'`；刪掉重複和無效的 CSS。
+- 不做：`urlSync` 和 `urlKey` 不合併（要改的頁面太多）；`views` 保留（Kura 的規格要用）；`maxSort`、`mineLabel`、「/」快速鍵保留。
+- 只有搜尋、沒有篩選的表格也把搜尋寫進網址；同一頁兩個表格各給一個 `urlKey`。
