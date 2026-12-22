@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { browserKey } from './util';
+import { browserKey, cssZoom } from './util';
 
 /* The dividers one can drag (a DataTable or Markdown column border, SplitPane, the Workbench borders, LayerGraph's
    height bar): one implementation of the drag, the click, the double-click and the keys. */
@@ -38,10 +38,6 @@ export interface DividerOptions {
   ends?: { home: number; end: number };
   /** Shift with an arrow key goes 4 steps instead of one. */
   shiftSteps?: boolean;
-  /** Enter does nothing. */
-  noEnter?: boolean;
-  /** Takes its keys also with Alt, Ctrl or Meta held, instead of leaving them to the browser. */
-  anyModifier?: boolean;
   /** Leaves the browser's own mousedown (focus, text selection) alone. */
   keepMouseDown?: boolean;
   /** What it handles does not reach the elements around it. */
@@ -90,7 +86,8 @@ export function useDivider(o: DividerOptions) {
       const by = f ? pos(e) - f.at : 0;
       if (!f || (!f.moved && Math.abs(by) < DRAG_MIN)) return;
       f.moved = true;
-      o.onSize(o.sizeAt ? o.sizeAt(e) : f.size + by * grow, true);
+      // The pointer moves in screen px, the size is in px of the page, which may be zoomed (ConsoleLayout).
+      o.onSize(o.sizeAt ? o.sizeAt(e) : f.size + (by / cssZoom(e.currentTarget)) * grow, true);
     },
     onPointerUp: () => {
       const f = press.current;
@@ -104,7 +101,7 @@ export function useDivider(o: DividerOptions) {
       o.onReset();
     },
     onKeyDown: (e: React.KeyboardEvent) => {
-      if (!o.anyModifier && browserKey(e)) return;
+      if (browserKey(e)) return;
       const dir = e.key === (o.axis === 'x' ? 'ArrowRight' : 'ArrowDown') ? grow : e.key === (o.axis === 'x' ? 'ArrowLeft' : 'ArrowUp') ? -grow : 0;
       const to = dir
         ? o.size() + dir * STEP * (o.shiftSteps && e.shiftKey ? 4 : 1)
@@ -113,7 +110,7 @@ export function useDivider(o: DividerOptions) {
           : e.key === 'End'
             ? o.ends?.end
             : undefined;
-      const reset = e.key === 'Enter' && !o.noEnter;
+      const reset = e.key === 'Enter';
       if (to == null && !reset) return;
       e.preventDefault();
       take(e);

@@ -2,7 +2,7 @@ import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
-import { LayerGraph, SplitPane, Workbench } from '../index';
+import { DataTable, LayerGraph, SplitPane, Workbench } from '../index';
 import { ColResize } from './tableTools';
 
 // The dividers one can drag: the same gestures, and where they differ, each difference as it is.
@@ -71,20 +71,17 @@ interface Case {
   sign: 1 | -1;
   /** One arrow key with Shift held (px). */
   shift: number;
-  /** Alt, Ctrl and Meta with an arrow key are left to the browser. */
-  guarded: boolean;
   home?: 'min' | 'max';
-  enter: boolean;
   /** The press cancels the browser's own mousedown. */
   prevents: boolean;
   /** The press moves the focus to the divider by script. */
   focuses: boolean;
 }
-const wb = { ui: bench, shift: 64, guarded: false, home: 'min', enter: false, prevents: false, focuses: false } as const;
+const wb = { ui: bench, shift: 64, home: 'min', prevents: false, focuses: false } as const;
 const cases: [string, Case][] = [
-  ['ColResize', { ui: <Column />, name: '調整「名稱」欄寬', axis: 'x', sign: 1, shift: 16, guarded: true, enter: true, prevents: true, focuses: false }],
-  ['SplitPane', { ui: split(), name: '調整面板寬度', axis: 'x', sign: 1, shift: 16, guarded: true, home: 'min', enter: true, prevents: true, focuses: true }],
-  ['LayerGraph', { ui: graph, name: '調整架構圖高度', axis: 'y', sign: 1, shift: 16, guarded: true, enter: true, prevents: true, focuses: false }],
+  ['ColResize', { ui: <Column />, name: '調整「名稱」欄寬', axis: 'x', sign: 1, shift: 16, prevents: true, focuses: false }],
+  ['SplitPane', { ui: split(), name: '調整面板寬度', axis: 'x', sign: 1, shift: 16, home: 'min', prevents: true, focuses: true }],
+  ['LayerGraph', { ui: graph, name: '調整架構圖高度', axis: 'y', sign: 1, shift: 16, prevents: true, focuses: false }],
   ['Workbench, explorer', { ...wb, name: '檔案總管寬度', axis: 'x', sign: 1 }],
   ['Workbench, side bar', { ...wb, name: '右側欄寬度', axis: 'x', sign: -1 }],
   ['Workbench, panel', { ...wb, name: '下方面板高度', axis: 'y', sign: -1 }],
@@ -167,14 +164,13 @@ describe.each(cases)('%s', (_, c) => {
     expect(moved(more)).toEqual({ taken: true, by: 16 * c.sign });
     expect(moved(less, { shiftKey: true })).toEqual({ taken: true, by: -c.shift * c.sign });
     expect(moved(more, { shiftKey: true })).toEqual({ taken: true, by: c.shift * c.sign });
-    for (const held of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }])
-      expect(moved(less, held)).toEqual(c.guarded ? { taken: false, by: 0 } : { taken: true, by: -16 * c.sign });
+    // Left to the browser: Alt ← goes back a page.
+    for (const held of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }]) expect(moved(less, held)).toEqual({ taken: false, by: 0 });
     expect(d.key(other)).toBe(false);
     expect(d.key('a')).toBe(false);
     if (d.now() === v0) d.key(less);
-    const v1 = d.now();
-    expect(d.key('Enter')).toBe(c.enter);
-    expect(d.now()).toBe(c.enter ? v0 : v1);
+    expect(d.key('Enter')).toBe(true);
+    expect(d.now()).toBe(v0);
     expect(d.key('Home')).toBe(!!c.home);
     if (c.home) expect(d.now()).toBe(d.min);
     expect(d.key('End')).toBe(!!c.home);
@@ -187,6 +183,38 @@ describe.each(cases)('%s', (_, c) => {
     expect(document.activeElement === d.sep).toBe(c.focuses);
     d.up();
   });
+});
+
+test.each(cases)('%s inside a zoomed page (ConsoleLayout on a large screen): follows the pointer', async (_, c) => {
+  const d = await mount({ ...c, ui: <div style={{ zoom: 1.25 }}>{c.ui}</div> });
+  const v0 = d.now();
+  d.down();
+  d.move(-50);
+  d.up(-50);
+  // 50 px on screen are 40 px of the zoomed page.
+  expect(Math.abs(d.now() - (v0 - 40 * c.sign))).toBeLessThanOrEqual(1);
+});
+
+test('a DataTable column inside a zoomed page grows by what the pointer moved', async () => {
+  const { container } = render(
+    <div style={{ zoom: 1.25, width: 900 }}>
+      <DataTable
+        columns={[
+          { key: 'a', label: '甲', width: 300, grow: 0 },
+          { key: 'b', label: '乙' },
+        ]}
+        rows={[{ id: '1', a: 'x', b: 'y' }]}
+        urlSync={false}
+      />
+    </div>,
+  );
+  const sep = await screen.findByRole('separator', { name: '調整「甲」欄寬' });
+  const head = () => (container.querySelector('.ui-dt-head [data-col="a"]') as HTMLElement).getBoundingClientRect().width;
+  const w = head();
+  fireEvent.pointerDown(sep, { button: 0, pointerId: 1, clientX: 400 });
+  fireEvent.pointerMove(sep, { button: 0, pointerId: 1, clientX: 450 });
+  fireEvent.pointerUp(sep, { button: 0, pointerId: 1, clientX: 450 });
+  expect(Math.abs(head() - (w + 50))).toBeLessThanOrEqual(2);
 });
 
 test('ColResize: nothing it handles reaches the header cell around it; other buttons and keys do', async () => {

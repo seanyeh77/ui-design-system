@@ -4,7 +4,7 @@ import { tr } from '../../i18n';
 import { Icon, type CustomIcon } from '../../icons/Icon';
 import { CheckMark } from '../../internal/Field';
 import { ColResize, MIN_COL } from '../../internal/tableTools';
-import { cx } from '../../internal/util';
+import { cssZoom, cx } from '../../internal/util';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { LeadCell, RowCheck } from './parts';
 import { dirWord } from './SortButton';
@@ -86,7 +86,7 @@ export function HeaderRow<R extends Row>({
     const out: Record<string, number> = {};
     for (const c of shownCols) {
       const el = root?.querySelector<HTMLElement>(`.ui-dt-head [data-col="${CSS.escape(c.key)}"]`);
-      out[c.key] = el ? Math.ceil(el.getBoundingClientRect().width) : minOf(c);
+      out[c.key] = el ? Math.ceil(el.getBoundingClientRect().width / cssZoom(el)) : minOf(c);
     }
     return out;
   };

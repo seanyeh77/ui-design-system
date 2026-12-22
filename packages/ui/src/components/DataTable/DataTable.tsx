@@ -168,7 +168,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const layout = columnLayout({ shownCols, measured, compact, place: !!p.place, expander, selectable, sticky });
   // As a table: remember what its columns need (read at once, so a table that does not fit turns into cards before it
   // paints squeezed).
-  const leastW = layout.leastWidth(widths);
+  const leastW = layout.leastWidth;
   if (!narrow && leastW !== tableMin) setTableMin(leastW);
 
   const changeSort = (next: SortLevel[]) => {

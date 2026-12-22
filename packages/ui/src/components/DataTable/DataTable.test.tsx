@@ -1719,3 +1719,36 @@ test('cards in a narrow box on a wide screen: long text has 「顯示全部」, 
   expect(shown.textContent).toBe(text);
   expect(getComputedStyle(container.querySelector('.ui-dt-body .ui-dt-cell') as HTMLElement).boxShadow).toBe('none');
 });
+
+test('a column dragged wider in a table under 960 px keeps it a table, which scrolls sideways, also when the width is stored', async () => {
+  await page.viewport(1280, 900);
+  localStorage.removeItem('ui-dt-width:drag-cards');
+  const table = (
+    <div style={{ width: 900 }}>
+      <DataTable
+        columns={[
+          { key: 'a', label: '甲', width: 300, grow: 0 },
+          { key: 'b', label: '乙' },
+        ]}
+        rows={[{ id: '1', a: 'x', b: 'y' }]}
+        urlSync={false}
+        storageKey="drag-cards"
+      />
+    </div>
+  );
+  const first = render(table);
+  const grip = await screen.findByRole('separator', { name: '調整「甲」欄寬' });
+  fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 400 });
+  fireEvent.pointerMove(grip, { button: 0, pointerId: 1, clientX: 450 });
+  fireEvent.pointerUp(grip, { button: 0, pointerId: 1, clientX: 450 });
+  const isTable = async () => {
+    await screen.findByText('向右捲動');
+    expect(document.querySelector('.ui-dt.is-cards')).toBeNull();
+    expect(screen.getByRole('separator', { name: '調整「甲」欄寬' }).getAttribute('aria-valuenow')).toBe('350');
+  };
+  await isTable();
+  first.unmount();
+  render(table);
+  await isTable();
+  localStorage.removeItem('ui-dt-width:drag-cards');
+});

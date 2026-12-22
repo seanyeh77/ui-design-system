@@ -143,8 +143,9 @@ export function columnLayout<R extends Row>({
     return { gridTemplateColumns: template, minWidth: minW };
   };
 
-  // What the columns need as a table, at their true least widths.
-  const leastWidth = (w: Record<string, number> | null) => leadW + shownCols.reduce((a, c) => a + (w ? (w[c.key] ?? minOf(c, false)) : minOf(c, false)), 0);
+  // What the columns need as a table, at their true least widths. Widths the reader dragged do not count: a column
+  // dragged wider makes the table scroll sideways, it does not turn it into cards under the pointer.
+  const leastWidth = leadW + shownCols.reduce((a, c) => a + minOf(c, false), 0);
   const stickyStyle = (ci: number): React.CSSProperties | undefined => (ci === 0 && sticky ? { left: leadW } : undefined);
   const cellClass = (c: DataTableColumn<R>, ci: number, ...more: unknown[]) =>
     cx(

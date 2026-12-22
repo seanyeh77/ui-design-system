@@ -215,8 +215,6 @@ function Splitter(p: {
     onDragging: p.onDrag,
     ends: { home: p.min, end: p.max },
     shiftSteps: true,
-    noEnter: true,
-    anyModifier: true,
     keepMouseDown: true,
   });
   return (
@@ -227,7 +225,7 @@ function Splitter(p: {
       aria-valuenow={p.value}
       aria-valuemin={p.min}
       aria-valuemax={p.max}
-      aria-description={tr('拖曳或按方向鍵調整；按一下切換預設大小，按兩下還原')}
+      aria-description={tr('拖曳或按方向鍵調整；按一下切換預設大小，按 Enter 或按兩下還原')}
       style={p.style}
     >
       <span className="ui-wb-split-line" aria-hidden="true" />
