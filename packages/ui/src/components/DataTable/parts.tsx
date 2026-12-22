@@ -7,6 +7,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { FloatingPanel } from '../../internal/FloatingPanel';
 import { CheckMark } from '../../internal/Field';
+import type { ColumnLayout, LeadColumn } from './columns';
 import type { DataTableColumn, FilterValue, RangeValue, ResolvedFilter, Row } from './types';
 import { includeIcons } from '../../icons/store';
 import phArrowUUpLeft from '../../icons/ph/arrow-u-up-left';
@@ -339,5 +340,51 @@ export function LongText({ children }: { children: React.ReactNode }) {
     <Tooltip label={cut} wrap disabled={!cut}>
       {body}
     </Tooltip>
+  );
+}
+
+// Other props go to the button: a Tooltip around it hands it its handlers and ref.
+export function RowCheck({
+  v,
+  label,
+  onClick,
+  className,
+  ...rest
+}: { v: boolean | 'mixed'; label: string; onClick: (e: React.MouseEvent) => void } & Omit<React.ComponentPropsWithRef<'button'>, 'onClick'>) {
+  return (
+    <button
+      {...rest}
+      type="button"
+      role="checkbox"
+      aria-checked={v}
+      aria-label={label}
+      className={cx('ui-check-box', 'ui-dt-check', v && 'is-on', className)}
+      // Shift + click picks a range: no text selection from it.
+      onMouseDown={(e) => e.shiftKey && e.preventDefault()}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick(e);
+      }}
+    >
+      <CheckMark v={v} />
+    </button>
+  );
+}
+
+/** A row's cell before its first column: its place, its caret or its checkbox. Nothing when the table has no such
+ *  column. */
+export function LeadCell<R extends Row>({
+  layout,
+  what,
+  children,
+  ...rest
+}: { layout: ColumnLayout<R>; what: LeadColumn } & Omit<React.ComponentPropsWithRef<'div'>, 'className' | 'style'>) {
+  const there = { place: layout.placeW > 0, exp: layout.expander, sel: layout.selectable };
+  if (!there[what]) return null;
+  const { className, style } = layout.lead(what);
+  return (
+    <div className={cx('ui-dt-cell ui-dt-' + what, className)} style={style} {...rest}>
+      {children}
+    </div>
   );
 }
