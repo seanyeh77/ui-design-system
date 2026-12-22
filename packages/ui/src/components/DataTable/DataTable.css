@@ -1554,7 +1554,8 @@
 .ui-dt-cell.is-sticky-end {
   box-shadow: 6px 0 8px -6px var(--edge-shadow);
 }
-.ui-dt-body .ui-dt-row > .ui-dt-cell.is-sticky-end:first-child {
+/* Cards do not scroll sideways: no edge. */
+:where(.ui-dt:not(.is-cards) > .ui-dt-scroller) .ui-dt-body .ui-dt-row > .ui-dt-cell.is-sticky-end:first-child {
   box-shadow:
     var(--dt-mark),
     6px 0 8px -6px var(--edge-shadow);

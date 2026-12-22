@@ -1695,3 +1695,27 @@ test('a column that gains sign or secondary is searched with the new text at onc
   rerender(table({ sign: 'market', secondary: (r) => r.note }));
   expect(shown()).toBe(1);
 });
+
+test('cards in a narrow box on a wide screen: long text has 「顯示全部」, and a sticky first column has no edge shadow', async () => {
+  await page.viewport(1280, 900);
+  const text = LONG + LONG + LONG;
+  const { container } = render(
+    <div style={{ width: 420 }}>
+      <DataTable
+        columns={[
+          { key: 'name', label: '名稱', width: 260 },
+          { key: 'text', label: '說明', long: true, width: 300 },
+        ]}
+        rows={[{ id: '1', name: '甲', text }]}
+        urlSync={false}
+        stickyFirst
+      />
+    </div>,
+  );
+  await waitFor(() => expect(container.querySelector('.is-cards')).not.toBeNull());
+  const shown = container.querySelector('.ui-dt-long-text') as HTMLElement;
+  fireEvent.click(await screen.findByRole('button', { name: '顯示全部' }));
+  expect(shown.scrollHeight).toBeLessThanOrEqual(shown.clientHeight + 1);
+  expect(shown.textContent).toBe(text);
+  expect(getComputedStyle(container.querySelector('.ui-dt-body .ui-dt-cell') as HTMLElement).boxShadow).toBe('none');
+});

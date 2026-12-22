@@ -2,7 +2,7 @@ import * as React from 'react';
 import { format } from '../../format';
 import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
-import { TOUCH_ONLY, cx, useMedia, useNarrow, resizeObserver } from '../../internal/util';
+import { TOUCH_ONLY, cx, useMedia, resizeObserver } from '../../internal/util';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { FloatingPanel } from '../../internal/FloatingPanel';
@@ -291,13 +291,12 @@ export function FullText({ text, children }: { text: string; children: React.Rea
   );
 }
 
-/** Long text in a cell. Phone cards: at most 2 lines with 「顯示全部」. Desktop: one line; the row's caret shows it in
+/** Long text in a cell. Cards: at most 2 lines with 「顯示全部」. Desktop: one line; the row's caret shows it in
  *  full below the row, and with a mouse, hover or focus on a cut-off cell shows it in a Tooltip. No Tooltip on a touch
  *  screen: a tap would leave it over the next rows. */
-export function LongText({ children }: { children: React.ReactNode }) {
+export function LongText({ narrow, children }: { /** The table is drawn as cards. */ narrow: boolean; children: React.ReactNode }) {
   const box = React.useRef<HTMLSpanElement>(null);
   const ref = React.useRef<HTMLSpanElement>(null);
-  const narrow = useNarrow();
   const touch = useMedia(TOUCH_ONLY);
   const [open, setOpen] = React.useState(false);
   const [over, setOver] = React.useState(false);

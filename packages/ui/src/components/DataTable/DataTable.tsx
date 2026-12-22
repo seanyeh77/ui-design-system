@@ -259,7 +259,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const filtering = !!conditions.q || conditions.filters.some((f) => isActive(conditions.values[f.key]));
   const model: RowModel<R> = {
     layout,
-    cells: { p, hidden, mark: conditions.mark, standings: shown.standings, touch },
+    cells: { p, hidden, mark: conditions.mark, standings: shown.standings, touch, narrow },
     selection,
     placeLabel,
     narrow,

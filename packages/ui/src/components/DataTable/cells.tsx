@@ -22,6 +22,8 @@ export interface CellContext<R extends Row> {
   mark: string;
   standings: Standings<R>;
   touch: boolean;
+  /** Drawn as cards: on a phone, or in a box too narrow for the columns. */
+  narrow: boolean;
 }
 
 // Ctrl, ⌘, Shift or the middle button: a link opens in a new tab or window.
@@ -133,7 +135,7 @@ export function cellValue<R extends Row>({ mark, standings, touch }: CellContext
  *  second line. */
 export function cellContent<R extends Row>(ctx: CellContext<R>, r: R, c: DataTableColumn<R>, ci: number): React.ReactNode {
   const { p, hidden } = ctx;
-  let v = c.long ? <LongText>{cellValue(ctx, r, c)}</LongText> : cellValue(ctx, r, c);
+  let v = c.long ? <LongText narrow={ctx.narrow}>{cellValue(ctx, r, c)}</LongText> : cellValue(ctx, r, c);
   if (c.fullText) v = <FullText text={c.fullText(r)}>{v}</FullText>;
   if (ci === 0 && p.rowHref)
     v = (
