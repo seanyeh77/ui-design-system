@@ -15,7 +15,7 @@ pnpm workspace。`pnpm install` 之後，`pnpm check` 依序 build、型別檢�
 | `packages/eslint-plugin-ui`、`packages/cli` | lint 規則、`ui check`、`ui shots`、`ui docs`、`ui list`、`ui add` |
 | `tests/visual/baseline/` | 每個預覽的畫面基準圖：`<Name>-<390 或 1280>-<light 或 dark>.png` |
 | `apps/docs` | Storybook；`pnpm site` 把整個文件網站建到 `site/`（含 `llms.txt` 和 `/md/`） |
-| `docs/` | `guidelines.md`（核心規則）、主題檔、這份、`decisions.md`（決策紀錄）；`docs/maintaining/` 放元件的實作規格 |
+| `docs/` | `guidelines.md`（核心規則）、主題檔、這份、`decisions.md`（決策紀錄，2026 年 11 月為止的在 `docs/archive/`）；`docs/maintaining/` 放元件的實作規格 |
 
 ## 元件
 
@@ -60,4 +60,4 @@ pnpm workspace。`pnpm install` 之後，`pnpm check` 依序 build、型別檢�
 
 - 新的設計決策由 SeanYeh 決定：他從每個選項都有 live demo 的 option lab 裡挑。提出選項，不自己改 token、規則或元件行為。
 - 只記錄使用者確認過的：規則寫進上面說的檔案，每次 lab 決定的原話寫進 `docs/decisions.md`。
-- 自己選的預設值一定要標出來：寫在 `docs/decisions.md` 的「AI 定的細節（待確認）」，不論是哪個 agent 選的；SeanYeh 把細節交給 agent 時，連同他的原話記下來。待確認的項目整理在 `decisions.md` 最後的「待確認清單」。
+- 自己選的預設值一定要標出來：寫在 `docs/decisions.md` 的「AI 定的細節（待確認）」，不論是哪個 agent 選的；SeanYeh 把細節交給 agent 時，連同他的原話記下來。不另外做索引：要列出待確認的項目時搜尋這個標題。
