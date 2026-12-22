@@ -121,7 +121,7 @@ test('loading: a page of skeleton rows, at most 10', () => {
   expect(n()).toBe(10);
 });
 
-test('bulkActions gives the checkboxes; without it there are none, and what was checked is let go', async () => {
+test('bulkActions gives the checkboxes; without it there are none, and what was checked comes back with it', async () => {
   await page.viewport(1280, 900);
   const user = userEvent.setup();
   const rows = [{ id: 'a', name: 'alpha' }];
@@ -137,6 +137,14 @@ test('bulkActions gives the checkboxes; without it there are none, and what was 
   rerender(<DataTable columns={cols} rows={rows} urlSync={false} />);
   expect(screen.queryAllByRole('checkbox')).toEqual([]);
   expect(container.querySelector('.is-selected, .ui-dt.has-sel')).toBeNull();
+  // Back (the page left it out for a moment): the reader's choice is still there.
+  rerender(<DataTable columns={cols} rows={rows} urlSync={false} bulkActions={bulk} />);
+  expect(screen.getByRole('checkbox', { name: '選取第 1 筆' }).getAttribute('aria-checked')).toBe('true');
+  expect(bulk).toHaveBeenLastCalledWith(['a'], expect.any(Function));
+  // A row deleted while they were away is not checked when it comes back.
+  rerender(<DataTable columns={cols} rows={[]} urlSync={false} />);
+  rerender(<DataTable columns={cols} rows={rows} urlSync={false} bulkActions={bulk} />);
+  expect(screen.getByRole('checkbox', { name: '選取第 1 筆' }).getAttribute('aria-checked')).toBe('false');
 });
 
 test('columns and filters written inline: a render with the same columns does not sort and filter again', () => {

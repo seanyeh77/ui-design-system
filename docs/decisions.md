@@ -467,7 +467,7 @@ SeanYeh 另外同意（「要」）修正三個分隔線的問題：Workbench �
 
 ### AI 定的細節（待確認）
 
-- `bulkActions` 拿掉時清掉已勾選的列。
+- `bulkActions` 暫時拿掉時，勾選先藏起來，`bulkActions` 回來就恢復；這段時間被刪掉或篩掉的列不恢復。（agent 建議由「清掉勾選」改成這樣，SeanYeh：「要」。）
 - 沒有搜尋欄（`search={false}` 或 `toolbar={false}`）的表格不讀也不寫網址的 `q`。
 - 伺服器渲染的頁面在 hydrate 之後才讀網址的搜尋、篩選和排序。
 - 同一頁兩個表格寫同一個網址參數（包括排序）時，開發時在 console 警告。

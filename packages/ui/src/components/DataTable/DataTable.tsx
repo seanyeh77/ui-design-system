@@ -133,7 +133,8 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const shown = useRows(p, conditions, unitOf);
   const { list, vis, visIds } = shown;
   const selection = useSelection({
-    ids: selectable ? shown.ids : [],
+    enabled: selectable,
+    ids: shown.ids,
     visIds,
     anchorKey: `${conditions.shownKey}|${conditions.sortKey}|${pageSize}`,
     resetting,

@@ -2,28 +2,35 @@ import * as React from 'react';
 import { announce } from '../../announce';
 import { tr } from '../../i18n';
 
+const NONE: Record<string, boolean> = {};
+
 /** The checked rows, by id. ids: every row the conditions keep, in the order shown; visIds: this page's. anchorKey:
  *  which rows lie between two clicks. */
 export function useSelection({
+  enabled,
   ids,
   visIds,
   anchorKey,
   resetting,
   unitOf,
 }: {
+  /** The table has checkboxes (bulkActions). While it has none, what was checked is kept but not shown. */
+  enabled: boolean;
   ids: string[];
   visIds: string[];
   anchorKey: string;
   resetting: boolean;
   unitOf: (n: number) => string;
 }) {
-  const [sel, setSel] = React.useState<Record<string, boolean>>({});
+  const [kept, setSel] = React.useState<Record<string, boolean>>({});
+  const sel = enabled ? kept : NONE;
   // Only rows the filters, search, view and summary still show (any page) stay selected: rows filtered out or
   // deleted are unchecked, so bulkActions acts only on what the person can see.
   const present = new Set(ids);
-  const selIds = Object.keys(sel).filter((k) => sel[k] && present.has(k));
+  const still = Object.keys(kept).filter((k) => kept[k] && present.has(k));
+  const selIds = enabled ? still : [];
   if (resetting) setSel({});
-  else if (Object.keys(sel).some((k) => sel[k] && !present.has(k))) setSel(Object.fromEntries(selIds.map((k) => [k, true])));
+  else if (Object.keys(kept).some((k) => kept[k] && !present.has(k))) setSel(Object.fromEntries(still.map((k) => [k, true])));
   const selVis = visIds.filter((id) => sel[id]).length;
   const allOn = visIds.length > 0 && selVis === visIds.length;
   const mixed = selVis > 0 && !allOn;
