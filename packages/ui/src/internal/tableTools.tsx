@@ -1,20 +1,17 @@
 import * as React from 'react';
 import { tr } from '../i18n';
-import { CHECK } from '../icons/Icon';
 import { Dialog } from '../components/Dialog/Dialog';
 import { IconButton } from '../components/IconButton/IconButton';
 import { announce } from '../announce';
 import { useDivider } from './divider';
-import { copyText, cx } from './util';
-import { plainMinus } from '../format';
+import { cx } from './util';
 import { includeIcons } from '../icons/store';
-import phCopy from '../icons/ph/copy';
 import phCornersOut from '../icons/ph/corners-out';
 
-includeIcons(phCopy, phCornersOut);
+includeIcons(phCornersOut);
 
-/* What Markdown tables and DataTable share: the column border that drags, the 「放大表格」 dialog, and the
-   「複製成 Markdown」 icon. One implementation, so both tables behave and look the same. */
+/* What Markdown tables and DataTable share: the column border that drags, the 「放大表格」 dialog and
+   button, and the Markdown text. One implementation, so both tables behave and look the same. */
 
 /** The narrowest a dragged column gets (px); a DataTable column also never gets narrower than its heading. */
 export const MIN_COL = 48;
@@ -86,10 +83,9 @@ export function ColResize(p: {
 // A click on a column border: the width it started from times these, then back to the width by content.
 const STEPS = [1.5, 2];
 
-/** The 「放大表格」 icon: 32 px, no border, at a Markdown table's top right; in a DataTable's toolbar (inToolbar) it is a
- *  toolbar button like 「複製成 Markdown」. */
-export function ZoomButton({ onClick, inToolbar }: { onClick: () => void; inToolbar?: boolean }) {
-  return <IconButton className={inToolbar ? 'ui-dt-zoombtn' : 'ui-table-zoom'} icon="corners-out" label={tr('放大表格')} onClick={onClick} />;
+/** The 「放大表格」 icon: 32 px, no border, at a Markdown table's top right. */
+export function ZoomButton({ onClick }: { onClick: () => void }) {
+  return <IconButton className="ui-table-zoom" icon="corners-out" label={tr('放大表格')} onClick={onClick} />;
 }
 
 /** The whole table in a wide dialog (at most 1200 px). A plain click on a link inside (a function, a path) closes the
@@ -109,31 +105,6 @@ export function TableDialog(p: { open: boolean; onClose: () => void; title?: str
         {p.children}
       </div>
     </Dialog>
-  );
-}
-
-/** The 「複製成 Markdown」 icon: copies the text, turns into a check for 2 s and says 「已複製」, as CodeView's copy. */
-export function CopyMarkdownButton(p: { text: () => string; onCopyError?: () => void; className?: string }) {
-  const [done, setDone] = React.useState(false);
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
-  React.useEffect(() => () => clearTimeout(timer.current), []);
-  return (
-    <IconButton
-      className={cx('ui-table-copy', done && 'is-copied', p.className)}
-      icon={done ? CHECK : 'copy'}
-      label={done ? tr('已複製') : tr('複製成 Markdown')}
-      onClick={() =>
-        copyText(plainMinus(p.text())).then(
-          () => {
-            setDone(true);
-            announce(tr('已複製'));
-            clearTimeout(timer.current);
-            timer.current = setTimeout(() => setDone(false), 2000);
-          },
-          () => p.onCopyError?.(),
-        )
-      }
-    />
   );
 }
 

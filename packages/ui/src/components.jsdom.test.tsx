@@ -262,7 +262,6 @@ describe('interactions in jsdom', () => {
           { key: 'when', label: '更新日期', format: 'date' },
         ]}
         rows={rows}
-        selectable
         bulkActions={() => null}
       />,
     );

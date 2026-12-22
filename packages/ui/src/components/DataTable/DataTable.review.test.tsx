@@ -213,7 +213,7 @@ test('onRowOpen: a plain click on the row or its link calls it instead of naviga
 test('Shift + click range: only the shown rows; a new search starts the range again (as do sort, filters and page size)', async () => {
   await page.viewport(1280, 900);
   const bulk = vi.fn(() => null);
-  render(orders({ selectable: true, bulkActions: bulk }));
+  render(orders({ bulkActions: bulk }));
   const user = userEvent.setup();
   const box = (n: number) => screen.getAllByRole('checkbox', { name: `選取第 ${n} 筆` })[0];
   await user.click(box(1));

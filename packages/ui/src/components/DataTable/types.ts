@@ -33,10 +33,10 @@ interface ColumnBase<R extends Row> {
   /** Takes a share of the room left (like fr). Default: the first text column and long columns take it (1); numbers,
    *  units, dates, durations, status Badges and other short text hug their content (0). */
   grow?: number;
-  /** money: NT$ 1,280. date: 2026/11/04（三）. dateTime: 2026/11/04（三）15:57 ('datetime' is the old spelling).
+  /** money: NT$ 1,280. date: 2026/11/04（三）. dateTime: 2026/11/04（三）15:57.
    *  relative: 「2 小時前」 within a week, kept current, the full date on hover. percent: 1 decimal, no % sign: add
    *  unit: '%'. duration: seconds as 46:42 or 1:54:49, right-aligned, sorted by the number. */
-  format?: 'money' | 'date' | 'dateTime' | 'datetime' | 'relative' | 'percent' | 'duration';
+  format?: 'money' | 'date' | 'dateTime' | 'relative' | 'percent' | 'duration';
   /** With format 'money': the ISO currency code. Default: the locale's currency (TWD). */
   currency?: string;
   /** Digits after the decimal point for numbers. */
@@ -139,19 +139,16 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
   rows: R[];
   /** Title above the table, also its accessible name. */
   caption?: string;
-  /** Segmented summary above the table: 「全部」 plus one tab per status with its count; picking one filters the rows.
-   *  `unit` follows every count; default 「筆」. A function gets the count, for plurals in other languages. */
-  summary?: { key: RowKey<R>; items: { value: string; label: string }[]; label?: string; unit?: CountUnit };
+  /** Segmented summary above the table: 「全部」 plus one tab per status with its count; picking one filters the rows. */
+  summary?: { key: RowKey<R>; items: { value: string; label: string }[]; label?: string };
   /** aria-label when there is no caption. */
   label?: string;
   /** What one row is, after every count (the summary, 「24 筆」, the pages, 「已選 2 筆」): 「個」, 「件」. A function gets
-   *  the count, for plurals in other languages. Default summary.unit, else 「筆」. */
+   *  the count, for plurals in other languages. Default 「筆」. */
   unit?: CountUnit;
-  /** Data is still loading: the toolbar and header stay, and loadingRows skeleton rows of the columns' shape take the
-   *  rows' place. Default false. */
+  /** Data is still loading: the toolbar and header stay, and skeleton rows of the columns' shape take the rows'
+   *  place, as many as pageSize, at most 10. Default false. */
   loading?: boolean;
-  /** How many skeleton rows loading shows. Default pageSize, at most 10. */
-  loadingRows?: number;
   /** Rows per page. Default 10. */
   pageSize?: number;
   /** Change it when the rows become a different data set: search, filters, sort, page, selection and summary reset. */
@@ -159,9 +156,8 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
   /** The page's primary action, one primary Button (「新增」): at the right end of the toolbar, on one row with the
    *  summary tabs and the search field when they fit. Use it instead of a Card head that holds only this button. */
   action?: React.ReactNode;
-  /** Checkboxes appear when a row is hovered, and on every row once any row is selected; the header's is always shown. */
-  selectable?: boolean;
-  /** Buttons for the bar that replaces the header while rows are selected. */
+  /** Buttons for the bar above the table while rows are selected. With it each row has a checkbox, shown when the row is
+   *  hovered and on every row once any row is selected; the header's is always shown. */
   bulkActions?: (ids: string[], clear: () => void) => React.ReactNode;
   /** IconButtons over the row's right end, shown while the row is hovered or has keyboard focus (always on touch
    *  screens and phone cards). They take no column of their own. */
@@ -170,9 +166,6 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
    *  caret at the row's start or a click on the row; in cards by 「顯示細節」. Several rows can be open. Long output
    *  belongs in a Drawer. Return nothing for a row without details. */
   details?: (row: R) => ReadonlyArray<{ label: string; value: React.ReactNode }> | null | undefined;
-  /** px kept free at the end of each row's last cell for the row actions, so they never cover its content. Default:
-   *  the width the actions take, measured. */
-  actionsWidth?: number;
   /** false: no toolbar row at all (no search, 「篩選」, 「排序」, 「⋯」 or count), for a small table of a few rows that
    *  needs none of them. Headings still sort on click. Default true. */
   toolbar?: boolean;
@@ -195,9 +188,9 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
    *  order, e.g. rules that apply top first: the whole new rows array, and the moved row with its index before and
    *  after. Not while the table is sorted by a column (the grips step aside until the sort is cleared). */
   onReorder?: (rows: R[], move: { row: R; from: number; to: number }) => void;
-  /** Write search and filters into the URL. Default true. */
+  /** Write the search (`?q=`), the filters and the sort into the URL, and read them back when the page opens. Default true. */
   urlSync?: boolean;
-  /** Prefix of the URL parameters when a page has several tables. */
+  /** Prefix of the URL parameters (`?jobs.q=`): give each table its own when a page has several. */
   urlKey?: string;
   /** The sort before anyone changes it, first level first, e.g. [{ key: 'prog' }, { key: 'dt', dir: 'desc' }]. A level
    *  without dir starts like a click on its heading: numbers from the largest, text from A. Default: the rows' order. */
@@ -241,10 +234,9 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
    *  1200 px wide. A click on a link inside closes the dialog. Not on phones. Default true. */
   zoom?: boolean;
   /** 「複製成 Markdown」 in the 「⋯」 menu: every row the search and filters keep (all pages), in the shown columns and
-   *  order; each cell is the column's fullText, else its searchText, else its value. Default true. */
-  copy?: boolean;
-  /** Your own text for 「複製成 Markdown」, from the same rows (all pages, sorted). */
-  copyText?: (rows: R[]) => string;
+   *  order; each cell is the column's fullText, else its searchText, else its value. A function gives your own
+   *  text from the same rows (all pages, sorted); false leaves it out. Default true. */
+  copy?: boolean | ((rows: R[]) => string);
   /** Copying failed (the browser does not allow the clipboard): say so, for example in a Toast. */
   onCopyError?: () => void;
   /** Default 「沒有符合的資料」. */

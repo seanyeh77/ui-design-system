@@ -52,12 +52,14 @@ const parseWidths = (raw: string) => parseObject(raw) as Record<string, number>;
  *  row) on phones, and wherever the table itself is under 960 px and too narrow for its columns at their least widths
  *  (a settings page, a side panel): its own width decides, not the screen's. */
 export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableProps<R> & RowOpenNeedsHref<R>) {
-  const { columns: colsIn, rows, pageSize = 10, search = {}, selectable = false, stickyFirst: sticky = false } = p;
+  const { columns: colsIn, rows, pageSize = 10, search = {}, stickyFirst: sticky = false } = p;
+  // The checkboxes are for the bulk actions.
+  const selectable = !!p.bulkActions;
   // Rows the person orders by hand have no column sort: a sort would hide that order and turn the grips off, so with
   // onReorder no heading sorts and there is no 「排序」 button.
   const reorderable = !!p.onReorder;
   const cols = React.useMemo(() => (reorderable ? colsIn.map((c) => ({ ...c, sortable: false })) : colsIn), [colsIn, reorderable]);
-  const countUnit: CountUnit = p.unit ?? p.summary?.unit ?? '筆';
+  const countUnit: CountUnit = p.unit ?? '筆';
   const unitOf = (n: number) => unitFor(countUnit, n);
   // A new resetKey starts the table's state again, each part in its own hook: this render's result is dropped.
   const [resetKey, setResetKey] = React.useState(p.resetKey);
@@ -130,7 +132,13 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
 
   const shown = useRows(p, conditions, unitOf);
   const { list, vis, visIds } = shown;
-  const selection = useSelection({ ids: shown.ids, visIds, anchorKey: `${conditions.shownKey}|${conditions.sortKey}|${pageSize}`, resetting, unitOf });
+  const selection = useSelection({
+    ids: selectable ? shown.ids : [],
+    visIds,
+    anchorKey: `${conditions.shownKey}|${conditions.sortKey}|${pageSize}`,
+    resetting,
+    unitOf,
+  });
   useChangedFlash(bodyRef, rows, conditions.memoCols, p.holdOrder);
   const capture = useRowMotion(bodyRef, rowEls, visIds);
   // Reorder: the shown page's rows, back into their own places in rows (a filtered page keeps the hidden rows where
@@ -190,7 +198,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   // C2: every row the search and filters keep (all pages, in the current order), as a Markdown table.
   const copyMarkdown = () => {
     const all = list.map((x) => x.r);
-    if (p.copyText) return p.copyText(all);
+    if (typeof p.copy === 'function') return p.copy(all);
     return markdownTable(
       shownCols.map((c) => c.label),
       all.map((r) => shownCols.map((c) => String(c.fullText?.(r) ?? c.searchText?.(r) ?? cellText(c, get(r, c.key)) ?? ''))),
@@ -253,8 +261,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       copied={copied}
     />
   );
-  const bulk =
-    selectable && selection.selIds.length && p.bulkActions ? <BulkBar selection={selection} narrow={narrow} unitOf={unitOf} actions={p.bulkActions} /> : null;
+  const bulk = p.bulkActions && selection.selIds.length ? <BulkBar selection={selection} narrow={narrow} unitOf={unitOf} actions={p.bulkActions} /> : null;
   const placeLabel = typeof p.place === 'string' ? p.place : tr('名次');
   const filtering = !!conditions.q || conditions.filters.some((f) => isActive(conditions.values[f.key]));
   const model: RowModel<R> = {
@@ -314,12 +321,11 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
         'ui-dt',
         narrow && 'is-cards',
         p.cards === false && 'is-tableonly',
-        search === false && 'is-nosearch',
         selection.selIds.length > 0 && 'has-sel',
         !!p.rowActions && 'has-acts',
         p.className,
       )}
-      style={p.rowActions ? ({ '--dt-acts-w': (p.actionsWidth ?? measured.actsW ?? 72) + 'px' } as React.CSSProperties) : undefined}
+      style={p.rowActions ? ({ '--dt-acts-w': (measured.actsW ?? 72) + 'px' } as React.CSSProperties) : undefined}
       // Selected text copied with the keyboard or the menu: 「−」 goes out as 「-」, so a spreadsheet reads the number.
       onCopy={(e) => {
         const text = typeof window !== 'undefined' ? (window.getSelection()?.toString() ?? '') : '';

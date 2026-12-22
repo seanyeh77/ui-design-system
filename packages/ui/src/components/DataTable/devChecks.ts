@@ -1,10 +1,34 @@
+import * as React from 'react';
 import { DEV, devWarn } from '../../internal/dev';
 import { get } from './columns';
 import type { DataTableProps, ResolvedFilter, Row } from './types';
 
+// How many mounted tables write each URL parameter.
+const urlTables = new Map<string, number>();
+
+/** Development warning for two tables on the page that write the same URL parameter: each overwrites the other's search,
+ *  filters or sort, and both read it on the next visit. */
+export function useUrlKeyCheck(params: string[]): void {
+  const names = params.join('\u0001');
+  React.useEffect(() => {
+    if (!DEV || !names) return;
+    const mine = names.split('\u0001');
+    for (const n of mine) urlTables.set(n, (urlTables.get(n) ?? 0) + 1);
+    const twice = mine.filter((n) => (urlTables.get(n) ?? 0) > 1);
+    devWarn(
+      twice.length,
+      'DataTable',
+      `two tables on this page use the same URL parameter (${twice.join(', ')}), so they overwrite each other's search, filters or sort. Give each table its own urlKey, or urlSync={false}.`,
+    );
+    return () => {
+      for (const n of mine) urlTables.set(n, (urlTables.get(n) ?? 1) - 1);
+    };
+  }, [names]);
+}
+
 /** Development warnings for props that work against each other or do nothing. */
 export function checkProps<R extends Row>(p: DataTableProps<R>, filters: ResolvedFilter<R>[]): void {
-  const { columns: cols, rows, selectable } = p;
+  const { columns: cols, rows } = p;
   devWarn(
     !!p.onReorder && cols.some((c) => c.sortable === true),
     'DataTable',
@@ -47,16 +71,11 @@ export function checkProps<R extends Row>(p: DataTableProps<R>, filters: Resolve
     "format: 'percent' sets 1 decimal and shows no % sign; add unit: '%' to that column.",
   );
   devWarn(
-    () => rows.length > 1 && rows.every((r) => get(r, 'id') == null) && selectable,
+    () => rows.length > 1 && rows.every((r) => get(r, 'id') == null) && !!p.bulkActions,
     'DataTable',
     'rows have no id, so a selection follows the position, not the row. Add an id to each row.',
   );
 
-  devWarn(
-    () => cols.some((c) => c.format === 'datetime'),
-    'DataTable',
-    "format: 'datetime' is the old spelling, kept for now. Write format: 'dateTime', as format.dateTime().",
-  );
   devWarn(!!cols[0]?.hidden, 'DataTable', 'the first column is always shown, so its hidden: true does nothing. Move the column, or drop hidden.');
   devWarn(
     () => (p.columnMenu === false || cols.length <= 2) && cols.some((c, i) => i > 0 && c.hidden),

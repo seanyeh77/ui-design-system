@@ -72,9 +72,6 @@
   border-color: var(--accent);
 }
 /* 「已複製」 under the 「⋯」 button for 2 s after copying (the menu has closed). */
-.ui-dt-actions {
-  position: relative;
-}
 .ui-dt-copied {
   position: absolute;
   top: calc(100% + 8px);
@@ -136,6 +133,7 @@
   color: var(--ink);
 }
 .ui-dt-actions {
+  position: relative;
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
@@ -209,7 +207,6 @@
     min-width: 100px;
   }
   .ui-dt-tools > .ui-dt-search + .ui-dt-actions {
-    flex: none;
     flex-wrap: nowrap;
   }
   .ui-dt-actions .ui-dt-btntext {
@@ -353,6 +350,8 @@
   font-size: var(--text-compact);
 }
 .ui-dt-body .ui-dt-row {
+  /* The bar on the first cell's left (see below): none. */
+  --dt-mark: 0 0 transparent;
   transition: background-color 0.12s ease;
 }
 .ui-dt-body .ui-dt-row:hover {
@@ -364,9 +363,6 @@
 }
 /* Selected: accent-soft and a 3 px accent bar on the left. The row a keyboard is in: a 2 px bar only. The bar sits on
    the first cell, so a sticky first cell (stickyFirst) does not cover it. */
-.ui-dt-body .ui-dt-row {
-  --dt-mark: 0 0 transparent;
-}
 .ui-dt-body .ui-dt-row:has(:focus-visible) {
   --dt-mark: inset 2px 0 0 var(--accent);
 }
@@ -534,14 +530,12 @@
   color: var(--ink);
   white-space: nowrap;
 }
-.ui-dt-head .ui-dt-cell {
-  font-family: var(--font-sans);
-}
 /* A2: the right border of each heading drags (internal/tableTools ColResize, shared with Markdown tables). Its hit
    area is 24 px wide (WCAG 2.5.8), centred on the border: 12 px over this heading's padding and 12 px over the next
    one's, so it never covers a sort button (which has no padding of its own here). The heading lets it reach past its
    edge; the sort button cuts a heading that does not fit instead. */
 .ui-dt-head .ui-dt-cell {
+  font-family: var(--font-sans);
   overflow: visible;
 }
 .ui-dt-head .ui-dt-cell:not(.is-sticky) {
@@ -609,6 +603,7 @@
 }
 .ui-dt-sort.is-on .ui-dt-arrow {
   color: inherit;
+  opacity: 1;
 }
 .ui-dt-sort.is-on {
   color: var(--accent-text);
@@ -616,9 +611,6 @@
 /* The sort button has no padding (the column border's hit area sits right beside it): its ring goes outside. */
 .ui-dt-head .ui-dt-sort:focus-visible {
   outline-offset: 2px;
-}
-.ui-dt-sort.is-on .ui-dt-arrow {
-  opacity: 1;
 }
 .ui-dt-check {
   padding: 0;
@@ -757,7 +749,6 @@
 }
 /* Touch screens have no hover: the actions always show, and every row keeps their width free at its end. */
 @media (hover: none) {
-  .ui-dt-sel > *,
   .ui-dt-body .ui-dt-sel > *,
   .ui-dt-arrow {
     opacity: 1;
@@ -912,10 +903,6 @@
   min-width: 0;
 }
 /* The caret that opens a row's long columns in full, below the row (desktop). */
-.ui-dt-exp {
-  padding: 0;
-  justify-content: center;
-}
 .ui-dt-exp-btn {
   width: 40px;
   height: 48px;
@@ -960,11 +947,6 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-@media (prefers-reduced-motion: reduce) {
-  .ui-dt-exp-btn .ui-icon {
-    transition: none;
-  }
-}
 /* Cards (.is-cards: under 600 px, or a table too narrow for its columns; see DataTable). */
 :where(.ui-dt.is-cards) .ui-dt-scroll {
   max-height: none;
@@ -1005,9 +987,7 @@
   display: none;
 }
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-row {
-  display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto !important;
-  align-items: center;
   min-width: 0 !important;
   min-height: 0;
   padding: var(--space-3) var(--space-4);
@@ -1067,19 +1047,14 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-num {
-  white-space: normal;
-}
 /* A number with a second line starts at the left like every value in the card, on its name's line: the table's
    right alignment and the stack's 6 px padding are for rows, not cards. */
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-num .ui-dt-stack {
   align-items: flex-start;
   padding-block: 0;
 }
-/* It may wrap, between the parts of an InfoLine. */
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-sub.is-phone {
   display: block;
-  white-space: normal;
 }
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status)::before {
   content: attr(data-label);
@@ -1146,10 +1121,6 @@
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-status .ui-dt-stack {
   padding-block: 0;
 }
-:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-title::before,
-:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-status::before {
-  display: none;
-}
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-m-hide {
   display: none;
 }
@@ -1158,13 +1129,8 @@
    area) pull into the card's padding. */
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.ui-dt-acts {
   position: static;
-  grid-column: 1 / -1;
-  grid-row: auto;
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
   gap: 4px;
-  width: auto;
   margin: 0 -8px -6px 0;
   padding: 0;
   background: none;
@@ -1188,7 +1154,6 @@
 .ui-dt.is-cards.has-acts .ui-dt-row > .ui-dt-cell.is-lastcol {
   padding-right: 0;
 }
-:where(.ui-dt.is-cards) .ui-dt-sel > *,
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-sel > * {
   opacity: 1;
 }
@@ -1204,10 +1169,6 @@
   grid-auto-columns: minmax(max-content, 1fr);
 }
 
-/* Cards (.is-cards: under 600 px, or a table too narrow for its columns; see DataTable). */
-:where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell.is-long > .ui-dt-long {
-  max-width: none;
-}
 :where(.ui-dt.is-cards) .ui-dt-long-text.is-clamped {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -1227,11 +1188,6 @@
   cursor: pointer;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ui-dt-body .ui-dt-row {
-    transition: none;
-  }
-}
 /* A long cell cut off on desktop: focusable, so the keyboard gets its Tooltip too. Being a target, it is at least 24 px
    tall (WCAG 2.5.8) even when the page sets a line height under 24 px (14 px / 22 px text): padding grows the box to
    24 px and an equal negative margin takes it back, so the line, the text and the row keep their height. */
@@ -1286,17 +1242,15 @@
   color: var(--ink-muted);
   font-weight: 400;
 }
-.ui-dt-filterbtn {
-  height: var(--control-height);
-}
 .ui-dt-result {
   margin-left: auto;
   font-size: var(--text-small);
   color: var(--ink-muted);
   white-space: nowrap;
 }
-.ui-dt-filterpop {
-  width: 520px;
+/* The filter panel and the sort panel. */
+.ui-dt-filterpop,
+.ui-dt-sortpop {
   /* No wider than its table (the space Base UI leaves inside the boundary), nor the window. */
   max-width: min(calc(100vw - 16px), var(--available-width, 100vw));
   padding: 16px;
@@ -1305,28 +1259,21 @@
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-overlay);
+}
+.ui-dt-filterpop {
+  width: 520px;
   animation: ui-pop-fade var(--dur-hover) ease both;
 }
-/* S2C: the 「排序」 button writes the current sort (「排序：程式 ↑、ΔT ↓」, cut with … when long); on phones 「排序」 and
-   the number of levels. Its panel looks like the filter panel. */
-.ui-dt-sortbtn {
-  height: var(--control-height);
+.ui-dt-sortpop {
+  width: 480px;
 }
+/* S2C: the 「排序」 button writes the current sort (「排序：程式 ↑、ΔT ↓」, cut with … when long); on phones 「排序」 and
+   the number of levels. */
 .ui-dt-sortbtn-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.ui-dt-sortpop {
-  width: 480px;
-  max-width: min(calc(100vw - 16px), var(--available-width, 100vw));
-  padding: 16px;
-  box-sizing: border-box;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-overlay);
 }
 .ui-dt-sortlist {
   list-style: none;
@@ -1475,20 +1422,19 @@
   font-size: var(--text-small);
   font-weight: 700;
 }
+/* Its height and text size: floating.css, as every overlay list. */
 .ui-dt-opt {
   box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 34px;
   padding: 0 4px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: var(--text-compact);
   text-align: left;
   cursor: pointer;
 }
@@ -1541,9 +1487,6 @@
   font-weight: 700;
   background: var(--surface-sub) !important;
   border-top: 2px solid var(--line-strong);
-}
-.ui-dt-total .ui-dt-cell.is-num {
-  font-family: var(--font-mono);
 }
 .ui-dt-cell.is-sticky {
   position: sticky;
@@ -1783,6 +1726,8 @@
     outline: 2px solid var(--warning);
     outline-offset: -2px;
   }
+  .ui-dt-body .ui-dt-row,
+  .ui-dt-exp-btn .ui-icon,
   .ui-dt-bar > span {
     transition: none;
   }

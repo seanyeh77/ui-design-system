@@ -1,6 +1,6 @@
 import { format, toDate } from '../../format';
 import { nodeText } from '../../internal/util';
-import type { DataTableColumn, DataTableFilter, FilterValue, RangeValue, ResolvedFilter, Row } from './types';
+import type { DataTableColumn, DataTableFilter, DataTableProps, FilterValue, RangeValue, ResolvedFilter, Row } from './types';
 
 /* Search, filters and the URL for DataTable. Filters apply at once; every option shows how many rows it would leave;
    search covers every column and marks the matching text; the conditions go into the URL. */
@@ -16,7 +16,7 @@ export function cellText<R extends Row>(c: DataTableColumn<R>, v: unknown): stri
   const plus = c.sign && typeof v === 'number' && Number(v.toFixed(c.format === 'money' ? 0 : (c.decimals ?? 0))) > 0 ? '+' : '';
   if (c.format === 'money') return plus + format.money(Number(v), { currency: c.currency });
   if (c.format === 'date') return format.date(asDate());
-  if (c.format === 'dateTime' || c.format === 'datetime') return format.dateTime(asDate());
+  if (c.format === 'dateTime') return format.dateTime(asDate());
   if (c.format === 'relative') return format.relative(asDate());
   if (c.format === 'duration') return format.duration(Number(v));
   // percent fixes the decimals only; the % comes from unit, as in KpiCard.
@@ -30,7 +30,7 @@ export function cellText<R extends Row>(c: DataTableColumn<R>, v: unknown): stri
 }
 
 /** Date formats: shown as dates, written as <time>, sorted by time. */
-export const DATE_FORMATS = ['date', 'dateTime', 'datetime', 'relative'] as const;
+export const DATE_FORMATS = ['date', 'dateTime', 'relative'] as const;
 export const isDateCol = <R extends Row>(c: DataTableColumn<R>): boolean => (DATE_FORMATS as readonly string[]).includes(c.format ?? '');
 
 /** A cell value as a Date, or null when it is missing or not a date. */
@@ -103,8 +103,21 @@ function replaceSearch(s: string): void {
   }
 }
 
-/** Filter values from the URL (?status=a,b&size_min=10). */
-export function readUrl<R extends Row>(prefix: string | undefined, filters: ResolvedFilter<R>[]): { q: string; values: Record<string, FilterValue> } {
+/** Whether the toolbar has a search field. */
+export const hasSearchField = <R extends Row>(p: DataTableProps<R>): boolean => p.search !== false && p.toolbar !== false;
+
+/** The names of the URL parameters a table writes. */
+export function urlParams<R extends Row>(prefix: string | undefined, filters: ResolvedFilter<R>[], searches: boolean, sorts: boolean): string[] {
+  const keys = filters.flatMap((f) => (f.type === 'range' ? [f.key + '_min', f.key + '_max'] : [f.key]));
+  return [...(searches ? ['q'] : []), ...keys, ...(sorts ? ['sort'] : [])].map((k) => param(prefix, k));
+}
+
+/** The search (searches: the table has a search field) and filter values from the URL (?q=…&status=a,b&size_min=10). */
+export function readUrl<R extends Row>(
+  prefix: string | undefined,
+  filters: ResolvedFilter<R>[],
+  searches: boolean,
+): { q: string; values: Record<string, FilterValue> } {
   const values: Record<string, FilterValue> = {};
   const sp = new URLSearchParams(location.search);
   for (const f of filters) {
@@ -117,14 +130,20 @@ export function readUrl<R extends Row>(prefix: string | undefined, filters: Reso
       if (v) values[f.key] = v.split(',');
     }
   }
-  return { q: sp.get(param(prefix, 'q')) || '', values };
+  return { q: (searches && sp.get(param(prefix, 'q'))) || '', values };
 }
 
-/** Writes search and filters into the URL without adding a history entry. */
-export function writeUrl<R extends Row>(prefix: string | undefined, filters: ResolvedFilter<R>[], values: Record<string, FilterValue>, q: string): void {
+/** Writes search and filters into the URL without adding a history entry. q undefined: the table has no search field, so
+ *  the parameter is left as it is. */
+export function writeUrl<R extends Row>(
+  prefix: string | undefined,
+  filters: ResolvedFilter<R>[],
+  values: Record<string, FilterValue>,
+  q: string | undefined,
+): void {
   const sp = new URLSearchParams(location.search);
   const set = (k: string, v: string | undefined) => (v ? sp.set(param(prefix, k), v) : sp.delete(param(prefix, k)));
-  set('q', q);
+  if (q !== undefined) set('q', q);
   for (const f of filters) {
     const v = values[f.key];
     if (f.type === 'range') {

@@ -26,7 +26,7 @@ function LoadingTable() {
     <div style={{ padding: 20, display: 'grid', gap: 12, justifyItems: 'start' }}>
       <UI.Button onClick={() => setRows(rows ? null : JOBS)}>{rows ? '重新載入' : '載入完成'}</UI.Button>
       <div style={{ justifySelf: 'stretch' }}>
-        <UI.DataTable<Job> caption="處理紀錄" urlSync={false} rows={rows ?? []} loading={!rows} loadingRows={4} unit="個" columns={JOB_COLUMNS} />
+        <UI.DataTable<Job> caption="處理紀錄" urlSync={false} rows={rows ?? []} loading={!rows} pageSize={6} unit="個" columns={JOB_COLUMNS} />
       </div>
     </div>
   );
@@ -51,9 +51,9 @@ export const OnePageSummary = {
         caption="檢查筆記"
         rows={NOTES}
         urlSync={false}
+        unit="則"
         summary={{
           key: 'status',
-          unit: '則',
           items: [
             { value: 'fail', label: '錯誤' },
             { value: 'review', label: '要確認' },

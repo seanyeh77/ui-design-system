@@ -29,11 +29,11 @@ test('bulk actions only get the ids of rows that still exist', async () => {
     { id: 'a', name: 'alpha' },
     { id: 'b', name: 'beta' },
   ];
-  const { rerender } = render(<DataTable columns={cols} rows={rows} selectable bulkActions={bulk} />);
+  const { rerender } = render(<DataTable columns={cols} rows={rows} bulkActions={bulk} />);
   await userEvent.setup().click(screen.getAllByRole('checkbox', { name: '選取第 1 筆' })[0]);
   expect(bulk).toHaveBeenLastCalledWith(['a'], expect.any(Function));
   bulk.mockClear();
-  rerender(<DataTable columns={cols} rows={rows.slice(1)} selectable bulkActions={bulk} />);
+  rerender(<DataTable columns={cols} rows={rows.slice(1)} bulkActions={bulk} />);
   // The deleted row no longer counts: the bulk bar is gone and never gets its id.
   expect(bulk).not.toHaveBeenCalledWith(['a'], expect.any(Function));
   expect(screen.queryByRole('button', { name: '取消選取' })).toBeNull();
@@ -45,7 +45,7 @@ test('rows hidden by a search are unchecked', async () => {
     { id: 'a', name: 'alpha' },
     { id: 'b', name: 'beta' },
   ];
-  render(<DataTable columns={cols} rows={rows} selectable bulkActions={bulk} />);
+  render(<DataTable columns={cols} rows={rows} bulkActions={bulk} />);
   const user = userEvent.setup();
   await user.click(screen.getAllByRole('checkbox', { name: '選取第 1 筆' })[0]);
   await user.click(screen.getAllByRole('checkbox', { name: '選取第 2 筆' })[0]);
@@ -82,7 +82,7 @@ test('count without summary tabs: 「6 筆」 on one page, 「1 / 6 筆」 after
   expect(container.querySelector(':scope .ui-dt > .ui-visually-hidden')?.textContent).toBe('6 筆');
   rerender(<DataTable columns={cols} rows={rows} urlSync={false} pageSize={4} unit="個" />);
   expect(container.querySelector('.ui-dt-range')?.textContent).toBe('第 1 至 4 個，共 6 個');
-  rerender(<DataTable columns={cols} rows={rows} urlSync={false} pageSize={4} summary={{ key: 'name', items: [], unit: '件' }} />);
+  rerender(<DataTable columns={cols} rows={rows} urlSync={false} pageSize={4} unit="件" summary={{ key: 'name', items: [] }} />);
   expect(container.querySelector('.ui-dt-range')?.textContent).toBe('第 1 至 4 件，共 6 件');
 });
 
@@ -93,7 +93,7 @@ test('loading: toolbar and header stay, skeleton rows in the columns shape, no e
       rows={[]}
       urlSync={false}
       loading
-      loadingRows={3}
+      pageSize={3}
       summary={{ key: 'name', items: [{ value: 'a', label: 'A' }] }}
     />,
   );
@@ -109,6 +109,34 @@ test('loading: toolbar and header stay, skeleton rows in the columns shape, no e
   rerender(<DataTable columns={cols} rows={[{ id: 'a', name: 'alpha' }]} urlSync={false} summary={{ key: 'name', items: [{ value: 'a', label: 'A' }] }} />);
   expect(container.querySelector('.ui-dt-skelrow')).toBeNull();
   expect(screen.getByRole('table').getAttribute('aria-busy')).toBeNull();
+});
+
+test('loading: a page of skeleton rows, at most 10', () => {
+  const { container, rerender } = render(<DataTable columns={cols} rows={[]} urlSync={false} loading />);
+  const n = () => container.querySelectorAll('.ui-dt-skelrow').length;
+  expect(n()).toBe(10);
+  rerender(<DataTable columns={cols} rows={[]} urlSync={false} loading pageSize={4} />);
+  expect(n()).toBe(4);
+  rerender(<DataTable columns={cols} rows={[]} urlSync={false} loading pageSize={50} />);
+  expect(n()).toBe(10);
+});
+
+test('bulkActions gives the checkboxes; without it there are none, and what was checked is let go', async () => {
+  await page.viewport(1280, 900);
+  const user = userEvent.setup();
+  const rows = [{ id: 'a', name: 'alpha' }];
+  const bulk = vi.fn(() => <Button>刪除</Button>);
+  const { container, rerender } = render(<DataTable columns={cols} rows={rows} urlSync={false} />);
+  expect(screen.queryAllByRole('checkbox')).toEqual([]);
+  rerender(<DataTable columns={cols} rows={rows} urlSync={false} bulkActions={bulk} />);
+  expect(screen.getAllByRole('checkbox').map((x) => x.getAttribute('aria-label'))).toEqual(['全選', '選取第 1 筆']);
+  await user.click(screen.getByRole('checkbox', { name: '選取第 1 筆' }));
+  expect(bulk).toHaveBeenLastCalledWith(['a'], expect.any(Function));
+  expect(screen.getByRole('button', { name: '刪除' })).toBeTruthy();
+  // Taken away (nothing to do with the rows now): no row stays marked as selected with no way to clear it.
+  rerender(<DataTable columns={cols} rows={rows} urlSync={false} />);
+  expect(screen.queryAllByRole('checkbox')).toEqual([]);
+  expect(container.querySelector('.is-selected, .ui-dt.has-sel')).toBeNull();
 });
 
 test('columns and filters written inline: a render with the same columns does not sort and filter again', () => {
@@ -145,7 +173,7 @@ test('summary counts carry a unit', () => {
   );
   const counts = () => [...container.querySelectorAll('.ui-tab-count')].map((n) => n.textContent);
   expect(counts()).toEqual(['2 筆', '1 筆']);
-  rerender(<DataTable columns={cols} rows={rows} urlSync={false} summary={{ key: 'status', unit: '則', items: [{ value: 'error', label: '錯誤' }] }} />);
+  rerender(<DataTable columns={cols} rows={rows} urlSync={false} unit="則" summary={{ key: 'status', items: [{ value: 'error', label: '錯誤' }] }} />);
   expect(counts()).toEqual(['2 則', '1 則']);
 });
 
@@ -570,9 +598,9 @@ test('summary on a phone: equal tabs while they fit; longer ones keep their text
       ]}
       rows={rows}
       urlSync={false}
+      unit={(n) => (n === 1 ? 'item' : 'items')}
       summary={{
         key: 'status',
-        unit: (n) => (n === 1 ? 'item' : 'items'),
         items: [
           { value: 'fail', label: 'Wrong' },
           { value: 'review', label: 'To review' },
@@ -652,7 +680,6 @@ test("phone cards: checkbox and status centred on the title's first line; bulk a
         columns={recCols}
         rows={recRows}
         urlSync={false}
-        selectable
         bulkActions={() => <Button>刪除</Button>}
         summary={{
           key: 'status',
@@ -695,9 +722,7 @@ test("phone cards: checkbox and status centred on the title's first line; bulk a
 });
 test('phone cards: no sideways fade or 「左右滑動」 when nothing scrolls, even with content past the edge', async () => {
   await page.viewport(390, 844);
-  const { container } = render(
-    <DataTable<Rec> label="轉錄紀錄" columns={recCols} rows={recRows} urlSync={false} selectable bulkActions={() => <Button>刪除</Button>} />,
-  );
+  const { container } = render(<DataTable<Rec> label="轉錄紀錄" columns={recCols} rows={recRows} urlSync={false} bulkActions={() => <Button>刪除</Button>} />);
   await userEvent.setup().click(screen.getByRole('checkbox', { name: '選取第 1 筆' }));
   // Something wider than the cards (a page's own content): the box does not scroll on phones, so no hint either way.
   const wide = document.createElement('div');
@@ -745,7 +770,7 @@ test('DataTable zoom: the same table, search and sort in a dialog; a link click 
   expect((document.querySelector('.ui-dt input[type="search"]') as HTMLInputElement).value).toBe('oracle');
 });
 
-test('DataTable copy: every kept row (all pages) in the shown columns; fullText, then searchText, then the value; copyText overrides', async () => {
+test('DataTable copy: every kept row (all pages) in the shown columns; fullText, then searchText, then the value; a copy function overrides', async () => {
   await page.viewport(1280, 900);
   const user = userEvent.setup();
   const writes: string[] = [];
@@ -767,9 +792,7 @@ test('DataTable copy: every kept row (all pages) in the shown columns; fullText,
     // The menu has closed: 「已複製」 shows under 「⋯」 for 2 s.
     await waitFor(() => expect(document.querySelector('.ui-dt-copied')?.textContent).toBe('已複製'));
     unmount();
-    render(
-      <DataTable columns={fnCols} rows={fnRows} label="受影響的函式" urlSync={false} copyText={(rs) => rs.map((r) => `[${r.fn}](fn:${r.fn})`).join('\n')} />,
-    );
+    render(<DataTable columns={fnCols} rows={fnRows} label="受影響的函式" urlSync={false} copy={(rs) => rs.map((r) => `[${r.fn}](fn:${r.fn})`).join('\n')} />);
     await moreItem(user, '複製成 Markdown');
     await waitFor(() => expect(writes.length).toBe(2));
     expect(writes[1]).toBe('[VirtualRouter._sync_as](fn:VirtualRouter._sync_as)\n[_run](fn:_run)\n[Oracle.flow_priority](fn:Oracle.flow_priority)');
@@ -1147,11 +1170,11 @@ test('long columns: the caret column shows only while a long cell is cut', async
   await waitFor(() => expect(container.querySelector('.ui-dt-exp-btn')).not.toBeNull());
 });
 
-test('selectable: the header checkbox is always shown, a row checkbox on hover; the column is 40 px', async () => {
+test('checkboxes: the header checkbox is always shown, a row checkbox on hover; the column is 40 px', async () => {
   await page.viewport(1280, 900);
   const { container } = render(
     <div style={{ width: 900 }}>
-      <DataTable columns={cols} rows={[{ id: 'a', name: 'alpha' }]} urlSync={false} selectable />
+      <DataTable columns={cols} rows={[{ id: 'a', name: 'alpha' }]} urlSync={false} bulkActions={() => null} />
     </div>,
   );
   const headBox = container.querySelector('.ui-dt-head .ui-dt-check') as HTMLElement;
@@ -1242,7 +1265,7 @@ test('bulk bar: a toolbar above the table while rows are selected; the header ro
     { id: 'a', name: 'alpha' },
     { id: 'b', name: 'beta' },
   ];
-  render(<DataTable label="項目" columns={cols} rows={rows} urlSync={false} selectable bulkActions={() => <Button>刪除</Button>} />);
+  render(<DataTable label="項目" columns={cols} rows={rows} urlSync={false} bulkActions={() => <Button>刪除</Button>} />);
   await user.click(screen.getByRole('checkbox', { name: '選取第 1 筆' }));
   const bar = screen.getByRole('toolbar', { name: '已選 1 筆' });
   expect(bar.closest('[role="table"]')).toBeNull();

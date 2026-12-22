@@ -84,7 +84,6 @@ function Jobs() {
         caption="處理紀錄"
         rows={JOBS}
         urlKey="jobs"
-        selectable
         search={{ placeholder: '搜尋標題、來源' }}
         summary={{
           key: 'status',
@@ -136,7 +135,6 @@ function D() {
       <UI.DataTable
         caption="專案"
         rows={rows}
-        selectable
         search={{ placeholder: '搜尋名稱、負責人、狀態' }}
         filters={[
           {
@@ -310,10 +308,10 @@ function Summary() {
         rows={many}
         urlSync={false}
         search={false}
+        unit={(n) => (n === 1 ? 'item' : 'items')}
         summary={{
           key: 'state',
           label: 'Filter by result',
-          unit: (n) => (n === 1 ? 'item' : 'items'),
           items: [
             { value: 'wrong', label: 'Wrong' },
             { value: 'review', label: 'To review' },

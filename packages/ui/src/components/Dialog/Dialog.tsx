@@ -20,9 +20,8 @@ interface DialogBase {
    *  to the dialog as its description (aria-describedby). */
   children?: React.ReactNode;
   /** danger: the confirming button is red, and the dialog is an alert dialog (role="alertdialog") that opens with
-   *  focus on the safe button (取消) and does not close on a press outside. Default 'neutral'. ('default' is the
-   *  old name of 'neutral'.) */
-  tone?: 'neutral' | 'danger' | 'default';
+   *  focus on the safe button (取消) and does not close on a press outside. Default 'neutral'. */
+  tone?: 'neutral' | 'danger';
   /** Extra class on the root element. */
   className?: string;
 }
@@ -80,11 +79,10 @@ export type DialogProps = DialogBase & (DialogConfirm | DialogActions) & (Dialog
 
 /** A centered 400 px dialog for a decision. Secondary button left, primary right. */
 export function Dialog(props: DialogProps) {
-  const { title, children, className } = props;
+  const { title, children, tone = 'neutral', className } = props;
   const { confirmLabel, onConfirm, cancelLabel, confirmLoading, actions } = props as DialogBase & Partial<DialogConfirm> & { actions?: React.ReactNode };
   const { open: openProp, defaultOpen, onOpenChange } = props as Partial<DialogModal>;
   const onClose = props.modal === false ? props.onClose : undefined;
-  const tone = props.tone === 'default' ? 'neutral' : (props.tone ?? 'neutral');
   devWarn((confirmLabel !== undefined) !== !!onConfirm, 'Dialog', 'confirmLabel and onConfirm go together; pass both, or pass actions.');
   devWarn(
     openProp === undefined && defaultOpen === undefined && props.modal !== false,

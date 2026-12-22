@@ -109,8 +109,8 @@ export function Dashboard({ kpis, trend, rows, notifications }: DashboardProps) 
                 { value: 'done', label: '完成' },
                 { value: 'draft', label: '草稿' },
               ],
-              unit: '個',
             }}
+            unit="個"
             urlKey="projects"
           />
         </Card>

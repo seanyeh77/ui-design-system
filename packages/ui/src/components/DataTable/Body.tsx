@@ -274,7 +274,7 @@ function BodyRow<R extends Row>({
 
 // Bars as wide as typical content (px), so the hugging columns are measured as when loaded and nothing jumps.
 // relative: as wide as dateTime, since format.relative shows a full date and time from 7 days back.
-const TYPICAL: Record<string, number> = { date: 128, dateTime: 184, datetime: 184, relative: 184, duration: 64, money: 96, percent: 56 };
+const TYPICAL: Record<string, number> = { date: 128, dateTime: 184, relative: 184, duration: 64, money: 96, percent: 56 };
 // The main column's bars: a few widths, so they look like names.
 const MAIN = ['72%', '56%', '64%', '48%'];
 
@@ -332,7 +332,7 @@ export function BodyRows<R extends Row>({
 }) {
   const { p } = model.cells;
   const { vis, visIds, start, moves } = rows;
-  if (p.loading) return <SkeletonRows layout={model.layout} grid={grid} n={Math.max(1, p.loadingRows ?? Math.min(p.pageSize ?? 10, 10))} />;
+  if (p.loading) return <SkeletonRows layout={model.layout} grid={grid} n={Math.max(1, Math.min(p.pageSize ?? 10, 10))} />;
   if (!vis.length)
     // A row with one cell, so the table keeps the rows its role needs (ARIA table > rowgroup > row).
     return (

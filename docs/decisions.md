@@ -462,3 +462,13 @@ DataTable 的清單，agent 建議做 1 到 7、不做 8 到 10，並讓只有�
 - 做：拿掉 `selectable`（有 `bulkActions` 就能勾選）；`copyText` 併進 `copy`；拿掉 `actionsWidth`、`summary.unit`、`loadingRows`；拿掉舊寫法 Dialog `tone="default"`、DataTable `format: 'datetime'`、FileUpload `status: 'error'`；刪掉重複和無效的 CSS。
 - 不做：`urlSync` 和 `urlKey` 不合併（要改的頁面太多）；`views` 保留（Kura 的規格要用）；`maxSort`、`mineLabel`、「/」快速鍵保留。
 - 只有搜尋、沒有篩選的表格也把搜尋寫進網址；同一頁兩個表格各給一個 `urlKey`。
+
+SeanYeh 另外同意（「要」）修正三個分隔線的問題：Workbench 的邊界把 Alt、Ctrl、⌘ 加方向鍵留給瀏覽器、按 Enter 還原；放大的頁面裡拖曳跟著滑鼠。
+
+### AI 定的細節（待確認）
+
+- `bulkActions` 拿掉時清掉已勾選的列。
+- 沒有搜尋欄（`search={false}` 或 `toolbar={false}`）的表格不讀也不寫網址的 `q`。
+- 伺服器渲染的頁面在 hydrate 之後才讀網址的搜尋、篩選和排序。
+- 同一頁兩個表格寫同一個網址參數（包括排序）時，開發時在 console 警告。
+- 讀者拖出的欄寬不算「各欄的最小寬度」：小於 960 px 的表格拖寬後維持表格、左右捲動，不變成卡片。

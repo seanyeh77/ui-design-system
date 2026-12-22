@@ -313,7 +313,7 @@ test.each(['light', 'dark'] as const)('%s: accent-text of every preset accent re
 
 test('row states: selected has accent-soft and a 3 px bar, a keyboard row a 2 px bar; the header has a strong line under it', async () => {
   await page.viewport(1280, 900);
-  const { container } = render(jobs({ selectable: true, bulkActions: () => null }));
+  const { container } = render(jobs({ bulkActions: () => null }));
   const head = container.querySelector('.ui-dt-head') as HTMLElement;
   expect(getComputedStyle(head).borderBottomColor).toBe(tokenColor('line-strong'));
   expect(getComputedStyle(head).backgroundColor).toBe(tokenColor('surface-sub'));
@@ -370,7 +370,7 @@ test('stickyFirst with a checkbox and a caret: those columns stay too, on the ro
   // 980 px: wide enough to stay a table (narrower, a table that does not fit turns into cards), too narrow for the columns.
   const { container } = render(
     <div style={{ width: 980 }}>
-      <DataTable label="捲動" rows={rows} columns={wide} urlSync={false} search={false} selectable bulkActions={() => null} stickyFirst />
+      <DataTable label="捲動" rows={rows} columns={wide} urlSync={false} search={false} bulkActions={() => null} stickyFirst />
     </div>,
   );
   const scroll = container.querySelector('.ui-dt-scroll') as HTMLElement;
@@ -413,7 +413,7 @@ test('storageKey remembers the shown columns; 「還原預設」 brings back the
 test('Shift + click on a row checkbox selects every row from the last one clicked and says how many', async () => {
   await page.viewport(1280, 900);
   const bulk = vi.fn(() => null);
-  render(jobs({ selectable: true, bulkActions: bulk }));
+  render(jobs({ bulkActions: bulk }));
   const user = userEvent.setup();
   await user.click(screen.getAllByRole('checkbox', { name: '選取第 1 筆' })[0]);
   await user.keyboard('{Shift>}');
@@ -436,7 +436,7 @@ test('rowHref: the first cell is a real link and a click elsewhere on the row op
   document.addEventListener('click', onLink);
   try {
     const act = vi.fn();
-    render(jobs({ rowHref: (r: Job) => '/jobs/' + r.id, selectable: true, bulkActions: () => null, rowActions: () => <button onClick={act}>重試</button> }));
+    render(jobs({ rowHref: (r: Job) => '/jobs/' + r.id, bulkActions: () => null, rowActions: () => <button onClick={act}>重試</button> }));
     const link = screen.getByRole('link', { name: '第 12 次週會錄音' });
     expect(link.getAttribute('href')).toBe('/jobs/j1');
     const user = userEvent.setup();
