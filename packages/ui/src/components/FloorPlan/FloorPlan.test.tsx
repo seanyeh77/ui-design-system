@@ -304,7 +304,7 @@ test('defaultView starts there; onViewChange gives the settled view, so a remoun
       <FloorPlan label="機房平面圖" zones={ZONES} defaultView={v} onViewChange={(x) => seen.push(x)} />
     </div>
   );
-  const { container, unmount } = render(plan({ x: 20, y: 12, zoom: 2 }));
+  const { container } = render(plan({ x: 20, y: 12, zoom: 2 }));
   const box = () => (container.querySelector('svg') as SVGSVGElement).getAttribute('viewBox')?.split(' ').map(Number) ?? [];
   const whole = planBox([...ZONES.map((z) => z.outline)]);
   expect(box()[2]).toBeCloseTo(whole.w / 2, 3);
@@ -313,11 +313,11 @@ test('defaultView starts there; onViewChange gives the settled view, so a remoun
   await userEvent.setup().click(screen.getByRole('button', { name: '放大' }));
   await expect.poll(() => seen.length).toBe(1);
   expect(seen[0].zoom).toBeCloseTo(3, 3);
-  const kept = box();
-  unmount();
   const again = render(plan(seen[0]));
   const box2 = (again.container.querySelector('svg') as SVGSVGElement).getAttribute('viewBox')?.split(' ').map(Number) ?? [];
-  box2.forEach((v, i) => expect(v).toBeCloseTo(kept[i], 3));
+  expect(box2).toHaveLength(4);
+  // onViewChange comes just before the last frame is drawn: wait until the first plan shows it.
+  await expect.poll(() => Math.max(...box().map((v, i) => Math.abs(v - box2[i])))).toBeLessThan(0.0005);
 });
 
 test('tooltip lines show in the tooltip and are read after detail', async () => {

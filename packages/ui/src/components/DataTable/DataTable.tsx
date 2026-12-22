@@ -270,7 +270,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const table = (inZoom: boolean) => {
     const grid = layout.grid(inZoom ? zoomWidths : widths);
     return (
-      <div className={cx('ui-dt-scroller', scrollMore && !inZoom && 'has-more')}>
+      <div className={cx('ui-dt-scroller', scrollMore && !narrow && !inZoom && 'has-more')}>
         <div className={cx('ui-dt-scroll', shown.pages > 1 && 'is-paged')} ref={inZoom ? undefined : scrollRef} onScroll={inZoom ? undefined : onScroll}>
           {narrow && !inZoom ? <HeadChecks cols={shownCols} /> : null}
           <div className="ui-dt-table" role="table" aria-label={p.label || p.caption} aria-busy={p.loading || undefined}>
@@ -339,7 +339,8 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       {count.show && p.toolbar !== false ? null : <span className="ui-visually-hidden">{count.text}</span>}
       {bulk}
       {table(false)}
-      <ScrollHint show={overflows} done={scrolled} />
+      {/* Cards never scroll sideways: the answer measured for the table is not theirs. */}
+      <ScrollHint show={overflows && !narrow} done={scrolled} />
       {pages}
       <TableDialog open={zoomed} onClose={() => setZoomed(false)} title={p.caption || p.label}>
         <div ref={zoomRef} className="ui-dt ui-dt-zoomed">

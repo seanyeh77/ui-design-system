@@ -292,7 +292,7 @@ test('a table wider than its box shows a fade and a scroll hint', async () => {
   const wide = (['a', 'b', 'c', 'd', 'e'] as const).map((k) => ({ key: k, label: '欄位 ' + k, width: 160 }));
   const { container } = render(
     <div style={{ width: 530 }}>
-      <DataTable columns={wide} rows={[{ id: '1', a: 1, b: 2, c: 3, d: 4, e: 5 }]} urlSync={false} search={false} />
+      <DataTable cards={false} columns={wide} rows={[{ id: '1', a: 1, b: 2, c: 3, d: 4, e: 5 }]} urlSync={false} search={false} />
     </div>,
   );
   const outer = container.querySelector<HTMLElement>('.ui-dt-scroller');
@@ -409,13 +409,13 @@ test('no scroll hint when the table fits, also after a column is hidden', async 
   const rows = [{ id: '1', a: 'x', b: 'x', c: 'x', d: 'x', e: 'x' }];
   const { container, rerender } = render(
     <div style={{ width: 640 }}>
-      <DataTable columns={wide} rows={rows} urlSync={false} search={false} />
+      <DataTable cards={false} columns={wide} rows={rows} urlSync={false} search={false} />
     </div>,
   );
   await waitFor(() => expect(container.querySelector('.ui-scroll-hint')).not.toBeNull());
   rerender(
     <div style={{ width: 640 }}>
-      <DataTable columns={wide.slice(0, 3)} rows={rows} urlSync={false} search={false} />
+      <DataTable cards={false} columns={wide.slice(0, 3)} rows={rows} urlSync={false} search={false} />
     </div>,
   );
   await waitFor(() => expect(container.querySelector('.ui-scroll-hint')).toBeNull());
@@ -1625,6 +1625,23 @@ test('onRowOpen: a Select in a row (its button and its options) is a control, no
   await user.click(screen.getByText('甲'));
   expect(onRowOpen).toHaveBeenCalledTimes(1);
   cleanup();
+});
+
+test('a table that turns into cards drops the scroll hint in the same render: cards do not scroll sideways', async () => {
+  await page.viewport(1280, 900);
+  const wide: DataTableColumn<{ id: string; a: string; b: string }>[] = [
+    { key: 'a', label: '位置', width: 300, grow: 0 },
+    { key: 'b', label: '說明', width: 400, grow: 0 },
+  ];
+  const { container } = render(
+    <div style={{ width: 500 }}>
+      <DataTable columns={wide} rows={[{ id: '1', a: 'ring.c:12', b: '相同' }]} urlSync={false} />
+    </div>,
+  );
+  const table = container.querySelector<HTMLElement>('.ui-dt') as HTMLElement;
+  // Read at once, before the next frame measures again.
+  expect(table.classList.contains('is-cards')).toBe(true);
+  expect(table.querySelector('.ui-scroll-hint, .has-more')).toBeNull();
 });
 
 test('cards whose table is hidden for a moment (a tab, a panel, width 0) stay cards: no flash as a table, no scroll hint', async () => {
