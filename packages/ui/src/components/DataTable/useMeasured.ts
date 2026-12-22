@@ -64,6 +64,8 @@ export function useMeasured({
   resetting,
   contentKey,
   rows,
+  widths,
+  dragging,
 }: {
   rootRef: React.RefObject<HTMLElement | null>;
   /** Drawn as cards: nothing to measure. */
@@ -74,6 +76,10 @@ export function useMeasured({
   /** Which rows and columns are drawn: a new one is measured again. */
   contentKey: string;
   rows: readonly unknown[];
+  /** The widths dragged in the page's table: they decide which long cells are cut. */
+  widths: Record<string, number> | null;
+  /** A column border is being dragged: measured when it is let go, so the caret column does not come or go under the pointer. */
+  dragging: boolean;
 }): Measured {
   // What the measuring effect reads from the drawn table, in one state so one measure is one render (see below).
   const [measured, setMeasured] = React.useState<Measured>(UNMEASURED);
@@ -257,5 +263,8 @@ export function useMeasured({
   React.useLayoutEffect(() => {
     measureRef.current();
   }, [contentKey, rows]);
+  React.useLayoutEffect(() => {
+    if (!dragging) measureRef.current();
+  }, [widths, dragging]);
   return measured;
 }

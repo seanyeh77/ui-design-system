@@ -102,6 +102,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const compact = p.cards === false && boxW > 0 && boxW < COMPACT_BELOW;
   // A2: widths readers dragged (px per column key); null = width and grow decide. Remembered under storageKey.
   const [widths, setWidths] = useStored<Record<string, number> | null>(storageKey ? 'ui-dt-width:' + storageKey : undefined, parseWidths, null);
+  const [dragging, setDragging] = React.useState(false);
   // In the 「放大表格」 dialog: open, and the widths dragged there (not kept; the page's widths stay).
   const [zoomed, setZoomed] = React.useState(false);
   const [zoomWidths, setZoomWidths] = React.useState<Record<string, number> | null>(null);
@@ -165,6 +166,8 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     resetting,
     contentKey: `${visIds.join('\u0001')}|${shownCols.map((c) => c.key).join(',')}|${list.length}|${conditions.q}|${!!p.totals}`,
     rows,
+    widths,
+    dragging,
   });
 
   // A caret on the left of each row when there are long columns (desktop; phone cards have 「顯示全部」).
@@ -174,7 +177,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   // layout cannot be measured). fullText always says more than the cell, so it keeps the caret. An open row keeps it.
   const expander =
     !narrow && ((longCols.length > 0 && (measured.clipped !== false || longCols.some((c) => c.fullText) || visIds.some((id) => opened[id]))) || !!p.details);
-  const layout = columnLayout({ shownCols, measured, compact, place: !!p.place, expander, selectable, sticky });
+  const layout = columnLayout({ shownCols, measured, compact, place: !!p.place, expander, selectable, sticky, boxW });
   // As a table: remember what its columns need (read at once, so a table that does not fit turns into cards before it
   // paints squeezed).
   const leastW = layout.leastWidth;
@@ -292,6 +295,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
               root={inZoom ? zoomRef : rootRef}
               widths={inZoom ? zoomWidths : widths}
               setWidths={inZoom ? setZoomWidths : setWidths}
+              onDragging={setDragging}
               heads={measured.heads}
               narrow={narrow}
               touch={touch}

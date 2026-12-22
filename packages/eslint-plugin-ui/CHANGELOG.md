@@ -1,5 +1,9 @@
 # @seanyeh77/eslint-plugin-ui
 
+## 0.88.0
+
+No changes in this release.
+
 ## 0.87.0
 
 No changes in this release.

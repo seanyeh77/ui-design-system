@@ -1770,16 +1770,124 @@ test('a column dragged wider in a table under 960 px keeps it a table, which scr
   const first = render(table);
   const grip = await screen.findByRole('separator', { name: '調整「甲」欄寬' });
   fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 400 });
-  fireEvent.pointerMove(grip, { button: 0, pointerId: 1, clientX: 450 });
-  fireEvent.pointerUp(grip, { button: 0, pointerId: 1, clientX: 450 });
+  fireEvent.pointerMove(grip, { button: 0, pointerId: 1, clientX: 850 });
+  fireEvent.pointerUp(grip, { button: 0, pointerId: 1, clientX: 850 });
   const isTable = async () => {
     await screen.findByText('向右捲動');
     expect(document.querySelector('.ui-dt.is-cards')).toBeNull();
-    expect(screen.getByRole('separator', { name: '調整「甲」欄寬' }).getAttribute('aria-valuenow')).toBe('350');
+    expect(screen.getByRole('separator', { name: '調整「甲」欄寬' }).getAttribute('aria-valuenow')).toBe('750');
   };
   await isTable();
   first.unmount();
   render(table);
   await isTable();
   localStorage.removeItem('ui-dt-width:drag-cards');
+});
+
+// SeanYeh's pick D1: what a dragged column gains, the growing columns on its right give; the table stays filled.
+const dragCols: DataTableColumn<{ id: string; name: string; owner: string; mins: number; note: string }>[] = [
+  { key: 'name', label: '名稱' },
+  { key: 'owner', label: '負責人' },
+  { key: 'mins', label: '長度', numeric: true },
+  { key: 'note', label: '說明', long: true },
+];
+const dragRows = [
+  { id: '1', name: '會議錄音 1204', owner: '王小明', mins: 62, note: '第三季預算檢討，後半段有兩個人同時說話，逐字稿要人工校對' },
+  { id: '2', name: '客戶訪談', owner: '李小華', mins: 38, note: '聲音偏小，先做降噪再轉錄' },
+];
+const shortRows = dragRows.map((r) => ({ ...r, note: '先降噪再轉錄' }));
+const dragTable = (width: number, key = 'fill', rows = dragRows) => (
+  <div style={{ width }}>
+    <DataTable columns={dragCols} rows={rows} label="錄音" urlSync={false} storageKey={key} />
+  </div>
+);
+const colWidths = () =>
+  dragCols.map((c) => Math.round((document.querySelector(`.ui-dt-head [data-col="${c.key}"]`) as HTMLElement).getBoundingClientRect().width));
+const spill = () => {
+  const s = document.querySelector('.ui-dt-scroll') as HTMLElement;
+  return s.scrollWidth - s.clientWidth;
+};
+const gap = () => {
+  const s = document.querySelector('.ui-dt-scroll') as HTMLElement;
+  const last = document.querySelector('.ui-dt-head [data-col="note"]') as HTMLElement;
+  return Math.round(s.getBoundingClientRect().right - last.getBoundingClientRect().right);
+};
+const dragBorder = async (label: string, dx: number) => {
+  const grip = screen.getByRole('separator', { name: `調整「${label}」欄寬` });
+  fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 400 });
+  for (const f of [0.5, 1]) fireEvent.pointerMove(grip, { button: 0, pointerId: 1, clientX: 400 + dx * f });
+  fireEvent.pointerUp(grip, { button: 0, pointerId: 1, clientX: 400 + dx });
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+};
+const near = (got: number[], want: number[]) => got.forEach((v, i) => expect(Math.abs(v - want[i]), `${got} vs ${want}`).toBeLessThanOrEqual(1));
+
+test('a dragged column takes its room from the growing column on its right; the table stays filled at every width', async () => {
+  await page.viewport(1280, 900);
+  localStorage.removeItem('ui-dt-width:fill');
+  const { rerender } = render(dragTable(1100, 'fill', shortRows));
+  await waitFor(() => expect(document.querySelector('.ui-dt-exp')).toBeNull());
+  await new Promise((r) => setTimeout(r, 100));
+  const [name, owner, mins, note] = colWidths();
+  await dragBorder('負責人', 100);
+  near(colWidths(), [name, owner + 100, mins, note - 100]);
+  expect(spill()).toBe(0);
+  // Only the dragged column and the ones on its left are kept.
+  expect(Object.keys(JSON.parse(localStorage.getItem('ui-dt-width:fill') || '{}')).sort()).toEqual(['name', 'owner']);
+  await dragBorder('負責人', -60);
+  near(colWidths(), [name, owner + 40, mins, note - 40]);
+  // Another width of the table: 「說明」 takes the difference.
+  rerender(dragTable(1200, 'fill', shortRows));
+  await waitFor(() => near(colWidths(), [name, owner + 40, mins, note + 60]));
+  expect(spill()).toBe(0);
+  // Past the least width of 「說明」 (120 px) the table scrolls.
+  await dragBorder('名稱', 600);
+  expect(colWidths()[3]).toBe(120);
+  expect(spill()).toBeGreaterThan(50);
+  localStorage.removeItem('ui-dt-width:fill');
+});
+
+test('a long text cut by a drag gets its caret when the border is let go, not under the pointer', async () => {
+  await page.viewport(1280, 900);
+  localStorage.removeItem('ui-dt-width:caret');
+  render(dragTable(1200, 'caret'));
+  const caret = () => document.querySelector('.ui-dt-exp');
+  await waitFor(() => expect(caret()).toBeNull());
+  await new Promise((r) => setTimeout(r, 100));
+  const grip = screen.getByRole('separator', { name: '調整「負責人」欄寬' });
+  fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 400 });
+  fireEvent.pointerMove(grip, { button: 0, pointerId: 1, clientX: 650 });
+  await new Promise((r) => setTimeout(r, 100));
+  const text = document.querySelector('.ui-dt-body .ui-dt-long') as HTMLElement;
+  expect(text.scrollWidth).toBeGreaterThan(text.clientWidth + 1);
+  expect(caret()).toBeNull();
+  fireEvent.pointerUp(grip, { button: 0, pointerId: 1, clientX: 650 });
+  await waitFor(() => expect(caret()).not.toBeNull());
+  expect(spill()).toBe(0);
+  // Back to the default widths: nothing is cut, no caret.
+  grip.focus();
+  fireEvent.keyDown(screen.getByRole('separator', { name: '調整「負責人」欄寬' }), { key: 'Enter' });
+  await waitFor(() => expect(caret()).toBeNull());
+  localStorage.removeItem('ui-dt-width:caret');
+});
+
+test('with every growing column dragged, or widths stored for all columns, the last column fills the table', async () => {
+  await page.viewport(1280, 900);
+  localStorage.setItem('ui-dt-width:fill-all', JSON.stringify({ name: 300, owner: 130, mins: 80, note: 200 }));
+  render(dragTable(1100, 'fill-all'));
+  await waitFor(() => near(colWidths().slice(0, 3), [300, 130, 80]));
+  expect(colWidths()[3]).toBeGreaterThan(500);
+  expect(gap()).toBeLessThanOrEqual(1);
+  expect(spill()).toBe(0);
+  localStorage.removeItem('ui-dt-width:fill-all');
+});
+
+test('a long text is cut rather than making the table scroll while the least widths fit', async () => {
+  await page.viewport(1280, 900);
+  const { rerender } = render(dragTable(1200, 'asks'));
+  await new Promise((r) => setTimeout(r, 100));
+  for (let w = 1100; w >= 700; w -= 50) {
+    rerender(dragTable(w, 'asks'));
+    await waitFor(() => expect(spill(), `${w} px`).toBe(0));
+    expect(document.querySelector('.is-cards')).toBeNull();
+  }
 });

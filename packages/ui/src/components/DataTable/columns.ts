@@ -76,6 +76,7 @@ export function columnLayout<R extends Row>({
   expander,
   selectable,
   sticky,
+  boxW,
 }: {
   shownCols: DataTableColumn<R>[];
   measured: Measured;
@@ -84,6 +85,8 @@ export function columnLayout<R extends Row>({
   expander: boolean;
   selectable: boolean;
   sticky: boolean;
+  /** The table's width (px); 0 until measured. */
+  boxW: number;
 }) {
   // Widths by default. The main column (the first text column) and long ones take the room left; the others hug their
   // content: numbers, units, dates, durations, status Badges and other short text. A width is a least width for any
@@ -116,12 +119,12 @@ export function columnLayout<R extends Row>({
   // A column is at least as wide as content that cannot wrap (a code chip, a link with a path): measured in
   // useMeasured.
   // ask: with what the main and long columns ask for while everything fits (roomy); without it, the true least width.
-  const minOf = (c: DataTableColumn<R>, ask = true) => {
+  const minOf = (c: DataTableColumn<R>, ask = true): number => {
     if (grows(c))
       return Math.max(
         c.width || (isNum(c) ? 96 : c.key === mainKey && !c.long ? (compact ? MAIN_MIN_COMPACT : MAIN_MIN) : 120),
         fit[c.key] || 0,
-        ask && roomy ? want[c.key] || 0 : 0,
+        ask && asksFit() ? want[c.key] || 0 : 0,
       );
     const text = c.width == null && !isShort(c);
     const cap = text ? TEXT_HUG_MAX : Infinity;
@@ -131,15 +134,25 @@ export function columnLayout<R extends Row>({
   const placeW = place ? (compact ? PLACE_COMPACT : PLACE) : 0;
   // The lead columns' widths together.
   const leadW = placeW + (expander ? EXP : 0) + (selectable ? SEL : 0);
-  // Dragged widths (A2) fix every shown column in px; a column shown later starts at its least width.
+  // What the main and long columns ask for is given only while the table then still fits its box (without its two 1 px
+  // borders): roomy does not count the least widths, and the table would scroll instead of cutting a long text.
+  let fits: boolean | undefined;
+  const asksFit = () =>
+    (fits ??= roomy && (boxW === 0 || leadW + shownCols.reduce((a, c) => a + Math.max(minOf(c, false), grows(c) ? want[c.key] || 0 : 0), 0) <= boxW - 2));
+  // Dragged widths fix the columns they name. The growing columns not dragged share what is left, down to their true
+  // least widths, so the table stays filled and scrolls only when they cannot give more. With none left, the last
+  // column takes the rest.
   const grid = (w: Record<string, number> | null): { gridTemplateColumns: string; minWidth: number } => {
-    const colW = (c: DataTableColumn<R>) => (w ? `${w[c.key] ?? minOf(c)}px` : grows(c) ? `minmax(${minOf(c)}px, ${c.grow || 1}fr)` : `${minOf(c)}px`);
+    const least = (c: DataTableColumn<R>) => w?.[c.key] ?? minOf(c, !w);
+    const flexes = (c: DataTableColumn<R>) => grows(c) && w?.[c.key] == null;
+    const filler = w && !shownCols.some(flexes) ? shownCols[shownCols.length - 1] : null;
+    const colW = (c: DataTableColumn<R>) => (flexes(c) || c === filler ? `minmax(${least(c)}px, ${c.grow || 1}fr)` : `${least(c)}px`);
     // Row actions take no column: they show over the row's end (see .ui-dt-acts). On touch screens, where they always
     // show, the rows keep --dt-acts-w free at their end instead.
     const template = [placeW ? placeW + 'px' : null, expander ? EXP + 'px' : null, selectable ? SEL + 'px' : null, ...shownCols.map(colW)]
       .filter(Boolean)
       .join(' ');
-    const minW = leadW + shownCols.reduce((a, c) => a + (w ? (w[c.key] ?? minOf(c)) : minOf(c)), 0);
+    const minW = leadW + shownCols.reduce((a, c) => a + least(c), 0);
     return { gridTemplateColumns: template, minWidth: minW };
   };
 

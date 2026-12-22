@@ -40,6 +40,7 @@ export function HeaderRow<R extends Row>({
   root,
   widths,
   setWidths,
+  onDragging,
   heads,
   narrow,
   touch,
@@ -55,6 +56,8 @@ export function HeaderRow<R extends Row>({
   /** The widths dragged in that table (px per column key), or null. */
   widths: Record<string, number> | null;
   setWidths: (w: Record<string, number> | null) => void;
+  /** A border's drag starts (true) or ends (false). */
+  onDragging: (on: boolean) => void;
   /** Each heading's measured least width. */
   heads: Record<string, number>;
   narrow: boolean;
@@ -81,7 +84,7 @@ export function HeaderRow<R extends Row>({
     else if (sort[0].dir === first) onSort([{ key: c.key, dir: flip }]);
     else onSort([]);
   };
-  // The drawn width of each shown column (px), read from its header cell: where a first drag starts.
+  // The drawn width of each shown column (px), read from its header cell: where a drag starts.
   const drawn = (root: HTMLElement | null) => {
     const out: Record<string, number> = {};
     for (const c of shownCols) {
@@ -96,6 +99,14 @@ export function HeaderRow<R extends Row>({
   const headMin = (root: HTMLElement | null, key: string) => {
     const th = root?.querySelector<HTMLElement>(`.ui-dt-head [data-col="${CSS.escape(key)}"]`);
     return Math.max(MIN_COL, heads[key] ?? 0, th ? headLeast(th) : 0);
+  };
+  // A drag fixes this column and the ones on its left (as they are drawn), so the border stays under the pointer; the
+  // growing columns on the right make room (see grid in columns.ts).
+  const fixTo = (ci: number, px: number) => {
+    const now = drawn(root.current);
+    const left = Object.fromEntries(shownCols.slice(0, ci).map((c) => [c.key, now[c.key]]));
+    const { key } = shownCols[ci];
+    setWidths({ ...left, ...widths, [key]: Math.max(headMin(root.current, key), px) });
   };
   return (
     <div className="ui-dt-row ui-dt-head" role="row" style={grid}>
@@ -155,9 +166,10 @@ export function HeaderRow<R extends Row>({
                 name={c.label}
                 min={Math.max(MIN_COL, heads[c.key] ?? 0)}
                 width={widths?.[c.key] ?? minOf(c)}
-                start={() => (widths ?? drawn(root.current))[c.key] ?? minOf(c)}
-                onWidth={(px) => setWidths({ ...(widths ?? drawn(root.current)), [c.key]: Math.max(headMin(root.current, c.key), px) })}
+                start={() => drawn(root.current)[c.key]}
+                onWidth={(px) => fixTo(ci, px)}
                 onReset={() => setWidths(null)}
+                onDragging={onDragging}
               />
             )}
           </div>
