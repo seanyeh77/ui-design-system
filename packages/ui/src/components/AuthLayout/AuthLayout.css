@@ -1,0 +1,76 @@
+/* The page is the plain page ground (bg) with one card in its middle, in light and dark alike. */
+.ui-authpage {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background: var(--bg);
+}
+/* Like every other card: a shadow in light, a 1 px line in dark (shadow-card). */
+.ui-authcard {
+  width: 360px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+/* A wizard's card; wide while its steps fit on one line only there (measured by the component). */
+.ui-authcard.has-steps {
+  width: 480px;
+}
+.ui-authcard.has-steps[data-wide] {
+  width: 820px;
+}
+.ui-authcard,
+.ui-auth-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ui-authcard > *,
+.ui-auth-body > * {
+  min-width: 0;
+}
+.ui-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.ui-auth-logo {
+  display: inline-flex;
+  flex: none;
+  height: 32px;
+}
+.ui-auth-logo > :is(svg, img) {
+  height: 32px;
+  width: auto;
+}
+.ui-auth-title {
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: 700;
+}
+.ui-auth-desc {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-compact);
+}
+/* A button as wide as the card. */
+.ui-auth-btn {
+  width: 100%;
+  justify-content: center;
+}
+/* The buttons at the end of the card (「上一步」「下一步」) share its width. */
+.ui-auth-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.ui-auth-actions > * {
+  flex: 1 1 0;
+  min-width: 0;
+}

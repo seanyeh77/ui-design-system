@@ -265,7 +265,7 @@ test('cards: the checkbox of a headerCheck column at the right edge of the card,
   expect(Math.abs(box(line.querySelector('.ui-check-box')).right - cb.right)).toBeLessThanOrEqual(1);
   // The field name 「建立」 in the middle of the checkbox's height, not at its top.
   const before = getComputedStyle(cell, '::before');
-  const mid = cell.getBoundingClientRect().top + parseFloat(before.top) + parseFloat(before.height) / 2;
+  const mid = cell.getBoundingClientRect().top + parseFloat(before.top) + parseFloat(before.marginTop) + parseFloat(before.height) / 2;
   expect(Math.abs(mid - (cb.top + cb.bottom) / 2)).toBeLessThanOrEqual(2);
 });
 
@@ -283,4 +283,30 @@ test.each([390, 340, 300])('cards %i px wide: a field or a select stays in the c
   for (const control of ['[data-col="name"] input', '[data-col="code"] input', '[data-col="kind"] .ui-select-trigger']) {
     expect(Math.abs(box(card.querySelector(control)).right - edge), control).toBeLessThanOrEqual(1);
   }
+});
+
+test('cards: the field name sits in the middle of a value on two lines, and is still cut with …', async () => {
+  await page.viewport(390, 800);
+  const { container } = render(
+    <div style={{ width: 340 }}>
+      <DataTable
+        label="感測器"
+        urlSync={false}
+        toolbar={false}
+        rows={[{ id: '1', name: 'CO2-201', zone: '2F 會議室，靠近空調出風口與逃生門之間的牆面，離地 150 公分' }]}
+        columns={[
+          { key: 'name', label: '名稱', mobile: 'title' },
+          { key: 'zone', label: '區域' },
+        ]}
+      />
+    </div>,
+  );
+  await settle();
+  const cell = container.querySelector('.ui-dt.is-cards [data-col="zone"][data-label]') as HTMLElement;
+  const before = getComputedStyle(cell, '::before');
+  const h = box(cell).height;
+  expect(h).toBeGreaterThan(parseFloat(before.height) * 1.8);
+  expect(Math.abs(parseFloat(before.top) + parseFloat(before.marginTop) + parseFloat(before.height) / 2 - h / 2)).toBeLessThanOrEqual(1);
+  expect(before.textOverflow).toBe('ellipsis');
+  expect(before.display).toBe('block');
 });

@@ -707,15 +707,6 @@
   flex: 1 1 auto;
   min-width: 0;
 }
-/* A field whose value is a control (a field, a select, a checkbox, a switch, a button): its name in the middle of the
-   control's height, not on its top edge. Text values keep the name on their first line. */
-:where(.ui-dt.is-cards)
-  .ui-dt-body
-  .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status):has(> :is(.ui-field, .ui-select, .ui-check, .ui-switch, .ui-btn, .ui-iconbtn))::before {
-  bottom: 0;
-  display: flex;
-  align-items: center;
-}
 /* The checkbox column: 40 px, no border of its own (it belongs to the row, like the caret). The header's checkbox is
    always shown, so the column reads as a column of checkboxes; a row's shows when the row is hovered or has keyboard
    focus, and on every row once one is selected. */
@@ -1097,7 +1088,10 @@
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status)::before {
   content: attr(data-label);
   position: absolute;
-  top: 0;
+  /* One line tall, in the middle of the value's height, whatever the value is: a control or text on two lines. */
+  inset-block: 0;
+  height: 1lh;
+  margin-block: auto;
   left: 0;
   width: 6rem;
   overflow: hidden;
@@ -1105,7 +1099,7 @@
   color: var(--ink-muted);
   font-family: var(--font-sans);
   font-size: var(--text-small);
-  /* The value's line height (1lh here is the cell's), so the smaller name sits on the value's baseline. */
+  /* The value's line height (1lh here is the cell's), so beside one line of text the smaller name lines up with it. */
   line-height: 1lh;
   font-weight: 400;
   white-space: nowrap;

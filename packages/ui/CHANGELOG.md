@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.85.0
+
+### Minor Changes
+
+- 新增 `AuthLayout`（第一次設定、解鎖這類整頁的置中卡片，`steps` 顯示設定精靈的進度）和 `PasskeyLogin`（用 passkey 登入或解鎖，也可以用登入碼）。`Stepper` 加 `compact`：「第 3 步，共 6 步」加一行步驟，名稱放不下時只留圓圈。DataTable 的卡片版面裡，欄名一律對齊值的垂直中間。`LoginCard` 改用 `AuthLayout`，外觀不變；自己的 CSS 選到 `.ui-loginpage`、`.ui-logincard`、`.ui-login-brand`、`.ui-login-title`、`.ui-login-submit` 時，改成 `.ui-authpage`、`.ui-authcard`、`.ui-auth-brand`、`.ui-auth-title`、`.ui-auth-btn`。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.85.0
+
 ## 0.84.0
 
 ### Minor Changes

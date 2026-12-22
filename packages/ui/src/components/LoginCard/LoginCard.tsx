@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { AuthLayout } from '../AuthLayout/AuthLayout';
 import { Button } from '../Button/Button';
 import { TextField } from '../TextField/TextField';
 import { Link } from '../Link/Link';
@@ -64,16 +65,9 @@ export function LoginCard(p: LoginCardProps) {
     else focusFirst(!user, !pass);
   }
   return (
-    <main className={cx('ui-loginpage', p.className)}>
+    <AuthLayout logo={p.logo} brand={p.brand} title={p.title || tr('登入')} className={p.className}>
       <QuietErrors.Provider value>
-        <form className="ui-logincard" onSubmit={submit} noValidate>
-          {p.logo || p.brand ? (
-            <div className="ui-login-brand">
-              {p.logo ? <span className="ui-login-logo">{p.logo}</span> : null}
-              {p.brand}
-            </div>
-          ) : null}
-          <h1 className="ui-login-title">{p.title || tr('登入')}</h1>
+        <form className="ui-auth-body" onSubmit={submit} noValidate>
           <TextField id={userId} label={tr('帳號')} value={user} onChange={setUser} placeholder={tr('Email 或帳號')} autoComplete="username" error={uErr} />
           <div className={cx('ui-field', pErr && 'has-error')}>
             <div className="ui-login-pwlabel">
@@ -103,11 +97,11 @@ export function LoginCard(p: LoginCardProps) {
             </div>
             <FieldMessage id={pwId + '-err'} error={pErr} />
           </div>
-          <Button variant="primary" type="submit" loading={p.loading} className="ui-login-submit">
+          <Button variant="primary" type="submit" loading={p.loading} className="ui-auth-btn">
             {tr('登入')}
           </Button>
         </form>
       </QuietErrors.Provider>
-    </main>
+    </AuthLayout>
   );
 }

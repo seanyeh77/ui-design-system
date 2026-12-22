@@ -118,13 +118,13 @@
 }
 /* The vertical list: markers on a line down the left, title and state beside each. */
 @container (max-width: 559px) {
-  .ui-stepper .ui-stepper-list {
+  .ui-stepper:not(.is-compact) .ui-stepper-list {
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
     gap: 0;
   }
-  .ui-stepper .ui-stepper-step {
+  .ui-stepper:not(.is-compact) .ui-stepper-step {
     position: relative;
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr);
@@ -133,10 +133,10 @@
     align-items: start;
     padding-bottom: var(--space-4);
   }
-  .ui-stepper .ui-stepper-step + .ui-stepper-step::before {
+  .ui-stepper:not(.is-compact) .ui-stepper-step + .ui-stepper-step::before {
     display: none;
   }
-  .ui-stepper .ui-stepper-step:not(:last-child)::after {
+  .ui-stepper:not(.is-compact) .ui-stepper-step:not(:last-child)::after {
     content: '';
     position: absolute;
     left: 13px;
@@ -146,24 +146,24 @@
     border-radius: 1px;
     background: var(--line);
   }
-  .ui-stepper .ui-stepper-step.is-done:not(:last-child)::after {
+  .ui-stepper:not(.is-compact) .ui-stepper-step.is-done:not(:last-child)::after {
     background: var(--success-text);
   }
-  .ui-stepper .ui-stepper-mark {
+  .ui-stepper:not(.is-compact) .ui-stepper-mark {
     grid-column: 1;
     grid-row: 1 / span 3;
     width: 28px;
     height: 28px;
   }
-  .ui-stepper .ui-stepper-step > :not(.ui-stepper-mark) {
+  .ui-stepper:not(.is-compact) .ui-stepper-step > :not(.ui-stepper-mark) {
     grid-column: 2;
   }
-  .ui-stepper .ui-stepper-title {
+  .ui-stepper:not(.is-compact) .ui-stepper-title {
     padding-top: 3px;
     font-size: var(--text-body);
     white-space: normal;
   }
-  .ui-stepper .ui-stepper-word {
+  .ui-stepper:not(.is-compact) .ui-stepper-word {
     position: static;
     width: auto;
     height: auto;
@@ -173,21 +173,21 @@
     color: var(--ink-muted);
     font-size: var(--text-small);
   }
-  .ui-stepper .is-current .ui-stepper-word {
+  .ui-stepper:not(.is-compact) .is-current .ui-stepper-word {
     color: var(--accent-text);
     font-weight: 600;
   }
-  .ui-stepper .ui-stepper-sep {
+  .ui-stepper:not(.is-compact) .ui-stepper-sep {
     display: none;
   }
-  .ui-stepper .ui-stepper-detail {
+  .ui-stepper:not(.is-compact) .ui-stepper-detail {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-2);
     margin-top: 2px;
   }
-  .ui-stepper .ui-stepper-now {
+  .ui-stepper:not(.is-compact) .ui-stepper-now {
     display: none;
   }
 }
@@ -263,4 +263,35 @@
 }
 .ui-stepper.is-vertical .ui-stepper-now {
   display: none;
+}
+/* compact: 「第 3 步，共 6 步」 over the steps on one line; when the titles do not fit on it (data-dots, measured by the
+   component) the markers alone, with lines that fill the width between them. The titles stay for screen readers. */
+.ui-stepper-count {
+  margin-bottom: var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--text-compact);
+}
+.ui-stepper.is-compact[data-dots] .ui-stepper-list {
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+}
+.ui-stepper.is-compact[data-dots] .ui-stepper-step {
+  gap: var(--space-1);
+}
+.ui-stepper.is-compact[data-dots] .ui-stepper-step + .ui-stepper-step {
+  flex: 1 1 0;
+}
+.ui-stepper.is-compact[data-dots] .ui-stepper-step + .ui-stepper-step::before {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  margin-right: 0;
+}
+.ui-stepper.is-compact[data-dots] .ui-stepper-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

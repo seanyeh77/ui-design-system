@@ -1,0 +1,31 @@
+<!-- @dsCard group="Pages" height=540 -->
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>PasskeyLogin preview</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      var U = window.UI,
+        h = React.createElement;
+      function D() {
+        var e = React.useState(null);
+        // The page fills the window itself: the margin cancels the preview page's 24 px padding, so nothing scrolls.
+        return h(
+          'div',
+          { style: { margin: -24 } },
+          h(U.PasskeyLogin, {
+            brand: '示範帳本',
+            codeDescription: '在已登入的裝置上查看登入碼。',
+            error: e[0],
+            onPasskey: () => e[1]({ passkey: '沒有完成驗證，請再試一次。' }),
+            onCode: (code) => e[1](code === '123456' ? null : { code: '登入碼不正確或已過期，請重新產生一組。' }),
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(D));
+    </script>
+  </body>
+</html>
