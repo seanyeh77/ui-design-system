@@ -1,5 +1,35 @@
 # @seanyeh77/ui
 
+## 0.87.0
+
+### Minor Changes
+
+- da26df7: 拿掉重複和舊的寫法，改寫方式如下（不改會編譯不過）：
+  
+  | 元件 | 移除的名稱 | 改寫成 |
+  | --- | --- | --- |
+  | DataTable | `selectable` | 拿掉；有 `bulkActions` 就有勾選框，沒有 `bulkActions` 就沒有 |
+  | DataTable | `copyText={fn}` | `copy={fn}` |
+  | DataTable | `actionsWidth` | 拿掉；一律用量到的寬度 |
+  | DataTable | `summary.unit` | 表格的 `unit` |
+  | DataTable | `loadingRows` | 拿掉；Skeleton 的列數是 `pageSize`，最多 10 列 |
+  | DataTable | 欄位的 `format: 'datetime'` | `format: 'dateTime'` |
+  | Dialog | `tone="default"` | `tone="neutral"`，或不寫 |
+  | FileUpload | 檔案的 `status: 'error'` | `status: 'danger'`（原因照舊寫在 `error`） |
+  
+  DataTable 沒有 `filters` 時，搜尋也會寫進網址並在開啟時讀回：有搜尋框的頁面網址會多出 `?q=…`，同一頁有兩個表格時各要給一個 `urlKey`（兩個表格用到同一個網址參數時，開發時會警告）。
+  
+  沒有搜尋框的 DataTable 不再讀寫網址的 `q`；伺服器渲染的頁面在網址帶有搜尋、篩選或排序時不再有 hydration 不一致。
+
+### Patch Changes
+
+- 5434051: DataTable 在寬螢幕的窄容器裡改成卡片時，過長的文字也有「顯示全部」（之前只有手機有，其他地方看不到完整內容）；`stickyFirst` 的表格改成卡片時，標題右邊不再有陰影。
+- 6924045: 在放大的頁面裡（例如大螢幕的 ConsoleLayout）拖曳 DataTable 和 Markdown 表格的欄邊界、LayerGraph 的高度、Workbench 的邊界時，會跟著滑鼠走，不再偏移；DataTable 的欄寬也不會一開始拖就跳一段。Workbench 的邊界按 Enter 還原大小，Alt、Ctrl、⌘ 加方向鍵留給瀏覽器（例如 Alt ← 回上一頁），和其他分隔線一樣。
+  
+  DataTable 寬度小於 960 px 時，把欄拖寬不再讓整張表變成卡片：維持表格，超出時左右捲動。
+- afad1a3: 欄寬、SplitPane、Workbench 和 LayerGraph 的分隔線共用同一份拖曳、點擊和鍵盤程式（`internal/divider`），畫面和行為不變。
+- @seanyeh77/tokens@0.87.0
+
 ## 0.86.0
 
 ### Minor Changes
