@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import manifest from './styles.css?raw';
+import index from './index.ts?raw';
 
 // dist/css/ splits dist/styles.css per component. A page whose CSS entry imports base.css, the files of the components
 // it renders and end.css must look exactly as with styles.css: each component file imports what it needs, so a
@@ -16,6 +17,10 @@ const components = new Set(
     .map((p) => p.split('/'))
     .filter(([, , dir, file]) => file === `${dir}.tsx`)
     .map(([, , dir]) => dir),
+);
+// The component whose file has the styles of an export with another name: Toaster is in Toast.
+const home = new Map(
+  [...index.matchAll(/export \{([^}]*)\} from '\.\/components\/(\w+)\//g)].flatMap((m) => m[1].split(',').map((n) => [n.trim(), m[2]] as const)),
 );
 const at = (n: string) => position.get(n) ?? -1;
 
@@ -133,7 +138,7 @@ for (const name of names) {
     const open = /<body[^>]*>/.exec(src);
     const body = src.slice(open ? open.index + open[0].length : 0, src.indexOf('</body>'));
     // The components the preview renders itself: its own and every U.<Name> it calls, as a page would import them.
-    const used = new Set([name, ...[...body.matchAll(/\bU\.([A-Z]\w*)/g)].map((m) => m[1])].filter((n) => components.has(n)));
+    const used = new Set([name, ...[...body.matchAll(/\bU\.([A-Z]\w*)/g)].map((m) => home.get(m[1]) ?? m[1])].filter((n) => components.has(n)));
     const files = [...used].sort((x, y) => at(x) - at(y)).map((n) => `/dist/css/${n}.css`);
     const whole = text('/dist/styles.css');
     const split = bundle(['/dist/css/base.css', ...files, '/dist/css/end.css']);

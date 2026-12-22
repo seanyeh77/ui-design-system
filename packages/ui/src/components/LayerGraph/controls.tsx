@@ -5,7 +5,11 @@ import { Switch } from '../Switch/Switch';
 import { tr } from '../../i18n';
 import { cx } from '../../internal/util';
 import { DRAG_MIN, nextPreset } from '../../internal/clickSteps';
+import { includeIcons } from '../../icons/store';
+import phTag from '../../icons/ph/tag';
 import type { LayerGraphProps } from './types';
+
+includeIcons(phTag);
 
 /** The row above the diagram: the page's own controls, the line-label switch and 「圖／清單」. */
 export function Toolbar(p: {

@@ -7,8 +7,6 @@ import { ScrollHint, useScrollHint } from '../../internal/scrollHint';
 import { devWarn } from '../../internal/dev';
 import { announce } from '../../announce';
 import { useStored } from '../../internal/stored';
-import { includeIcons } from '../../icons/store';
-import phTag from '../../icons/ph/tag';
 import { HeightHandle, Toolbar } from './controls';
 import { boxRows, byId, edgeId, isRule } from './grid';
 import { layoutGraph } from './layout';
@@ -17,8 +15,6 @@ import type { LayerGraphEdge, LayerGraphProps } from './types';
 import { Boxes, ListView, SharedItems, Timeline, drawLines, labelParts, type GraphModel } from './views';
 
 export type { LayerGraphEdge, LayerGraphLabels, LayerGraphNode, LayerGraphProps, LayerGraphStatus } from './types';
-
-includeIcons(phTag);
 
 // Sideways scroll of each diagram, kept while the page lives: by storageKey, or by a short hash of the box ids. At most
 // MEMORY diagrams, the oldest forgotten first, so a page that draws many diagrams does not keep growing it.

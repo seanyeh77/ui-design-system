@@ -53,6 +53,8 @@
   | LayerGraph | `listLabels`（`{ nodes, edges }`） | `labels.listNodes`、`labels.listEdges` |
   | LayerGraph | `heightKey`、`scrollKey` | `storageKey` |
   
+  用分檔 CSS（`css/SettingsLayout.css`）又自己放 `<Toaster />` 的頁面，加上 `css/Toast.css`：SettingsLayout 不再帶著它。
+
   LayerGraph：id 是 `constructor`、`toString` 這類 JavaScript 內建屬性名稱的方框不再讓整張圖出錯；切換語言時，線上的預設文字（「推測」「{n} 次」）跟著換。
 
 ### Patch Changes
