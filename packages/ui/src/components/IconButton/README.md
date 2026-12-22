@@ -34,7 +34,7 @@
 ```tsx
 const tour = useTour('first-visit');
 <IconButton icon="question" label="導覽" onClick={tour.start} hint={tour.hint('導覽：五個步驟介紹各頁。')} />
-<Tour open={tour.open} onClose={tour.close} steps={steps} />
+<Tour open={tour.open} onOpenChange={tour.onOpenChange} steps={steps} />
 ```
 
 `hint` 也可以自己給：`{ text, action, onAction, onDismiss }`，`action` 預設「開始」。

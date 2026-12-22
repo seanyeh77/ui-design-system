@@ -110,7 +110,7 @@
 .ui-checklist-action {
   justify-self: end;
 }
-@container (max-width: 560px) {
+@container (width < 560px) {
   .ui-checklist-group {
     padding: var(--space-3);
   }

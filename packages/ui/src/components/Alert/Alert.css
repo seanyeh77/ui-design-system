@@ -50,7 +50,7 @@
   align-self: center;
   margin-left: var(--space-4);
 }
-@container (max-width: 479px) {
+@container (width < 480px) {
   .ui-alert-action {
     grid-column: 2;
     grid-row: 2;
@@ -75,7 +75,7 @@
   justify-content: center;
 }
 /* Beside an action: centred on the same line as the button, not at the top. */
-@container (min-width: 480px) {
+@container (width >= 480px) {
   .ui-alert:has(> .ui-alert-action) > .ui-alert-close {
     align-self: center;
     margin-block: 0;
