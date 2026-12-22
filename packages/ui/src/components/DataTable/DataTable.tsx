@@ -8,7 +8,7 @@ import { moveBlock, useReorder } from '../../internal/reorder';
 import { ScrollHint, useScrollHint } from '../../internal/scrollHint';
 import { useStored } from '../../internal/stored';
 import { TableDialog, markdownTable } from '../../internal/tableTools';
-import { TOUCH_ONLY, cssZoom, cx, useMedia, useNarrow } from '../../internal/util';
+import { TOUCH_ONLY, cssZoom, cx, useMedia, useNarrow, watchSize } from '../../internal/util';
 import { BodyRows, TotalRow, type RowModel } from './Body';
 import { CARDS_BELOW, COMPACT_BELOW, columnLayout, get } from './columns';
 import { checkProps } from './devChecks';
@@ -92,17 +92,9 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const [tableMin, setTableMin] = React.useState(0);
   React.useLayoutEffect(() => {
     const el = rootRef.current;
-    if (!el || typeof ResizeObserver !== 'function') return;
-    // Width 0 is a hidden table (a closed tab or panel, a window with no room), not a narrow one: the last width stays,
-    // so cards do not turn into a table that scrolls sideways, and back, when it shows again.
-    const read = () => {
-      const w = Math.round(el.getBoundingClientRect().width / cssZoom(el));
-      if (w > 0) setBoxW(w);
-    };
-    read();
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
+    if (!el) return;
+    // A hidden table (a closed tab or panel) keeps its last width: cards do not turn into a table and back.
+    return watchSize(el, () => setBoxW(Math.round(el.getBoundingClientRect().width / cssZoom(el))));
   }, []);
   const narrow = p.cards !== false && (phone || (boxW > 0 && boxW < CARDS_BELOW && boxW < tableMin));
   const compact = p.cards === false && boxW > 0 && boxW < COMPACT_BELOW;

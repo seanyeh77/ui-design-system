@@ -31,6 +31,7 @@
 | 大螢幕 | 1280 以上 | `bp-wide` |
 
 - 導覽的邊界是 1024 px，只管導覽：AppShell 在 600 到 1024 px（含 1024 px）沒有側邊欄，頂部列左邊的選單按鈕打開導覽抽屜；大於 1024 px 有側邊欄。頁面排版（`Grid`、`SplitPane`）照上表的斷點。
+- 元件依自己的寬度換版面時，除了上表的 600、960、1280 px，只用 480、560、640、760 px（`check-css-tokens.ts` 會擋其他數字），邊界寫成 `(width < 480px)`、`(width >= 480px)`，兩邊才不會重疊或留下縫隙。寫在程式裡的兩個例外：DiffView 並排要 720 px，ConsoleLayout 小於 1100 px 排成一欄。
 - 表單欄位：`FormGrid` 自己寬 640 px 以上雙欄，以下單欄（container query）。
 
 ## 導覽

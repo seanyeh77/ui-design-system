@@ -2,7 +2,7 @@ import * as React from 'react';
 import { announce } from '../../announce';
 import { plainMinus } from '../../format';
 import { tr } from '../../i18n';
-import { copyText } from '../../internal/util';
+import { copyText, resizeObserver } from '../../internal/util';
 
 // 「/」 focuses the search field of the first table on the page that has one (in page order) and that is shown: a table
 // in a hidden tab panel, a closed drawer or behind a modal does not take it. One listener for all.
@@ -40,7 +40,7 @@ function onSlash(e: KeyboardEvent) {
 }
 function registerShortcut(el: HTMLElement, changed: () => void): () => void {
   if (!shortcutTables.size) document.addEventListener('keydown', onSlash);
-  if (!shortcutSizes && typeof ResizeObserver !== 'undefined') shortcutSizes = new ResizeObserver(notifyShortcut);
+  shortcutSizes ??= resizeObserver(notifyShortcut);
   shortcutTables.add(el);
   shortcutListeners.add(changed);
   shortcutSizes?.observe(el);

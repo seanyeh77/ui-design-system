@@ -6,6 +6,7 @@
 // (lightningcss) keeps only the last of the pair, so the standard one must come last (checked in the built CSS too).
 // Also fails when a rule in @media or @container is written before the same selector's plain rule that sets the same
 // property: the later one wins, so the narrow layout never shows (Section's summary under its title).
+// Also fails when a @media or @container width is not one of docs/layout.md's widths (WIDTHS below), so no new one slips in.
 // Run: node scripts/check-css-tokens.ts [file] (part of `pnpm test`).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { styleFiles } from './styles.ts';
@@ -50,12 +51,28 @@ if (!process.argv[2])
         problems.push(`src/${f}: ${m[1].trim()} sets width: 100% with padding but no box-sizing: border-box, so it is wider than its parent`);
     }
   }
-if (!process.argv[2]) checkOrder();
+if (!process.argv[2]) {
+  checkOrder();
+  checkWidths();
+}
 // The built files, when there are any (pnpm check builds before it tests).
 const css = new URL('dist/css/', root);
 if (!process.argv[2] && existsSync(css))
   for (const file of [new URL('dist/styles.css', root), ...readdirSync(css).map((n) => new URL(n, css))])
     checkPrefixes(readFileSync(file, 'utf8'), file.pathname.split('/packages/ui/').pop() ?? '');
+
+/** The widths (px) a layout may change at: the page's, then the ones of a component's own width (docs/layout.md). */
+function checkWidths() {
+  const WIDTHS = [600, 960, 1280, 480, 560, 640, 760];
+  for (const f of listed) {
+    const css = readFileSync(new URL(`src/${f}`, root), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [at] of css.matchAll(/@(?:media|container)[^{]*/g))
+      for (const [, max, px] of at.matchAll(/(max-)?(?:width|inline-size)\s*(?::|[<>]=?)\s*(\d+(?:\.\d+)?)px/g)) {
+        const w = Number(px) + (max ? 1 : 0);
+        if (!WIDTHS.includes(w)) problems.push(`src/${f}: ${at.trim()} changes the layout at ${w} px. Use one of ${WIDTHS.join(', ')} (docs/layout.md)`);
+      }
+  }
+}
 
 /** Every rule of the listed files in cascade order: one in @media or @container must not be undone by a later plain rule
  *  with the same selector. */

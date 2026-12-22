@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { page, userEvent as browserUser } from 'vitest/browser';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { Button, Card, DataTable, InlineCode, Select, SettingsSection, type DataTableColumn } from '../../index';
 
@@ -1655,4 +1655,26 @@ test('cards whose table is hidden for a moment (a tab, a panel, width 0) stay ca
   mo.disconnect();
   expect(seen).toEqual([]);
   expect(table.classList.contains('is-cards')).toBe(true);
+});
+
+test('a column that gains sign or secondary is searched with the new text at once', () => {
+  const rows = [
+    { id: '1', n: 3, note: 'alpha' },
+    { id: '2', n: -4, note: 'beta' },
+  ];
+  type C = DataTableColumn<(typeof rows)[number]>;
+  const table = (extra: Partial<C>) => (
+    <DataTable columns={[{ key: 'n', label: '差值', numeric: true, ...extra } as C]} rows={rows} urlSync={false} views={undefined} />
+  );
+  const { container, rerender } = render(table({}));
+  const shown = () => container.querySelectorAll('.ui-dt-body .ui-dt-row').length;
+  const type = (v: string) => fireEvent.change(screen.getByRole('searchbox'), { target: { value: v } });
+  type('+3');
+  expect(shown()).toBe(0);
+  rerender(table({ sign: 'market' }));
+  expect(shown()).toBe(1);
+  type('beta');
+  expect(shown()).toBe(0);
+  rerender(table({ sign: 'market', secondary: (r) => r.note }));
+  expect(shown()).toBe(1);
 });

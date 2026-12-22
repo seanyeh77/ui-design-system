@@ -51,6 +51,8 @@ export function columnsSig(cols: readonly DataTableColumn<never>[]): string {
         c.sortable,
         c.better,
         c.standing,
+        c.sign,
+        !!c.secondary,
         !!c.sortValue,
         !!c.searchText,
         !!c.render,
