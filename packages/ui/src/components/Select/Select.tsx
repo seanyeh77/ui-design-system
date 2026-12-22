@@ -21,8 +21,6 @@ export interface SelectOption<V extends string = string> {
 }
 
 export interface SelectProps<V extends string = string> extends FieldProps {
-  /** @deprecated pass label (with hideLabel to hide it). */
-  'aria-label'?: string;
   /** The chosen value, or null for none. */
   value?: V | null;
   /** Receives the chosen value. */
@@ -59,7 +57,7 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
   } = props;
   const labelId = React.useId();
   const current = options.find((o) => o.value === value) ?? null;
-  devWarn(!label, 'Select', 'label is required: pass label="…" (and hideLabel to hide it from sight) instead of aria-label.');
+  devWarn(!label, 'Select', 'label is required: pass label="…" (and hideLabel to hide it from sight).');
   const head = label ? (
     <FieldLabel id={labelId} required={required} hidden={hideLabel}>
       {label}
@@ -82,7 +80,6 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
   );
   const labelling = {
     'aria-labelledby': label ? labelId : undefined,
-    'aria-label': label ? undefined : props['aria-label'],
     'aria-invalid': error ? true : undefined,
     'aria-describedby': error || hint ? errId : undefined,
   };
@@ -107,7 +104,7 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
           </Combobox.Trigger>
           <Combobox.Portal>
             <Combobox.Positioner className="ui-select-positioner" positionMethod="fixed" align="start" sideOffset={6}>
-              <Combobox.Popup className="ui-select-menu" aria-label={label || props['aria-label']}>
+              <Combobox.Popup className="ui-select-menu" aria-label={label}>
                 <div className="ui-select-search">
                   <Icon name="magnifying-glass" size={14} />
                   <Combobox.Input placeholder={searchPlaceholder || tr('搜尋')} aria-label={searchPlaceholder || tr('搜尋')} />

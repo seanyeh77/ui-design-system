@@ -364,8 +364,7 @@ test('landmarks: the product name is the h1; the main view and its bar sit in ma
   expect(Math.abs(sep.left + sep.width / 2 - exBox.right)).toBeLessThanOrEqual(1);
 });
 
-test('storageKey keeps the layout; without it nothing is stored; the deprecated id still works and warns', async () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+test('storageKey keeps the layout; without it nothing is stored', async () => {
   const { unmount } = render(
     <div style={{ width: 1440, height: 640 }}>
       <Workbench views={views} defaultLayout={{ side: ['outline'], panel: ['problems'] }}>
@@ -379,15 +378,13 @@ test('storageKey keeps the layout; without it nothing is stored; the deprecated 
   unmount();
   render(
     <div style={{ width: 1440, height: 640 }}>
-      <Workbench id="old" views={views}>
+      <Workbench storageKey="old" views={views}>
         <p>主畫面</p>
       </Workbench>
     </div>,
   );
   await user.click(await screen.findByRole('button', { name: /^下方面板/ }));
   expect(JSON.parse(localStorage.getItem('ui-workbench:old') ?? '{}').open?.panel).toBe(false);
-  expect(warn.mock.calls.some((c) => String(c[0]).includes('`id` is deprecated'))).toBe(true);
-  warn.mockRestore();
 });
 
 test('a new views array on every render and onLayoutChange kept in state settle without an update loop', async () => {

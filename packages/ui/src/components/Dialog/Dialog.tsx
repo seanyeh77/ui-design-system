@@ -25,8 +25,6 @@ interface DialogBase {
   tone?: 'neutral' | 'danger' | 'default';
   /** Extra class on the root element. */
   className?: string;
-  /** @deprecated the id is generated. */
-  titleId?: string;
 }
 
 /** Buttons drawn by the dialog: 取消 on the left, the confirming button on the right. */
@@ -61,8 +59,8 @@ interface DialogModal {
   defaultOpen?: boolean;
   /** Called with false (and why) on Esc, a press on the backdrop, × and 取消. */
   onOpenChange?: (open: boolean, reason?: OpenChangeReason) => void;
-  /** @deprecated use onOpenChange: called on Esc, a press on the backdrop, × and 取消. */
-  onClose?: () => void;
+  /** Only with modal={false}: a real dialog reports closing with onOpenChange. */
+  onClose?: never;
   /** A real dialog over the page (the default). modal={false} draws a static panel inside the page instead. */
   modal?: true;
 }
@@ -84,7 +82,8 @@ export type DialogProps = DialogBase & (DialogConfirm | DialogActions) & (Dialog
 export function Dialog(props: DialogProps) {
   const { title, children, className } = props;
   const { confirmLabel, onConfirm, cancelLabel, confirmLoading, actions } = props as DialogBase & Partial<DialogConfirm> & { actions?: React.ReactNode };
-  const { open: openProp, defaultOpen, onOpenChange, onClose } = props as Partial<DialogModal>;
+  const { open: openProp, defaultOpen, onOpenChange } = props as Partial<DialogModal>;
+  const onClose = props.modal === false ? props.onClose : undefined;
   const tone = props.tone === 'default' ? 'neutral' : (props.tone ?? 'neutral');
   devWarn((confirmLabel !== undefined) !== !!onConfirm, 'Dialog', 'confirmLabel and onConfirm go together; pass both, or pass actions.');
   devWarn(
@@ -93,11 +92,10 @@ export function Dialog(props: DialogProps) {
     'pass open={…} (and onOpenChange) to show a dialog; rendering it conditionally without open draws a static panel with no focus trap or Esc. Use modal={false} for a static preview.',
   );
   devWarn(
-    openProp !== undefined && !onOpenChange && !onClose,
+    openProp !== undefined && !onOpenChange,
     'Dialog',
     'an open dialog needs onOpenChange, or Esc and the backdrop cannot close it. Pass onOpenChange={(open) => setOpen(open)}.',
   );
-  devWarn(!!onClose && props.modal !== false, 'Dialog', 'onClose is deprecated: use onOpenChange={(open) => !open && close()}. It still works for now.');
   const [open, setOpen] = useOpenState({ open: openProp, defaultOpen, onOpenChange });
   const close = (reason: OpenChangeReason) => {
     setOpen(false, reason);

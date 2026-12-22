@@ -52,7 +52,7 @@ import { Workbench, useWorkbench, TreeList, IconButton, SearchField } from '@sea
 
 ## 記住版面
 
-- 給 `storageKey` 時，每個分頁在哪一邊、各邊開著哪個分頁、各區塊開或關、大小，存在 `localStorage` 的 `ui-workbench:` 加 `storageKey`；沒給時只記到重新整理為止。舊的 `id` 仍可用（存的資料相同），開發時 console 提醒改名。新增的 view 照 `defaultLayout` 放；拿掉的 view 自動忽略。
+- 給 `storageKey` 時，每個分頁在哪一邊、各邊開著哪個分頁、各區塊開或關、大小，存在 `localStorage` 的 `ui-workbench:` 加 `storageKey`；沒給時只記到重新整理為止。新增的 view 照 `defaultLayout` 放；拿掉的 view 自動忽略。
 - 「還原預設版面」：在 Workbench 裡面用 `useWorkbench().resetLayout()`，按鈕放在哪由頁面決定（例如 `actions` 或說明選單）。
 
 ```tsx

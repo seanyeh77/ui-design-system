@@ -76,10 +76,6 @@ export interface TreeListProps {
   value?: string;
   /** kind="plain": a row was picked (click or Enter): its id, and the node. */
   onChange?: (id: string, node: TreeNode) => void;
-  /** @deprecated use value. */
-  selectedId?: string;
-  /** @deprecated use onChange (it gets the id first, the node second). */
-  onSelect?: (node: TreeNode) => void;
   /** kind="plain": IconButtons at the row's right end. */
   rowActions?: (node: TreeNode) => React.ReactNode;
   /** kind="plain": show the 「全部展開／全部收合」 icon button. */
@@ -119,10 +115,6 @@ export interface TreeListProps {
   values?: string[];
   /** The checked files changed: every checked file id. */
   onValuesChange?: (ids: string[]) => void;
-  /** @deprecated use values. */
-  selected?: string[];
-  /** @deprecated use onValuesChange. */
-  onSelectChange?: (ids: string[]) => void;
   /** Buttons for the bar that replaces the header while files are checked. */
   bulkActions?: (files: TreeNode[], clear: () => void) => React.ReactNode;
   /** Adds 「下載」 to each file and to the bulk bar. */
@@ -173,26 +165,7 @@ function Guides({ guides }: { guides: number[] }) {
 }
 
 /** Folders and files (or any tree) that expand in place, with guide lines, keyboard navigation and lazy children. It is a card on its own. */
-export function TreeList(props: TreeListProps) {
-  devWarn(
-    props.selectedId !== undefined || props.onSelect !== undefined,
-    'TreeList',
-    'selectedId and onSelect are renamed value and onChange (id, node); pass those instead.',
-  );
-  devWarn(
-    props.selected !== undefined || props.onSelectChange !== undefined,
-    'TreeList',
-    'selected and onSelectChange are renamed values and onValuesChange; pass those instead.',
-  );
-  // The new names folded into the ones read below; the old ones keep working until the next release.
-  const onPick = props.onChange ?? (props.onSelect ? (_id: string, n: TreeNode) => props.onSelect?.(n) : undefined);
-  const p = {
-    ...props,
-    selectedId: props.value ?? props.selectedId,
-    onSelect: onPick ? (n: TreeNode) => onPick(n.id, n) : undefined,
-    selected: props.values ?? props.selected,
-    onSelectChange: props.onValuesChange ?? props.onSelectChange,
-  };
+export function TreeList(p: TreeListProps) {
   const { items } = p;
   const single = p.expand === 'single';
   const plain = p.kind === 'plain';
@@ -242,10 +215,10 @@ export function TreeList(props: TreeListProps) {
     return () => clearTimeout(t);
   }, [fresh]);
   const [ownSel, setOwnSel] = React.useState<string[]>([]);
-  const sel = p.selected ?? ownSel;
+  const sel = p.values ?? ownSel;
   const setSel = (v: string[]) => {
-    if (!p.selected) setOwnSel(v);
-    p.onSelectChange?.(v);
+    if (!p.values) setOwnSel(v);
+    p.onValuesChange?.(v);
   };
   const uid = React.useId().replace(/:/g, '');
   const [focusId, setFocusId] = React.useState<string | null>(null);
@@ -443,8 +416,8 @@ export function TreeList(props: TreeListProps) {
           }
     } else if (k === 'Enter') {
       if (plain) {
-        const again = p.selectedId != null && p.selectedId === r.n.id;
-        p.onSelect?.(r.n);
+        const again = p.value != null && p.value === r.n.id;
+        p.onChange?.(r.n.id, r.n);
         if (r.isF && !again) toggle(r.n);
       } else if (r.isF) toggle(r.n);
       else openFile(r.n);
@@ -469,7 +442,7 @@ export function TreeList(props: TreeListProps) {
 
   const plainRow = (r: NodeRow, idx: number) => {
     const { n, isF } = r;
-    const on = p.selectedId != null && p.selectedId === n.id;
+    const on = p.value != null && p.value === n.id;
     const meta = n.meta ?? (n.path ? format.path(n.path) : '');
     return (
       <div
@@ -480,14 +453,14 @@ export function TreeList(props: TreeListProps) {
         aria-label={
           n.ariaLabel ?? [n.name, ...(n.tags ?? []).map(nodeText), meta, n.path && n.path !== meta ? n.path : '', n.mark?.label].filter(Boolean).join(tr('，'))
         }
-        aria-selected={p.onSelect ? on : undefined}
+        aria-selected={p.onChange ? on : undefined}
         className={cx('ui-tree-row', 'is-plain', on && 'is-current', n.muted && 'is-muted', r.fresh && 'ui-tree-in', reorder.rowProps(idx).className)}
         style={{ ...vars({ '--d': r.depth }), ...reorder.rowProps(idx).style }}
         // A click anywhere on the row selects it and, when it has children, opens or closes it too. Clicking the
         // selected row again changes nothing (no opening, closing or slide-in); its caret still opens and closes it.
         onClick={() => {
           if (focusId !== n.id) setFocusId(n.id);
-          p.onSelect?.(n);
+          p.onChange?.(n.id, n);
           if (isF && !on) toggle(n);
         }}
       >

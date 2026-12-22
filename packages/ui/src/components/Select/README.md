@@ -16,7 +16,7 @@
 />
 ```
 
-- `label` 必填；放在工具列等不需要看到標籤的地方時加 `hideLabel`（取代舊的 `aria-label`）。也接受 `hint`。
+- `label` 必填；放在工具列等不需要看到標籤的地方時加 `hideLabel`。也接受 `hint`。
 - 依內容決定類型：選項超過 8 個時自動加上搜尋框，8 個以內是一般自訂選單；用 `searchable` 可手動指定。
 - 選單向下展開（200 ms），按 Esc 關閉；選中項目用 `accent-soft` 底加勾。每個選項高 40 px、文字 `text-control`，和 Menu、MultiSelect 相同。
 - 搜尋沒有結果時只顯示一句話：「找不到符合的選項」。

@@ -40,8 +40,6 @@ export interface TourProps {
   onOpenChange?: (open: boolean, reason?: 'done' | 'skip') => void;
   /** The steps, 3 to 5, in order. */
   steps: TourStep[];
-  /** @deprecated use onOpenChange: called with why the tour ended. */
-  onClose?: (reason: 'done' | 'skip') => void;
   /** 「略過」 and Esc end the tour early. Default true. */
   skippable?: boolean;
   /** Controlled step index. */
@@ -177,8 +175,7 @@ function placeCard(rect: Box | null, cardH: number, prefer: 'bottom' | 'top', ar
 }
 
 /** The first-use walkthrough: the page goes dark except the part being introduced, with a card beside it. */
-export function Tour({ open: openProp, defaultOpen, onOpenChange, steps, onClose, skippable = true, step: controlled, onStepChange }: TourProps) {
-  devWarn(!!onClose, 'Tour', 'onClose is deprecated: pass onOpenChange (useTour gives tour.onOpenChange). It still works for now.');
+export function Tour({ open: openProp, defaultOpen, onOpenChange, steps, skippable = true, step: controlled, onStepChange }: TourProps) {
   const [open, setOpen] = useOpenState({ open: openProp, defaultOpen, onOpenChange: onOpenChange as (o: boolean, r?: string) => void });
   const [inner, setInner] = React.useState(0);
   const i = Math.max(0, Math.min(steps.length - 1, controlled ?? inner));
@@ -199,7 +196,6 @@ export function Tour({ open: openProp, defaultOpen, onOpenChange, steps, onClose
   };
   const end = (why: 'done' | 'skip') => {
     setOpen(false, why);
-    onClose?.(why);
   };
   useReturnFocus(open);
   // A new step after 下一步 or 上一步: its count, title and text are read (focus stays on the button, which does not read

@@ -21,13 +21,8 @@ export function useConditions<R extends Row>(p: DataTableProps<R>, cols: DataTab
   // Columns, filters and views are often written inline (a new array every render): the memos below follow what they
   // say (keys, formats, options), read through refs, not the arrays' identity, so a render does not sort and filter again.
   const memoCols = useSameWhile(cols, columnsSig(cols));
-  const given = useSameWhile({ filters: p.filters, filter: p.filter }, filtersSigOf(p.filters, p.filter));
-  const filters: ResolvedFilter<R>[] = React.useMemo(() => {
-    const list = given.filters ? [...given.filters] : [];
-    const f = given.filter;
-    if (f && !list.length) list.push({ key: f.key, label: f.label || memoCols.find((c) => c.key === f.key)?.label || f.key, options: f.options });
-    return resolveFilters(list, rows);
-  }, [given, memoCols, rows]);
+  const given = useSameWhile(p.filters, filtersSigOf(p.filters));
+  const filters: ResolvedFilter<R>[] = React.useMemo(() => resolveFilters(given ?? [], rows), [given, rows]);
   const fromUrl = () => (urlSync && typeof location !== 'undefined' ? readUrl(urlKey, filters) : { q: '', values: {} });
   const maxSort = Math.max(1, p.maxSort ?? Infinity);
   // better: the first sort puts the best first ('lower' from the smallest).

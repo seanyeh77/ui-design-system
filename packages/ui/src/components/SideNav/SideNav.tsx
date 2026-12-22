@@ -94,14 +94,6 @@ export interface SideNavProps {
    *  says 「展開側邊欄」 whatever the width and asks for collapsed = false, keeping the sidebar open beside the
    *  content. */
   overlay?: boolean;
-  /** @deprecated The pin button is gone: the collapse button alone switches the sidebar. Ignored. */
-  pinned?: boolean;
-  /** @deprecated The pin button is gone: pass `onCollapsedChange`. Ignored. */
-  onPinnedChange?: (pinned: boolean) => void;
-  /** @deprecated Use `onCollapsedChange`. */
-  onToggle?: () => void;
-  /** @deprecated The pin button is gone: pass `onCollapsedChange`. Ignored. */
-  onPin?: () => void;
   /** The product at the top. Prefer { mark, name, href }: collapsed (72 px) it shows only the mark, still a link
    *  named by `name`; open, the mark with the name fading in beside it. Text alone gets its first character in an
    *  accent square as the mark. Any other element is hidden while collapsed. */
@@ -127,29 +119,8 @@ export interface NavAccount {
 }
 
 /** The 240 px dashboard sidebar (72 px collapsed). The selection bar moves like a droplet. */
-export function SideNav({
-  sections,
-  value,
-  onChange,
-  collapsed = false,
-  onCollapsedChange,
-  overlay = false,
-  pinned,
-  onPinnedChange,
-  onToggle,
-  onPin,
-  brand,
-  label,
-  account,
-  className,
-}: SideNavProps) {
-  devWarn(onToggle && !onCollapsedChange, 'SideNav', '`onToggle` is deprecated. Pass onCollapsedChange={(collapsed) => …}: it gets the state to set.');
-  devWarn(
-    pinned !== undefined || onPinnedChange || onPin,
-    'SideNav',
-    '`pinned`, `onPinnedChange` and `onPin` are ignored: the pin button is gone. Pass collapsed and onCollapsedChange={(collapsed) => …}: one button switches the sidebar.',
-  );
-  const toggle = onCollapsedChange ? () => onCollapsedChange(overlay ? false : !collapsed) : onToggle;
+export function SideNav({ sections, value, onChange, collapsed = false, onCollapsedChange, overlay = false, brand, label, account, className }: SideNavProps) {
+  const toggle = onCollapsedChange ? () => onCollapsedChange(overlay ? false : !collapsed) : undefined;
   const refs = React.useRef<Record<string, HTMLButtonElement | null>>({});
   const wrap = React.useRef<HTMLDivElement>(null);
   const [bar, setBar] = React.useState({ top: 0, bottom: 0, show: false, down: true });

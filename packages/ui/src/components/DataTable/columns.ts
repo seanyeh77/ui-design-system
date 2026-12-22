@@ -3,7 +3,7 @@ import { cx } from '../../internal/util';
 import { MIN_COL } from '../../internal/tableTools';
 import { isDateCol } from './filters';
 import type { Measured } from './useMeasured';
-import type { DataTableColumn, DataTableFilter, FilterOption, Row } from './types';
+import type { DataTableColumn, DataTableFilter, Row } from './types';
 
 // The checkbox column (px): the 22 px box with 9 px on each side.
 const SEL = 40;
@@ -61,11 +61,8 @@ export function columnsSig(cols: readonly DataTableColumn<never>[]): string {
     .join('\u0001');
 }
 /** The same for the filters: keys, labels, types and options; a match function counts only by being there. */
-export function filtersSigOf(
-  fs: readonly DataTableFilter<never>[] | undefined,
-  f: { key: string; label?: string; options: FilterOption[] } | undefined,
-): string {
-  return JSON.stringify([fs?.map((x) => [x.key, x.label, x.type, x.multiple, x.scale, x.unitLabel, x.options, !!x.match]), f]);
+export function filtersSigOf(fs: readonly DataTableFilter<never>[] | undefined): string {
+  return JSON.stringify(fs?.map((x) => [x.key, x.label, x.type, x.multiple, x.scale, x.unitLabel, x.options, !!x.match])) ?? '';
 }
 
 /** How the shown columns are drawn: which take the room left, each one's least width, the grid's template, and the

@@ -67,7 +67,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const { sort } = conditions;
   checkProps(p, conditions.filters);
   // Columns people turned on or off in the 「欄位」 menu; the others follow their own `hidden`. Remembered under storageKey.
-  const storageKey = p.storageKey ?? p.widthKey;
+  const { storageKey } = p;
   const colsKey = storageKey ? 'ui-dt-cols:' + storageKey : null;
   // None on the server and the first browser render, then the stored choice (useStored); an empty choice is removed.
   const [toggled, setToggled] = useStored<Record<string, boolean>>(colsKey ?? undefined, parseToggled, NO_TOGGLED, (t) =>

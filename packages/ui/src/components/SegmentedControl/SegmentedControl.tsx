@@ -15,18 +15,9 @@ export interface SegmentedOption<V extends string = string> {
   icon?: IconSource;
 }
 
-/** @deprecated use SegmentedOption ({ value, label, icon }). */
-export interface SegmentedItem<V extends string = string> {
-  id: V;
-  label: string;
-  icon?: IconSource;
-}
-
 export interface SegmentedControlProps<V extends string = string> {
   /** The ways to show, 2 or 3, each { value, label, icon }. */
-  options?: SegmentedOption<V>[];
-  /** @deprecated use options ({ value, label, icon }); items ({ id, … }) still works for now. */
-  items?: SegmentedItem<V>[];
+  options: SegmentedOption<V>[];
   /** The chosen value. */
   value: V;
   /** Receives the chosen value. */
@@ -42,26 +33,16 @@ export interface SegmentedControlProps<V extends string = string> {
 /** A small switch between two or three ways of showing the same thing (預覽／原始碼), 40 px tall like the other
  *  controls of a toolbar (28 px inside Workbench's 36 px mainBar). The selected part is a raised pill that slides;
  *  ← → move and pick. For views of different content use Tabs. */
-export function SegmentedControl<V extends string = string>({
-  options,
-  items: oldItems,
-  value,
-  onChange,
-  label,
-  iconOnly = false,
-  className,
-}: SegmentedControlProps<V>) {
-  devWarn(!!oldItems, 'SegmentedControl', 'items is deprecated: pass options={[{ value, label, icon }]} (value in place of id).');
-  const items = options ?? (oldItems ?? []).map((t) => ({ value: t.id, label: t.label, icon: t.icon }));
+export function SegmentedControl<V extends string = string>({ options, value, onChange, label, iconOnly = false, className }: SegmentedControlProps<V>) {
   devWarn(
-    () => iconOnly && items.some((t) => !t.icon),
+    () => iconOnly && options.some((t) => !t.icon),
     'SegmentedControl',
     'iconOnly needs an icon on every option; one without an icon shows nothing. Add icon, or drop iconOnly to show the words.',
   );
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const idx = Math.max(
     0,
-    items.findIndex((t) => t.value === value),
+    options.findIndex((t) => t.value === value),
   );
   const [box, setBox] = React.useState<{ left: number; width: number } | null>(null);
   const [forward, setForward] = React.useState(true);
@@ -69,19 +50,19 @@ export function SegmentedControl<V extends string = string>({
     const el = refs.current[idx];
     if (!el) return;
     return watchSize(el, () => setBox({ left: el.offsetLeft, width: el.offsetWidth }));
-  }, [idx, items.length]);
+  }, [idx, options.length]);
   const go = (i: number) => {
-    if (i === idx || !items[i]) return;
+    if (i === idx || !options[i]) return;
     setForward(i > idx);
-    onChange?.(items[i].value);
+    onChange?.(options[i].value);
   };
-  const roving = useRovingRadio(items.length, (i) => go(i));
+  const roving = useRovingRadio(options.length, (i) => go(i));
   return (
     <div className={cx('ui-seg', iconOnly && 'is-icons', className)} role="radiogroup" aria-label={label}>
       {box ? (
         <span className="ui-seg-ind" aria-hidden="true" style={{ left: box.left, width: box.width, transition: dropTransition('left', 'width', forward) }} />
       ) : null}
-      {items.map((t, i) => {
+      {options.map((t, i) => {
         const btn = (
           <button
             key={t.value}

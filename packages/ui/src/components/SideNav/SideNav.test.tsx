@@ -71,8 +71,7 @@ test('SideNav: the collapse icon sits on the same vertical line as the item icon
   }
 });
 
-test('SideNav: onCollapsedChange gets the state to set; overlay always asks to expand; no pin button, and the old pin props warn', async () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+test('SideNav: onCollapsedChange gets the state to set; overlay always asks to expand; it is the only button there', async () => {
   const onCollapsedChange = vi.fn();
   const a = render(<SideNav sections={SECTIONS} value="home" collapsed onCollapsedChange={onCollapsedChange} />);
   screen.getByRole('button', { name: '展開側邊欄' }).click();
@@ -83,16 +82,7 @@ test('SideNav: onCollapsedChange gets the state to set; overlay always asks to e
   expect(screen.queryByRole('button', { name: '收合側邊欄' })).toBeNull();
   screen.getByRole('button', { name: '展開側邊欄' }).click();
   expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
-  b.unmount();
-  const onToggle = vi.fn();
-  const onPin = vi.fn();
-  const { container } = render(<SideNav sections={SECTIONS} value="home" pinned onToggle={onToggle} onPin={onPin} />);
-  screen.getByRole('button', { name: '收合側邊欄' }).click();
-  expect(onToggle).toHaveBeenCalledTimes(1);
-  expect(container.querySelectorAll('.ui-nav-collapse')).toHaveLength(1);
-  expect(warn.mock.calls.some((c) => String(c[0]).includes('`onToggle` is deprecated'))).toBe(true);
-  expect(warn.mock.calls.some((c) => String(c[0]).includes('the pin button is gone'))).toBe(true);
-  warn.mockRestore();
+  expect(b.container.querySelectorAll('.ui-nav-collapse')).toHaveLength(1);
 });
 
 test('the selected page has a ground of its own, darker than hover, and collapsed icons name their page on hover and focus', async () => {

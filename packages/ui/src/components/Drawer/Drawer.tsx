@@ -18,8 +18,6 @@ export interface DrawerProps {
   defaultOpen?: boolean;
   /** Called with false (and why) on ×, Esc, a press on the backdrop and requestClose, after the unsaved-changes check. */
   onOpenChange?: (open: boolean, reason?: OpenChangeReason) => void;
-  /** @deprecated use onOpenChange. Called when the drawer closes. */
-  onClose?: () => void;
   /** The drawer's heading and name. */
   title: string;
   /** One sentence under the title on what the drawer is for; read with the title when it opens (aria-describedby). */
@@ -46,7 +44,6 @@ export function Drawer({
   open: openProp,
   defaultOpen,
   onOpenChange,
-  onClose,
   title,
   description,
   actions,
@@ -57,15 +54,13 @@ export function Drawer({
   confirmText,
   children,
 }: DrawerProps) {
-  devWarn(!!onClose, 'Drawer', 'onClose is deprecated: use onOpenChange={(open) => !open && close()}. It still works for now.');
-  devWarn(openProp !== undefined && !onOpenChange && !onClose, 'Drawer', 'a controlled drawer needs onOpenChange, or × and Esc cannot close it.');
+  devWarn(openProp !== undefined && !onOpenChange, 'Drawer', 'a controlled drawer needs onOpenChange, or × and Esc cannot close it.');
   const [open, setOpen] = useOpenState({ open: openProp, defaultOpen, onOpenChange });
   const [asking, setAsking] = React.useState(false);
   const qid = React.useId();
   const close = (reason: OpenChangeReason) => {
     setAsking(false);
     setOpen(false, reason);
-    onClose?.();
   };
   // Unsaved changes: the question replaces the footer, in the drawer, instead of a dialog over the whole page.
   const panel = React.useRef<HTMLDivElement>(null);

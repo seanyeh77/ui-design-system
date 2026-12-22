@@ -410,18 +410,6 @@ test('storageKey remembers the shown columns; 「還原預設」 brings back the
   await user.keyboard('{Escape}{Escape}');
 });
 
-test('the deprecated widthKey still reads the same stored columns and warns to rename it storageKey', async () => {
-  await page.viewport(1280, 900);
-  localStorage.setItem('ui-dt-cols:old', JSON.stringify({ source: true }));
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  render(jobs({ widthKey: 'old' }));
-  const heads = [...document.querySelectorAll('.ui-dt-head [role="columnheader"]')].map((h) => h.textContent?.trim());
-  expect(heads).not.toContain('來源');
-  expect(warn.mock.calls.some((c) => String(c[0]).includes('`widthKey` is deprecated') && String(c[0]).includes('`storageKey`'))).toBe(true);
-  warn.mockRestore();
-  localStorage.removeItem('ui-dt-cols:old');
-});
-
 test('Shift + click on a row checkbox selects every row from the last one clicked and says how many', async () => {
   await page.viewport(1280, 900);
   const bulk = vi.fn(() => null);

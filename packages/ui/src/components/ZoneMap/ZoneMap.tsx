@@ -1,5 +1,4 @@
 import type * as React from 'react';
-import { devWarn } from '../../internal/dev';
 import { cx } from '../../internal/util';
 import { tr } from '../../i18n';
 import { heatRange, noData, zoneText } from '../../internal/zone';
@@ -54,10 +53,6 @@ export interface ZoneMapProps {
   value?: string | null;
   /** A zone was picked (click, Enter or Space): its id, and the zone. */
   onChange?: (id: string, zone: Zone) => void;
-  /** @deprecated use value. */
-  selectedId?: string | null;
-  /** @deprecated use onChange (it gets the id first, the zone second). */
-  onSelect?: (zone: Zone) => void;
   /** Extra class on the root element. */
   className?: string;
 }
@@ -65,17 +60,10 @@ export interface ZoneMapProps {
 /** A floor plan of zones as rectangles on a grid, each filled by its value (heat scale) with its name, state, figure
  *  and one detail line. Zones are buttons: Tab moves between them, Enter or Space selects. The selected zone has an
  *  ink outline outside it; a zone needing attention has a 4 px warning or danger border and the warning icon before its state. */
-export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = false, className, ...p }: ZoneMapProps) {
-  devWarn(
-    p.selectedId !== undefined || p.onSelect !== undefined,
-    'ZoneMap',
-    'selectedId and onSelect are renamed value and onChange (id, zone); pass those instead.',
-  );
-  const selectedId = p.value !== undefined ? p.value : p.selectedId;
-  const pick = (z: Zone) => (p.onChange ? p.onChange(z.id, z) : p.onSelect?.(z));
+export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = false, min: minProp, max: maxProp, value, onChange, className }: ZoneMapProps) {
   // The heat scale spans the zones' own values unless min and max are given: a map of humidity or load reads as well as
   // one of temperatures.
-  const [min, max] = heatRange(zones, p.min, p.max);
+  const [min, max] = heatRange(zones, minProp, maxProp);
   return (
     <div
       className={cx('ui-zonemap', fill && 'is-fill', className)}
@@ -93,7 +81,7 @@ export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = fal
             </div>
           );
         const { tone, fill, bg, color, state, alert, figure, label: name } = zoneText(z, min, max);
-        const on = selectedId === z.id;
+        const on = value === z.id;
         return (
           <button
             key={z.id}
@@ -104,7 +92,7 @@ export function ZoneMap({ zones, label, columns = 4, rowHeight = 120, fill = fal
             style={{ ...place, background: bg, color }}
             aria-pressed={on}
             aria-label={name}
-            onClick={() => pick(z)}
+            onClick={() => onChange?.(z.id, z)}
           >
             <span className="ui-zone-head">
               <span className="ui-zone-name">{z.name}</span>

@@ -3,7 +3,6 @@ import { dayAdd, dayOf, daysInMonth, firstWeekday, format, sameDay, today as tod
 import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { browserKey, cx } from '../../internal/util';
-import { devWarn } from '../../internal/dev';
 import { includeIcons } from '../../icons/store';
 import phCaretLeft from '../../icons/ph/caret-left';
 import phCaretRight from '../../icons/ph/caret-right';
@@ -26,8 +25,6 @@ export interface CalendarProps {
   defaultMonth?: Date | null;
   /** Called with the 1st of the month shown after the arrows, PageUp or PageDown change it. */
   onMonthChange?: (month: Date) => void;
-  /** @deprecated use month (follows changes) or defaultMonth. */
-  focus?: Date | null;
   /** Called with the day pressed. */
   onPick?: (d: Date) => void;
   /** Called with the day under the pointer or the keyboard (DateRangePicker's preview). */
@@ -37,21 +34,20 @@ export interface CalendarProps {
 }
 
 /** A month grid: selected days are rounded squares, today has a dot under the number. */
-export function Calendar({ month: monthProp, defaultMonth, onMonthChange, focus: focusProp, onPick, onHover, dayState }: CalendarProps) {
-  devWarn(focusProp !== undefined, 'Calendar', 'focus is deprecated: pass month={…} (the calendar follows it) or defaultMonth={…}.');
-  const focus = monthProp !== undefined ? monthProp : focusProp !== undefined ? focusProp : defaultMonth;
+export function Calendar({ month: monthProp, defaultMonth, onMonthChange, onPick, onHover, dayState }: CalendarProps) {
+  const shown = monthProp !== undefined ? monthProp : defaultMonth;
   // Days are calendar days in the time zone (setTimeZone): read with zoned(), made with dayOf().
   const first = (d: Date) => {
     const z = zoned(d);
     return dayOf(z.y, z.m, 1);
   };
-  const [month, setOwnMonth] = React.useState(() => first(focus || todayOf()));
+  const [month, setOwnMonth] = React.useState(() => first(shown || todayOf()));
   // A new month prop (another value picked outside, a reset): move there, during render so there is no flash.
   const followKey = monthProp ? zoned(monthProp).y * 12 + zoned(monthProp).m : null;
   const [followed, setFollowed] = React.useState(followKey);
   // The day the keyboard is on: the only day in the Tab order (the focused, else the selected, else today, else the
   // 1st), always in the month shown.
-  const [active, setActive] = React.useState<Date>(() => focus || todayOf());
+  const [active, setActive] = React.useState<Date>(() => shown || todayOf());
   // The keyboard's day follows too: the new value, or today once the value is cleared (null).
   if (followKey !== followed) {
     setFollowed(followKey);

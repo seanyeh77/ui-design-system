@@ -224,7 +224,7 @@ test('one button: expanded the sidebar sits beside the content; collapsing goes 
   resetStore();
 });
 
-test('stored pin choices map onto the one button; defaultExpanded starts expanded, defaultPinned still works', async () => {
+test('stored pin choices map onto the one button; defaultExpanded starts expanded', async () => {
   await page.viewport(1280, 900);
   const cases: [Record<string, string>, Record<string, unknown>, boolean][] = [
     [{ 'ui-nav-pinned': '1' }, {}, true],
@@ -233,10 +233,8 @@ test('stored pin choices map onto the one button; defaultExpanded starts expande
     [{ 'ui-nav-collapsed': '0' }, {}, true],
     [{ 'ui-nav-collapsed': '1' }, {}, false],
     [{}, { defaultExpanded: true }, true],
-    [{}, { defaultPinned: true }, true],
     [{ 'ui-nav-expanded': '0', 'ui-nav-pinned': '1' }, {}, false],
   ];
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   for (const [stored, props, expanded] of cases) {
     resetStore();
     for (const [k, v] of Object.entries(stored)) localStorage.setItem(k, v);
@@ -245,7 +243,6 @@ test('stored pin choices map onto the one button; defaultExpanded starts expande
     expect(!!r.container.querySelector('.ui-shell-rail')).toBe(!expanded);
     r.unmount();
   }
-  warn.mockRestore();
   resetStore();
 });
 

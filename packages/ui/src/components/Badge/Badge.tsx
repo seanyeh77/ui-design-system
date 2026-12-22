@@ -46,8 +46,6 @@ const STROKE: Partial<Record<Mark, string>> = {
 interface BadgeBase {
   /** Colour of the mark (and of the text for warning and danger). Default: the preset's, or 'neutral'. */
   tone?: BadgeTone;
-  /** @deprecated Every Badge is now a mark and text without a chip; remove the prop. */
-  variant?: 'chip' | 'dot';
   /** Extra class on the root element. */
   className?: string;
 }
@@ -68,8 +66,7 @@ export type BadgeProps = BadgeBase &
   );
 
 /** The status of an item: a mark and text, no chip. The mark's shape carries the meaning too, never colour alone. */
-export function Badge({ status, tone, variant, children, className }: BadgeProps) {
-  devWarn(variant !== undefined, 'Badge', '`variant` is deprecated: every Badge is now a mark and text without a chip. Remove the prop.');
+export function Badge({ status, tone, children, className }: BadgeProps) {
   const preset = status ? (STATUS[status] ?? STATUS.draft) : undefined;
   devWarn(
     !!status && !STATUS[status],

@@ -180,8 +180,6 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
   search?: false | { placeholder?: string; keys?: RowKey<R>[] };
   /** Filters in the 「篩選」 popover. */
   filters?: DataTableFilter<R>[];
-  /** @deprecated use filters. */
-  filter?: { key: RowKey<R>; label?: string; options: FilterOption[] };
   /** 「/」 focuses this table's search field when focus is not in a text field (no Ctrl, Alt or ⌘). Only the first
    *  table on the page with a search field takes it; it shows a small 「/」 in the empty field on desktop. Default true. */
   searchShortcut?: boolean;
@@ -239,8 +237,6 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
    *  localStorage under this name (ui-dt-width:<storageKey>, ui-dt-cols:<storageKey>). Without it they go back to the
    *  defaults when the page reloads. resetKey does not clear them: they are the reader's own; 「欄位」 → 「還原預設」 does. */
   storageKey?: string;
-  /** @deprecated Renamed `storageKey`, like every other component that remembers a choice; the stored values carry over. */
-  widthKey?: string;
   /** 「放大表格」 in the 「⋯」 menu: the whole table, with its search, filters, sort and pages, in a dialog up to
    *  1200 px wide. A click on a link inside closes the dialog. Not on phones. Default true. */
   zoom?: boolean;

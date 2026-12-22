@@ -21,15 +21,12 @@ test('NotificationBell: open, defaultOpen and onOpenChange; onSelect gets the it
   await waitFor(() => expect(screen.queryByRole('button', { name: /部署完成/ })).toBeNull());
 });
 
-test('NotificationBell: controlled open; the deprecated onOpen still gets the item and warns', async () => {
+test('NotificationBell: controlled open stays open after a pick', async () => {
   const user = userEvent.setup();
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const onOpen = vi.fn();
-  render(<NotificationBell items={items} open onOpen={onOpen} />);
+  const onSelect = vi.fn();
+  render(<NotificationBell items={items} open onSelect={onSelect} />);
   await user.click(await screen.findByRole('button', { name: /帳單已寄出/ }));
-  expect(onOpen).toHaveBeenCalledWith(items[1]);
+  expect(onSelect).toHaveBeenCalledWith(items[1]);
   // Controlled: stays open until the page changes `open`.
   expect(screen.getByRole('button', { name: /部署完成/ })).toBeTruthy();
-  expect(warn.mock.calls.some((c) => String(c[0]).includes('`onOpen` is deprecated'))).toBe(true);
-  warn.mockRestore();
 });

@@ -5,7 +5,6 @@ import { MobileTabBar, type MobileTab } from '../MobileTabBar/MobileTabBar';
 import { Drawer } from '../Drawer/Drawer';
 import { AutoToaster } from '../Toast/Toast';
 import { tr } from '../../i18n';
-import type { BreadcrumbItem } from '../Breadcrumb/Breadcrumb';
 import { cx, useMedia, useNarrow } from '../../internal/util';
 import { asText, useStored } from '../../internal/stored';
 import { devWarn } from '../../internal/dev';
@@ -33,8 +32,6 @@ export interface AppShellProps {
   title?: string;
   /** Right after the title in the top bar, small and muted (12 px, ink-muted), e.g. a Tag 「示範資料」 with the info icon. */
   tags?: React.ReactNode;
-  /** @deprecated A breadcrumb goes at the top of the content: put `<Breadcrumb items={…} />` first in the page. */
-  breadcrumb?: BreadcrumbItem[];
   /** Opens search (CommandPalette). */
   onSearch?: () => void;
   /** Right side of the top bar: NotificationBell, ProjectSwitcher. */
@@ -50,8 +47,6 @@ export interface AppShellProps {
    *  its bottom left; their choice is kept in the browser. Default false: a 72 px strip of icons that opens to 208 px
    *  over the content while the pointer or the keyboard focus is on it. */
   defaultExpanded?: boolean;
-  /** @deprecated Use `defaultExpanded`. */
-  defaultPinned?: boolean;
   /** Extra class on the root element. */
   className?: string;
 }
@@ -79,21 +74,13 @@ export function AppShell({
   account,
   title,
   tags,
-  breadcrumb,
   onSearch,
   actions,
   children,
   tabLabels,
   defaultExpanded,
-  defaultPinned,
   className,
 }: AppShellProps) {
-  devWarn(
-    breadcrumb,
-    'AppShell',
-    '`breadcrumb` is deprecated: in the top bar it repeats the page title. Put <Breadcrumb items={…} /> first in the page content instead.',
-  );
-  devWarn(defaultPinned !== undefined, 'AppShell', '`defaultPinned` is deprecated: the pin button is gone. Pass defaultExpanded instead.');
   const phone = useNarrow();
   // 600 to 1024 px (tablets, narrow windows, a 1024 px tablet in landscape included): no sidebar; the top bar's menu
   // button opens the whole nav in a drawer. 1024 px is the navigation's own edge, separate from the page-layout
@@ -106,7 +93,7 @@ export function AppShell({
   // Expanded: the sidebar sits beside the content (208 px). Collapsed: a 72 px strip of icons that opens over the
   // content. Before the one button: pinned and open counts as expanded; unpinned, or pinned and collapsed, as collapsed.
   const fromPin = storedPin === '0' ? false : storedPin === '1' || storedCollapsed != null ? storedCollapsed !== '1' : null;
-  const expanded = storedExpanded != null ? storedExpanded === '1' : (fromPin ?? defaultExpanded ?? defaultPinned ?? false);
+  const expanded = storedExpanded != null ? storedExpanded === '1' : (fromPin ?? defaultExpanded ?? false);
   React.useEffect(installFocusMain, []);
   const [open, setOpen] = React.useState(false);
   const openTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -194,7 +181,7 @@ export function AppShell({
   const shellTitle = React.useMemo(() => ({ inShell: true, title: !!title }), [title]);
   // A page with its own title (PageHeader) and nothing else for the top bar: no empty 64 px strip. The bar stays
   // whenever it holds something (actions, search, tags, the tablet's menu button).
-  const bare = !title && !tags && !actions && !onSearch && !breadcrumb?.length && !tablet;
+  const bare = !title && !tags && !actions && !onSearch && !tablet;
   return (
     <div ref={shellRef} className={cx('ui-shell', phone && 'is-phone', bare && 'is-bare', className)}>
       {/* First stop for the keyboard: skips the navigation. */}
@@ -260,7 +247,6 @@ export function AppShell({
             className={cx('ui-shell-top', hidden && 'is-hidden')}
             title={title}
             tags={tags}
-            breadcrumb={breadcrumb}
             onSearch={onSearch ?? false}
             onMenu={tablet ? () => setMoreOpen(true) : undefined}
           >

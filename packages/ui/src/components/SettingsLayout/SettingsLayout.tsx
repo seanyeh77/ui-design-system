@@ -6,7 +6,6 @@ import { Button } from '../Button/Button';
 import { devWarn } from '../../internal/dev';
 import { ShellTitle } from '../../internal/shell';
 import { announce } from '../../announce';
-import { AutoToaster, toast as showToast } from '../Toast/Toast';
 import { codeText } from '../InlineCode/InlineCode';
 import { InSettingsRow } from '../../internal/Field';
 import { Switch } from '../Switch/Switch';
@@ -36,9 +35,6 @@ export interface SettingsLayoutProps {
   /** Uncontrolled: keep the open category in the URL hash (#settings-notifications), so a reload or a shared link
    *  opens it. Off by itself while the hash is a hash router's route (#/settings). Default true. */
   urlSync?: boolean;
-  /** @deprecated call toast('已儲存', { id: 'saved' }) when a change is saved; AppShell shows it. Until removed: a
-   *  non-empty text shows through toast(), an empty one closes it. */
-  toast?: string;
   /** Extra class on the root element. */
   className?: string;
 }
@@ -49,19 +45,8 @@ const HASH_PREFIX = 'settings-';
 const hashRouted = () => typeof location !== 'undefined' && location.hash.startsWith('#/');
 
 /** A settings page: categories on the left, their sections on the right. Changes save at once. */
-export function SettingsLayout({ title, categories, value, onChange, urlSync = true, toast, className }: SettingsLayoutProps) {
+export function SettingsLayout({ title, categories, value, onChange, urlSync = true, className }: SettingsLayoutProps) {
   const shell = React.useContext(ShellTitle);
-  devWarn(
-    toast !== undefined,
-    'SettingsLayout',
-    "toast is deprecated: call toast('已儲存', { id: 'saved' }) from @seanyeh77/ui when a change is saved. AppShell shows it above the phone tab bar; outside AppShell put one <Toaster /> on the page.",
-  );
-  // The old prop, through the toast system: one toast that restarts when the text changes, closed when it is emptied.
-  React.useEffect(() => {
-    if (toast === undefined) return;
-    if (toast) showToast(toast, { id: 'ui-settings-saved' });
-    else showToast.close('ui-settings-saved');
-  }, [toast]);
   devWarn(
     title && shell.title,
     'SettingsLayout',
@@ -171,7 +156,6 @@ export function SettingsLayout({ title, categories, value, onChange, urlSync = t
         )}
         <div className="ui-settings-content">{item?.content}</div>
       </div>
-      {toast !== undefined ? <AutoToaster /> : null}
     </div>
   );
 }

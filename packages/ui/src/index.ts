@@ -117,7 +117,6 @@ export type { FloorPlanProps, FloorPlanZone, FloorPlanGroup, FloorPlanEdge, Floo
 export { EventTimeline } from './components/EventTimeline/EventTimeline';
 export type { EventTimelineProps, TimelineEvent, TimelineKind, EventKind } from './components/EventTimeline/EventTimeline';
 export { ConsoleLayout } from './components/ConsoleLayout/ConsoleLayout';
-export { consoleZoom } from './deprecated';
 export type { ConsoleLayoutProps, ConsoleExtra } from './components/ConsoleLayout/ConsoleLayout';
 export { TimeControl } from './components/TimeControl/TimeControl';
 export type { TimeControlProps } from './components/TimeControl/TimeControl';
@@ -170,7 +169,7 @@ export type { SwitchProps } from './components/Switch/Switch';
 export { Tabs } from './components/Tabs/Tabs';
 export type { TabItem, TabsProps } from './components/Tabs/Tabs';
 export { SegmentedControl } from './components/SegmentedControl/SegmentedControl';
-export type { SegmentedControlProps, SegmentedItem, SegmentedOption } from './components/SegmentedControl/SegmentedControl';
+export type { SegmentedControlProps, SegmentedOption } from './components/SegmentedControl/SegmentedControl';
 export { Tag } from './components/Tag/Tag';
 export type { TagProps } from './components/Tag/Tag';
 export { Term } from './components/Term/Term';

@@ -45,8 +45,6 @@ export interface WorkbenchProps {
   /** Remembers the layout in localStorage under 「ui-workbench:」 + this name, one per page such as 'app'. Without it
    *  the layout lasts until the page reloads. */
   storageKey?: string;
-  /** @deprecated Use `storageKey` (same stored data). */
-  id?: string;
   /** Product at the top left, the page's h1. The name is hidden on phones (still read as the heading); the mark stays. */
   brand?: { mark?: React.ReactNode; name: string; href?: string };
   /** Where the main view is: on a 36 px bar above the main view, in line with the tab rows of the side bar and the
@@ -586,8 +584,7 @@ function Pane({ view, onSwipe }: { view?: WorkbenchView; onSwipe?: (dir: 1 | -1)
 export function Workbench({ ref, ...p }: WorkbenchProps) {
   const views = React.useMemo(() => p.views ?? [], [p.views]);
   const byId = React.useMemo(() => Object.fromEntries(views.map((v) => [v.id, v])), [views]);
-  devWarn(p.id !== undefined && p.storageKey === undefined, 'Workbench', '`id` is deprecated. Pass storageKey instead: the same name keeps the stored layout.');
-  const name = p.storageKey ?? p.id;
+  const name = p.storageKey;
   // No name: the layout is kept in memory only, until the page reloads.
   const key = name ? 'ui-workbench:' + name : undefined;
   // The defaults follow the view ids and defaultLayout's content, not the arrays that hold them: a page that builds

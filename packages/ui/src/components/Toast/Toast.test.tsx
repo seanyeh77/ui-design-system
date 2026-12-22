@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { act } from '@testing-library/react';
-import { AppShell, SettingsLayout, Toast, Toaster, toast } from '../../index';
+import { AppShell, Toast, Toaster, toast } from '../../index';
 
 test('Toast: a polite status message; the caller times it, so it stays until removed', async () => {
   vi.useFakeTimers();
@@ -37,15 +37,6 @@ test('Toast: 復原 is a button inside the status and runs onAction once per pre
   undo.focus();
   await user.keyboard('{Enter}');
   expect(onAction).toHaveBeenCalledTimes(2);
-});
-
-test('SettingsLayout: the deprecated toast prop shows through toast(), with its own Toaster, and closes when emptied', async () => {
-  const cats = [{ id: 'a', label: '一般', content: <p>內容</p> }];
-  const { rerender } = render(<SettingsLayout categories={cats} toast="已儲存" />);
-  const region = await screen.findByRole('region', { name: '通知' });
-  await vi.waitFor(() => expect(region.textContent).toContain('已儲存'));
-  rerender(<SettingsLayout categories={cats} toast="" />);
-  await vi.waitFor(() => expect(region.textContent).not.toContain('已儲存'));
 });
 
 test('Toaster: AppShell shows toasts without setup; a page Toaster takes over, so a toast never shows twice', async () => {

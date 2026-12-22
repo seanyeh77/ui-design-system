@@ -87,7 +87,7 @@ const columns: DataTableColumn<Import>[] = [
 - 對齊：欄位標題一律靠左、一行；數字靠右，文字靠左；只有勾選框的欄，勾選框在格子正中間（有 `headerCheck` 時靠右，和標題的勾選框對齊）；格子裡的 TextField、Select 填滿欄寬。
 - 欄位：`hidden: true` 一開始不顯示（「⋯」的「欄位」可以打開）；`width` 只是最小寬度；`grow` 改變分剩下寬度的份數；`long: true` 的長文字截斷並可展開；`fullText` 給縮短的格子完整文字；`currency`、`decimals` 調整格式。
 - 卡片版面：手機（小於 600 px），以及表格自己的寬度小於 960 px 又放不下各欄最小寬度時（設定頁、側邊面板裡的表格），每列一張卡片；看的是表格的寬度，不是螢幕。主要文字欄最小 200 px。960 px 以上放不下時照舊左右捲動。卡片版面裡，第一欄是標題；第一欄是 `mono` 的 ID、數字、日期或有 `mobile` 位置時，改用主要欄（再沒有就用第一個沒有 `mobile` 的欄），原本的第一欄變成一行欄位；要指定時給那一欄 `mobile: 'title'`。`mobile: 'status'` 的欄在標題右邊（只有值，它的 `secondary` 留給桌面），`mobile: 'hide'` 不顯示，其他欄「欄名｜值」一行一欄。`rowActions` 只有一個按鈕（「⋯」）時在標題那一行的最右邊，兩個以上時在卡片最下面一行。
-- 記住讀者的選擇：`storageKey` 把拖出的欄寬和顯示的欄位存在 localStorage（和其他元件同名；`widthKey` 已棄用）。換成另一份資料時給新的 `resetKey`；同一頁兩個表格用 `urlKey` 分開網址參數，`urlSync={false}` 不寫網址。
+- 記住讀者的選擇：`storageKey` 把拖出的欄寬和顯示的欄位存在 localStorage。換成另一份資料時給新的 `resetKey`；同一頁兩個表格用 `urlKey` 分開網址參數，`urlSync={false}` 不寫網址。
 - `emptyText`：搜尋或篩選後沒有結果的一句話（預設「沒有符合的資料」）。完全沒有資料時用 EmptyState，見 guidelines。
 - 「⋯」裡的放大表格（`zoom`）、複製成 Markdown（`copy`、`copyText`、`onCopyError`）預設開；`columnMenu={false}` 拿掉「欄位」。
 - 不放在 Card 裡、直接放在頁面上的表格用 `caption` 當標題。

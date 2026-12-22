@@ -10,7 +10,7 @@
 </Dialog>
 ```
 
-- 一定要給 `open` 和 `onOpenChange`（或只給 `defaultOpen`，讓它自己關），不要用 `{show && <Dialog …>}` 控制顯示。只要畫出框本身（文件和預覽用）時給 `modal={false}`；都沒寫時開發模式在主控台警告。舊的 `onClose` 還能用一個版本。
+- 一定要給 `open` 和 `onOpenChange`（或只給 `defaultOpen`，讓它自己關），不要用 `{show && <Dialog …>}` 控制顯示。只要畫出框本身（文件和預覽用）時給 `modal={false}`；都沒寫時開發模式在主控台警告。
 - `onOpenChange(open, reason)` 的 `reason` 說明怎麼關的：`'escape'`、`'outside'`、`'close'`（×）、`'cancel'`。
 - 標題寫要決定的事，可以是問句：「刪除 api-gateway？」。內容最多兩句：會發生什麼、能不能復原。
 - 按鈕：給 `confirmLabel` 和 `onConfirm`，會自動排好「取消」（次要，左）和確認按鈕（主要，右）；要自己排按鈕時給 `actions`。兩組只能擇一，寫在一起時型別檢查不會過。

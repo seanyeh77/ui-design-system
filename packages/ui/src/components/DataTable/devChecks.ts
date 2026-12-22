@@ -42,11 +42,6 @@ export function checkProps<R extends Row>(p: DataTableProps<R>, filters: Resolve
     'onRowOpen is only called with rowHref, so clicking a row does nothing. Pass rowHref too: it gives each row a link that keyboard users can open, and onRowOpen still takes the plain click (e.g. for a router).',
   );
   devWarn(
-    p.widthKey !== undefined,
-    'DataTable',
-    '`widthKey` is deprecated: rename it to `storageKey`, as in every other component that remembers a choice. The stored widths and columns carry over.',
-  );
-  devWarn(
     () => cols.some((c) => c.format === 'percent' && !c.unit),
     'DataTable',
     "format: 'percent' sets 1 decimal and shows no % sign; add unit: '%' to that column.",
