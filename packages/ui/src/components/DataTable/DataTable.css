@@ -1767,3 +1767,231 @@
   padding: var(--space-2) 0;
   border-top: 1px solid var(--line-soft);
 }
+
+/* ---------- Groups (groupBy): a heading row above each group's rows ---------- */
+/* The heading stays under the column headings while its group scrolls (each group is its own box, so the next heading
+   pushes it away). Its content stays at the left while the table scrolls sideways. */
+.ui-dt-grouphead {
+  position: sticky;
+  top: var(--dt-head-h, 44px);
+  z-index: calc(var(--z-raised) + 1);
+  background: var(--surface);
+}
+.ui-dt-group-cell {
+  position: sticky;
+  left: 0;
+  /* As wide as what is seen of the table (cqw: the scroll box without its scrollbar). Not a width: that would count in
+     the table's least width and make it scroll. */
+  width: 0;
+  min-width: min(100%, 100cqw);
+}
+.ui-dt.is-grouped > .ui-dt-scroller > .ui-dt-scroll {
+  container-type: inline-size;
+}
+.ui-dt-group-in {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 28px;
+  padding: 6px 12px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-mini);
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+}
+button.ui-dt-group-in {
+  cursor: pointer;
+}
+button.ui-dt-group-in:hover {
+  color: var(--ink);
+}
+.ui-dt-group-in:focus-visible {
+  outline-offset: -2px;
+}
+.ui-dt-group-caret {
+  flex: none;
+  color: var(--ink-muted);
+  transition: transform var(--dur-nav) ease;
+}
+.ui-dt-group-in[aria-expanded='true'] > .ui-dt-group-caret {
+  transform: rotate(90deg);
+}
+.ui-dt-group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-dt-group-n {
+  flex: none;
+  color: var(--ink-muted);
+  font-size: var(--text-mini);
+  font-weight: 400;
+}
+.ui-dt-group-note {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--text-mini);
+  font-weight: 600;
+}
+.ui-dt-group-note.is-warning {
+  color: var(--warning-text);
+}
+.ui-dt-group-note.is-danger {
+  color: var(--danger-text);
+}
+/* header: 'band': a gray row with a line under it. */
+.ui-dt.is-band .ui-dt-grouphead {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sub);
+}
+.ui-dt.is-band .ui-dt-group-in {
+  min-height: 40px;
+  padding-top: 0;
+  color: var(--ink);
+  font-size: var(--text-compact);
+}
+.ui-dt.is-band button.ui-dt-group-in:hover {
+  background: color-mix(in srgb, var(--surface-sub), var(--ink) 5%);
+}
+/* A folded or last row of a group keeps the line that ends it. */
+.ui-dt.is-band .ui-dt-group:not(:last-child) > .ui-dt-row:last-child {
+  border-bottom: 1px solid var(--line-soft);
+}
+/* In a padless Card the headings start where the rows do. */
+.ui-card.is-flush > .ui-dt .ui-dt-group-in {
+  padding-inline: var(--space-4);
+}
+
+/* value and onChange: the row is the control, its first cell the button inside it. */
+.ui-dt-body .ui-dt-row.has-pick {
+  cursor: pointer;
+}
+.ui-dt-rowpick {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.ui-dt-row:hover .ui-dt-rowpick,
+.ui-dt-rowpick:hover {
+  text-decoration: none;
+}
+
+/* density="compact": 32 px rows and headings. A touch screen keeps the 48 px rows. */
+@media not (pointer: coarse) {
+  .ui-dt.is-compact:not(.is-cards) {
+    --dt-head-h: 32px;
+  }
+  .ui-dt.is-compact:not(.is-cards) .ui-dt-row {
+    min-height: 32px;
+  }
+  .ui-dt.is-compact:not(.is-cards) .ui-dt-sort {
+    min-height: 24px;
+  }
+  .ui-dt.is-compact:not(.is-cards) .ui-dt-exp-btn {
+    height: 32px;
+  }
+  .ui-dt.is-compact:not(.is-cards) .ui-dt-acts .ui-iconbtn {
+    width: 28px;
+    height: 28px;
+  }
+  .ui-dt.is-compact.is-band:not(.is-cards) .ui-dt-group-in {
+    min-height: 32px;
+    font-size: var(--text-small);
+  }
+}
+/* A finger: a heading that folds is a whole 48 px target; a name too long wraps, since nothing hovers. */
+@media (pointer: coarse) {
+  .ui-dt .ui-dt-group-in:is(button) {
+    min-height: var(--touch-target);
+    padding-top: 0;
+  }
+  .ui-dt-group-name {
+    white-space: normal;
+  }
+}
+/* Cards: the heading above its group's cards, held at the top of the screen (the page scrolls). */
+.ui-dt.is-cards .ui-dt-grouphead {
+  top: 0;
+}
+.ui-dt.is-cards .ui-dt-group + .ui-dt-group > .ui-dt-grouphead {
+  border-top: 1px solid var(--line);
+}
+/* One line between two things: a heading has its own, the first card under it none, nor a folded heading below. */
+.ui-dt.is-cards .ui-dt-body .ui-dt-grouphead + .ui-dt-row {
+  border-top: 0;
+}
+.ui-dt.is-cards.is-band .ui-dt-group:not(:last-child) > .ui-dt-row:last-child {
+  border-bottom: 0;
+}
+.ui-dt.is-cards.is-band .ui-dt-grouphead:last-child {
+  border-bottom: 0;
+}
+.ui-dt.is-cards .ui-dt-group-in {
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-small);
+}
+.ui-dt.is-cards .ui-dt-group-in:is(button) {
+  min-height: var(--touch-target);
+}
+.ui-dt.is-cards.is-band .ui-dt-group-in {
+  min-height: var(--touch-target);
+  font-size: var(--text-compact);
+}
+.ui-dt.is-cards .ui-dt-group-name {
+  white-space: normal;
+}
+/* The first heading follows the cards' box, which has round corners and does not cut what is in it. */
+.ui-dt.is-cards .ui-dt-scroll:not(:has(> .ui-dt-headchecks)) .ui-dt-group:first-child > .ui-dt-grouphead {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.ui-card.is-flush > .ui-dt.is-cards .ui-dt-scroll:not(:has(> .ui-dt-headchecks)) .ui-dt-group:first-child > .ui-dt-grouphead {
+  border-radius: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-dt-group-caret {
+    transition: none;
+  }
+}
+
+/* fill: the table is as tall as the room it is given, and its rows scroll inside; fewer rows leave it shorter. */
+.ui-dt.is-fill {
+  flex: 1 1 0;
+  height: 100%;
+  min-height: 0;
+}
+.ui-dt.is-fill > * {
+  flex: none;
+}
+.ui-dt.is-fill > .ui-dt-scroller {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.ui-dt.is-fill > .ui-dt-scroller > .ui-dt-scroll {
+  max-height: none;
+  min-height: 0;
+  overflow: auto;
+}
+.ui-card:has(> .ui-dt.is-fill) {
+  display: flex;
+  flex-direction: column;
+}
+.ui-card:has(> .ui-dt.is-fill) > .ui-card-head {
+  flex: none;
+}

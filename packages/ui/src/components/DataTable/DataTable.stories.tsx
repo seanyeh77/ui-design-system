@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as UI from '../../index';
-import Preview, { JOBS, JSL, type Job } from './DataTable.preview';
+import Preview, { JOBS, JSL, Zones, type Job } from './DataTable.preview';
 
 export default { title: 'Data/DataTable', component: UI.DataTable };
 
@@ -215,6 +215,38 @@ export const RowDetails = {
                   ]
                 : null
           }
+        />
+      </UI.Card>
+    </div>
+  ),
+};
+
+/** groupBy with header 'band' and 48 px rows: every group folds. */
+export const GroupedBand = {
+  render: () => (
+    <div style={{ padding: 20, maxWidth: 720 }}>
+      <Zones header="band" density="comfortable" />
+    </div>
+  ),
+};
+
+/** fill: the table takes the height its Card is given; the rows scroll inside. */
+export const Fill = {
+  render: () => (
+    <div style={{ padding: 20, maxWidth: 400 }}>
+      <UI.Card title="各區環境" padding={false} style={{ height: 260 }}>
+        <UI.DataTable
+          label="各區環境"
+          fill
+          rows={Array.from({ length: 30 }, (_, i) => ({ id: 'z' + i, name: '區域 ' + (i + 1), rh: 40 + (i % 12) }))}
+          urlSync={false}
+          toolbar={false}
+          pageSize={30}
+          density="compact"
+          columns={[
+            { key: 'name', label: '區域', width: 120 },
+            { key: 'rh', label: '濕度', numeric: true, unit: '%' },
+          ]}
         />
       </UI.Card>
     </div>

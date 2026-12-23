@@ -1,7 +1,7 @@
 import * as React from 'react';
 import * as UI from '../../index';
 
-export const dsCard = { group: 'Data', height: 2960 };
+export const dsCard = { group: 'Data', height: 3100 };
 
 const NAMES = [
   '叢集監控',
@@ -373,6 +373,48 @@ function Levels() {
   );
 }
 
+export type Zone = { id: string; name: string; group: string | null; temp: number | null; rh: number | null };
+export const ZONES: Zone[] = [
+  { id: 'n1', name: '北列 1', group: '北側機櫃列', temp: 23.4, rh: 48 },
+  { id: 'n2', name: '北列 2', group: '北側機櫃列', temp: 24.1, rh: 47 },
+  { id: 'n3', name: '北列 3', group: '北側機櫃列', temp: 26.2, rh: 46 },
+  { id: 's1', name: '南列 1', group: '南側機櫃列', temp: 23, rh: 49 },
+  { id: 's2', name: '南列 2', group: '南側機櫃列', temp: 28.6, rh: 48 },
+  { id: 's3', name: '南列 3', group: '南側機櫃列', temp: 26.4, rh: 47 },
+  { id: 'm1', name: '監控室', group: null, temp: null, rh: null },
+  { id: 'a1', name: '走道', group: '次要區域', temp: 24.8, rh: 52 },
+  { id: 'a2', name: '大廳', group: '次要區域', temp: 23, rh: 55 },
+];
+const zoneNote = (rows: Zone[]) => {
+  const over = rows.filter((r) => (r.temp ?? 0) >= 28).length;
+  const near = rows.filter((r) => (r.temp ?? 0) >= 26).length - over;
+  if (!over && !near) return null;
+  return { tone: over ? ('danger' as const) : ('warning' as const), text: [over && `${over} 區超過上限`, near && `${near} 區注意`].filter(Boolean).join('，') };
+};
+
+// groupBy: rows under headings, one row selected (value, onChange), 32 px rows for a side panel.
+export function Zones({ header, density = 'compact' }: { header?: 'plain' | 'band'; density?: 'comfortable' | 'compact' }) {
+  const [zone, setZone] = React.useState('n1');
+  return (
+    <UI.DataTable<Zone>
+      label="各區環境"
+      rows={ZONES}
+      urlSync={false}
+      toolbar={false}
+      unit="區"
+      density={density}
+      value={zone}
+      onChange={setZone}
+      groupBy={{ key: 'group', header, defaultClosed: ['次要區域'], note: zoneNote }}
+      columns={[
+        { key: 'name', label: '區域', width: 120 },
+        { key: 'temp', label: '溫度', numeric: true, unit: '°C', decimals: 1 },
+        { key: 'rh', label: '濕度', numeric: true, unit: '%' },
+      ]}
+    />
+  );
+}
+
 export default function Preview() {
   return (
     <div>
@@ -382,6 +424,14 @@ export default function Preview() {
       <LongLinks />
       <Summary />
       <Levels />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, padding: '0 20px 20px' }}>
+        <div style={{ flex: '0 1 400px', minWidth: 0 }}>
+          <Zones />
+        </div>
+        <div style={{ flex: '0 1 400px', minWidth: 0 }}>
+          <Zones header="band" />
+        </div>
+      </div>
     </div>
   );
 }

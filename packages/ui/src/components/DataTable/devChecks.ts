@@ -60,6 +60,22 @@ export function checkProps<R extends Row>(p: DataTableProps<R>, filters: Resolve
     'DataTable',
     "a column has standing but no better, so it ranks the largest first. Say which is better: better: 'higher' (a score) or 'lower' (a time).",
   );
+  devWarn(!!p.onReorder && !!p.groupBy, 'DataTable', 'onReorder does nothing with groupBy: the rows stay in their groups. Drop one of them.');
+  devWarn(
+    !!p.onChange && !!p.rowHref,
+    'DataTable',
+    'a row with rowHref opens its page, so onChange is never called. Drop rowHref to select rows, or drop onChange and value.',
+  );
+  devWarn(
+    p.value !== undefined && !p.onChange,
+    'DataTable',
+    'value is given without onChange, so rows cannot be selected in the table. Pass onChange={(id, row) => …} too.',
+  );
+  devWarn(
+    p.groupBy?.closed !== undefined && !p.groupBy.onClosedChange,
+    'DataTable',
+    'groupBy.closed is given without onClosedChange, so pressing a group heading does nothing. Pass onClosedChange, or use defaultClosed.',
+  );
   devWarn(
     p.onRowOpen !== undefined && p.rowHref === undefined,
     'DataTable',

@@ -82,6 +82,11 @@ const columns: DataTableColumn<Import>[] = [
 - `bulkActions={(ids, clear) => …}`：每列有勾選框，勾選後表格上方出現「已選 n 筆」和批次按鈕；看不到的列自動取消勾選；手機卡片沒有表頭，「全選」放在這一列的最前面，和列的勾選框同一欄。
 - 使用者要自己排順序的清單（套用順序由上而下的規則）給 `onReorder={(rows, { row, from, to }) => setRows(rows)}`：每列第一格開頭有拖曳把手（滑過、聚焦時出現，觸控螢幕一直顯示，位置一直保留），拖曳或鍵盤（Tab 到把手，空白鍵拿起，↑ ↓ 移動，空白鍵放下，Esc 取消）調整順序。有 `onReorder` 時沒有依欄位排序（沒有「排序」按鈕，欄標題不能點來排序）；不和 `defaultSort`、`sortable: true` 一起用。
 - `rowHref={(row) => url}`：整列是連結（中鍵、Ctrl＋點開新分頁）；SPA 另給 `onRowOpen` 推路由；只給 `onRowOpen` 編譯不過（列沒有連結就點不開），用 Drawer 編輯時 `rowHref` 給 `?id=…` 這種網址。第一欄的 `render` 裡不再放連結。
+- 分組：`groupBy={{ key: 'group' }}`，見下面的「分組」。
+- 選取一列（和地圖、細節面板連動）：`value`（列的 `id`）加 `onChange={(id, row) => …}`，點列或在第一格按 Enter 選取。`value` 從外面改變時，表格只在自己的框裡捲到那一列，不捲頁面、不移動焦點。不和 `rowHref` 一起用；要勾選多列時用 `bulkActions`。
+- `density="compact"`：列高 32 px，用在側欄或資訊密集的畫面；觸控螢幕仍是 48 px。預設 48 px。
+- `fill`：高度填滿容器剩下的空間（容器是直排 flex，或自己有高度；放在 Card 裡時高度給 Card），列在框裡捲動；沒給時框最高 560 px。
+- `scrollRef`：捲動的框。每一列的 `data-rid` 是列的 `id`，頁面要自己讀捲動位置時用這兩個。
 - `totals={{ amount: 'sum', rate: 'avg' }}`：合計列，有金額或數量要加總時才開（看情況）。`stickyFirst`：欄位多、常橫向捲動時固定第一欄（看情況）。`views`：幾組固定的看法（「我負責的」）時才開（看情況）。
 - 對齊：欄位標題一律靠左、一行；數字靠右，文字靠左；只有勾選框的欄，勾選框在格子正中間（有 `headerCheck` 時靠右，和標題的勾選框對齊）；格子裡的 TextField、Select 填滿欄寬。
 - 欄位：`hidden: true` 一開始不顯示（「⋯」的「欄位」可以打開）；`width` 只是最小寬度；`grow` 改變分剩下寬度的份數；`long: true` 的長文字截斷並可展開；`fullText` 給縮短的格子完整文字；`currency`、`decimals` 調整格式。
@@ -90,6 +95,30 @@ const columns: DataTableColumn<Import>[] = [
 - `emptyText`：搜尋或篩選後沒有結果的一句話（預設「沒有符合的資料」）。完全沒有資料時用 EmptyState，見 guidelines。
 - 「⋯」裡的放大表格（`zoom`）、複製成 Markdown（`copy`，給函式 `(rows) => string` 時用自己的文字；`onCopyError`）預設開；`columnMenu={false}` 拿掉「欄位」。
 - 不放在 Card 裡、直接放在頁面上的表格用 `caption` 當標題。
+
+## 分組
+
+```tsx
+<DataTable
+  value={zone}
+  onChange={setZone}
+  density="compact"
+  unit="區"
+  groupBy={{
+    key: 'group',
+    order: ['北側機櫃列', '南側機櫃列'],
+    defaultClosed: ['次要區域'],
+    note: (rows) => (rows.some((r) => r.temp > 28) ? { tone: 'danger', text: '有區域超過上限' } : null),
+  }}
+  …
+/>
+```
+
+- `header`：`'plain'`（預設）是一行灰色小字，只有列在 `defaultClosed` 的組可以收合；`'band'` 是灰底列，每一組都能收合。
+- 組的順序是 `order`，沒列到的照在 `rows` 裡出現的順序，不隨排序改變；點欄名只在組內排序。沒有組的列排在最後，標題「未分組」（在 `defaultClosed` 和 `closed` 裡是 `''`）；所有列都沒有組時不出現標題。
+- `note`：標題右邊的警告圖示加文字，收合時也看得到。表格不會自己展開有問題的組。
+- 收合狀態由頁面控制時給 `closed` 加 `onClosedChange`。搜尋或篩選時每一組先展開，這時的收合不算進 `closed`，清除條件後恢復。選取的列（`value`）換到收合的組裡時，那一組展開。
+- 有分組時不分頁、沒有斑馬紋，`place` 在每一組裡各自編號，不能用 `onReorder`。
 
 ## 排行榜
 

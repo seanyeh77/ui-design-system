@@ -135,6 +135,30 @@ export interface DataTableView<R extends Row = Record<string, unknown>> {
   filter?: (row: R) => boolean;
 }
 
+/** Rows under group headings. See DataTableProps.groupBy. */
+export interface DataTableGroupBy<R extends Row = Record<string, unknown>> {
+  /** The field that holds a row's group, shown as the group's name. Rows without one come last, under 「未分組」; when no
+   *  row has one, there are no headings. */
+  key: RowKey<R>;
+  /** 'plain' (default): a small muted line; only the groups in defaultClosed fold. 'band': a gray row with a caret;
+   *  every group folds. */
+  header?: 'plain' | 'band';
+  /** The groups' order, by name. It never changes with a sort. Default, and for the groups left out: as they first
+   *  appear in rows. */
+  order?: readonly string[];
+  /** The groups folded at first, by name ('' is 「未分組」). With header 'plain' these are the only ones that fold. */
+  defaultClosed?: readonly string[];
+  /** The folded groups, held by the page (controlled), with onClosedChange. Default: the table keeps its own, starting
+   *  from defaultClosed. */
+  closed?: readonly string[];
+  /** Called with the groups that are folded after a heading is pressed. Not while a search or filter is on: every group
+   *  then starts open, and folding one lasts until the search changes. */
+  onClosedChange?: (closed: string[]) => void;
+  /** At the heading's right end, folded or not, with a warning icon: how many rows of the group need attention
+   *  (「1 區超過上限」). Return null for none. rows: the group's rows that the search and filters keep. */
+  note?: (rows: R[], group: string) => { tone: 'warning' | 'danger'; text: string } | null | undefined;
+}
+
 export type Total<R extends Row> = 'sum' | 'avg' | ((rows: R[]) => React.ReactNode);
 
 export interface DataTableProps<R extends Row = Record<string, unknown>> {
@@ -225,6 +249,23 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
   cards?: boolean;
   /** Saved views shown as tabs above the table. */
   views?: DataTableView<R>[];
+  /** Groups the rows under headings that stay below the column headings while the group scrolls. A sort works inside
+   *  each group. No page numbers: every row is in the table's box (pageSize then only counts the loading rows). */
+  groupBy?: DataTableGroupBy<R>;
+  /** The selected row's id (controlled), with onChange: accent-soft and a 3 px accent bar. A new value scrolls the
+   *  table's own box to the row, never the page, and leaves the focus alone. */
+  value?: string | null;
+  /** Makes the rows selectable, one at a time: called with the row's id and the row on a click on the row, or Enter on
+   *  its first cell. Not with rowHref (the row opens its page). */
+  onChange?: (id: string, row: R) => void;
+  /** 'compact': 32 px rows, for a side panel or a dense screen; on touch screens rows stay 48 px. Default 'comfortable'
+   *  (48 px). */
+  density?: 'comfortable' | 'compact';
+  /** As tall as its container at most (a flex column, or a parent with a height), the rows scrolling inside, instead of
+   *  560 px. In a Card, give the Card the height. Default false. */
+  fill?: boolean;
+  /** The box the rows scroll in, for the page's own scroll reading. Each row in it has its id in data-rid. */
+  scrollRef?: React.Ref<HTMLDivElement>;
   /** Totals row: 'sum', 'avg' or a function per column key. */
   totals?: Partial<Record<string, Total<R>>>;
   /** Keep the first column visible while scrolling sideways. */

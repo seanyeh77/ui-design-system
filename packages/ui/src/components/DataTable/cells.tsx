@@ -133,7 +133,7 @@ export function cellValue<R extends Row>({ mark, standings, touch }: CellContext
 
 /** The whole cell: its value, long or with a whole text behind it, the first one a link to the row's page, and the
  *  second line. */
-export function cellContent<R extends Row>(ctx: CellContext<R>, r: R, c: DataTableColumn<R>, ci: number): React.ReactNode {
+export function cellContent<R extends Row>(ctx: CellContext<R>, r: R, c: DataTableColumn<R>, ci: number, id: string): React.ReactNode {
   const { p, hidden } = ctx;
   let v = c.long ? <LongText narrow={ctx.narrow}>{cellValue(ctx, r, c)}</LongText> : cellValue(ctx, r, c);
   if (c.fullText) v = <FullText text={c.fullText(r)}>{v}</FullText>;
@@ -154,6 +154,13 @@ export function cellContent<R extends Row>(ctx: CellContext<R>, r: R, c: DataTab
       >
         {v}
       </a>
+    );
+  else if (ci === 0 && p.onChange)
+    // The row's button: the keyboard's way to select the row (a click anywhere on it does the same).
+    v = (
+      <button type="button" className="ui-dt-rowlink ui-dt-rowpick" aria-pressed={id === p.value} onClick={() => p.onChange?.(id, r)}>
+        {v}
+      </button>
     );
   if (ci === 0 && p.isMine?.(r))
     v = (

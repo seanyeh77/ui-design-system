@@ -20,14 +20,17 @@ import { hasPlace } from './rows';
 import { useCopyTable, useSlashHint } from './toolbarHooks';
 import type { DataTableProps, Row, RowOpenNeedsHref } from './types';
 import { useConditions } from './useConditions';
+import { useGroups } from './useGroups';
 import { useMeasured } from './useMeasured';
 import { useChangedFlash, useRowMotion } from './useRowMotion';
+import { usePickedRow } from './usePickedRow';
 import { useRows } from './useRows';
 import { useSelection } from './useSelection';
 
 export type {
   DataTableColumn,
   DataTableFilter,
+  DataTableGroupBy,
   DataTableHeaderCheck,
   DataTableProps,
   DataTableView,
@@ -129,11 +132,18 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   cols.forEach((c, i) => (hidden[c.key] = i > 0 && (toggled[c.key] ?? !!c.hidden)));
   const shownCols = cols.filter((c) => !hidden[c.key]);
   const { ref: scrollRef, more: scrollMore, overflows, scrolled, onScroll } = useScrollHint();
+  React.useImperativeHandle(p.scrollRef, () => scrollRef.current as HTMLDivElement, [scrollRef]);
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const rowEls = React.useRef<Record<string, HTMLDivElement | null>>({});
 
-  const shown = useRows(p, conditions, unitOf);
-  const { list, vis, visIds } = shown;
+  const filtering = !!conditions.q || conditions.filters.some((f) => isActive(conditions.values[f.key]));
+  const allShown = useRows(p, conditions, unitOf);
+  const grouping = useGroups(p, allShown, filtering ? conditions.shownKey : null, resetting);
+  const { vis, visIds } = grouping;
+  // The rows drawn: those of the open groups.
+  const shown = { ...allShown, vis, visIds };
+  const { list } = shown;
+  const keepHead = usePickedRow(scrollRef, p.value, visIds);
   const selection = useSelection({
     enabled: selectable,
     ids: shown.ids,
@@ -146,7 +156,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const capture = useRowMotion(bodyRef, rowEls, visIds);
   // Reorder: the shown page's rows, back into their own places in rows (a filtered page keeps the hidden rows where
   // they are). Not while a column sorts the table (its order is not the rows' own) or a row's details are open.
-  const canReorder = !!p.onReorder && !sort.length && !visIds.some((id) => opened[id]);
+  const canReorder = !!p.onReorder && !p.groupBy && !sort.length && !visIds.some((id) => opened[id]);
   const reorder = useReorder({
     rows: vis.map(() => ({ level: 0, block: 0 })),
     enabled: canReorder,
@@ -268,7 +278,6 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   );
   const bulk = p.bulkActions && selection.selIds.length ? <BulkBar selection={selection} narrow={narrow} unitOf={unitOf} actions={p.bulkActions} /> : null;
   const placeLabel = typeof p.place === 'string' ? p.place : tr('名次');
-  const filtering = !!conditions.q || conditions.filters.some((f) => isActive(conditions.values[f.key]));
   const model: RowModel<R> = {
     layout,
     cells: { p, hidden, mark: conditions.mark, standings: shown.standings, touch, narrow },
@@ -302,11 +311,17 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
               narrow={narrow}
               touch={touch}
             />
-            <div ref={inZoom ? undefined : bodyRef} className="ui-dt-body" role="rowgroup">
+            <div ref={inZoom ? undefined : bodyRef} className="ui-dt-body" role={grouping.groups ? undefined : 'rowgroup'}>
               <BodyRows
                 model={model}
                 grid={grid}
                 rows={shown}
+                groups={grouping.groups}
+                unitOf={unitOf}
+                onToggleGroup={(g, head) => {
+                  keepHead(head);
+                  grouping.toggle(g);
+                }}
                 idPrefix={inZoom ? uid + 'z' : uid}
                 rowEls={inZoom ? undefined : rowEls}
                 reorder={inZoom ? undefined : { ...reorder, enabled: canReorder }}
@@ -328,6 +343,10 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
         'ui-dt',
         narrow && 'is-cards',
         p.cards === false && 'is-tableonly',
+        grouping.groups && 'is-grouped',
+        p.density === 'compact' && 'is-compact',
+        p.groupBy?.header === 'band' && 'is-band',
+        p.fill && 'is-fill',
         selection.selIds.length > 0 && 'has-sel',
         !!p.rowActions && 'has-acts',
         p.className,
@@ -356,7 +375,15 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       <ScrollHint show={overflows && !narrow} done={scrolled} />
       {pages}
       <TableDialog open={zoomed} onClose={() => setZoomed(false)} title={p.caption || p.label}>
-        <div ref={zoomRef} className="ui-dt ui-dt-zoomed">
+        <div
+          ref={zoomRef}
+          className={cx(
+            'ui-dt ui-dt-zoomed',
+            grouping.groups && 'is-grouped',
+            p.density === 'compact' && 'is-compact',
+            p.groupBy?.header === 'band' && 'is-band',
+          )}
+        >
           {p.toolbar === false ? null : toolbar('zoom')}
           <ConditionChips conditions={conditions} root={zoomRef} />
           {bulk}

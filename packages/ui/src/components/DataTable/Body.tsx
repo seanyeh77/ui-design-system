@@ -14,7 +14,10 @@ import { absDate, cellContent, cellValue, newTab, totalContent, type CellContext
 import { get, isNum, type ColumnLayout } from './columns';
 import { cellText } from './filters';
 import { LeadCell, RowCheck } from './parts';
+import { GroupHead } from './GroupHead';
+import type { RowGroup } from './useGroups';
 import type { Selection } from './useSelection';
+import type { Indexed } from './rows';
 import type { ShownRows } from './useRows';
 import type { DataTableColumn, Row } from './types';
 
@@ -86,6 +89,8 @@ function BodyRow<R extends Row>({
   id,
   odd,
   at,
+  place,
+  groupId,
   move,
   idPrefix,
   rowRef,
@@ -99,6 +104,10 @@ function BodyRow<R extends Row>({
   odd: boolean;
   /** Its place among the rows on every page, from 0. */
   at: number;
+  /** Its place in the order shown, from 0: in its group, or among all the rows. */
+  place: number;
+  /** The id of its group's name. */
+  groupId?: string;
   /** How far it moves when sorted again (holdOrder). */
   move: number | undefined;
   /** For ids in this table: the page's table and the zoomed one each have their own. */
@@ -111,6 +120,7 @@ function BodyRow<R extends Row>({
   const { shownCols, expander, selectable, cellClass, mobileClass, stickyStyle } = layout;
   const { p } = cells;
   const on = !!selection.sel[id];
+  const picked = p.value != null && p.value === id;
   const extra = p.details?.(r) ?? [];
   const canOpen = longCols.length > 0 || extra.length > 0;
   const open = expander && canOpen && !!opened[id];
@@ -135,14 +145,17 @@ function BodyRow<R extends Row>({
         role="row"
         // Named by its first cell (the function name, say), not by every cell and the caret's 「展開 …」.
         aria-labelledby={shownCols.length ? nameId : undefined}
+        aria-describedby={groupId}
+        aria-current={picked ? 'true' : undefined}
         className={cx(
           'ui-dt-row',
           reorder?.className,
           odd && 'is-even',
           p.rowActions && 'has-acts',
-          on && 'is-selected',
+          (on || picked) && 'is-selected',
           selectable && 'has-sel',
           expander && canOpen && !p.rowHref && 'has-exp',
+          p.onChange && !p.rowHref && 'has-pick',
           p.rowHref && 'has-href',
           p.isMine?.(r) && 'is-mine',
         )}
@@ -152,10 +165,11 @@ function BodyRow<R extends Row>({
         // the click opens the row's page instead (its first cell's link, or onRowOpen); Ctrl, ⌘,
         // Shift and the middle button open it in a new tab, as on a link.
         onClick={
-          (expander && canOpen) || p.rowHref
+          (expander && canOpen) || p.rowHref || p.onChange
             ? (e) => {
                 if (!rowClick(e)) return;
                 if (p.rowHref) return openRow(e);
+                if (p.onChange) return p.onChange(id, r);
                 toggle(!open);
               }
             : undefined
@@ -180,7 +194,7 @@ function BodyRow<R extends Row>({
         <LeadCell layout={layout} what="place" role="cell" data-label={placeLabel}>
           {placed(r) ? (
             <>
-              <span className="ui-dt-place-n">{format.number(at + 1)}</span>
+              <span className="ui-dt-place-n">{format.number(place + 1)}</span>
               {move ? <PlaceMove d={move} /> : null}
             </>
           ) : (
@@ -225,7 +239,7 @@ function BodyRow<R extends Row>({
                 <span className="ui-reorder-grip" aria-hidden="true" />
               )
             ) : null}
-            {cellContent(cells, r, c, ci)}
+            {cellContent(cells, r, c, ci, id)}
           </div>
         ))}
         {narrow && extra.length ? (
@@ -323,6 +337,9 @@ export function BodyRows<R extends Row>({
   model,
   grid,
   rows,
+  groups,
+  unitOf,
+  onToggleGroup,
   idPrefix,
   rowEls,
   reorder,
@@ -331,6 +348,11 @@ export function BodyRows<R extends Row>({
   model: RowModel<R>;
   grid: Grid;
   rows: ShownRows<R>;
+  /** The rows under headings; null without groups. */
+  groups: RowGroup<R>[] | null;
+  unitOf: (n: number) => string;
+  /** A heading was pressed; head: its group's element. */
+  onToggleGroup: (group: RowGroup<R>, head: HTMLElement | null) => void;
   idPrefix: string;
   /** Where each row's element is kept by id, for the page's table only (the zoomed one moves nothing). */
   rowEls?: React.RefObject<Record<string, HTMLDivElement | null>>;
@@ -341,7 +363,7 @@ export function BodyRows<R extends Row>({
   const { p } = model.cells;
   const { vis, visIds, start, moves } = rows;
   if (p.loading) return <SkeletonRows layout={model.layout} grid={grid} n={Math.max(1, Math.min(p.pageSize ?? 10, 10))} />;
-  if (!vis.length)
+  if (!vis.length && !groups)
     // A row with one cell, so the table keeps the rows its role needs (ARIA table > rowgroup > row).
     return (
       <div className="ui-dt-emptyrow" role="row">
@@ -355,8 +377,7 @@ export function BodyRows<R extends Row>({
         </div>
       </div>
     );
-  return vis.map((x, i) => {
-    const id = visIds[i];
+  const row = (x: Indexed<R>, id: string, i: number, at: number, group?: { id: string; from: number }) => {
     return (
       <BodyRow
         key={id}
@@ -364,9 +385,12 @@ export function BodyRows<R extends Row>({
         grid={grid}
         row={x.r}
         id={id}
-        odd={i % 2 === 1}
-        at={start + i}
-        move={moves?.[start + i]}
+        // Groups have no stripes: they would mix with the headings.
+        odd={!group && i % 2 === 1}
+        at={at}
+        place={at - (group?.from ?? 0)}
+        groupId={group?.id}
+        move={moves?.[at]}
         idPrefix={idPrefix}
         rowRef={
           rowEls
@@ -377,6 +401,27 @@ export function BodyRows<R extends Row>({
         }
         reorder={reorder ? { ...reorder.rowProps(i), grip: reorder.enabled ? reorder.gripProps(i) : undefined } : undefined}
       />
+    );
+  };
+  if (!groups) return vis.map((x, i) => row(x, visIds[i], i, start + i));
+  let drawn = 0;
+  return groups.map((g, gi) => {
+    const nameId = `${idPrefix}-g-${gi}`;
+    return (
+      <div key={g.name} role="rowgroup" aria-labelledby={nameId} className="ui-dt-group" id={nameId + '-rows'}>
+        <GroupHead
+          group={g}
+          nameId={nameId}
+          rowsId={nameId + '-rows'}
+          unit={unitOf(g.rows.length)}
+          note={p.groupBy?.note?.(
+            g.rows.map((x) => x.r),
+            g.name,
+          )}
+          onToggle={() => onToggleGroup(g, document.getElementById(nameId + '-rows'))}
+        />
+        {g.open ? g.rows.map((x, k) => row(x, g.ids[k], drawn++, g.from + k, { id: nameId, from: g.from })) : null}
+      </div>
     );
   });
 }
