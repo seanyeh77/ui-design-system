@@ -11,8 +11,11 @@
   top: 0;
   bottom: 0;
 }
-.ui-statusband.is-attached .ui-statusband-bar {
+/* Under a LineChart: cut at the chart's edges, with the band's own rounded ends there. */
+.ui-chart-statusrow {
   margin-top: 2px;
+  border-radius: 3px;
+  overflow: clip;
 }
 .ui-statusband-legend {
   margin: 8px 0 0;

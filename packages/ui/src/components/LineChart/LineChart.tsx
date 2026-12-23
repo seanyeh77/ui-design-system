@@ -475,9 +475,9 @@ export function LineChart({
         ) : null}
       </div>
       {status ? (
-        <div style={{ marginLeft: edge.left, marginRight: edge.right, overflow: 'clip' }}>
+        <div className="ui-chart-statusrow" style={{ marginLeft: edge.left, marginRight: edge.right }}>
           <div style={{ marginLeft: -cutL, marginRight: -cutR }}>
-            <StatusBand {...status} count={n} times={labels} legend={false} className="is-attached" />
+            <StatusBand {...status} count={n} times={labels} legend={false} />
           </div>
         </div>
       ) : null}
