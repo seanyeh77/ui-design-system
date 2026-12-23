@@ -248,3 +248,31 @@ test('touch: on a phone the bottom panel grip has a 48 px tall touch area above 
   expect(document.elementFromPoint(tab.left + tab.width / 2, tab.top + 2)?.closest('.ui-wb-split')).toBeNull();
   localStorage.clear();
 });
+
+// The cards' heading 36 px, the wide table's grey one 40 px.
+test.each([
+  [390, 36],
+  [1000, 40],
+])('touch: at %s px wide a group heading that folds is %s px tall and a tap counts over 48 px', async (w, h) => {
+  await page.viewport(w, 800);
+  const { container } = render(
+    <div style={{ padding: 40 }}>
+      <UI.DataTable
+        label="區域"
+        rows={[
+          { id: 'a', name: '北列 1', g: '北側' },
+          { id: 'b', name: '南列 1', g: '南側' },
+        ]}
+        columns={[{ key: 'name', label: '區域' }]}
+        groupBy={{ key: 'g', header: 'band' }}
+        toolbar={false}
+        urlSync={false}
+      />
+    </div>,
+  );
+  const head = [...container.querySelectorAll<HTMLElement>('button.ui-dt-group-in')][1];
+  await new Promise((r) => setTimeout(r, 100));
+  const r = head.getBoundingClientRect();
+  expect(r.height).toBe(h);
+  for (const y of [r.top - 3, r.bottom + 3]) expect(document.elementFromPoint(r.left + 40, y)?.closest('button')).toBe(head);
+});

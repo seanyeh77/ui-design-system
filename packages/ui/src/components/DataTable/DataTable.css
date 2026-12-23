@@ -1943,8 +1943,9 @@ button.ui-dt-group-in:hover {
 }
 /* A finger: a heading that folds is a whole 48 px target; a name too long wraps, since nothing hovers. */
 @media (pointer: coarse) {
+  /* Drawn 36 px tall; touch.css widens where a tap counts to 48 px. */
   .ui-dt .ui-dt-group-in:is(button) {
-    min-height: var(--touch-target);
+    min-height: 36px;
   }
   .ui-dt-group-name {
     white-space: normal;
@@ -1969,14 +1970,14 @@ button.ui-dt-group-in:hover {
 }
 .ui-dt.is-cards .ui-dt-group-in {
   min-height: 32px;
-  padding: 0 var(--space-4);
+  padding: 4px var(--space-4);
   font-size: var(--text-small);
 }
 .ui-dt.is-cards .ui-dt-group-in:is(button) {
-  min-height: var(--touch-target);
+  min-height: 36px;
 }
 .ui-dt.is-cards.is-band .ui-dt-group-in {
-  min-height: var(--touch-target);
+  min-height: 36px;
   font-size: var(--text-compact);
 }
 .ui-dt.is-cards .ui-dt-group-name {

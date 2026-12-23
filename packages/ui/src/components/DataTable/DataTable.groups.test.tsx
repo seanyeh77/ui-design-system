@@ -259,7 +259,9 @@ test('a long name is cut with the count and note whole; cards hold the heading a
   await page.viewport(390, 800);
   await waitFor(() => expect(container.querySelector('.ui-dt.is-cards')).not.toBeNull());
   expect(name.scrollWidth).toBe(name.clientWidth);
-  expect((name.closest('.ui-dt-group-in') as HTMLElement).getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+  // One line: 36 px, not the 48 px of a touch target (touch.test.tsx).
+  const short = [...container.querySelectorAll<HTMLElement>('.ui-dt-group-name')].find((e) => e.textContent === '南側') as HTMLElement;
+  expect((short.closest('.ui-dt-group-in') as HTMLElement).offsetHeight).toBe(36);
 });
 
 test('cards: one line between two cards of a group, none under its heading', async () => {

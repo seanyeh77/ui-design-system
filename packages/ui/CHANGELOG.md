@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.92.1
+
+### Patch Changes
+
+- DataTable：手機卡片和觸控螢幕上，可以收合的分組標題不再是 48 px 高：手機卡片 36 px；平板的表格上小字標題 36 px、灰底標題 40 px，觸控範圍仍是 48 px。
+- @seanyeh77/tokens@0.92.1
+
 ## 0.92.0
 
 ### Minor Changes
