@@ -21,6 +21,7 @@ export function GroupHead<R extends Row>({
   unit,
   note,
   onToggle,
+  onFocusHead,
 }: {
   group: RowGroup<R>;
   nameId: string;
@@ -28,15 +29,21 @@ export function GroupHead<R extends Row>({
   rowsId: string;
   unit: string;
   note: { tone: 'warning' | 'danger'; text: string } | null | undefined;
-  onToggle: () => void;
+  onToggle: (head: HTMLElement | null) => void;
+  /** Focused with the keyboard: it may be held at the top, under the next heading. */
+  onFocusHead: (head: HTMLElement) => void;
 }) {
   const name = group.name || tr('未分組');
   const ref = React.useRef<HTMLSpanElement>(null);
   const [cut, setCut] = React.useState(false);
+  const [tall, setTall] = React.useState(false);
   React.useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const check = () => setCut(el.scrollWidth > el.clientWidth + 1);
+    const check = () => {
+      setCut(el.scrollWidth > el.clientWidth + 1);
+      setTall(el.offsetHeight > 30);
+    };
     check();
     const ro = resizeObserver(check);
     ro?.observe(el);
@@ -58,11 +65,17 @@ export function GroupHead<R extends Row>({
     </>
   );
   return (
-    <div role="row" className="ui-dt-grouphead">
+    <div role="row" onFocus={(e) => e.target.matches(':focus-visible') && onFocusHead(e.currentTarget)} className={cx('ui-dt-grouphead', tall && 'is-tall')}>
       <div role="cell" className="ui-dt-group-cell">
         <Tooltip label={name} wrap describe={false} disabled={!cut}>
           {group.foldable ? (
-            <button type="button" className="ui-dt-group-in" aria-expanded={group.open} aria-controls={group.open ? rowsId : undefined} onClick={onToggle}>
+            <button
+              type="button"
+              className="ui-dt-group-in"
+              aria-expanded={group.open}
+              aria-controls={group.open ? rowsId : undefined}
+              onClick={(e) => onToggle(e.currentTarget.closest('.ui-dt-grouphead'))}
+            >
               {inner}
             </button>
           ) : (

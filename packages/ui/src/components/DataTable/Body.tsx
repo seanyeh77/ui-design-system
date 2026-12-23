@@ -340,6 +340,7 @@ export function BodyRows<R extends Row>({
   groups,
   unitOf,
   onToggleGroup,
+  onFocusHead,
   idPrefix,
   rowEls,
   reorder,
@@ -351,7 +352,9 @@ export function BodyRows<R extends Row>({
   /** The rows under headings; null without groups. */
   groups: RowGroup<R>[] | null;
   unitOf: (n: number) => string;
-  /** A heading was pressed; head: its group's element. */
+  /** A heading got the keyboard's focus. */
+  onFocusHead: (head: HTMLElement) => void;
+  /** A heading was pressed; head: its row. */
   onToggleGroup: (group: RowGroup<R>, head: HTMLElement | null) => void;
   idPrefix: string;
   /** Where each row's element is kept by id, for the page's table only (the zoomed one moves nothing). */
@@ -418,7 +421,8 @@ export function BodyRows<R extends Row>({
             g.rows.map((x) => x.r),
             g.name,
           )}
-          onToggle={() => onToggleGroup(g, document.getElementById(nameId + '-rows'))}
+          onToggle={(head) => onToggleGroup(g, head)}
+          onFocusHead={onFocusHead}
         />
         {g.open ? g.rows.map((x, k) => row(x, g.ids[k], drawn++, g.from + k, { id: nameId, from: g.from })) : null}
       </div>

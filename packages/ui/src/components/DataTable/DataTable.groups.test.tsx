@@ -130,9 +130,9 @@ test('folding a group whose heading is held at the top keeps the heading in view
   const { container } = render(table({ rows: many, groupBy: { key: 'g', header: 'band' } }));
   const b = box(container);
   const second = container.querySelectorAll<HTMLElement>('.ui-dt-group')[1];
-  b.scrollTop = second.offsetTop + 500;
+  b.scrollTop = 20 * 49 + 40 + 500;
   await userEvent.click(second.querySelector('button') as HTMLElement);
-  const top = second.getBoundingClientRect().top;
+  const top = (second.firstElementChild as HTMLElement).getBoundingClientRect().top;
   const head = (container.querySelector('.ui-dt-head') as HTMLElement).getBoundingClientRect();
   expect(second.querySelectorAll('[data-rid]').length).toBe(0);
   expect(top).toBeGreaterThanOrEqual(head.bottom - 1);
@@ -279,4 +279,42 @@ test('a table narrower than 480 px keeps the column borders that drag', () => {
   const grip = container.querySelector('.ui-dt-head .ui-col-resize') as HTMLElement;
   expect(container.querySelector('.ui-dt.is-cards')).toBeNull();
   expect(grip.getBoundingClientRect().height).toBeGreaterThan(40);
+});
+
+test('the next heading slides over the one held at the top; neither covers the column headings', () => {
+  const { container } = render(table({ rows: many, stickyFirst: true }));
+  const b = box(container);
+  const [first, second] = container.querySelectorAll<HTMLElement>('.ui-dt-grouphead');
+  const head = (container.querySelector('.ui-dt-head') as HTMLElement).getBoundingClientRect();
+  b.scrollTop += second.getBoundingClientRect().top - head.bottom - 14;
+  // Half over it: the first one has not moved.
+  expect(Math.abs(second.getBoundingClientRect().top - head.bottom - 14)).toBeLessThanOrEqual(1);
+  expect(Math.abs(first.getBoundingClientRect().top - head.bottom)).toBeLessThanOrEqual(1);
+  const at = (y: number) => document.elementFromPoint(head.left + 30, y);
+  expect(at(head.bottom - 5)?.closest('.ui-dt-head')).not.toBeNull();
+  expect(at(head.bottom + 5)?.closest('.ui-dt-grouphead')).toBe(first);
+  expect(at(head.bottom + 20)?.closest('.ui-dt-grouphead')).toBe(second);
+  b.scrollTop += 60;
+  expect(at(head.bottom - 5)?.closest('.ui-dt-head')).not.toBeNull();
+  expect(at(head.bottom + 14)?.closest('.ui-dt-grouphead')).toBe(second);
+});
+
+test('a heading under another one comes back into view when the keyboard reaches it', async () => {
+  const { container } = render(table({ rows: many, groupBy: { key: 'g', header: 'band' } }));
+  const b = box(container);
+  const heads = container.querySelectorAll<HTMLElement>('.ui-dt-grouphead');
+  b.scrollTop = 20 * 49 + 40 + 300;
+  (heads[1].querySelector('button') as HTMLElement).focus();
+  await userEvent.tab({ shift: true });
+  const btn = heads[0].querySelector('button') as HTMLElement;
+  expect(document.activeElement).toBe(btn);
+  const r = btn.getBoundingClientRect();
+  expect(document.elementFromPoint(r.left + 40, r.top + 20)?.closest('button')).toBe(btn);
+});
+
+test('the last column ends 12 px from the edge; its heading keeps the room of its border', () => {
+  const { container } = render(table());
+  const pad = (sel: string) => getComputedStyle(container.querySelector(sel) as HTMLElement).paddingRight;
+  expect(pad('[data-rid] > .is-lastcol')).toBe('12px');
+  expect(pad('.ui-dt-head > .is-lastcol')).toBe('24px');
 });

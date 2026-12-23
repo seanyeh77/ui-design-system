@@ -43,7 +43,8 @@
 ## 分組
 
 - 標題列：`plain` 高 28 px、12 px 半粗、`ink-muted`、`surface` 底、下方沒有線；`band` 高 40 px（`density="compact"` 時 32 px）、14 px（緊湊 13 px）半粗、`ink`、`surface-sub` 底、下方 1 px `line`。可收合的標題是按鈕（`aria-expanded`），箭頭展開時轉 90 度；觸控螢幕和手機卡片上高 48 px。
-- 標題停在欄名下方（`top: --dt-head-h`，欄名列的高度），每一組包在自己的 `.ui-dt-group`（`role="rowgroup"`，以組名命名），所以下一組會把它推走。卡片版面沒有欄名，標題停在畫面頂端。
+- 標題停在欄名下方（`top: --dt-head-h`，欄名列的高度），每一組包在自己的 `.ui-dt-group`（`role="rowgroup"`，以組名命名），欄名列的 `z-index` 比標題高一層。下一組的標題往上滑時蓋過停住的標題，停住的不動（`.ui-dt-group` 是 `display: contents`）；換成兩行的標題（`is-tall`）蓋不住，改成被下一組推走。卡片版面沒有欄名，標題停在畫面頂端。
+- 鍵盤移到被蓋住的標題時，框捲回那個標題（`toHead`）。
 - 左右捲動時標題的內容留在看得到的範圍（框是 size container，寬度 `min(100%, 100cqw)`）。名稱太長時截斷，滑過或鍵盤移到時 Tooltip 寫全名；觸控螢幕和卡片上換行。
 - 停在頂端的標題按下去收合時，框往回捲到那個標題，它不會跟著列一起消失。
 - 每一列的 `aria-describedby` 是組名。

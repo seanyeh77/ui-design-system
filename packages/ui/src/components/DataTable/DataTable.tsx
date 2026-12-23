@@ -23,7 +23,7 @@ import { useConditions } from './useConditions';
 import { useGroups } from './useGroups';
 import { useMeasured } from './useMeasured';
 import { useChangedFlash, useRowMotion } from './useRowMotion';
-import { usePickedRow } from './usePickedRow';
+import { toHead, usePickedRow } from './usePickedRow';
 import { useRows } from './useRows';
 import { useSelection } from './useSelection';
 
@@ -318,6 +318,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                 rows={shown}
                 groups={grouping.groups}
                 unitOf={unitOf}
+                onFocusHead={(head) => toHead(scrollRef, head)}
                 onToggleGroup={(g, head) => {
                   keepHead(head);
                   grouping.toggle(g);

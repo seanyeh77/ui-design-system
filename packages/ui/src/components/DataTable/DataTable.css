@@ -559,8 +559,8 @@
   right: 0;
   transform: none;
 }
-/* The last column keeps 24 px free at its end for that border (unless the row actions' room is already there). */
-.ui-dt:not(.has-acts) .ui-dt-row > .ui-dt-cell.is-lastcol {
+/* The last heading keeps 24 px free at its end for that border (unless the row actions' room is already there). */
+.ui-dt:not(.has-acts) .ui-dt-head > .ui-dt-cell.is-lastcol {
   padding-right: 24px;
 }
 /* B2: 「放大表格」 above the table's top right, as on Markdown tables. */
@@ -651,10 +651,6 @@
 /* A column of only checkboxes (a Checkbox with no visible text) without a heading check: in the middle of the cell. */
 :where(.ui-dt:not(.is-cards)) .ui-dt-body .ui-dt-cell:not(.is-checkcol):has(> .ui-check:only-child > .ui-check-box:only-child) {
   justify-content: center;
-}
-/* The last column keeps 24 px at its end for the column border: as much on its left, so the box is in the cell's middle. */
-:where(.ui-dt:not(.is-cards):not(.has-acts)) .ui-dt-body .ui-dt-cell.is-lastcol:not(.is-checkcol):has(> .ui-check:only-child > .ui-check-box:only-child) {
-  padding-left: 24px;
 }
 /* A field or a select in a row fills its cell, but for the cell's padding. */
 :where(.ui-dt:not(.is-cards)) .ui-dt-body :is(.ui-dt-cell, .ui-dt-main) > :is(.ui-field, .ui-select) {
@@ -1749,7 +1745,8 @@
   .ui-dt.is-tableonly .ui-dt-body .ui-dt-row {
     min-height: 44px;
   }
-  .ui-dt.is-tableonly .ui-dt-cell {
+  .ui-dt.is-tableonly .ui-dt-cell,
+  .ui-dt.is-tableonly .ui-dt-group-in {
     padding-inline: 10px;
   }
   .ui-dt.is-tableonly .ui-dt-bar {
@@ -1769,8 +1766,20 @@
 }
 
 /* ---------- Groups (groupBy): a heading row above each group's rows ---------- */
-/* The heading stays under the column headings while its group scrolls (each group is its own box, so the next heading
-   pushes it away). Its content stays at the left while the table scrolls sideways. */
+/* The heading stays under the column headings while its group scrolls, and the next one slides over it: the groups are
+   no boxes of their own (contents), so no heading is pushed up. Its content stays at the left while the table scrolls
+   sideways. */
+.ui-dt-group {
+  display: contents;
+}
+/* A heading on two lines (a finger, cards) would show under a shorter one: that group pushes it away instead. */
+.ui-dt-group:has(> .ui-dt-grouphead.is-tall) {
+  display: block;
+}
+/* Over the group headings, which are over the fixed first column. */
+.ui-dt.is-grouped .ui-dt-head {
+  z-index: calc(var(--z-sticky) + 1);
+}
 .ui-dt-grouphead {
   position: sticky;
   top: var(--dt-head-h, 44px);
@@ -1795,7 +1804,7 @@
   gap: var(--space-2);
   width: 100%;
   min-height: 28px;
-  padding: 6px 12px 0;
+  padding: 4px 12px;
   border: 0;
   background: transparent;
   color: var(--ink-muted);
@@ -1856,7 +1865,6 @@ button.ui-dt-group-in:hover {
 }
 .ui-dt.is-band .ui-dt-group-in {
   min-height: 40px;
-  padding-top: 0;
   color: var(--ink);
   font-size: var(--text-compact);
 }
@@ -1917,7 +1925,6 @@ button.ui-dt-group-in:hover {
 @media (pointer: coarse) {
   .ui-dt .ui-dt-group-in:is(button) {
     min-height: var(--touch-target);
-    padding-top: 0;
   }
   .ui-dt-group-name {
     white-space: normal;

@@ -31,19 +31,23 @@ export function usePickedRow(scrollRef: React.RefObject<HTMLElement | null>, val
 
   const pressed = React.useRef<HTMLElement | null>(null);
   React.useLayoutEffect(() => {
-    const group = pressed.current;
+    const head = pressed.current;
     pressed.current = null;
-    if (!group?.isConnected) return;
-    const box = boxOf(scrollRef);
-    if (!box) {
-      // Cards: the page scrolls. Only when the heading went above the screen.
-      if (group.getBoundingClientRect().top < 0) group.scrollIntoView?.({ block: 'nearest' });
-      return;
-    }
-    const over = topOf(box) - group.getBoundingClientRect().top;
-    if (over > 0) box.scrollTop -= over;
+    if (head?.isConnected) toHead(scrollRef, head);
   });
-  return (group: HTMLElement | null) => {
-    pressed.current = group;
+  return (head: HTMLElement | null) => {
+    pressed.current = head;
   };
+}
+
+/** Scrolls back to a heading whose own place is above what is seen: held at the top, it may be under the next one. */
+export function toHead(scrollRef: React.RefObject<HTMLElement | null>, head: HTMLElement) {
+  const box = boxOf(scrollRef);
+  // Its own place, not where it is held.
+  head.style.position = 'static';
+  const { top } = head.getBoundingClientRect();
+  // Cards: the page scrolls. Only when the heading went above the screen.
+  if (!box && top < 0) head.scrollIntoView?.({ block: 'nearest' });
+  head.style.position = '';
+  if (box && top < topOf(box)) box.scrollTop -= topOf(box) - top;
 }
