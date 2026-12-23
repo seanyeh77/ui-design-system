@@ -140,12 +140,25 @@ export function columnLayout<R extends Row>({
   let fits: boolean | undefined;
   const asksFit = () =>
     (fits ??= roomy && (boxW === 0 || leadW + shownCols.reduce((a, c) => a + Math.max(minOf(c, false), grows(c) ? want[c.key] || 0 : 0), 0) <= boxW - 2));
+  // A table that scrolls sideways past a sticky first column, all its other columns numbers: they share one width that
+  // fills the box exactly, so wherever the scroll comes to rest (scroll-snap) every column in view is whole. viewW: the
+  // box's inner width (px). Null when the columns fit, or cannot line up: a text column, or too few would show.
+  const evenly = (viewW: number): { width: number; start: number } | null => {
+    const rest = shownCols.slice(1);
+    if (!sticky || !viewW || rest.length < 2 || !rest.every(isNum)) return null;
+    const least = rest.map((c) => minOf(c, false));
+    const start = leadW + minOf(shownCols[0], false);
+    if (start + least.reduce((a, b) => a + b, 0) <= viewW) return null;
+    const n = Math.floor((viewW - start) / Math.max(...least));
+    // One wide column must not leave a single number in view where two fit at their own widths.
+    return n > 1 || (n === 1 && start + least[0] + least[1] > viewW) ? { width: (viewW - start) / n, start } : null;
+  };
   // Dragged widths fix the columns they name. The growing columns not dragged share what is left, down to their true
   // least widths, so the table stays filled and scrolls only when they cannot give more. With none left, the last
   // column takes the rest.
-  const grid = (w: Record<string, number> | null): { gridTemplateColumns: string; minWidth: number } => {
-    const least = (c: DataTableColumn<R>) => w?.[c.key] ?? minOf(c, !w);
-    const flexes = (c: DataTableColumn<R>) => grows(c) && w?.[c.key] == null;
+  const grid = (w: Record<string, number> | null, even: ReturnType<typeof evenly> = null): { gridTemplateColumns: string; minWidth: number } => {
+    const least = (c: DataTableColumn<R>) => w?.[c.key] ?? (even && c !== shownCols[0] ? even.width : minOf(c, !w && !even));
+    const flexes = (c: DataTableColumn<R>) => grows(c) && w?.[c.key] == null && !even;
     const filler = w && !shownCols.some(flexes) ? shownCols[shownCols.length - 1] : null;
     const colW = (c: DataTableColumn<R>) => (flexes(c) || c === filler ? `minmax(${least(c)}px, ${c.grow || 1}fr)` : `${least(c)}px`);
     // Row actions take no column: they show over the row's end (see .ui-dt-acts). On touch screens, where they always
@@ -180,7 +193,7 @@ export function columnLayout<R extends Row>({
 
   // Where a row's details start: under the first column (the caret column is there while one is open).
   const detailIndent = placeW + EXP + (selectable ? SEL : 0) + 12;
-  return { shownCols, expander, selectable, placeW, mainKey, minOf, grid, leastWidth, mobileClass, cellClass, stickyStyle, lead, detailIndent };
+  return { shownCols, expander, selectable, placeW, mainKey, minOf, grid, evenly, leastWidth, mobileClass, cellClass, stickyStyle, lead, detailIndent };
 }
 export type ColumnLayout<R extends Row> = ReturnType<typeof columnLayout<R>>;
 /** The columns before the first one: the place, the caret and the checkbox. */

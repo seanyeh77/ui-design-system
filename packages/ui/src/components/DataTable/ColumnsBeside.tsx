@@ -30,16 +30,19 @@ function view(box: HTMLElement, sticky: boolean) {
 }
 
 /** Under a table that scrolls sideways: which columns are not fully shown on each side, and a button that brings the
- *  next one in. It stays while the table overflows, so nothing below moves. */
+ *  next one in. It stays while the table overflows, so nothing below moves; nothing is drawn while every column fits. */
 export function ColumnsBeside<R extends Row>({
   box,
   cols,
   sticky,
+  onCut,
 }: {
   box: React.RefObject<HTMLElement | null>;
   /** The shown columns, in order. */
   cols: DataTableColumn<R>[];
   sticky: boolean;
+  /** Told the columns not fully in view, except one wider than the box, which never is. */
+  onCut: React.Dispatch<React.SetStateAction<string[]>>;
 }) {
   const [beside, setBeside] = React.useState(NONE);
   const btns = React.useRef<Partial<Record<Side, HTMLButtonElement | null>>>({});
@@ -52,16 +55,19 @@ export function ColumnsBeside<R extends Row>({
       if (el.clientWidth === 0) return;
       const { heads, from, to } = view(el, sticky);
       const next: Beside = { left: [], right: [], cut: false };
+      const part: string[] = [];
       for (const th of heads) {
         const r = th.getBoundingClientRect();
         const key = th.dataset.col as string;
         // A column wider than the box can be cut on both sides.
         if (r.left < from - 1) next.left.push(key);
+        if ((r.left < from - 1 || r.right > to + 1) && r.width <= to - from + 1) part.push(key);
         if (r.right > to + 1) {
           next.right.push(key);
           if (r.left < to - 1) next.cut = true;
         }
       }
+      onCut((o) => (same(o, part) ? o : part));
       setBeside((b) => (b.cut === next.cut && same(b.left, next.left) && same(b.right, next.right) ? b : next));
     };
     el.addEventListener('scroll', read, { passive: true });
@@ -71,7 +77,7 @@ export function ColumnsBeside<R extends Row>({
       el.removeEventListener('scroll', read);
       stop();
     };
-  }, [box, sticky, cols]);
+  }, [box, sticky, cols, onCut]);
 
   const textOf = (side: Side) => {
     const names = beside[side].flatMap((k) => {
@@ -118,6 +124,7 @@ export function ColumnsBeside<R extends Row>({
       onClick={() => go(side)}
     />
   );
+  if (!text) return null;
   return (
     <div className={cx('ui-dt-beside', !beside.cut && 'is-whole')}>
       <span className="ui-dt-beside-text">{text}</span>

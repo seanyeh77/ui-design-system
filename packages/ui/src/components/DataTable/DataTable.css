@@ -320,6 +320,21 @@
 .ui-dt:has(> .ui-dt-beside.is-whole) > .ui-dt-scroller::after {
   opacity: 0;
 }
+/* Number columns of one width past a sticky first one (columns.ts, evenly): the scroll rests where columns are whole. */
+.ui-dt-scroll.is-snap {
+  scroll-snap-type: x mandatory;
+}
+.ui-dt-scroll.is-snap .ui-dt-head > [data-col]:not(.is-sticky) {
+  scroll-snap-align: start;
+}
+/* Otherwise a number not fully in view is not drawn: half of 105.5 reads as 10. Screen readers still read it. */
+:is(.ui-dt-body .ui-dt-row, .ui-dt-total) > .ui-dt-cell.is-num.is-part {
+  color: transparent;
+  forced-color-adjust: none;
+}
+:is(.ui-dt-body .ui-dt-row, .ui-dt-total) > .ui-dt-cell.is-num.is-part > * {
+  opacity: 0;
+}
 /* Under a table that scrolls sideways: the columns not fully shown, and a button for each side. Two lines of room, so
    the height stays while the names change. */
 .ui-dt-beside {

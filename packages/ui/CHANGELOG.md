@@ -1,5 +1,16 @@
 # @seanyeh77/ui
 
+## 0.94.0
+
+### Minor Changes
+
+- 8c5ace3: DataTable：`rowPopup="dialog"` 讓螢幕閱讀器知道選取一列會打開對話框。修正：`cards={false}` 的窄表格在觸控螢幕上列高是 48 px（原本 44 px）；列名稱的按鈕不會比格子寬，自訂的長文字可以用「…」截斷。
+- DataTable：左右捲動的表格停下來時不再露出半個數字。固定第一欄（`stickyFirst`）、其他欄都是數字時，數字欄一樣寬並停在整欄；其他表格不畫沒有完整露出的數字，欄名照畫。「放大表格」的對話框也寫出其他欄名。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.94.0
+
 ## 0.93.1
 
 ### Patch Changes

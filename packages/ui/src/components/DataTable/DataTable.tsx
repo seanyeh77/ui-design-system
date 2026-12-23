@@ -9,7 +9,7 @@ import { useScrollHint } from '../../internal/scrollHint';
 import { ColumnsBeside } from './ColumnsBeside';
 import { useStored } from '../../internal/stored';
 import { TableDialog, markdownTable } from '../../internal/tableTools';
-import { TOUCH_ONLY, cssZoom, cx, useMedia, useNarrow, watchSize } from '../../internal/util';
+import { TOUCH_ONLY, cssZoom, cx, useMedia, useNarrow, watchSize, useWidth } from '../../internal/util';
 import { BodyRows, TotalRow, type RowModel } from './Body';
 import { CARDS_BELOW, COMPACT_BELOW, columnLayout, get } from './columns';
 import { checkProps } from './devChecks';
@@ -133,6 +133,11 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   cols.forEach((c, i) => (hidden[c.key] = i > 0 && (toggled[c.key] ?? !!c.hidden)));
   const shownCols = cols.filter((c) => !hidden[c.key]);
   const { ref: scrollRef, more: scrollMore, overflows, onScroll } = useScrollHint();
+  const viewW = useWidth(scrollRef);
+  const zoomScroll = React.useRef<HTMLDivElement>(null);
+  // The columns not fully in view, on the page and in the 「放大表格」 dialog: their numbers are not drawn.
+  const [cut, setCut] = React.useState<string[]>([]);
+  const [zoomCut, setZoomCut] = React.useState<string[]>([]);
   React.useImperativeHandle(p.scrollRef, () => scrollRef.current as HTMLDivElement, [scrollRef]);
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const rowEls = React.useRef<Record<string, HTMLDivElement | null>>({});
@@ -291,10 +296,21 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     setOpened,
   };
   const table = (inZoom: boolean) => {
-    const grid = layout.grid(inZoom ? zoomWidths : widths);
+    const even = inZoom || narrow || widths ? null : layout.evenly(viewW);
+    const grid = layout.grid(inZoom ? zoomWidths : widths, even);
+    // Whole columns at rest: nothing to leave out, and nothing blinks while it scrolls.
+    const part = inZoom ? zoomCut : overflows && !narrow && !even ? cut : [];
+    const drawn: RowModel<R> = part.length
+      ? { ...model, layout: { ...layout, cellClass: (c, ci, ...more) => layout.cellClass(c, ci, part.includes(c.key) && 'is-part', ...more) } }
+      : model;
     return (
       <div className={cx('ui-dt-scroller', scrollMore && !narrow && !inZoom && 'has-more')}>
-        <div className={cx('ui-dt-scroll', shown.pages > 1 && 'is-paged')} ref={inZoom ? undefined : scrollRef} onScroll={inZoom ? undefined : onScroll}>
+        <div
+          className={cx('ui-dt-scroll', shown.pages > 1 && 'is-paged', even && 'is-snap')}
+          style={even ? { scrollPaddingLeft: even.start } : undefined}
+          ref={inZoom ? zoomScroll : scrollRef}
+          onScroll={inZoom ? undefined : onScroll}
+        >
           {narrow && !inZoom ? <HeadChecks cols={shownCols} /> : null}
           <div className="ui-dt-table" role="table" aria-label={p.label || p.caption} aria-busy={p.loading || undefined}>
             <HeaderRow
@@ -314,7 +330,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
             />
             <div ref={inZoom ? undefined : bodyRef} className="ui-dt-body" role={grouping.groups ? undefined : 'rowgroup'}>
               <BodyRows
-                model={model}
+                model={drawn}
                 grid={grid}
                 rows={shown}
                 groups={grouping.groups}
@@ -330,7 +346,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
                 onClear={filtering ? conditions.clearAll : undefined}
               />
             </div>
-            <TotalRow model={model} grid={grid} rows={shown} unitOf={unitOf} />
+            <TotalRow model={drawn} grid={grid} rows={shown} unitOf={unitOf} />
           </div>
         </div>
       </div>
@@ -374,7 +390,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       {bulk}
       {table(false)}
       {/* Cards never scroll sideways: the answer measured for the table is not theirs. */}
-      {overflows && !narrow ? <ColumnsBeside box={scrollRef} cols={shownCols} sticky={sticky} /> : null}
+      {overflows && !narrow ? <ColumnsBeside box={scrollRef} cols={shownCols} sticky={sticky} onCut={setCut} /> : null}
       {pages}
       <TableDialog open={zoomed} onClose={() => setZoomed(false)} title={p.caption || p.label}>
         <div
@@ -390,6 +406,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
           <ConditionChips conditions={conditions} root={zoomRef} />
           {bulk}
           {table(true)}
+          <ColumnsBeside box={zoomScroll} cols={shownCols} sticky={sticky} onCut={setZoomCut} />
           {pages}
         </div>
       </TableDialog>
