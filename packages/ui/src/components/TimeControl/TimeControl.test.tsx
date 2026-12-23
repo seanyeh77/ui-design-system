@@ -19,3 +19,14 @@ test('回放 becomes 停止回放; 回到現在 only while replaying', async () 
   await user.click(screen.getByRole('button', { name: '回到現在' }));
   expect(screen.getByRole('button', { name: '回放' })).not.toBeNull();
 });
+
+test('size="small": both buttons are 32 px high, 40 px without it', () => {
+  const at = (size?: 'small') => (
+    <TimeControl size={size} time={new Date(2026, 10, 20, 16, 24)} replaying onReplayChange={() => {}} onNow={() => {}} status="回放中" />
+  );
+  const { rerender } = render(at('small'));
+  const heights = () => screen.getAllByRole('button').map((b) => b.getBoundingClientRect().height);
+  expect(heights()).toEqual([32, 32]);
+  rerender(at());
+  expect(heights()).toEqual([40, 40]);
+});

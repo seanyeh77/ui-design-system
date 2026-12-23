@@ -54,7 +54,7 @@ export const seriesColor = (i: number): string => CHART[i % CHART.length];
 export const TICKS = [0, 0.25, 0.5, 0.75, 1];
 
 /** KPI cards are the only place that abbreviates large numbers (format rules). */
-export function kpiText(v: number, p: KpiCardProps, dec?: number): string {
+export function kpiText(v: number, p: Pick<KpiCardProps, 'format' | 'currency' | 'compact'> & { value: number }, dec?: number): string {
   const big = p.compact !== false && Math.abs(p.value) >= 1e4;
   if (p.format === 'money') return format.money(v, { compact: big, currency: p.currency, like: p.value });
   if (p.format === 'percent') return format.number(v, dec || 1);

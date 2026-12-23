@@ -73,6 +73,7 @@ export const I18N: I18nState = {
       回到現在: 'Back to now',
       回放: 'Replay',
       停止回放: 'Stop replay',
+      無資料: 'No data',
       全螢幕: 'Full screen',
       離開全螢幕: 'Exit full screen',
       側欄: 'Side panel',

@@ -529,3 +529,15 @@ AEO 的需求。lab：https://claude.ai/artifact/9oypnfVjUSu8nq4cE2GgfH 。agent
 - 沒給 `actionLabel` 時念「查看平均溫度的詳細資料」。
 - 小按鈕的圖示 16 px、圓角 `radius-sm`。
 - KpiCard 和 ProgressRing 只在第一次出現時數上來，沒有關掉動畫的 prop。
+
+## 2026-12-24 KpiCard 沒有資料、TimeControl 小尺寸
+
+AEO 升級到 0.90.0 後的需求。agent 建議兩項都做，沿用現有的樣子，不另外做 lab；SeanYeh（原話）：「好，之後都不用問我，有求必應，不知道時想有沒有更好的方法，不然就照建議」。
+
+- KpiCard 的 `value` 是 `null`、`undefined`、`NaN` 時顯示「-」，螢幕閱讀器念「無資料」，不顯示單位和變化；`target` 和 `onClick` 照常。
+- TimeControl `size="small"`：兩個按鈕 32 px 高，預設不變。
+
+### AI 定的細節（待確認）
+
+- 「-」用 `ink-muted`，和表格的空值一樣，字級和原本的數字一樣。
+- 沒有資料時 `spark` 和 `verdict` 照給的畫。

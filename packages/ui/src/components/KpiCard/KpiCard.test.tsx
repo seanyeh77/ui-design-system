@@ -204,3 +204,26 @@ test('in ConsoleLayout, wide or stacked, the click areas of two KPIs never overl
     }
   }
 });
+
+test('no value (null, undefined, NaN): 「-」 read as 無資料, no unit or change; target and onClick stay; 0 is a value', async () => {
+  const onClick = vi.fn();
+  const card = (value: number | null | undefined) => (
+    <KpiCard size="compact" label="平均溫度" value={value} decimals={1} unit="°C" delta={3} target="目標 25 以下" onClick={onClick} />
+  );
+  const { container, rerender } = render(card(null));
+  const text = (sel: string) => container.querySelector(sel)?.textContent;
+  for (const v of [null, undefined, NaN]) {
+    rerender(card(v));
+    expect(text('.ui-kpi-value .ui-visually-hidden')).toBe('無資料');
+    expect(text('.ui-kpi-live')).toBe('-');
+    expect(text('.ui-kpi-sizer')).toBe('-');
+    expect(container.querySelector('.ui-kpi-unit')).toBeNull();
+    expect(container.querySelector('.ui-kpi-delta')).toBeNull();
+    expect(text('.ui-kpi-target')).toBe('目標 25\u00a0以下');
+  }
+  await userEvent.click(screen.getByRole('button', { name: '查看平均溫度的詳細資料' }));
+  expect(onClick).toHaveBeenCalledTimes(1);
+  rerender(card(0));
+  expect(text('.ui-kpi-value .ui-visually-hidden')).toBe('0.0 °C');
+  expect(container.querySelector('.ui-kpi-delta')).not.toBeNull();
+});

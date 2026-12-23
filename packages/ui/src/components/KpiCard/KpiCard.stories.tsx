@@ -17,3 +17,13 @@ export const Clickable = {
     </div>
   ),
 };
+
+/** No value: 「-」 without unit and change; the target and the click stay. */
+export const Missing = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 16 }}>
+      <UI.KpiCard label="平均溫度" value={null} decimals={1} unit="°C" delta={2} />
+      <UI.KpiCard size="compact" label="預測誤差" value={null} decimals={1} unit="°C" target="目標 0.5 °C 以下" onClick={() => {}} />
+    </div>
+  ),
+};

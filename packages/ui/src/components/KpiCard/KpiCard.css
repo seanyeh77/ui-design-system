@@ -57,6 +57,10 @@
   white-space: nowrap;
   color: var(--ink);
 }
+/* No value: 「-」 as in a table's empty cell. */
+.ui-kpi-value.is-missing {
+  color: var(--ink-muted);
+}
 .ui-kpi-unit {
   /* Units are words (個, 人, 天, ms): the text font, not the digits' Geist Mono. */
   font-family: var(--font-sans);

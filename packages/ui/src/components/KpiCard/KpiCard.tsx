@@ -15,8 +15,9 @@ includeIcons(phCaretRight);
 export interface KpiCardProps {
   /** What is measured: 「本月營收」. */
   label: string;
-  /** The figure, as a number (counts up from 0 when it first appears; a later value is shown at once). */
-  value: number;
+  /** The figure, as a number (counts up from 0 when it first appears; a later value is shown at once). No value (null,
+   *  undefined, NaN): a muted 「-」, read as 「無資料」, without unit and change. Never pass 0 for a missing reading. */
+  value: number | null | undefined;
   /** 'money' shows NT$ 1,280; 'percent' 1 decimal without the % sign: pass unit="%" (same as DataTable). Default 'number'. */
   format?: 'number' | 'money' | 'percent';
   /** For money. Default: the locale's currency (TWD). */
@@ -99,10 +100,14 @@ export function KpiCard(props: KpiCardProps) {
   devWarn(compact && !!spark, 'KpiCard', 'size="compact" draws no sparkline, so spark is ignored. Drop spark, or use the default size.');
   devWarn(props.format === 'percent' && !unit, 'KpiCard', 'format=\'percent\' shows the number only; pass unit="%" for the smaller % after it.');
   const t = useCountUp(900);
+  const missing = value === null || value === undefined || Number.isNaN(value);
+  const figure = missing ? 0 : value;
+  const text = (v: number) => (missing ? '-' : kpiText(v, { ...props, value: figure }, decimals));
   const valRef = React.useRef<HTMLDivElement>(null);
   // The hero number shrinks to 28 px at the least: below that it is no bigger than a normal KPI's.
   useFitText(valRef, [value, props.format, unit, decimals, props.compact, props.currency, I18N.locale, size], hero ? 28 : 20);
-  const hasDelta = typeof delta === 'number';
+  // No figure, no change of it either.
+  const hasDelta = !missing && typeof delta === 'number';
   const up = hasDelta && delta > 0;
   const flat = hasDelta && delta === 0;
   // No change is neither good nor bad: no arrow, no word, muted.
@@ -127,20 +132,20 @@ export function KpiCard(props: KpiCardProps) {
     const mn = Math.min(...spark);
     sparkD = smoothPath(spark.map((v, i): Point => [(i * 160) / (spark.length - 1), 32 - ((v - mn) / (mx - mn || 1)) * 28]));
   }
-  const showUnit = unit && props.format !== 'money';
+  const showUnit = !missing && unit && props.format !== 'money';
   return (
     <section className={cx('ui-kpi', compact && 'is-compact', hero && 'is-hero', onClick && 'is-action', className)}>
       <div className="ui-kpi-label">
         {label}
         {onClick ? <Icon name="caret-right" size={14} className="ui-kpi-go" /> : null}
       </div>
-      <div ref={valRef} className="ui-kpi-value">
+      <div ref={valRef} className={cx('ui-kpi-value', missing && 'is-missing')}>
         {/* The final figure for screen readers, as text (an aria-label on a div without a role is not read); the
             counting figure is hidden from them. */}
-        <span className="ui-visually-hidden">{kpiText(value, props, decimals) + (showUnit ? ' ' + unit : '')}</span>
+        <span className="ui-visually-hidden">{missing ? tr('無資料') : text(figure) + (showUnit ? ' ' + unit : '')}</span>
         <span className="ui-kpi-num" aria-hidden="true">
-          <span className="ui-kpi-sizer">{sansCjk(kpiText(value, props, decimals))}</span>
-          <span className="ui-kpi-live">{sansCjk(kpiText(value * t, props, decimals))}</span>
+          <span className="ui-kpi-sizer">{sansCjk(text(figure))}</span>
+          <span className="ui-kpi-live">{sansCjk(text(figure * t))}</span>
         </span>
         {showUnit ? (
           <span className="ui-kpi-unit" aria-hidden="true">

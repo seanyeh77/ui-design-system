@@ -19,6 +19,7 @@ h(UI.TimeControl, {
 
 - 第一行 `status`（內文）說明目前看的是什麼；第二行 `detail`（12 px 灰字），例如紀錄範圍或最後更新時間。
 - 回放中要移到某個時間點，用 LineChart 的播放頭（`playhead`）。
+- 空間小或資訊密集的畫面用 `size="small"`：兩個按鈕 32 px 高（預設 40 px），時鐘和文字不變。
 
 ## 細節
 
