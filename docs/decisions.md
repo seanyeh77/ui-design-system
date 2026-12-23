@@ -485,3 +485,16 @@ lab：https://claude.ai/artifact/1dPU27LXmyQGGApk84Rbg2 。選項：D0 所有欄
 - 已存的欄寬照樣讀取：每一欄都有寬度時，最後一欄占剩下的寬度。
 - 拖曳後長文字被切掉時，放開滑鼠才出現展開箭頭。
 - Markdown 表格的拖曳不變。
+
+## 2026-12-22 hpc-arena 回報的 DataTable 問題
+
+hpc-arena 升級到 0.88.0 後回報。agent 重現後提議修正兩個錯誤並加 `valueText`，SeanYeh 回覆：「好」。
+
+- 沒有值的列在兩個排序方向都排最後，`place` 不編名次，寫「-」。所有欄位的排序都一樣。
+- 欄位 `valueText`：顯示 server 給的數字文字，排序、名次和合計仍用數字。
+
+### AI 定的細節（待確認）
+
+- 沒有值：`null`、`undefined`、空字串、`NaN`。`sortValue` 可以回傳 `null` 或 `undefined`。
+- 名次只看第一層排序的欄有沒有值；沒有排序時每一列都有名次。
+- `valueText` 後面照樣接 `unit`，搜尋和複製也用這段文字。

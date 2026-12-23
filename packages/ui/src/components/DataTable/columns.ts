@@ -55,6 +55,7 @@ export function columnsSig(cols: readonly DataTableColumn<never>[]): string {
         !!c.secondary,
         !!c.sortValue,
         !!c.searchText,
+        !!c.valueText,
         !!c.render,
       ].join('\u0002'),
     )

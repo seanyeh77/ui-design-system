@@ -31,7 +31,7 @@
 - 點欄位標題排序。第一下：文字欄從小到大，數字欄從大到小；第二下：反過來；第三下：還原成原本的順序。
 - 排序箭頭滑過標題才顯示（`ink-muted`）；正在排序的欄位一直顯示箭頭，標題和箭頭變成 `accent-text`。
 - 第一下由大到小的「數字欄」包括 `numeric`、`money`、`percent` 和 `duration`。
-- 不能排序的欄位設 `sortable: false`；排序依據和顯示內容不同時用 `sortValue`。
+- 不能排序的欄位設 `sortable: false`；排序依據和顯示內容不同時用 `sortValue`。沒有值（`null`、`undefined`、空字串、`NaN`）的列在兩個方向都排最後。
 - 多欄排序（例如先依程式、再依 ΔT）：第一層決定順序，第一層相同的列才看第二層，再相同時照資料原本的順序。預設不限層數（最多就是能排序的欄位數）；頁面要限制時給 `maxSort`。
   - Shift＋點標題（鍵盤是 Shift＋Enter）：把這一欄加成下一層；再按一次反過來，第三次移除。不按 Shift 點標題時，照上面的規則換成只排這一欄。
   - 標題：有兩層以上時，排序中的標題在箭頭後面寫它是第幾層（小字）；螢幕閱讀器念「ΔT，第 2 排序，由大到小」。`aria-sort` 只放在第一層的標題上。
@@ -114,7 +114,7 @@
 
 ## 排行榜
 
-- 名次欄（`place`）寬 72 px，`cards={false}` 而表格小於 640 px 時 56 px；和展開、勾選欄一樣是前導欄，`stickyFirst` 時一起固定。數字是目前畫面上的順序（`start + i + 1`），不是分數的名次。
+- 名次欄（`place`）寬 72 px，`cards={false}` 而表格小於 640 px 時 56 px；和展開、勾選欄一樣是前導欄，`stickyFirst` 時一起固定。數字是目前畫面上的順序（`start + i + 1`），不是分數的名次；第一層排序的欄沒有值的列寫「-」，也不顯示升降。
 - `standing` 的格子是 inline-grid：長條 56 px（高 4 px，軌道 7 % ink，填色 `chart-1`）、數字（寬度是這一欄最長的格式化數字，`ch`）、單位、名次（位數＋1 個 `ch`，左邊 8 px）；`align-items: baseline`，所以每列的長條、數字、單位和名次對齊。長條長度是和最好的值的比例（`better: 'lower'` 時是最好值 ÷ 這個值），最短 4 %。前三名的「#n」是 `accent-text` 粗體，粗體只在內層的字上，不改變寬度。螢幕閱讀器念「，第 n 名」。名次是 competition ranking（1、1、3）。
 - `isMine` 的列：`box-shadow: inset 3px 0 0 var(--accent)`；不分頁時 `position: sticky; bottom: 0`，捲動容器是 `container-type: scroll-state`，貼住時上緣加一條線（`@container scroll-state(stuck: bottom)`）。
 - `holdOrder`：保留上一次排好的 id 順序，新的列接在後面；排序、搜尋、篩選或 `resetKey` 改變時重新排。每列算出排好後的位置和現在的差，`PlaceMove` 顯示 ↑n（`success-text`）/ ↓n（`danger-text`），12 px 圖示，螢幕閱讀器念「，重新排序後上升 n 名」。第一次出現待重排時 `announce`「名次有變動，可以重新排序」，按「重新排序」時 FLIP 動畫並念「已重新排序」。值改變的格子加 `is-changed` 1.6 秒（`warning` 30 % 背景淡出；減少動態時改成 2 px 外框）。

@@ -12,10 +12,11 @@ import { TOUCH_ONLY, cssZoom, cx, useMedia, useNarrow, watchSize } from '../../i
 import { BodyRows, TotalRow, type RowModel } from './Body';
 import { CARDS_BELOW, COMPACT_BELOW, columnLayout, get } from './columns';
 import { checkProps } from './devChecks';
-import { cellText, isActive, type SortLevel } from './filters';
+import { cellText, isActive, rowText, type SortLevel } from './filters';
 import { HeadChecks, HeaderRow } from './Header';
 import { sortSentence } from './SortButton';
 import { BulkBar, ConditionChips, Pages, SummaryTabs, Toolbar, ViewTabs, rowCount } from './Toolbar';
+import { hasPlace } from './rows';
 import { useCopyTable, useSlashHint } from './toolbarHooks';
 import type { DataTableProps, Row, RowOpenNeedsHref } from './types';
 import { useConditions } from './useConditions';
@@ -205,7 +206,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     if (typeof p.copy === 'function') return p.copy(all);
     return markdownTable(
       shownCols.map((c) => c.label),
-      all.map((r) => shownCols.map((c) => String(c.fullText?.(r) ?? c.searchText?.(r) ?? cellText(c, get(r, c.key)) ?? ''))),
+      all.map((r) => shownCols.map((c) => String(c.fullText?.(r) ?? c.searchText?.(r) ?? rowText(c, r)))),
     );
   };
   const { copied, copy } = useCopyTable(copyMarkdown, p.onCopyError);
@@ -273,6 +274,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     cells: { p, hidden, mark: conditions.mark, standings: shown.standings, touch, narrow },
     selection,
     placeLabel,
+    placed: p.place ? hasPlace(p.columns, conditions.sort) : () => true,
     narrow,
     longCols,
     opened,

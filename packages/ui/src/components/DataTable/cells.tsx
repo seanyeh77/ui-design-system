@@ -8,7 +8,7 @@ import { changeDir } from '../Change/Change';
 import { RelativeTime } from '../RelativeTime/RelativeTime';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { get } from './columns';
-import { asDate, cellText, isDateCol } from './filters';
+import { asDate, cellText, isDateCol, isMissing, rowText } from './filters';
 import { FullText, LongText, markMatch } from './parts';
 import type { Standings } from './rows';
 import type { DataTableColumn, DataTableProps, Row, Total } from './types';
@@ -79,7 +79,7 @@ export function cellValue<R extends Row>({ mark, standings, touch }: CellContext
     ) : (
       t
     );
-  } else if (c.standing && typeof raw === 'number' && standings[c.key]) {
+  } else if (c.standing && typeof raw === 'number' && !isMissing(raw) && standings[c.key]) {
     // standing: bar, number, unit and place, each as wide in every row of the column (see DataTable.css).
     const s = standings[c.key];
     const n = s.rank.get(r);
@@ -91,7 +91,7 @@ export function cellValue<R extends Row>({ mark, standings, touch }: CellContext
         <span className="ui-dt-bar" aria-hidden="true">
           <span style={{ width: w + '%' }} />
         </span>
-        <span className="ui-dt-standing-n">{markMatch(cellText({ ...c, unit: undefined }, raw), mark)}</span>
+        <span className="ui-dt-standing-n">{markMatch(rowText({ ...c, unit: undefined }, r), mark)}</span>
         <span className="ui-unit">{c.unit ?? ''}</span>
         <span className={cx('ui-dt-rank', n !== undefined && n <= 3 && 'is-top')}>
           {n !== undefined ? (
@@ -103,17 +103,17 @@ export function cellValue<R extends Row>({ mark, standings, touch }: CellContext
         </span>
       </span>
     );
-  } else if (c.unit && raw !== null && raw !== undefined && raw !== '')
+  } else if (c.unit && !isMissing(raw))
     // One inline element: the cell is a flex box, which drops a bare space between the number and the unit.
     v = (
       <span className="ui-dt-qty">
-        {markMatch(cellText({ ...c, unit: undefined }, raw), mark)} <span className="ui-unit">{c.unit}</span>
+        {markMatch(rowText({ ...c, unit: undefined }, r), mark)} <span className="ui-unit">{c.unit}</span>
       </span>
     );
-  else if (raw === null || raw === undefined || raw === '')
+  else if (isMissing(raw))
     // Nothing to show: a quiet dash, so an empty cell does not read as content.
     v = <span className="ui-dt-none">{cellText(c, raw)}</span>;
-  else v = markMatch(cellText(c, raw), mark);
+  else v = markMatch(rowText(c, r), mark);
   // sign: a signed figure in the market or income / expense color (as Change); 「+」 comes from cellText.
   if (c.sign && typeof raw === 'number') {
     const dir = changeDir(raw, c.format === 'money' ? 0 : (c.decimals ?? 0));
@@ -175,7 +175,7 @@ export function cellContent<R extends Row>(ctx: CellContext<R>, r: R, c: DataTab
         o.mobile !== 'hide' &&
         !hidden[o.key] &&
         (() => {
-          const t = cellText(o, get(r, o.key)).trim();
+          const t = rowText(o, r).trim();
           return t.length >= 2 && t !== '-' && said.includes(t);
         })(),
     );

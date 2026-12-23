@@ -159,3 +159,96 @@ test('cards={false}: a narrow table never turns into cards; it scrolls sideways,
   expect(box(team).left).toBe(left);
   expect(box(team).right - box(scroll).left).toBeLessThan(box(scroll).width * 0.6);
 });
+
+type Hpl = { id: string; team: string; hpl?: number | null; text?: string };
+const HPL: Hpl[] = [
+  { id: 'a', team: '甲隊', hpl: 562.7123, text: '562.7' },
+  { id: 'b', team: '乙隊' },
+  { id: 'c', team: '丙隊', hpl: 12.5, text: '12.50' },
+  { id: 'd', team: '丁隊', hpl: null },
+];
+const hplCol: DataTableColumn<Hpl> = { key: 'hpl', label: 'HPL', numeric: true, unit: 'GFLOPS', decimals: 1, better: 'higher', standing: true };
+const places = (c: HTMLElement) => [...c.querySelectorAll('.ui-dt-body .ui-dt-place')].map((e) => e.textContent);
+
+test('standing with fullText is as wide as without it: the number is not cut', async () => {
+  await page.viewport(1280, 800);
+  const width = async (col: DataTableColumn<Hpl>) => {
+    const { container, unmount } = render(<DataTable label="排行榜" urlSync={false} rows={HPL} columns={[{ key: 'team', label: '隊伍' }, col]} />);
+    await new Promise((r) => setTimeout(r, 100));
+    const cells = [...container.querySelectorAll<HTMLElement>('.ui-dt-body [data-col="hpl"]')];
+    for (const c of cells) expect(c.scrollWidth).toBeLessThanOrEqual(c.clientWidth + 1);
+    const w = Math.round(box(cells[0]).width);
+    unmount();
+    return w;
+  };
+  const plain = await width(hplCol);
+  expect(await width({ ...hplCol, fullText: (r) => (r.hpl ? `${r.hpl} GFLOPS` : '') })).toBe(plain);
+});
+
+test('rows with no value come last in both directions and get no place', async () => {
+  await page.viewport(1280, 800);
+  const { container } = render(<DataTable label="排行榜" urlSync={false} place rows={HPL} columns={[{ key: 'team', label: '隊伍' }, hplCol]} />);
+  // In the rows' own order every row has a place.
+  expect(places(container)).toEqual(['1', '2', '3', '4']);
+  await userEvent.click(screen.getByRole('button', { name: 'HPL' }));
+  expect(names(container)).toEqual(['甲隊', '丙隊', '乙隊', '丁隊']);
+  expect(places(container)).toEqual(['1', '2', '-', '-']);
+  await userEvent.click(screen.getByRole('button', { name: 'HPL' }));
+  expect(names(container)).toEqual(['丙隊', '甲隊', '乙隊', '丁隊']);
+  expect(places(container)).toEqual(['1', '2', '-', '-']);
+});
+
+test('no value last: text and date columns, a sortValue with none, and the next sort level between two without', async () => {
+  await page.viewport(1280, 800);
+  const rows = [
+    { id: '1', team: '甲', day: undefined, note: '' },
+    { id: '2', team: '乙', day: '2026-12-02', note: 'b' },
+    { id: '3', team: '丙', day: undefined, note: 'a' },
+    { id: '4', team: '丁', day: '2026-12-01', note: undefined },
+  ];
+  const cols: DataTableColumn<(typeof rows)[number]>[] = [
+    { key: 'team', label: '隊伍' },
+    { key: 'day', label: '日期', format: 'date' },
+    { key: 'note', label: '備註', sortValue: (r) => r.note },
+  ];
+  const order = (sort: { key: 'day' | 'note'; dir: 'asc' | 'desc' }[]) => {
+    const { container, unmount } = render(<DataTable label="表" urlSync={false} rows={rows} columns={cols} sort={sort} onSortChange={() => {}} />);
+    const out = names(container).join('');
+    unmount();
+    return out;
+  };
+  expect(order([{ key: 'day', dir: 'asc' }])).toBe('丁乙甲丙');
+  expect(order([{ key: 'day', dir: 'desc' }])).toBe('乙丁甲丙');
+  expect(order([{ key: 'note', dir: 'asc' }])).toBe('丙乙甲丁');
+  expect(order([{ key: 'note', dir: 'desc' }])).toBe('乙丙甲丁');
+  expect(
+    order([
+      { key: 'day', dir: 'desc' },
+      { key: 'note', dir: 'asc' },
+    ]),
+  ).toBe('乙丁丙甲');
+});
+
+test("valueText: the server's own text is shown, lined up and searched; the number still sorts and ranks", async () => {
+  await page.viewport(1280, 800);
+  const { container } = render(
+    <DataTable
+      label="排行榜"
+      urlSync={false}
+      rows={HPL}
+      columns={[
+        { key: 'team', label: '隊伍' },
+        { ...hplCol, valueText: (r) => r.text ?? '' },
+      ]}
+    />,
+  );
+  const shown = () => [...container.querySelectorAll('.ui-dt-body .ui-dt-standing-n')].map((e) => e.textContent);
+  expect(shown()).toEqual(['562.7', '12.50']);
+  const rights = [...container.querySelectorAll('.ui-dt-standing-n')].map((e) => Math.round(box(e).right));
+  expect(new Set(rights).size).toBe(1);
+  expect([...container.querySelectorAll('.ui-dt-rank [aria-hidden]')].map((e) => e.textContent)).toEqual(['#1', '#2']);
+  // No value: the dash, not valueText's empty string.
+  expect(container.querySelectorAll('.ui-dt-body [data-col="hpl"] .ui-dt-none')).toHaveLength(2);
+  await userEvent.type(screen.getByRole('searchbox'), '12.50');
+  await vi.waitFor(() => expect(names(container)).toEqual(['丙隊']));
+});

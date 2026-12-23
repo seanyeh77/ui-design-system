@@ -68,6 +68,8 @@ export interface RowModel<R extends Row> {
   cells: CellContext<R>;
   selection: Selection;
   placeLabel: string;
+  /** Whether a row has a place: a row without a value in the column sorted by has none. */
+  placed: (row: R) => boolean;
   narrow: boolean;
   /** Columns whose whole text the row's details show. */
   longCols: DataTableColumn<R>[];
@@ -105,7 +107,7 @@ function BodyRow<R extends Row>({
   /** Moving the row by hand: its shift while a row is dragged, and its grip while rows can be moved. */
   reorder: (ReturnType<Reorder['rowProps']> & { grip?: ReturnType<Reorder['gripProps']> }) | undefined;
 }) {
-  const { layout, cells, selection, placeLabel, narrow, longCols, opened, setOpened } = model;
+  const { layout, cells, selection, placeLabel, placed, narrow, longCols, opened, setOpened } = model;
   const { shownCols, expander, selectable, cellClass, mobileClass, stickyStyle } = layout;
   const { p } = cells;
   const on = !!selection.sel[id];
@@ -176,8 +178,14 @@ function BodyRow<R extends Row>({
         }
       >
         <LeadCell layout={layout} what="place" role="cell" data-label={placeLabel}>
-          <span className="ui-dt-place-n">{format.number(at + 1)}</span>
-          {move ? <PlaceMove d={move} /> : null}
+          {placed(r) ? (
+            <>
+              <span className="ui-dt-place-n">{format.number(at + 1)}</span>
+              {move ? <PlaceMove d={move} /> : null}
+            </>
+          ) : (
+            <span className="ui-dt-none">-</span>
+          )}
         </LeadCell>
         <LeadCell layout={layout} what="exp" role="cell">
           {canOpen ? (

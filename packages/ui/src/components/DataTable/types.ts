@@ -25,8 +25,12 @@ interface ColumnBase<R extends Row> {
    *  row's place in this column (「#2」), each part lined up from row to row. For a number field; needs `better`. Ranks
    *  count every row, not only those a search or filter keeps; equal values share a place. */
   standing?: boolean;
-  /** What to sort by when it is not the field itself. */
-  sortValue?: (row: R) => number | string;
+  /** The number as you write it, when the server sends its text (4 significant digits, say): shown, searched and copied
+   *  instead of the formatted field, with `unit` after it. Sorting, `standing` and totals still use the number. */
+  valueText?: (row: R) => string;
+  /** What to sort by when it is not the field itself. A row with no value (null, undefined, '' or NaN) comes last in
+   *  both directions, and `place` gives it no number. */
+  sortValue?: (row: R) => number | string | null | undefined;
   /** Least width (px), for any column. It does not change which column takes the room left: the first text column
    *  still does, with or without a width. */
   width?: number;
@@ -207,8 +211,8 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
    *  their order, so the row someone is reading does not move. 「重新排序」 in the toolbar gets a dot and sorts them
    *  again; the place column shows how far each row will move. A new sort, search or filter sorts at once. */
   holdOrder?: boolean;
-  /** A first column with each row's place in the order shown (1, 2, 3…). true heads it 「名次」; a string is the
-   *  heading. */
+  /** A first column with each row's place in the order shown (1, 2, 3…); 「-」 for a row with no value in the column
+   *  sorted by. true heads it 「名次」; a string is the heading. */
   place?: boolean | string;
   /** The signed-in reader's own row: a 3 px accent bar on its left and 「你」 after its first cell. In a table that
    *  scrolls in its own box (no page numbers), it stays at the bottom of the box while its place is below the rows shown. */

@@ -454,6 +454,11 @@
   flex: none;
   max-width: none;
 }
+/* A cell with fullText too: its own box is otherwise held to the column's width, which is what is being measured. */
+.ui-dt.is-measuring .ui-dt-cell.is-hug .ui-dt-full {
+  flex: none;
+  max-width: none;
+}
 /* Loading bars keep their width in the cell (a flex box would shrink them). */
 .ui-dt-skelrow .ui-skel {
   flex: none;

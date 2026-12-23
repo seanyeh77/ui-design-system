@@ -78,7 +78,7 @@ const columns: DataTableColumn<Import>[] = [
 - `filters={[{ key, label, type: 'list' | 'range' }]}`：「篩選」彈出框，勾選即生效；條件列在工具列下方，可逐一移除。`list` 的選項沒給時從資料取出；`range` 用 `scale`、`unitLabel` 換輸入單位。選項互斥時 `multiple: false`。
 - 搜尋：預設搜尋所有欄位，按「/」移到搜尋框；`search.keys` 限定欄位，`render` 的欄位給 `searchText`；`search: false` 拿掉搜尋框。筆數：有 `summary` 時「全部 24」已經是筆數，工具列只在搜尋或篩選後顯示「10 / 24 筆」；沒有 `summary` 時一頁內的表格顯示「24 筆」，有頁碼時由下方的「第 1–10 筆，共 24 筆」說。螢幕閱讀器一律念得到筆數。每一處筆數的單位是 `unit`（預設「筆」）。
 - `toolbar={false}`：沒有工具列，給 3 到 5 列、不需要搜尋和篩選的小表格；點欄位標題仍可排序。
-- 排序：點欄位標題，Shift＋點加成下一層；`defaultSort`、`maxSort`，`sortValue` 給排序用的值，`sortable: false` 不能排序。
+- 排序：點欄位標題，Shift＋點加成下一層；`defaultSort`、`maxSort`，`sortValue` 給排序用的值，沒有值的列兩個方向都排最後，`sortable: false` 不能排序。
 - `bulkActions={(ids, clear) => …}`：每列有勾選框，勾選後表格上方出現「已選 n 筆」和批次按鈕；看不到的列自動取消勾選；手機卡片沒有表頭，「全選」放在這一列的最前面，和列的勾選框同一欄。
 - 使用者要自己排順序的清單（套用順序由上而下的規則）給 `onReorder={(rows, { row, from, to }) => setRows(rows)}`：每列第一格開頭有拖曳把手（滑過、聚焦時出現，觸控螢幕一直顯示，位置一直保留），拖曳或鍵盤（Tab 到把手，空白鍵拿起，↑ ↓ 移動，空白鍵放下，Esc 取消）調整順序。有 `onReorder` 時沒有依欄位排序（沒有「排序」按鈕，欄標題不能點來排序）；不和 `defaultSort`、`sortable: true` 一起用。
 - `rowHref={(row) => url}`：整列是連結（中鍵、Ctrl＋點開新分頁）；SPA 另給 `onRowOpen` 推路由；只給 `onRowOpen` 編譯不過（列沒有連結就點不開），用 Drawer 編輯時 `rowHref` 給 `?id=…` 這種網址。第一欄的 `render` 裡不再放連結。
@@ -93,7 +93,7 @@ const columns: DataTableColumn<Import>[] = [
 
 ## 排行榜
 
-- `place`：最前面加「名次」欄（字串換欄名）。欄位 `better`：點標題第一下把好的排前面。`standing: true`（要有 `better`）：長條、數字、單位、「#名次」每列對齊，同分同名次。
+- `place`：最前面加「名次」欄（字串換欄名），排序的欄沒有值的列寫「-」。欄位 `better`：點標題第一下把好的排前面。`standing: true`（要有 `better`）：長條、數字、單位、「#名次」每列對齊，同分同名次。數字要照 server 給的文字顯示時（4 位有效數字）給 `valueText: (r) => r.text`，排序和名次仍用數字。
 - `isMine`：讀者的列左邊 accent 線、第一格「你」（`mineLabel`），捲出畫面時貼在表格底部。
 - `holdOrder`：資料更新時列不跳，改變的格子閃一下，會移動的列寫 ↑n / ↓n，按工具列的「重新排序」才重排。`sort`、`onSortChange` 由頁面控制排序。
 - `cards={false}`：窄的地方不變卡片，改成較密的表格左右捲動。

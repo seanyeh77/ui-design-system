@@ -9,7 +9,7 @@ const field = <R extends Row>(row: R, key: string): unknown => (row as Record<st
 
 /** Cell text: money as NT$ 1,280, dates as 2026/11/04（三）, numbers with their unit after them. */
 export function cellText<R extends Row>(c: DataTableColumn<R>, v: unknown): string {
-  if (v === null || v === undefined || v === '') return '-';
+  if (isMissing(v)) return '-';
   // 'YYYY-MM-DD' is that calendar day in any time zone (toDate).
   const asDate = () => toDate(v);
   // sign: a positive figure is written with 「+」 (the minus comes from format).
@@ -27,6 +27,17 @@ export function cellText<R extends Row>(c: DataTableColumn<R>, v: unknown): stri
         ? format.number(v, c.decimals ?? (c.unit === 'GB' || c.unit === 'MB' ? 'size' : 0))
         : String(v);
   return plus + (c.unit ? `${n} ${c.unit}` : n);
+}
+
+/** No value: null, undefined, an empty string or not a number. The cell shows 「-」 and the row sorts last. */
+export const isMissing = (v: unknown): boolean => v === null || v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v));
+
+/** A row's cell text: the column's own valueText (with its unit), else the field formatted. */
+export function rowText<R extends Row>(c: DataTableColumn<R>, row: R): string {
+  const v = field(row, c.key);
+  if (!c.valueText || isMissing(v)) return cellText(c, v);
+  const t = c.valueText(row);
+  return c.unit ? `${t} ${c.unit}` : t;
 }
 
 /** Date formats: shown as dates, written as <time>, sorted by time. */
@@ -81,7 +92,7 @@ export function searchHit<R extends Row>(row: R, cols: DataTableColumn<R>[], fil
   return cols.some((c) => {
     if (keys && !keys.includes(c.key)) return false;
     const raw = field(row, c.key);
-    let t = c.searchText ? c.searchText(row) : c.render ? '' : cellText(c, raw);
+    let t = c.searchText ? c.searchText(row) : c.render ? '' : rowText(c, row);
     const opt = filters.find((x) => x.key === c.key)?.options.find((o) => o.value === String(raw));
     if (opt) t += ' ' + opt.label;
     if (!t && c.render) t = raw == null ? '' : String(raw);

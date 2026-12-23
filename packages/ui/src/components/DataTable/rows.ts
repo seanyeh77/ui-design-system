@@ -1,5 +1,5 @@
 import { get } from './columns';
-import { asDate, cellText, isDateCol, matches, searchHit, type SortLevel } from './filters';
+import { asDate, isDateCol, isMissing, matches, rowText, searchHit, type SortLevel } from './filters';
 import type { DataTableColumn, DataTableView, FilterValue, ResolvedFilter, Row } from './types';
 
 /** A row with its place in `rows`. */
@@ -26,6 +26,22 @@ export interface RowQuery<R extends Row> {
 export const passes = <R extends Row>({ cols, filters, values, q, searchKeys }: RowQuery<R>, r: R, skip?: string): boolean =>
   (!q || searchHit(r, cols, filters, q, searchKeys)) && filters.every((f) => f.key === skip || matches(f, r, values[f.key]));
 
+/** What a column sorts a row by: its sortValue, a date's time (an ISO string or a Date, not its text), or the field. */
+function sortBy<R extends Row>(cols: DataTableColumn<R>[], key: string): (r: R) => unknown {
+  const col = cols.find((c) => c.key === key);
+  return (r) => {
+    if (col?.sortValue) return col.sortValue(r);
+    const v = get(r, key);
+    return v instanceof Date || (col && isDateCol(col)) ? asDate(v)?.getTime() : v;
+  };
+}
+/** Whether a row has a place in the order: it has a value in the column the rows are sorted by first. */
+export function hasPlace<R extends Row>(cols: DataTableColumn<R>[], sort: SortLevel[]): (r: R) => boolean {
+  if (!sort.length) return () => true;
+  const val = sortBy(cols, sort[0].key);
+  return (r) => !isMissing(val(r));
+}
+
 /** The rows of a view and a summary tab (all, sumAll before the tab), then those the search and filters keep, sorted. */
 export function selectRows<R extends Row>(
   rows: R[],
@@ -43,21 +59,15 @@ export function selectRows<R extends Row>(
   let list = all.filter((x) => passes(query, x.r));
   if (sort.length) {
     // The first level decides; the next only between rows the first finds equal; then the rows' own order.
-    const by = sort.map((l) => {
-      const col = cols.find((c) => c.key === l.key);
-      // Dates by time (an ISO string or a Date), not by their text.
-      const val = (r: R): unknown => {
-        if (col?.sortValue) return col.sortValue(r);
-        const v = get(r, l.key);
-        if (v instanceof Date || (col && isDateCol(col))) return asDate(v)?.getTime() ?? -Infinity;
-        return v;
-      };
-      return { val, d: l.dir === 'asc' ? 1 : -1 };
-    });
+    // A row with no value comes last in both directions.
+    const by = sort.map((l) => ({ val: sortBy(cols, l.key), d: l.dir === 'asc' ? 1 : -1 }));
     list = [...list].sort((a, b) => {
       for (const { val, d } of by) {
         const x = val(a.r);
         const y = val(b.r);
+        const none = Number(isMissing(x)) - Number(isMissing(y));
+        if (none) return none;
+        if (isMissing(x)) continue;
         const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'zh-Hant');
         if (c) return c * d;
       }
@@ -92,7 +102,7 @@ export function standingsOf<R extends Row>(rows: R[], cols: DataTableColumn<R>[]
       .sort((a, b) => (lower ? a.v - b.v : b.v - a.v));
     const rank = new Map<R, number>();
     vals.forEach((x, k) => rank.set(x.r, k > 0 && x.v === vals[k - 1].v ? (rank.get(vals[k - 1].r) ?? k + 1) : k + 1));
-    const nw = Math.max(1, ...vals.map((x) => [...cellText({ ...c, unit: undefined }, x.v)].length));
+    const nw = Math.max(1, ...vals.map((x) => [...rowText({ ...c, unit: undefined }, x.r)].length));
     out[c.key] = { rank, best: vals[0]?.v ?? 0, nw, rw: String(vals.length).length + 1 };
   }
   return out;
