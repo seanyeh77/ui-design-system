@@ -160,3 +160,42 @@ test("color 'market': a series that ended higher is drawn in market-up, lower in
   expect(lines).toContain('var(--market-up)');
   expect(lines).toContain('var(--market-down)');
 });
+
+test('with few points nothing runs past the chart: hover columns, guide, readout and status band; the guide stays on its point', async () => {
+  await page.viewport(700, 800);
+  for (const width of [360, 700]) {
+    for (const n of [1, 2, 3, 5]) {
+      const { container, unmount } = render(
+        <div style={{ width, overflow: 'auto' }}>
+          <LineChart
+            label="t"
+            labels={['12:00', '15:00', '18:00', '21:00', '00:00'].slice(0, n)}
+            series={[{ name: '一條名字比較長的線', values: [1, 2, 3, 2, 1].slice(0, n) }]}
+            status={{
+              label: '狀態',
+              segments: [{ from: 0, to: n, value: 'a' }],
+              classes: [
+                { value: 'a', label: '甲' },
+                { value: 'b', label: '乙' },
+              ],
+            }}
+          />
+        </div>,
+      );
+      const box = container.firstElementChild as HTMLElement;
+      const at = `${width} px, ${n} points`;
+      await new Promise((r) => setTimeout(r, 50));
+      expect(box.scrollWidth, at).toBeLessThanOrEqual(width);
+      const cols = [...container.querySelectorAll<HTMLElement>('.ui-chart-col')];
+      const labels = [...container.querySelectorAll<HTMLElement>('.ui-chart-xlabels > span')];
+      for (const [j, col] of cols.entries()) {
+        await userEvent.hover(col);
+        const guide = container.querySelector('.ui-chart-guide') as HTMLElement;
+        const x = guide.getBoundingClientRect().left - box.getBoundingClientRect().left;
+        expect(Math.abs(x - (parseFloat(labels[j].style.left) / 100) * width), `${at}, guide ${j}`).toBeLessThanOrEqual(1.5);
+        expect(box.scrollWidth, `${at}, readout ${j}`).toBeLessThanOrEqual(width);
+      }
+      unmount();
+    }
+  }
+});

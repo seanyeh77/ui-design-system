@@ -18,7 +18,7 @@ export function ProgressRing({ value, label, size = 72, className }: ProgressRin
   const r = (size - sw) / 2;
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(100, value || 0));
-  const t = useCountUp(v, 900);
+  const t = useCountUp(900);
   const mid = size / 2;
   return (
     <svg

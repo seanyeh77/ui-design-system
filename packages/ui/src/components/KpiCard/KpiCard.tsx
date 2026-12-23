@@ -10,7 +10,7 @@ import { TrendIcon } from '../../internal/glyphs';
 export interface KpiCardProps {
   /** What is measured: 「本月營收」. */
   label: string;
-  /** The figure, as a number (counts up from 0 when it appears). */
+  /** The figure, as a number (counts up from 0 when it first appears; a later value is shown at once). */
   value: number;
   /** 'money' shows NT$ 1,280; 'percent' 1 decimal without the % sign: pass unit="%" (same as DataTable). Default 'number'. */
   format?: 'number' | 'money' | 'percent';
@@ -86,7 +86,7 @@ export function KpiCard(props: KpiCardProps) {
   const hero = size === 'hero';
   devWarn(compact && !!spark, 'KpiCard', 'size="compact" draws no sparkline, so spark is ignored. Drop spark, or use the default size.');
   devWarn(props.format === 'percent' && !unit, 'KpiCard', 'format=\'percent\' shows the number only; pass unit="%" for the smaller % after it.');
-  const t = useCountUp(value, 900);
+  const t = useCountUp(900);
   const valRef = React.useRef<HTMLDivElement>(null);
   // The hero number shrinks to 28 px at the least: below that it is no bigger than a normal KPI's.
   useFitText(valRef, [value, props.format, unit, decimals, props.compact, props.currency, I18N.locale, size], hero ? 28 : 20);

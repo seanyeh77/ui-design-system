@@ -101,3 +101,16 @@ test('Alert: the ✕ is centred on the action button, and its box ends where an 
   expect(Math.abs(act.top + act.height / 2 - (close.top + close.height / 2))).toBeLessThanOrEqual(1);
   expect(Math.abs(close.right - (b.querySelector('.ui-alert-action') as HTMLElement).getBoundingClientRect().right)).toBeLessThanOrEqual(1);
 });
+
+test('Alert: a long path in the title or the body breaks instead of being cut', () => {
+  const long = '不符：/floors/0/rounds/143/zones/0/temp_c/another/very/long/segment：必須是數字';
+  const { container } = render(
+    <div style={{ width: 304 }}>
+      <Alert tone="danger" title={long}>
+        {long}
+      </Alert>
+    </div>,
+  );
+  const alert = container.querySelector('.ui-alert') as HTMLElement;
+  expect(alert.scrollWidth).toBeLessThanOrEqual(alert.clientWidth);
+});

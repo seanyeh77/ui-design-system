@@ -204,7 +204,20 @@ export function LineChart({
     const x = ((e.clientX - r.left) / r.width) * W;
     return Math.max(0, Math.min(n - 1, Math.round((x - L) / step)));
   };
-  const edge = { left: ((L - step / 2) / W) * 100 + '%', right: ((W - R - step / 2) / W) * 100 + '%' };
+  // Each point's hover column is centred on it, a step wide. With few points half a step is wider than the room beside
+  // the first and the last one: their columns are cut at the chart's edges (cutL, cutR px), so the page never widens.
+  const hitL = Math.max(0, L - step / 2);
+  const hitR = Math.min(W, R + step / 2);
+  const cutL = hitL - (L - step / 2);
+  const cutR = R + step / 2 - hitR;
+  const edge = { left: (hitL / W) * 100 + '%', right: ((W - hitR) / W) * 100 + '%' };
+  const colStyle = (j: number) => {
+    const from = j === 0 ? hitL : X(j) - step / 2;
+    const to = j === n - 1 ? hitR : X(j) + step / 2;
+    return { flexGrow: to - from, '--at': ((X(j) - from) / (to - from)) * 100 + '%' } as React.CSSProperties;
+  };
+  // The readout beside its point: on the left of the points further right, and never past the chart's edges.
+  const tipShift = (x: number) => `translateX(clamp(${-x}px, ${x > L + (R - L) * 0.65 ? '-100% - 12px' : '12px'}, calc(${W - x}px - 100%)))`;
   // An x label centred under its point, moved inside when it would run past the chart's left or right edge.
   const xLabelShift = (x: number) => `translateX(clamp(${-x}px, -50%, calc(${W - x}px - 100%)))`;
   const legend = series.length > 1 || band;
@@ -422,6 +435,7 @@ export function LineChart({
               key={j}
               onMouseEnter={() => !dragging.current && setHi(j)}
               className="ui-chart-col"
+              style={colStyle(j)}
               onClick={
                 onSelect
                   ? (e) => {
@@ -457,16 +471,14 @@ export function LineChart({
         </div>
         {!all.length ? <div className="ui-chart-empty">{empty ?? tr('這段時間沒有資料')}</div> : null}
         {shown >= 0 ? (
-          <ChartTip
-            title={labels[shown]}
-            style={{ left: (X(shown) / W) * 100 + '%', transform: shown > n * 0.65 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)' }}
-            rows={tipRows(shown)}
-          />
+          <ChartTip title={labels[shown]} style={{ left: (X(shown) / W) * 100 + '%', transform: tipShift(X(shown)) }} rows={tipRows(shown)} />
         ) : null}
       </div>
       {status ? (
-        <div style={{ marginLeft: edge.left, marginRight: edge.right }}>
-          <StatusBand {...status} count={n} times={labels} legend={false} className="is-attached" />
+        <div style={{ marginLeft: edge.left, marginRight: edge.right, overflow: 'clip' }}>
+          <div style={{ marginLeft: -cutL, marginRight: -cutR }}>
+            <StatusBand {...status} count={n} times={labels} legend={false} className="is-attached" />
+          </div>
         </div>
       ) : null}
       <div className="ui-chart-xlabels is-placed" aria-hidden="true">

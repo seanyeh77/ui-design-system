@@ -5,8 +5,9 @@ import { announce } from '../announce';
 import { cssZoom, cx, reduced, resizeObserver, useMedia } from './util';
 import type { KpiCardProps } from '../components/KpiCard/KpiCard';
 
-/** 0 → 1 with an ease-out over ms, restarted when target changes; 1 at once with reduced motion. */
-export function useCountUp(target: unknown, ms: number): number {
+/** 0 → 1 with an ease-out over ms, once, when it appears: a later value is shown at once, so a live figure does not
+ *  start over. 1 at once with reduced motion. */
+export function useCountUp(ms: number): number {
   // Reduced motion from useMedia: false on the server and while hydrating, so the markup matches; then the final value.
   const still = useMedia('(prefers-reduced-motion: reduce)');
   const [t, setT] = React.useState(0);
@@ -22,7 +23,7 @@ export function useCountUp(target: unknown, ms: number): number {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [target, ms]);
+  }, [ms]);
   return still ? 1 : t;
 }
 

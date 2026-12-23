@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { KpiCard } from '../../index';
 
@@ -139,4 +139,17 @@ test('hero: two columns of a wide Grid; its own row when the Grid is narrower th
   expect(a.top).toBeGreaterThanOrEqual(hero.bottom);
   expect(Math.round(hero.width)).toBe(700);
   await page.viewport(1280, 800);
+});
+
+test('the figure counts up once: a later value is shown at once, never from 0 again', async () => {
+  const { container, rerender } = render(<KpiCard size="compact" label="溫度" value={24.1} decimals={1} />);
+  const live = () => container.querySelector('.ui-kpi-live')?.textContent;
+  await vi.waitFor(() => expect(live()).toBe('24.1'), { timeout: 3000 });
+  const seen = new Set<string | undefined>();
+  rerender(<KpiCard size="compact" label="溫度" value={24.3} decimals={1} />);
+  for (let i = 0; i < 12; i++) {
+    seen.add(live());
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+  expect([...seen]).toEqual(['24.3']);
 });
