@@ -9,6 +9,7 @@
 
 ### Patch Changes
 
+- 修正：窄於 480 px 的 DataTable 不能拖曳欄寬。
 - @seanyeh77/tokens@0.91.0
 
 ## 0.90.0

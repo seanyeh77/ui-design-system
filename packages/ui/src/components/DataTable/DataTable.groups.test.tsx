@@ -273,3 +273,10 @@ test('cards: one line between two cards of a group, none under its heading', asy
   expect(line('s1')).toEqual(['0px', '0px']);
   expect(line('s2')).toEqual(['1px', '0px']);
 });
+
+test('a table narrower than 480 px keeps the column borders that drag', () => {
+  const { container } = render(table({}, 400));
+  const grip = container.querySelector('.ui-dt-head .ui-col-resize') as HTMLElement;
+  expect(container.querySelector('.ui-dt.is-cards')).toBeNull();
+  expect(grip.getBoundingClientRect().height).toBeGreaterThan(40);
+});

@@ -235,7 +235,8 @@ button.ui-md-link.is-row {
   .ui-md-table-tools {
     display: none;
   }
-  .ui-col-resize {
+  /* Only this table's: the query also matches inside any other component's narrow container. */
+  .ui-md-table .ui-col-resize {
     display: none;
   }
   .ui-md-table {
