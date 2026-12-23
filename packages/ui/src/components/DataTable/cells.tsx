@@ -158,7 +158,14 @@ export function cellContent<R extends Row>(ctx: CellContext<R>, r: R, c: DataTab
   else if (ci === 0 && p.onChange)
     // The row's button: the keyboard's way to select the row (a click anywhere on it does the same).
     v = (
-      <button type="button" className="ui-dt-rowlink ui-dt-rowpick" aria-pressed={id === p.value} onClick={() => p.onChange?.(id, r)}>
+      <button
+        type="button"
+        className="ui-dt-rowlink ui-dt-rowpick"
+        aria-pressed={p.rowPopup ? undefined : id === p.value}
+        aria-haspopup={p.rowPopup}
+        aria-current={(p.rowPopup && id === p.value) || undefined}
+        onClick={() => p.onChange?.(id, r)}
+      >
         {v}
       </button>
     );

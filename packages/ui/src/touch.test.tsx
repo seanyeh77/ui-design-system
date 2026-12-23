@@ -276,3 +276,19 @@ test.each([
   expect(r.height).toBe(h);
   for (const y of [r.top - 3, r.bottom + 3]) expect(document.elementFromPoint(r.left + 40, y)?.closest('button')).toBe(head);
 });
+
+test('touch: rows of a narrow cards={false} table are 48 px tall', async () => {
+  await page.viewport(390, 800);
+  const { container } = render(
+    <UI.DataTable
+      label="區域"
+      rows={[{ id: 'a', name: '北列 1' }]}
+      columns={[{ key: 'name', label: '區域' }]}
+      cards={false}
+      density="compact"
+      toolbar={false}
+      urlSync={false}
+    />,
+  );
+  expect(container.querySelector<HTMLElement>('[data-rid="a"]')?.offsetHeight).toBeGreaterThanOrEqual(48);
+});

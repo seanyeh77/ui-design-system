@@ -110,3 +110,27 @@ test('the line of columns is 28 px tall while its names fit on one line', async 
   await waitFor(() => expect(document.querySelector('.ui-dt-beside-text')?.textContent).toContain('右邊還有'));
   expect((document.querySelector('.ui-dt-beside') as HTMLElement).offsetHeight).toBe(28);
 });
+
+test('rowPopup: a row’s button opens a dialog instead of being a toggle; its own long text ends in an ellipsis', async () => {
+  const cut = {
+    ...cols[0],
+    render: (r: R) => (
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>{r.name + '很長的名稱'.repeat(8)}</span>
+    ),
+  };
+  const props = { value: 'n1', onChange: () => {}, columns: [cut, ...cols.slice(1)] } as Partial<DataTableProps<R>>;
+  const { rerender } = render(table(props));
+  await settle();
+  const btns = () => [...document.querySelectorAll<HTMLElement>('.ui-dt-rowpick')];
+  expect(btns().map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+  expect(btns()[0].getAttribute('aria-haspopup')).toBeNull();
+  const cell = btns()[0].closest('.ui-dt-cell') as HTMLElement;
+  expect(btns()[0].getBoundingClientRect().right).toBeLessThanOrEqual(cell.getBoundingClientRect().right - 6);
+  expect((cell.closest('.ui-dt-row') as HTMLElement).offsetHeight).toBeLessThan(40);
+  rerender(table({ ...props, rowPopup: 'dialog' } as Partial<DataTableProps<R>>));
+  expect(btns().map((b) => [b.getAttribute('aria-pressed'), b.getAttribute('aria-haspopup'), b.getAttribute('aria-current')])).toEqual([
+    [null, 'dialog', 'true'],
+    [null, 'dialog', null],
+    [null, 'dialog', null],
+  ]);
+});

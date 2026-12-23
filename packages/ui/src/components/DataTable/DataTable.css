@@ -1774,6 +1774,12 @@
     height: 2px;
     margin-right: 8px;
   }
+  /* A finger: the whole row is a target. */
+  @media (pointer: coarse) {
+    .ui-dt.is-tableonly .ui-dt-body .ui-dt-row {
+      min-height: var(--touch-target);
+    }
+  }
 }
 
 /* Row details in cards: the label and value pairs under the fields, then 「顯示細節」 / 「收合」. */
@@ -1909,7 +1915,10 @@ button.ui-dt-group-in:hover {
 .ui-dt-body .ui-dt-cell .ui-dt-rowlink:focus-visible {
   outline-offset: 1px;
 }
+/* Never wider than its cell, so a page's own text in it can end in an ellipsis. */
 .ui-dt-rowpick {
+  min-width: 0;
+  max-width: 100%;
   padding: 0;
   border: 0;
   background: transparent;

@@ -71,6 +71,7 @@ export function checkProps<R extends Row>(p: DataTableProps<R>, filters: Resolve
     'DataTable',
     'value is given without onChange, so rows cannot be selected in the table. Pass onChange={(id, row) => …} too.',
   );
+  devWarn(p.rowPopup !== undefined && !p.onChange, 'DataTable', 'rowPopup does nothing without onChange. Pass onChange={(id, row) => …} too.');
   devWarn(
     p.groupBy?.closed !== undefined && !p.groupBy.onClosedChange,
     'DataTable',
