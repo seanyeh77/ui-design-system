@@ -1904,6 +1904,11 @@ button.ui-dt-group-in:hover {
 .ui-dt-body .ui-dt-row.has-pick {
   cursor: pointer;
 }
+/* As wide as its text: a ring drawn inside would lie over the last letter. 1 px outside, it fits in the cell's padding
+   (6 px or more). */
+.ui-dt-body .ui-dt-cell .ui-dt-rowlink:focus-visible {
+  outline-offset: 1px;
+}
 .ui-dt-rowpick {
   padding: 0;
   border: 0;
@@ -1933,6 +1938,14 @@ button.ui-dt-group-in:hover {
     height: 32px;
   }
   .ui-dt.is-compact:not(.is-cards) .ui-dt-acts .ui-iconbtn {
+    width: 28px;
+    height: 28px;
+  }
+  /* The line of columns: one line of text, two when the names need them. */
+  .ui-dt.is-compact:not(.is-cards) > .ui-dt-beside {
+    min-height: 28px;
+  }
+  .ui-dt.is-compact:not(.is-cards) > .ui-dt-beside > .ui-iconbtn {
     width: 28px;
     height: 28px;
   }
@@ -1977,14 +1990,19 @@ button.ui-dt-group-in:hover {
     }
     .ui-dt.is-compact:not(.is-cards, .has-acts) .ui-dt-head > .ui-dt-cell[data-col].is-lastcol {
       padding-right: 6px;
-      /* The arrow's own white space must not make the table scroll. */
-      overflow: clip;
     }
     .ui-dt.is-compact:not(.is-cards) .ui-dt-sort > .ui-dt-arrow:last-child {
       width: 10px;
       height: 10px;
       margin-inline: -6px -8px;
       stroke-width: 3;
+    }
+    /* No neighbour to reach over: 8 px, ending where the cell's padding does. */
+    .ui-dt.is-compact:not(.is-cards) .is-lastcol > .ui-dt-sort > .ui-dt-arrow:last-child {
+      width: 8px;
+      height: 8px;
+      margin-inline: -6px;
+      stroke-width: 3.5;
     }
   }
 }

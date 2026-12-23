@@ -46,7 +46,9 @@ test.each([
     await settle();
     expect(widths()).toEqual(before);
     const arrow = document.querySelector('.ui-dt-sort.is-on .ui-dt-arrow') as HTMLElement;
-    expect(arrow.getBoundingClientRect().width).toBe(10);
+    expect(arrow.getBoundingClientRect().width).toBe(name === '用電' ? 8 : 10);
+    // The last heading holds its arrow whole (ui check reads this as cut text).
+    for (const h of heads().slice(-1)) expect(h.scrollWidth).toBe(h.clientWidth);
     const label = document.querySelector('.ui-dt-sort.is-on > span') as HTMLElement;
     expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
     // Right after the name; its own white space (2 px on each side) may lie over the name and the border.
@@ -84,4 +86,27 @@ test('cards={false}: no warning about names that phone cards cut', async () => {
   render(table({ columns: long, cards: undefined }));
   await waitFor(() => expect(warn.mock.calls.flat().join(' ')).toContain('phone cards cut it off'));
   warn.mockRestore();
+});
+
+test('the ring of a focused row name lies outside its text and inside its cell', async () => {
+  render(table({ value: 'n1', onChange: () => {} } as Partial<DataTableProps<R>>));
+  await settle();
+  const name = screen.getByRole('button', { name: '北列 1' });
+  name.focus();
+  await userEvent.keyboard('{Shift}');
+  const st = getComputedStyle(name);
+  expect(st.outlineStyle).toBe('solid');
+  const out = parseFloat(st.outlineOffset) + parseFloat(st.outlineWidth);
+  expect(parseFloat(st.outlineOffset)).toBeGreaterThan(0);
+  const [n, c] = [name, name.closest('.ui-dt-cell') as HTMLElement].map((e) => e.getBoundingClientRect());
+  expect(n.left - out).toBeGreaterThanOrEqual(c.left);
+  expect(n.right + out).toBeLessThanOrEqual(c.right);
+  expect(n.top - out).toBeGreaterThanOrEqual(c.top);
+  expect(n.bottom + out).toBeLessThanOrEqual(c.bottom);
+});
+
+test('the line of columns is 28 px tall while its names fit on one line', async () => {
+  render(table({ columns: cols.map((c, i) => (i ? { ...c, width: 110 } : c)) }));
+  await waitFor(() => expect(document.querySelector('.ui-dt-beside-text')?.textContent).toContain('右邊還有'));
+  expect((document.querySelector('.ui-dt-beside') as HTMLElement).offsetHeight).toBe(28);
 });

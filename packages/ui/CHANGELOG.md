@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.93.1
+
+### Patch Changes
+
+- DataTable：緊湊密度下，寫其他欄的那一行最少高 28 px（原本 40 px）。修正：最後一欄的排序箭頭超出格子 2 px，`ui check` 誤報文字被切掉；列名稱的焦點框壓到最後一個字。
+- @seanyeh77/tokens@0.93.1
+
 ## 0.93.0
 
 ### Minor Changes

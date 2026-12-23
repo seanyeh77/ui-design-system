@@ -59,7 +59,6 @@ a.ui-wb-brand:focus-visible,
   outline-offset: 2px;
 }
 .ui-tab:focus-visible,
-.ui-dt-rowlink:focus-visible,
 .ui-dt-sort:focus-visible,
 .ui-dt-exp-btn:focus-visible,
 .ui-dt-long.is-cut:focus-visible,
@@ -88,8 +87,9 @@ a.ui-wb-brand:focus-visible,
   outline-offset: -2px;
 }
 /* DataTable cells clip what overflows them (a cut long text, a code link in a sentence): anything focusable inside a
-   cell draws the outline inside itself. :is() lifts the rule above the outside-outline list (.ui-code.is-link…). */
-.ui-dt-cell :is(.ui-code.is-link.is-location, *):focus-visible {
+   cell draws the outline inside itself. :is() lifts the rule above the outside-outline list (.ui-code.is-link…).
+   A row's name (ui-dt-rowlink) is as wide as its text and draws it 1 px outside (DataTable.css). */
+.ui-dt-cell :is(.ui-code.is-link.is-location, *):not(.ui-dt-rowlink):focus-visible {
   outline-offset: -2px;
 }
 
