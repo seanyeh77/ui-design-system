@@ -415,6 +415,34 @@ export function Zones({ header, density = 'compact' }: { header?: 'plain' | 'ban
   );
 }
 
+// cards={false} narrower than its columns: it scrolls, and the line under it names the columns not fully shown.
+const SENSORS = [
+  { id: 'n1', name: '北列 1', temp: 23.4, rh: 48, co: 517, kw: 12.1, fan: 1180 },
+  { id: 'n2', name: '北列 2', temp: 24.1, rh: 47, co: 542, kw: 18.6, fan: 1391 },
+  { id: 's1', name: '南列 1', temp: 28.6, rh: 49, co: 634, kw: 15.1, fan: 2024 },
+];
+export function Sensors() {
+  return (
+    <UI.DataTable
+      label="感測器"
+      rows={SENSORS}
+      urlSync={false}
+      toolbar={false}
+      cards={false}
+      stickyFirst
+      density="compact"
+      columns={[
+        { key: 'name', label: '區域', width: 100 },
+        { key: 'temp', label: '溫度', numeric: true, unit: '°C', decimals: 1 },
+        { key: 'rh', label: '濕度', numeric: true, unit: '%' },
+        { key: 'co', label: '二氧化碳', numeric: true, unit: 'ppm' },
+        { key: 'kw', label: '用電', numeric: true, unit: 'kW', decimals: 1 },
+        { key: 'fan', label: '風扇', numeric: true, unit: 'rpm' },
+      ]}
+    />
+  );
+}
+
 export default function Preview() {
   return (
     <div>
@@ -430,6 +458,9 @@ export default function Preview() {
         </div>
         <div style={{ flex: '0 1 400px', minWidth: 0 }}>
           <Zones header="band" />
+        </div>
+        <div style={{ flex: '0 1 400px', minWidth: 0 }}>
+          <Sensors />
         </div>
       </div>
     </div>

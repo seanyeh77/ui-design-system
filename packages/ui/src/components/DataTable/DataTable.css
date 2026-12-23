@@ -316,6 +316,26 @@
 .ui-dt-scroller.has-more::after {
   opacity: 1;
 }
+/* The box ends between two columns: the last one is whole, so nothing fades over its numbers. */
+.ui-dt:has(> .ui-dt-beside.is-whole) > .ui-dt-scroller::after {
+  opacity: 0;
+}
+/* Under a table that scrolls sideways: the columns not fully shown, and a button for each side. Two lines of room, so
+   the height stays while the names change. */
+.ui-dt-beside {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  margin-top: var(--space-1);
+  font-size: var(--text-small);
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.ui-dt-beside-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
 /* A table without page numbers can hold many rows: it scrolls in a box up to 560 px tall, its header staying on top.
    With page numbers (is-paged) a page is short, so it has no height limit and no box of its own to scroll in. Either
    way the wheel passes on to the page at the box's end (no overscroll-behavior: contain). */
@@ -1574,12 +1594,12 @@
 .ui-card.is-flush > .ui-dt > :not(.ui-dt-scroller) {
   padding-inline: var(--space-4);
 }
-/* Nothing under the table (no page numbers, no scroll hint): the last row ends at the card's edge, without an empty
+/* Nothing under the table (no page numbers, no line of columns): the last row ends at the card's edge, without an empty
    band and a second line under it. */
-.ui-card.is-flush > .ui-dt:not(:has(> .ui-dt-foot, > .ui-scroll-hint)) {
+.ui-card.is-flush > .ui-dt:not(:has(> .ui-dt-foot, > .ui-dt-beside)) {
   padding-bottom: 0;
 }
-.ui-card.is-flush > .ui-dt:not(:has(> .ui-dt-foot, > .ui-scroll-hint)) > .ui-dt-scroller > .ui-dt-scroll {
+.ui-card.is-flush > .ui-dt:not(:has(> .ui-dt-foot, > .ui-dt-beside)) > .ui-dt-scroller > .ui-dt-scroll {
   border-bottom: 0;
 }
 .ui-card.is-flush > .ui-dt .ui-dt-scroll {

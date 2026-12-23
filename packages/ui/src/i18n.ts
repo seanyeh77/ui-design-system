@@ -195,6 +195,12 @@ export const I18N: I18nState = {
       '縮排 {n} 個 tab': 'indented {n} tabs',
       '縮排 {a} 個 tab、{b} 格': 'indented {a} tabs and {b} spaces',
       向右捲動: 'Scroll right',
+      往左看: 'Show columns on the left',
+      往右看: 'Show columns on the right',
+      '左邊還有 {n} 欄：{list}': '{n} more on the left: {list}',
+      '右邊還有 {n} 欄：{list}': '{n} more on the right: {list}',
+      '{list} 等': '{list} and more',
+      '；': '; ',
       筆: 'rows',
       '1 筆': '1 row',
       // Separators: full-width in Chinese, ASCII and a space in English.

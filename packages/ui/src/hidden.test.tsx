@@ -103,7 +103,7 @@ const cases: [string, number, number | undefined, React.ReactNode, string][] = [
       rows={[{ id: '1', a: 'x', b: 'x', c: 'x', d: 'x' }]}
       rowActions={() => <IconButton icon="copy" label="複製" />}
     />,
-    '.ui-scroll-hint',
+    '.ui-dt-beside',
   ],
 ];
 test.each(cases)('hidden for a moment: %s', async (_name, w, h, node, selector) => {

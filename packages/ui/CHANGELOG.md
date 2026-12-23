@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.92.0
+
+### Minor Changes
+
+- DataTable：放不下所有欄時，表格下面一行寫出左右兩邊沒有完整顯示的欄名，並有往左、往右的箭頭按鈕，取代「向右捲動」的提示。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.92.0
+
 ## 0.91.1
 
 ### Patch Changes

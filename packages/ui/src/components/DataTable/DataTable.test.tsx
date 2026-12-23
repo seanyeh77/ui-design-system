@@ -333,7 +333,7 @@ test('a table wider than its box shows a fade and a scroll hint', async () => {
   );
   const outer = container.querySelector<HTMLElement>('.ui-dt-scroller');
   await waitFor(() => expect(outer?.classList.contains('has-more')).toBe(true));
-  expect(screen.getByText('向右捲動')).toBeTruthy();
+  expect(screen.getByText('右邊還有 2 欄：欄位 d、欄位 e')).toBeTruthy();
 });
 
 test('a table whose minimum widths fit does not scroll, however long a cell is', async () => {
@@ -348,7 +348,7 @@ test('a table whose minimum widths fit does not scroll, however long a cell is',
   const box = container.querySelector<HTMLElement>('.ui-dt-scroll');
   expect(box && box.scrollWidth <= box.clientWidth + 1).toBe(true);
   expect(container.querySelector('.ui-dt-scroller')?.classList.contains('has-more')).toBe(false);
-  expect(screen.queryByText(/左右滑動|向右捲動/)).toBeNull();
+  expect(screen.queryByText(/邊還有/)).toBeNull();
 });
 
 test('a hidden column starts off, can be turned on in 「欄位」, and is off again after a new resetKey', async () => {
@@ -448,13 +448,13 @@ test('no scroll hint when the table fits, also after a column is hidden', async 
       <DataTable cards={false} columns={wide} rows={rows} urlSync={false} search={false} />
     </div>,
   );
-  await waitFor(() => expect(container.querySelector('.ui-scroll-hint')).not.toBeNull());
+  await waitFor(() => expect(container.querySelector('.ui-dt-beside')).not.toBeNull());
   rerender(
     <div style={{ width: 640 }}>
       <DataTable cards={false} columns={wide.slice(0, 3)} rows={rows} urlSync={false} search={false} />
     </div>,
   );
-  await waitFor(() => expect(container.querySelector('.ui-scroll-hint')).toBeNull());
+  await waitFor(() => expect(container.querySelector('.ui-dt-beside')).toBeNull());
   const scroll = container.querySelector<HTMLElement>('.ui-dt-scroll');
   expect(scroll && scroll.scrollWidth <= scroll.clientWidth + 1).toBe(true);
 });
@@ -742,7 +742,7 @@ test('phone cards: no sideways fade or 「左右滑動」 when nothing scrolls, 
   expect(scroller.classList.contains('has-more')).toBe(false);
   const after = getComputedStyle(scroller, '::after');
   expect(after.display === 'none' || after.opacity === '0').toBe(true);
-  expect(container.querySelector('.ui-scroll-hint')).toBeNull();
+  expect(container.querySelector('.ui-dt-beside')).toBeNull();
   // No mask or gradient on the cards themselves.
   for (const el of container.querySelectorAll<HTMLElement>('.ui-dt-scroll, .ui-dt-body .ui-dt-row, .ui-dt-bulk')) {
     expect(getComputedStyle(el).maskImage).toBe('none');
@@ -1672,7 +1672,7 @@ test('a table that turns into cards drops the scroll hint in the same render: ca
   const table = container.querySelector<HTMLElement>('.ui-dt') as HTMLElement;
   // Read at once, before the next frame measures again.
   expect(table.classList.contains('is-cards')).toBe(true);
-  expect(table.querySelector('.ui-scroll-hint, .has-more')).toBeNull();
+  expect(table.querySelector('.ui-dt-beside, .has-more')).toBeNull();
 });
 
 test('cards whose table is hidden for a moment (a tab, a panel, width 0) stay cards: no flash as a table, no scroll hint', async () => {
@@ -1691,7 +1691,7 @@ test('cards whose table is hidden for a moment (a tab, a panel, width 0) stay ca
   const seen: string[] = [];
   const mo = new MutationObserver(() => {
     if (!table.classList.contains('is-cards')) seen.push('table');
-    if (table.querySelector('.ui-scroll-hint')) seen.push('hint');
+    if (table.querySelector('.ui-dt-beside')) seen.push('hint');
   });
   mo.observe(table, { attributes: true, childList: true, subtree: true });
   const settle = () => new Promise((r) => setTimeout(r, 150));
@@ -1773,7 +1773,7 @@ test('a column dragged wider in a table under 960 px keeps it a table, which scr
   fireEvent.pointerMove(grip, { button: 0, pointerId: 1, clientX: 850 });
   fireEvent.pointerUp(grip, { button: 0, pointerId: 1, clientX: 850 });
   const isTable = async () => {
-    await screen.findByText('向右捲動');
+    await screen.findByText(/右邊還有/);
     expect(document.querySelector('.ui-dt.is-cards')).toBeNull();
     expect(screen.getByRole('separator', { name: '調整「甲」欄寬' }).getAttribute('aria-valuenow')).toBe('750');
   };

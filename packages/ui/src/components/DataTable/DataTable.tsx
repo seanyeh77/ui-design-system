@@ -5,7 +5,8 @@ import { plainMinus } from '../../format';
 import { tr, unitFor, type CountUnit } from '../../i18n';
 import { devWarn } from '../../internal/dev';
 import { moveBlock, useReorder } from '../../internal/reorder';
-import { ScrollHint, useScrollHint } from '../../internal/scrollHint';
+import { useScrollHint } from '../../internal/scrollHint';
+import { ColumnsBeside } from './ColumnsBeside';
 import { useStored } from '../../internal/stored';
 import { TableDialog, markdownTable } from '../../internal/tableTools';
 import { TOUCH_ONLY, cssZoom, cx, useMedia, useNarrow, watchSize } from '../../internal/util';
@@ -131,7 +132,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const hidden: Record<string, boolean> = {};
   cols.forEach((c, i) => (hidden[c.key] = i > 0 && (toggled[c.key] ?? !!c.hidden)));
   const shownCols = cols.filter((c) => !hidden[c.key]);
-  const { ref: scrollRef, more: scrollMore, overflows, scrolled, onScroll } = useScrollHint();
+  const { ref: scrollRef, more: scrollMore, overflows, onScroll } = useScrollHint();
   React.useImperativeHandle(p.scrollRef, () => scrollRef.current as HTMLDivElement, [scrollRef]);
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const rowEls = React.useRef<Record<string, HTMLDivElement | null>>({});
@@ -373,7 +374,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       {bulk}
       {table(false)}
       {/* Cards never scroll sideways: the answer measured for the table is not theirs. */}
-      <ScrollHint show={overflows && !narrow} done={scrolled} />
+      {overflows && !narrow ? <ColumnsBeside box={scrollRef} cols={shownCols} sticky={sticky} /> : null}
       {pages}
       <TableDialog open={zoomed} onClose={() => setZoomed(false)} title={p.caption || p.label}>
         <div

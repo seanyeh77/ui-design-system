@@ -127,4 +127,6 @@ const columns: DataTableColumn<Import>[] = [
 - `holdOrder`：資料更新時列不跳，改變的格子閃一下，會移動的列寫 ↑n / ↓n，按工具列的「重新排序」才重排。`sort`、`onSortChange` 由頁面控制排序。
 - `cards={false}`：窄的地方不變卡片，改成較密的表格左右捲動。
 
+放不下時表格左右捲動，下面一行寫兩邊沒有完整顯示的欄（「右邊還有 2 欄：用電 kW、風扇 rpm」）和往左、往右的箭頭按鈕，每按一次多看一欄；不用自己寫提示。`stickyFirst` 讓第一欄留著，才知道每個數字是哪一列的。
+
 外觀、欄寬計算、工具列排法、動畫與手機卡片的完整規格在 repo 的 `docs/maintaining/DataTable.md`。
