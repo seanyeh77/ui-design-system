@@ -19,7 +19,8 @@ interface ColumnBase<R extends Row> {
   /** false: the heading does not sort, and the column is left out of 「排序」. Default true. */
   sortable?: boolean;
   /** Which values are better: the first click on the heading puts the best first ('higher': from the largest; 'lower':
-   *  from the smallest, e.g. a time), and `standing` ranks by it. Default: numbers from the largest, text from A. */
+   *  from the smallest, e.g. a time), and `standing` ranks by it. 'lower' also writes 「越低越好」 after the
+   *  heading. Default: numbers from the largest, text from A. */
   better?: 'higher' | 'lower';
   /** A leaderboard cell: a thin bar against the best value of the column (by `better`), the number, its unit and the
    *  row's place in this column (「#2」), each part lined up from row to row. For a number field; needs `better`. Ranks

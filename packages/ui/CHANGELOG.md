@@ -1,5 +1,20 @@
 # @seanyeh77/ui
 
+## 0.89.0
+
+### Minor Changes
+
+- Checklist：新的狀態 `error`（檢查本身出錯，算進總數並寫出件數）；項目的 `statusText` 和 `tone` 換掉那一項的狀態字和色調；`bare` 沒有自己的卡片，放進 Card、Section、Drawer 用。
+  
+  DataTable：`better: 'lower'` 的欄名後面會寫「越低越好」。
+- bf298a5: DataTable：沒有值的列（`null`、`undefined`、空字串、`NaN`）在兩個排序方向都排最後，`place` 不替它編名次。欄位新增 `valueText`，直接顯示 server 給的數字文字，排序和 `standing` 仍用數字。
+  
+  修正：短文字和數字欄有 `fullText` 時欄寬量得太窄，內容被切掉。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.89.0
+
 ## 0.88.0
 
 ### Minor Changes

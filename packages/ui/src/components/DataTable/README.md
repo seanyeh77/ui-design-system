@@ -93,7 +93,7 @@ const columns: DataTableColumn<Import>[] = [
 
 ## 排行榜
 
-- `place`：最前面加「名次」欄（字串換欄名），排序的欄沒有值的列寫「-」。欄位 `better`：點標題第一下把好的排前面。`standing: true`（要有 `better`）：長條、數字、單位、「#名次」每列對齊，同分同名次。數字要照 server 給的文字顯示時（4 位有效數字）給 `valueText: (r) => r.text`，排序和名次仍用數字。
+- `place`：最前面加「名次」欄（字串換欄名），排序的欄沒有值的列寫「-」。欄位 `better`：點標題第一下把好的排前面，`'lower'` 的欄名後面會寫「越低越好」。`standing: true`（要有 `better`）：長條、數字、單位、「#名次」每列對齊，同分同名次。數字要照 server 給的文字顯示時（4 位有效數字）給 `valueText: (r) => r.text`，排序和名次仍用數字。
 - `isMine`：讀者的列左邊 accent 線、第一格「你」（`mineLabel`），捲出畫面時貼在表格底部。
 - `holdOrder`：資料更新時列不跳，改變的格子閃一下，會移動的列寫 ↑n / ↓n，按工具列的「重新排序」才重排。`sort`、`onSortChange` 由頁面控制排序。
 - `cards={false}`：窄的地方不變卡片，改成較密的表格左右捲動。

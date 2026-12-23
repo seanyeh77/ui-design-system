@@ -78,3 +78,64 @@ test('wide: one line per row; under 560 px the result goes under the name, the B
   expect(lineOf(820)).toEqual({ sameLine: true, badgeLeft: true, btnRight: true });
   expect(lineOf(360)).toEqual({ sameLine: false, badgeLeft: true, btnRight: true });
 });
+
+test('error checks count in the total and are written by their words; statusText and tone change one Badge only', () => {
+  const own: ChecklistGroup[] = [
+    {
+      id: 'g',
+      title: '正確性',
+      items: [
+        { id: '1', title: '一', status: 'passed', statusText: '通過（舊版）' },
+        { id: '2', title: '二', status: 'passed', statusText: '最近一次未通過', tone: 'warning' },
+        { id: '3', title: '三', status: 'failed' },
+        { id: '4', title: '四', status: 'error', onOpen },
+        { id: '5', title: '五', status: 'error', statusText: '逾時' },
+        { id: '6', title: '六', status: 'error' },
+      ],
+    },
+  ];
+  render(<Checklist groups={own} statusLabels={{ error: '評測系統錯誤' }} />);
+  expect(screen.getByRole('status').textContent).toBe('2 / 6 通過，1 失敗，2 評測系統錯誤，1 逾時');
+  expect(row('一').textContent).toContain('通過（舊版）');
+  expect(row('一').querySelector('.ui-badge')?.classList.contains('is-success')).toBe(true);
+  expect(row('二').querySelector('.ui-badge')?.classList.contains('is-warning')).toBe(true);
+  expect(row('四').querySelector('.ui-badge')?.classList.contains('is-warning')).toBe(true);
+  expect(screen.getByRole('button', { name: '看原因：四' })).toBeTruthy();
+  const bar = document.querySelector('.ui-checklist-sum .ui-checklist-bar') as HTMLElement;
+  expect([...bar.children].map((c) => c.className)).toEqual(['is-passed', 'is-passed', 'is-failed', 'is-error', 'is-error', 'is-error']);
+  cleanup();
+});
+
+test('bare has no cards; a long state never covers the name, and the names line up, at 760 and 340 px', () => {
+  for (const width of [760, 340]) {
+    render(
+      <div style={{ width }}>
+        <Checklist
+          bare
+          groups={[
+            {
+              id: 'g',
+              title: '正確性',
+              items: [
+                { id: '1', title: '小測資', status: 'passed' },
+                { id: '2', title: '大測資', status: 'error', statusText: '評測系統錯誤而且文字很長很長', result: '主機沒有回應', onOpen },
+              ],
+            },
+          ]}
+        />
+      </div>,
+    );
+    const group = document.querySelector('.ui-checklist-group') as HTMLElement;
+    expect(getComputedStyle(group).boxShadow).toBe('none');
+    expect(getComputedStyle(group).paddingLeft).toBe('0px');
+    const lefts = [...document.querySelectorAll('.ui-checklist-row')].map((r) => {
+      const main = (r.querySelector('.ui-checklist-main') as HTMLElement).getBoundingClientRect();
+      const badge = r.querySelector('.ui-badge') as HTMLElement;
+      expect(badge.getBoundingClientRect().right).toBeLessThanOrEqual(main.left);
+      expect(badge.scrollWidth).toBeLessThanOrEqual(badge.clientWidth + 1);
+      return Math.round(main.left);
+    });
+    expect(new Set(lefts).size).toBe(1);
+    cleanup();
+  }
+});

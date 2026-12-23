@@ -87,6 +87,40 @@ export const AllPassed = {
   render: () => <Demo width={820} start={99} plan={PLAN.map(({ group, title, ok }) => ({ group, title, ok: ok || '答案正確，1.1 秒' }))} />,
 };
 
+/** bare inside a Card: the Card is the frame. An error check counts in the total and is written beside it; statusText
+ *  and tone are one check's own words and colour. */
+export const BareInCard = {
+  render: () => (
+    <div style={{ maxWidth: 640 }}>
+      <UI.Card title="提交前檢查">
+        <UI.Checklist
+          bare
+          statusLabels={{ error: '評測系統錯誤' }}
+          groups={[
+            {
+              id: 'env',
+              title: '環境',
+              items: [
+                { id: 'a', title: 'SSH 連線', status: 'passed', result: '連線 38 ms' },
+                { id: 'b', title: '載入模組', status: 'passed', statusText: '通過（舊版）', result: '用 11 月的評測程式通過' },
+              ],
+            },
+            {
+              id: 'test',
+              title: '正確性',
+              items: [
+                { id: 'c', title: '小測資 1', status: 'passed', statusText: '最近一次未通過', tone: 'warning', result: '12/20 通過過一次' },
+                { id: 'd', title: '小測資 2', status: 'failed', result: '第 12 行輸出不同', onOpen: () => {} },
+                { id: 'e', title: '大測資', status: 'error', result: '評測主機沒有回應', onOpen: () => {} },
+              ],
+            },
+          ]}
+        />
+      </UI.Card>
+    </div>
+  ),
+};
+
 /** A skipped check does not count; summary={false} leaves out the overall count. */
 export const SkippedNoSummary = {
   render: () => (

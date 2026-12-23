@@ -597,6 +597,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.ui-dt-lower {
+  flex: none;
+  margin-left: 4px;
+  color: var(--ink-muted);
+  font-size: var(--text-mini);
+  font-weight: 400;
+}
 .ui-dt-arrow {
   opacity: 0;
   color: var(--ink-muted);

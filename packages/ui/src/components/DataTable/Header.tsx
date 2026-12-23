@@ -29,6 +29,14 @@ function HeadCheck({ checked, onChange, label, touch }: DataTableHeaderCheck & {
   );
 }
 
+/** better: 'lower': 「越低越好」 after the column's name. Seen beside the name; screen readers hear it as the heading's
+ *  description, so the name stays short when it is read with every cell. */
+const LowerHint = () => (
+  <span className="ui-dt-lower" aria-hidden="true">
+    {tr('越低越好')}
+  </span>
+);
+
 /** The header row: a heading sorts by its column, its border sets the column's width. */
 export function HeaderRow<R extends Row>({
   layout,
@@ -123,6 +131,7 @@ export function HeaderRow<R extends Row>({
         const at = sort.findIndex((l) => l.key === c.key);
         const cur = at >= 0;
         const many = sort.length > 1;
+        const lower = c.better === 'lower';
         return (
           <div
             key={c.key}
@@ -132,16 +141,21 @@ export function HeaderRow<R extends Row>({
             aria-sort={c.sortable === false ? undefined : at === 0 ? (sort[0].dir === 'asc' ? 'ascending' : 'descending') : 'none'}
             className={cellClass(c, ci)}
             style={stickyStyle(ci)}
+            aria-description={lower && c.sortable === false ? tr('越低越好') : undefined}
             data-col={c.key}
           >
             {c.sortable === false ? (
               // In a span of its own, so the heading's least width can read the name (see headMin).
-              <span className="ui-dt-headlabel">{c.label}</span>
+              <span className="ui-dt-headlabel">
+                {c.label}
+                {lower ? <LowerHint /> : null}
+              </span>
             ) : (
               <button
                 type="button"
                 className={cx('ui-dt-sort', cur && 'is-on')}
                 aria-label={cur && many ? tr('{name}，第 {n} 排序，{dir}', { name: c.label, n: at + 1, dir: dirWord(sort[at].dir) }) : undefined}
+                aria-description={lower ? tr('越低越好') : undefined}
                 aria-keyshortcuts="Shift+Enter"
                 onClick={(e) => sortBy(c, e.shiftKey)}
                 onKeyDown={(e) => {
@@ -152,6 +166,7 @@ export function HeaderRow<R extends Row>({
                 }}
               >
                 <span>{c.label}</span>
+                {lower ? <LowerHint /> : null}
                 <Icon d={ARROWS[cur ? sort[at].dir : 'none']} size={14} className="ui-dt-arrow" />
                 {cur && many ? (
                   <span className="ui-dt-sortpri" aria-hidden="true">

@@ -252,3 +252,16 @@ test("valueText: the server's own text is shown, lined up and searched; the numb
   await userEvent.type(screen.getByRole('searchbox'), '12.50');
   await vi.waitFor(() => expect(names(container)).toEqual(['丙隊']));
 });
+
+test("better: 'lower' writes 「越低越好」 after the name, in full, as a description and not part of the name", async () => {
+  await page.viewport(1280, 800);
+  const { container } = render(<DataTable label="排行榜" urlSync={false} rows={ROWS} columns={COLS} />);
+  await new Promise((r) => setTimeout(r, 100));
+  const hints = container.querySelectorAll<HTMLElement>('.ui-dt-lower');
+  expect([...hints].map((h) => h.closest('[data-col]')?.getAttribute('data-col'))).toEqual(['ms']);
+  const button = screen.getByRole('button', { name: '執行時間' });
+  expect(button.getAttribute('aria-description')).toBe('越低越好');
+  expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);
+  const label = button.querySelector('span') as HTMLElement;
+  expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth + 1);
+});

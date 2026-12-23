@@ -486,7 +486,7 @@ lab：https://claude.ai/artifact/1dPU27LXmyQGGApk84Rbg2 。選項：D0 所有欄
 - 拖曳後長文字被切掉時，放開滑鼠才出現展開箭頭。
 - Markdown 表格的拖曳不變。
 
-## 2026-12-22 hpc-arena 回報的 DataTable 問題
+## 2026-12-23 hpc-arena 回報的 DataTable 問題
 
 hpc-arena 升級到 0.88.0 後回報。agent 重現後提議修正兩個錯誤並加 `valueText`，SeanYeh 回覆：「好」。
 
@@ -498,3 +498,18 @@ hpc-arena 升級到 0.88.0 後回報。agent 重現後提議修正兩個錯誤�
 - 沒有值：`null`、`undefined`、空字串、`NaN`。`sortValue` 可以回傳 `null` 或 `undefined`。
 - 名次只看第一層排序的欄有沒有值；沒有排序時每一列都有名次。
 - `valueText` 後面照樣接 `unit`，搜尋和複製也用這段文字。
+
+## 2026-12-23 Checklist 自訂狀態、bare，標題的「越低越好」
+
+lab：https://claude.ai/artifact/AyicJihvpMyFYdXaxZjxAV 。agent 建議 T2 F1 L1，SeanYeh 的選擇（原話）：「都照你的建議」。
+
+- T2：不算通過也不算失敗的項目（`error`）算進總數，件數用警告色接在失敗後面（「3 / 6 通過，1 失敗，1 評測系統錯誤」），分段條是警告色一格。（T1 不另外寫件數；T3 不算進總數。）
+- F1：放進 Card、Section、Drawer 的版本（`bare`）沒有框和底色，組和組之間 24 px。（F2 用一條線分開。）
+- L1：`better: 'lower'` 的欄，欄名後面同一行接灰色小字「越低越好」；越高越好的欄不標。（L2 寫在第二行。）
+
+### AI 定的細節（待確認）
+
+- `error` 的預設文字是「檢查出錯」，圖示和文字是警告色，按鈕是「看原因」。不同文字的 `error` 分開寫件數。
+- `statusText` 和 `tone` 只換那一項的 Badge；計數和分段條的顏色仍依 `status`。
+- 狀態欄和這一組最長的狀態字一樣寬，最寬 12 em（窄時 8 em），再長就換行。
+- 「越低越好」對螢幕閱讀器是標題的說明，不是欄名的一部分；手機卡片不顯示。
