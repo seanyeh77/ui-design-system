@@ -1936,6 +1936,30 @@ button.ui-dt-group-in:hover {
     width: 28px;
     height: 28px;
   }
+  /* Narrow columns: 6 px beside a value. A heading keeps 12 px where a border that drags is, so its 24 px hit area
+     covers no sort button; text under it starts where the name does. Few classes on purpose: the room for row actions,
+     the last heading's border and a padless Card's edge win. */
+  .ui-dt.is-compact:where(:not(.is-cards)) :where(.ui-dt-row) > .ui-dt-cell:where(:not(.ui-dt-sel, .ui-dt-exp, .ui-dt-acts)) {
+    padding-inline: 12px 6px;
+  }
+  .ui-dt.is-compact:where(:not(.is-cards)) :where(.ui-dt-row) > .ui-dt-cell:where(.is-num, :first-child):where(:not(.ui-dt-sel, .ui-dt-exp, .ui-dt-acts)) {
+    padding-left: 6px;
+  }
+  .ui-dt.is-compact:where(:not(.is-cards)) :where(.ui-dt-head) > .ui-dt-cell:where([data-col]) {
+    padding-right: 12px;
+  }
+  .ui-dt.is-compact:where(:not(.is-cards)) :where(.ui-dt-head) > .ui-dt-cell:where([data-col]:not(:first-child)) {
+    padding-left: 12px;
+  }
+  .ui-dt.is-compact:where(:not(.is-cards)) .ui-dt-group-in {
+    padding-inline: 6px;
+  }
+  /* The sort arrow takes no width (4 px gap - 4 + 14 - 14): it shows over the padding after the name. With a level
+     number after it (several levels) it keeps its room. */
+  .ui-dt.is-compact:not(.is-cards) .ui-dt-arrow:last-child {
+    flex: none;
+    margin-inline: -4px -14px;
+  }
   .ui-dt.is-compact.is-band:not(.is-cards) .ui-dt-group-in {
     min-height: 32px;
     font-size: var(--text-small);
@@ -1996,9 +2020,11 @@ button.ui-dt-group-in:hover {
   }
 }
 
-/* fill: the table is as tall as the room it is given, and its rows scroll inside; fewer rows leave it shorter. */
+/* fill: the table is as tall as the room it is given, and its rows scroll inside; fewer rows leave it shorter. In a
+   column without a height of its own it starts at its content's height and gives way first (not from 0: it would
+   collapse there). */
 .ui-dt.is-fill {
-  flex: 1 1 0;
+  flex: 0 1000 auto;
   height: 100%;
   min-height: 0;
 }

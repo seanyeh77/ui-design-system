@@ -40,6 +40,12 @@
   - `defaultSort={[{ key: 'prog' }, { key: 'dt', dir: 'desc' }]}`：一開始的排序；沒給 `dir` 時照點標題的第一下（文字從小到大、數字從大到小）。`resetKey` 換了時回到它。
   - 排序寫進網址：`?sort=prog,-dt`（依層級順序，`-` 是由大到小），有 `urlKey` 時是 `?procs.sort=…`，和搜尋、篩選一起由 `urlSync` 控制。和 `defaultSort` 相同時不寫；有 `defaultSort` 而全部清除時寫 `?sort=`，重新整理後維持沒有排序。網址裡不存在或不能排序的欄位會略過。
 
+## 緊湊密度
+
+- `density="compact"`（滑鼠，不含卡片）：列和欄名高 32 px。數字的格子左右 6 px；文字的格子左 12 px（和欄名對齊）、右 6 px；第一欄左 6 px。欄名左右仍是 12 px：欄寬拖曳的 24 px 點擊範圍以框線為中心，縮小會蓋到排序按鈕。分組標題左右 6 px。
+- 排序箭頭不占寬度，滑過、聚焦或正在排序時疊在欄名後面的內距上，所以排序不會讓欄變寬。多層排序時箭頭後面有數字，照常占寬度。
+- 觸控螢幕不套用（列高 48 px，箭頭一直顯示）。
+
 ## 分組
 
 - 標題列：`plain` 高 28 px、12 px 半粗、`ink-muted`、`surface` 底、下方沒有線；`band` 高 40 px（`density="compact"` 時 32 px）、14 px（緊湊 13 px）半粗、`ink`、`surface-sub` 底、下方 1 px `line`。可收合的標題是按鈕（`aria-expanded`），箭頭展開時轉 90 度；手機卡片上高 36 px，觸控螢幕的表格上 `plain` 36 px、`band` 40 px，觸控範圍仍是 48 px（`styles/touch.css`）。

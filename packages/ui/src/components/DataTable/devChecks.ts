@@ -36,7 +36,7 @@ export function checkProps<R extends Row>(p: DataTableProps<R>, filters: Resolve
   );
   // A field's name in a card has 6 em (about six characters) before it is cut with no way to read the rest.
   devWarn(
-    () => cols.slice(1).some((c) => [...c.label].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 1 : 0.55), 0) > 6.2),
+    () => p.cards !== false && cols.slice(1).some((c) => [...c.label].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 1 : 0.55), 0) > 6.2),
     'DataTable',
     () =>
       `a column name is longer than the 6 em a card gives it (${cols

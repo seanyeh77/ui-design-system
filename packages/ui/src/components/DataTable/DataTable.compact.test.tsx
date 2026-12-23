@@ -1,0 +1,78 @@
+import * as React from 'react';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { page } from 'vitest/browser';
+import { render, screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { DataTable, type DataTableProps } from '../../index';
+
+// density="compact" in a side panel: narrow columns, the sort arrow over the padding.
+
+beforeEach(() => page.viewport(1280, 800));
+
+const ROWS = [
+  { id: 'n1', name: '北列 1', temp: 23.4, rh: 48, kw: 12.1 },
+  { id: 'n2', name: '北列 2', temp: 24.1, rh: 47, kw: 18.6 },
+  { id: 's1', name: '南列 1', temp: 28.6, rh: 49, kw: 15.1 },
+];
+type R = (typeof ROWS)[number];
+const cols: DataTableProps<R>['columns'] = [
+  { key: 'name', label: '區域', width: 84 },
+  { key: 'temp', label: '溫度', numeric: true, unit: '°C', decimals: 1 },
+  { key: 'rh', label: '濕度', numeric: true, unit: '%' },
+  { key: 'kw', label: '用電', numeric: true, unit: 'kW', decimals: 1 },
+];
+const table = (p: Partial<DataTableProps<R>> = {}) => (
+  <div style={{ width: 287 }}>
+    <DataTable<R> label="區域" rows={ROWS} columns={cols} cards={false} stickyFirst density="compact" toolbar={false} urlSync={false} {...(p as object)} />
+  </div>
+);
+const box = () => document.querySelector('.ui-dt-scroll') as HTMLElement;
+const heads = () => [...document.querySelectorAll<HTMLElement>('.ui-dt-head > [data-col]')];
+const settle = () => new Promise((r) => setTimeout(r, 120));
+
+test('four columns fit a 287 px side panel, also while one is sorted, and no width changes', async () => {
+  render(table());
+  await settle();
+  expect(box().scrollWidth).toBe(box().clientWidth);
+  const widths = () => heads().map((h) => h.getBoundingClientRect().width);
+  const before = widths();
+  for (const name of ['溫度', '濕度', '用電']) {
+    await userEvent.click(screen.getByRole('button', { name }));
+    await settle();
+    expect(widths()).toEqual(before);
+    const arrow = document.querySelector('.ui-dt-sort.is-on .ui-dt-arrow') as HTMLElement;
+    expect(arrow.getBoundingClientRect().width).toBe(14);
+    const label = document.querySelector('.ui-dt-sort.is-on > span') as HTMLElement;
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    // After the name, and at most 2 px (its own white space) past its column.
+    expect(arrow.getBoundingClientRect().left).toBeGreaterThanOrEqual(label.getBoundingClientRect().right - 0.5);
+    expect(arrow.getBoundingClientRect().right).toBeLessThanOrEqual((arrow.closest('[data-col]') as HTMLElement).getBoundingClientRect().right + 2);
+  }
+});
+
+test('no border that drags covers a sort button; text lines up with its heading', async () => {
+  render(table({ columns: [...cols, { key: 'id', label: '代號', width: 80 }] }));
+  await settle();
+  const grips = [...document.querySelectorAll('.ui-dt-head .ui-col-resize')].map((g) => g.getBoundingClientRect());
+  for (const b of document.querySelectorAll('.ui-dt-sort')) {
+    const r = b.getBoundingClientRect();
+    for (const g of grips) expect(r.left >= g.right - 0.5 || r.right <= g.left + 0.5).toBe(true);
+  }
+  for (const key of ['name', 'id']) {
+    const [head, cell] = ['.ui-dt-head', '[data-rid="n1"]'].map(
+      (s) => getComputedStyle(document.querySelector(`${s} [data-col="${key}"]`) as HTMLElement).paddingLeft,
+    );
+    expect(cell).toBe(head);
+  }
+});
+
+test('cards={false}: no warning about names that phone cards cut', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const long = [cols[0], { ...cols[1], label: '目前的平均溫度值' }] as typeof cols;
+  render(table({ columns: long }));
+  await settle();
+  expect(warn.mock.calls.flat().join(' ')).not.toContain('phone cards cut it off');
+  render(table({ columns: long, cards: undefined }));
+  await waitFor(() => expect(warn.mock.calls.flat().join(' ')).toContain('phone cards cut it off'));
+  warn.mockRestore();
+});

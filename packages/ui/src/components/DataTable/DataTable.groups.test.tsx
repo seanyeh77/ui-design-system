@@ -207,6 +207,24 @@ test('fill: the table is as tall as its room, the rows scroll in it; few rows le
   expect(b.scrollHeight).toBe(b.clientHeight);
 });
 
+test('fill in a column without a height: as tall as its rows, and it gives way when they do not fit', () => {
+  const at = (rows: Z[]) => (
+    <div style={{ width: 500, height: 400, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <div data-testid="above" style={{ height: 60 }} />
+        <DataTable<Z> label="區域" rows={rows} columns={cols} urlSync={false} toolbar={false} fill pageSize={100} />
+      </div>
+    </div>
+  );
+  const { container, rerender } = render(at(ROWS.slice(0, 2)));
+  const b = box(container);
+  expect(b.scrollHeight).toBe(b.clientHeight);
+  expect(b.clientHeight).toBeGreaterThan(130);
+  rerender(at(many));
+  expect(Math.abs(b.getBoundingClientRect().height - 340)).toBeLessThan(0.5);
+  expect(screen.getByTestId('above').offsetHeight).toBe(60);
+});
+
 test('scrollRef is the box; every row has its id in data-rid', () => {
   const ref = React.createRef<HTMLDivElement>();
   const { container } = render(table({ scrollRef: ref }));

@@ -258,7 +258,7 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
   /** Makes the rows selectable, one at a time: called with the row's id and the row on a click on the row, or Enter on
    *  its first cell. Not with rowHref (the row opens its page). */
   onChange?: (id: string, row: R) => void;
-  /** 'compact': 32 px rows, for a side panel or a dense screen; on touch screens rows stay 48 px. Default 'comfortable'
+  /** 'compact': 32 px rows and narrow columns, for a side panel or a dense screen; on touch screens rows stay 48 px. Default 'comfortable'
    *  (48 px). */
   density?: 'comfortable' | 'compact';
   /** As tall as its container at most (a flex column, or a parent with a height), the rows scrolling inside, instead of

@@ -84,8 +84,8 @@ const columns: DataTableColumn<Import>[] = [
 - `rowHref={(row) => url}`：整列是連結（中鍵、Ctrl＋點開新分頁）；SPA 另給 `onRowOpen` 推路由；只給 `onRowOpen` 編譯不過（列沒有連結就點不開），用 Drawer 編輯時 `rowHref` 給 `?id=…` 這種網址。第一欄的 `render` 裡不再放連結。
 - 分組：`groupBy={{ key: 'group' }}`，見下面的「分組」。
 - 選取一列（和地圖、細節面板連動）：`value`（列的 `id`）加 `onChange={(id, row) => …}`，點列或在第一格按 Enter 選取。`value` 從外面改變時，表格只在自己的框裡捲到那一列，不捲頁面、不移動焦點。不和 `rowHref` 一起用；要勾選多列時用 `bulkActions`。
-- `density="compact"`：列高 32 px，用在側欄或資訊密集的畫面；觸控螢幕仍是 48 px。預設 48 px。
-- `fill`：高度填滿容器剩下的空間（容器是直排 flex，或自己有高度；放在 Card 裡時高度給 Card），列在框裡捲動；沒給時框最高 560 px。
+- `density="compact"`：列高 32 px、數值左右各 6 px、排序箭頭不占欄寬，用在側欄或資訊密集的畫面；觸控螢幕仍是一般的列高和欄寬。預設 48 px。側欄放不下時，第一欄給 `width`（主要欄預設至少 120 px）。
+- `fill`：高度填滿容器剩下的空間（容器是直排 flex，或自己有高度；直排 flex 沒有固定高度時依內容高，放不下才縮；放在 Card 裡時高度給 Card），列在框裡捲動；沒給時框最高 560 px。
 - `scrollRef`：捲動的框。每一列的 `data-rid` 是列的 `id`，頁面要自己讀捲動位置時用這兩個。
 - `totals={{ amount: 'sum', rate: 'avg' }}`：合計列，有金額或數量要加總時才開（看情況）。`stickyFirst`：欄位多、常橫向捲動時固定第一欄（看情況）。`views`：幾組固定的看法（「我負責的」）時才開（看情況）。
 - 對齊：欄位標題一律靠左、一行；數字靠右，文字靠左；只有勾選框的欄，勾選框在格子正中間（有 `headerCheck` 時靠右，和標題的勾選框對齊）；格子裡的 TextField、Select 填滿欄寬。
