@@ -1965,6 +1965,29 @@ button.ui-dt-group-in:hover {
     font-size: var(--text-small);
   }
 }
+/* In a side panel (under 640 px of its own width) the headings are 6 px too. Their borders do not drag there: the
+   24 px hit area would cover the names. The sort arrow is 10 px, so it stays inside its column. */
+@container ui-dt (max-width: 639px) {
+  @media not (pointer: coarse) {
+    .ui-dt.is-compact:not(.is-cards) .ui-dt-head > .ui-dt-cell[data-col] .ui-col-resize {
+      display: none;
+    }
+    .ui-dt.is-compact:where(:not(.is-cards)) :where(.ui-dt-row) > .ui-dt-cell:where([data-col]) {
+      padding-inline: 6px;
+    }
+    .ui-dt.is-compact:not(.is-cards, .has-acts) .ui-dt-head > .ui-dt-cell[data-col].is-lastcol {
+      padding-right: 6px;
+      /* The arrow's own white space must not make the table scroll. */
+      overflow: clip;
+    }
+    .ui-dt.is-compact:not(.is-cards) .ui-dt-sort > .ui-dt-arrow:last-child {
+      width: 10px;
+      height: 10px;
+      margin-inline: -6px -8px;
+      stroke-width: 3;
+    }
+  }
+}
 /* A finger: a heading that folds is a whole 48 px target; a name too long wraps, since nothing hovers. */
 @media (pointer: coarse) {
   /* Drawn 36 px tall; touch.css widens where a tap counts to 48 px. */

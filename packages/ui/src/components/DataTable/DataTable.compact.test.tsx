@@ -16,13 +16,13 @@ const ROWS = [
 ];
 type R = (typeof ROWS)[number];
 const cols: DataTableProps<R>['columns'] = [
-  { key: 'name', label: '區域', width: 84 },
+  { key: 'name', label: '區域', width: 64 },
   { key: 'temp', label: '溫度', numeric: true, unit: '°C', decimals: 1 },
   { key: 'rh', label: '濕度', numeric: true, unit: '%' },
   { key: 'kw', label: '用電', numeric: true, unit: 'kW', decimals: 1 },
 ];
-const table = (p: Partial<DataTableProps<R>> = {}) => (
-  <div style={{ width: 287 }}>
+const table = (p: Partial<DataTableProps<R>> = {}, width = 287) => (
+  <div style={{ width }}>
     <DataTable<R> label="區域" rows={ROWS} columns={cols} cards={false} stickyFirst density="compact" toolbar={false} urlSync={false} {...(p as object)} />
   </div>
 );
@@ -30,30 +30,39 @@ const box = () => document.querySelector('.ui-dt-scroll') as HTMLElement;
 const heads = () => [...document.querySelectorAll<HTMLElement>('.ui-dt-head > [data-col]')];
 const settle = () => new Promise((r) => setTimeout(r, 120));
 
-test('four columns fit a 287 px side panel, also while one is sorted, and no width changes', async () => {
-  render(table());
+// The unit after each value, or in the heading.
+const inName = cols.map((c) => (c.unit ? { ...c, label: `${c.label} ${c.unit}`, unit: undefined } : c)) as typeof cols;
+test.each([
+  ['the values', cols],
+  ['the headings', inName],
+])('four columns with the unit in %s fit a 287 px side panel, also while one is sorted, and no width changes', async (_, columns) => {
+  render(table({ columns }));
   await settle();
   expect(box().scrollWidth).toBe(box().clientWidth);
   const widths = () => heads().map((h) => h.getBoundingClientRect().width);
   const before = widths();
   for (const name of ['溫度', '濕度', '用電']) {
-    await userEvent.click(screen.getByRole('button', { name }));
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(name) }));
     await settle();
     expect(widths()).toEqual(before);
     const arrow = document.querySelector('.ui-dt-sort.is-on .ui-dt-arrow') as HTMLElement;
-    expect(arrow.getBoundingClientRect().width).toBe(14);
+    expect(arrow.getBoundingClientRect().width).toBe(10);
     const label = document.querySelector('.ui-dt-sort.is-on > span') as HTMLElement;
     expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
-    // After the name, and at most 2 px (its own white space) past its column.
-    expect(arrow.getBoundingClientRect().left).toBeGreaterThanOrEqual(label.getBoundingClientRect().right - 0.5);
+    // Right after the name; its own white space (2 px on each side) may lie over the name and the border.
+    expect(arrow.getBoundingClientRect().left).toBeGreaterThanOrEqual(label.getBoundingClientRect().right - 2.5);
     expect(arrow.getBoundingClientRect().right).toBeLessThanOrEqual((arrow.closest('[data-col]') as HTMLElement).getBoundingClientRect().right + 2);
   }
 });
 
-test('no border that drags covers a sort button; text lines up with its heading', async () => {
-  render(table({ columns: [...cols, { key: 'id', label: '代號', width: 80 }] }));
+test.each([
+  [800, 6],
+  [400, 0],
+])('at %s px wide no border that drags covers a sort button (%s borders); text lines up with its heading', async (width, borders) => {
+  render(table({ columns: [...cols, { key: 'id', label: '代號', width: 80 }, { key: 'id2', label: '第二個代號' }] as typeof cols }, width));
   await settle();
-  const grips = [...document.querySelectorAll('.ui-dt-head .ui-col-resize')].map((g) => g.getBoundingClientRect());
+  const grips = [...document.querySelectorAll('.ui-dt-head .ui-col-resize')].map((g) => g.getBoundingClientRect()).filter((r) => r.width);
+  expect(grips.length).toBe(borders);
   for (const b of document.querySelectorAll('.ui-dt-sort')) {
     const r = b.getBoundingClientRect();
     for (const g of grips) expect(r.left >= g.right - 0.5 || r.right <= g.left + 0.5).toBe(true);

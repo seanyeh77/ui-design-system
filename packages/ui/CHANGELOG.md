@@ -4,7 +4,7 @@
 
 ### Minor Changes
 
-- DataTable：`density="compact"` 的欄變窄，數字左右各 6 px，排序箭頭不占欄寬。修正：`fill` 放在沒有固定高度的直排 flex 裡會塌成 0 高；`cards={false}` 時不再警告欄名在手機卡片上會被截斷。
+- DataTable：`density="compact"` 的欄變窄，數字左右各 6 px，排序箭頭不占欄寬；表格窄於 640 px 時欄名也是 6 px，欄寬不能拖曳。修正：`fill` 放在沒有固定高度的直排 flex 裡會塌成 0 高；`cards={false}` 時不再警告欄名在手機卡片上會被截斷。
 
 ### Patch Changes
 
