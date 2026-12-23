@@ -5,7 +5,12 @@ import { I18N, tr } from '../../i18n';
 import { kpiText, smoothPath, useCountUp, useFitText, type Point } from '../../internal/chart';
 import { cx, digits } from '../../internal/util';
 import { codeText } from '../InlineCode/InlineCode';
+import { Icon } from '../../icons/Icon';
+import { includeIcons } from '../../icons/store';
+import phCaretRight from '../../icons/ph/caret-right';
 import { TrendIcon } from '../../internal/glyphs';
+
+includeIcons(phCaretRight);
 
 export interface KpiCardProps {
   /** What is measured: 「本月營收」. */
@@ -37,6 +42,11 @@ export interface KpiCardProps {
   spark?: number[];
   /** The comparison period after the change. Default 「較上週」. */
   compareLabel?: string;
+  /** Makes the whole card a button that opens the details behind the figure (a Drawer, a page): a small arrow at its top
+   *  right, a gray ground on hover. Do not wrap the card in a button of your own. */
+  onClick?: () => void;
+  /** What the button does, for screen readers: 「查看平均溫度的詳細分析」. Default 「查看（label）的詳細資料」. */
+  actionLabel?: string;
   /** Its own class names. */
   className?: string;
   /** `compact`: a 22 px number for a top bar, no sparkline; with verdict and target below. `hero`: the one most important
@@ -80,6 +90,8 @@ export function KpiCard(props: KpiCardProps) {
     size = 'default',
     verdict,
     target,
+    onClick,
+    actionLabel,
     className,
   } = props;
   const compact = size === 'compact';
@@ -117,8 +129,11 @@ export function KpiCard(props: KpiCardProps) {
   }
   const showUnit = unit && props.format !== 'money';
   return (
-    <section className={cx('ui-kpi', compact && 'is-compact', hero && 'is-hero', className)}>
-      <div className="ui-kpi-label">{label}</div>
+    <section className={cx('ui-kpi', compact && 'is-compact', hero && 'is-hero', onClick && 'is-action', className)}>
+      <div className="ui-kpi-label">
+        {label}
+        {onClick ? <Icon name="caret-right" size={14} className="ui-kpi-go" /> : null}
+      </div>
       <div ref={valRef} className="ui-kpi-value">
         {/* The final figure for screen readers, as text (an aria-label on a div without a role is not read); the
             counting figure is hidden from them. */}
@@ -176,6 +191,10 @@ export function KpiCard(props: KpiCardProps) {
           {/* An HTML dot: an SVG circle would stretch with the chart. */}
           <span className="ui-kpi-area-dot" style={{ top: (area.y / 80) * 100 + '%' }} />
         </div>
+      ) : null}
+      {/* Over the card rather than around it: the figure and its change stay readable text, not the button's name. */}
+      {onClick ? (
+        <button type="button" className="ui-kpi-open" aria-label={actionLabel ?? tr('查看{name}的詳細資料', { name: label })} onClick={onClick} />
       ) : null}
     </section>
   );

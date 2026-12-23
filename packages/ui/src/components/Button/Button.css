@@ -18,6 +18,27 @@
     transform var(--dur-hover) ease,
     border-color var(--dur-hover) ease;
 }
+/* As high as a quiet IconButton, so the two line up in one row. */
+.ui-btn.is-small {
+  height: 32px;
+  padding: 0 var(--space-3);
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  font-size: 13px; /* token-exempt: the small button's text, one use */
+}
+.ui-btn.is-small > svg {
+  width: 16px;
+  height: 16px;
+}
+/* An icon alone (Popover iconOnly): square; wider when a count follows. */
+.ui-btn.is-icon {
+  min-width: var(--control-height);
+  padding: 0 9px;
+}
+.ui-btn.is-icon.is-small {
+  min-width: 32px;
+  padding: 0 7px;
+}
 .ui-btn:active:not(:disabled) {
   transform: translateY(1px);
 }

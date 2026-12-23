@@ -339,6 +339,7 @@ export const I18N: I18nState = {
       '（今天）': ' (today)',
       伺服器暫時無法回應: 'The server is not responding',
       找不到這個頁面: 'Page not found',
+      '查看{name}的詳細資料': 'See the details of {name}',
       沒有權限查看這個頁面: 'You do not have access to this page',
       '網址可能打錯了，或這個頁面已經移除。': 'The address may be wrong, or the page has been removed.',
       '這個問題已經記錄下來，請稍後重新整理再試。': 'The problem has been logged. Refresh the page later.',

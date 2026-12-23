@@ -14,6 +14,39 @@
   font-size: var(--text-compact);
   color: var(--ink-muted);
 }
+/* onClick: a button over the whole card, a small arrow at the top right. */
+.ui-kpi.is-action {
+  position: relative;
+}
+.ui-kpi.is-action:has(> .ui-kpi-open:hover) {
+  background: var(--surface-sub);
+}
+.ui-kpi.is-action > .ui-kpi-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+.ui-kpi-go {
+  flex: none;
+  color: var(--ink-muted);
+}
+.ui-kpi-open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+.ui-kpi-open:focus-visible {
+  outline-offset: -2px;
+}
+/* The card is the touch area: never grown over the controls beside it (styles/touch.css). */
+.ui-kpi-open::after {
+  content: none;
+}
 .ui-kpi-value {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -133,6 +166,15 @@
   padding: 0;
   border-left: 0;
   border-right: 0;
+}
+/* No padding there: the hover ground and the focus ring get 4 px of their own around the text, half the rows' 8 px gap,
+   so two KPIs never overlap. */
+.ui-console.is-stacked .ui-console-kpis > .ui-kpi > .ui-kpi-open {
+  inset: -4px;
+  border-radius: var(--radius-sm);
+}
+.ui-console.is-stacked .ui-console-kpis > .ui-kpi:has(> .ui-kpi-open:hover) {
+  box-shadow: 0 0 0 4px var(--surface-sub);
 }
 
 /* KpiCard size="hero": the one most important number of a page. The number at the display size (49 px), the label

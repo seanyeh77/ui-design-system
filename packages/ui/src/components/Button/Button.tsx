@@ -13,6 +13,9 @@ interface ButtonBase extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>,
   /** Shows a spinner and ignores presses while the action runs, keeping focus on the button (aria-disabled, not
    *  disabled); pair it with a progressive label such as 儲存中. */
   loading?: boolean;
+  /** 'small': 32 px high with 13 px text, for a card's heading row, the line under a table or a dense monitoring screen.
+   *  On touch screens it looks the same and its touch area is 48 px. Default 'default' (40 px). */
+  size?: 'default' | 'small';
   /** Leading icon: a built-in name such as 'plus', or custom path data. */
   icon?: IconSource;
   /** The underlying <button>. */
@@ -52,7 +55,7 @@ export type ButtonProps =
 
 /** Buttons. Labels are verbs; one primary per section; danger actions are always confirmed. */
 export function Button(props: ButtonProps) {
-  const { variant = 'secondary', loading, icon, className, children, disabled, onClick, ref, ...other } = props;
+  const { variant = 'secondary', size, loading, icon, className, children, disabled, onClick, ref, ...other } = props;
   const { confirm, confirmed, ...native } = other as typeof other & { confirm?: DangerConfirm; confirmed?: boolean };
   const [asking, setAsking] = React.useState(false);
   devWarn(
@@ -77,7 +80,7 @@ export function Button(props: ButtonProps) {
       type="button"
       {...native}
       ref={setRef}
-      className={cx('ui-btn', 'ui-btn-' + variant, loading && 'is-loading', className)}
+      className={cx('ui-btn', 'ui-btn-' + variant, size === 'small' && 'is-small', loading && 'is-loading', className)}
       disabled={disabled}
       // Loading keeps the button focusable: aria-disabled and a press that does nothing, so focus never falls to the page.
       aria-disabled={loading || native['aria-disabled'] || undefined}

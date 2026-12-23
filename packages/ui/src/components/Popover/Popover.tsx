@@ -6,11 +6,11 @@ import { FloatingPanel } from '../../internal/FloatingPanel';
 import { useOpenState, type OpenStateProps } from '../../internal/open';
 import { devWarn } from '../../internal/dev';
 
-export interface PopoverProps extends OpenStateProps {
-  /** Text of the trigger button. */
+export interface PopoverBaseProps extends OpenStateProps {
+  /** Text of the trigger button; with iconOnly its accessible name. */
   label: string;
-  /** Icon before the trigger's text. */
-  icon?: IconSource;
+  /** The trigger's size: 'small' is 32 px high, as Button's. Default 'default' (40 px). */
+  size?: 'default' | 'small';
   /** A number badge on the trigger, e.g. how many filters are on. 0 shows nothing. */
   count?: number;
   /** The unit of count, read after it by screen readers: 「篩選，2 個條件」. */
@@ -29,10 +29,28 @@ export interface PopoverProps extends OpenStateProps {
   className?: string;
 }
 
+export type PopoverProps = PopoverBaseProps &
+  (
+    | {
+        /** Icon before the trigger's text. */
+        icon?: IconSource;
+        /** true: the icon alone, with `icon`. Default false. */
+        iconOnly?: false;
+      }
+    | {
+        /** The trigger's icon. */
+        icon: IconSource;
+        /** Shows the icon alone (and the count); the label stays the button's accessible name. */
+        iconOnly: true;
+      }
+  );
+
 /** A small panel with an arrow, opened from a button on hover, click or focus. For extra detail or a few controls. */
 export function Popover({
   label,
   icon,
+  iconOnly,
+  size,
   count,
   unit,
   title,
@@ -58,9 +76,9 @@ export function Popover({
       className={cx('ui-popover', className)}
       aria-label={title ? undefined : label}
       trigger={
-        <button type="button" className={cx('ui-btn', 'ui-btn-secondary', triggerClassName)}>
+        <button type="button" className={cx('ui-btn', 'ui-btn-secondary', size === 'small' && 'is-small', iconOnly && 'is-icon', triggerClassName)}>
           {icon ? <IconOf icon={icon} /> : null}
-          {label}
+          {iconOnly ? <span className="ui-visually-hidden">{label}</span> : label}
           {count ? (
             <span className="ui-pop-count">
               {count}

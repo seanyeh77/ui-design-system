@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
-import { render } from '@testing-library/react';
-import { KpiCard } from '../../index';
+import { userEvent } from 'vitest/browser';
+import { render, screen } from '@testing-library/react';
+import { ConsoleLayout, KpiCard } from '../../index';
 
 test('compact: 22 px, no sparkline; the verdict replaces the target line only when it is not success', () => {
   const { container, rerender } = render(
@@ -152,4 +153,54 @@ test('the figure counts up once: a later value is shown at once, never from 0 ag
     await new Promise((r) => requestAnimationFrame(r));
   }
   expect([...seen]).toEqual(['24.3']);
+});
+
+test('onClick: a button over the card and no further, named by actionLabel; the figure stays text beside it', async () => {
+  const onClick = vi.fn();
+  const { container, rerender } = render(
+    <KpiCard size="compact" label="平均溫度" value={24.3} decimals={1} unit="°C" onClick={onClick} actionLabel="查看平均溫度的詳細分析" />,
+  );
+  const button = screen.getByRole('button', { name: '查看平均溫度的詳細分析' });
+  button.click();
+  button.focus();
+  await userEvent.keyboard('{Enter}');
+  expect(onClick).toHaveBeenCalledTimes(2);
+  const card = (container.querySelector('.ui-kpi') as HTMLElement).getBoundingClientRect();
+  const hit = button.getBoundingClientRect();
+  expect([hit.left, hit.top, hit.right, hit.bottom]).toEqual([card.left, card.top, card.right, card.bottom]);
+  expect(getComputedStyle(button, '::after').content).toBe('none');
+  expect(container.querySelector('.ui-kpi-value')?.textContent).toContain('24.3');
+  expect(container.querySelector('.ui-kpi-go')).not.toBeNull();
+  rerender(<KpiCard size="compact" label="平均溫度" value={24.3} onClick={onClick} />);
+  expect(screen.getByRole('button', { name: '查看平均溫度的詳細資料' })).toBeTruthy();
+  rerender(<KpiCard size="compact" label="平均溫度" value={24.3} />);
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(container.querySelector('.ui-kpi-go')).toBeNull();
+});
+
+test('in ConsoleLayout, wide or stacked, the click areas of two KPIs never overlap', async () => {
+  for (const mode of ['console', 'stacked'] as const) {
+    for (const width of [1200, 390]) {
+      const { unmount } = render(
+        <div style={{ width, height: 700 }}>
+          <ConsoleLayout
+            title="監控"
+            mode={mode}
+            kpis={['平均溫度', '預測誤差', '總用電'].map((l) => (
+              <KpiCard key={l} size="compact" label={l} value={1} target="目標" onClick={() => {}} />
+            ))}
+            main={<div />}
+          />
+        </div>,
+      );
+      const r = screen.getAllByRole('button', { name: /^查看/ }).map((b) => b.getBoundingClientRect());
+      for (const [i, a] of r.entries())
+        for (const b of r.slice(i + 1))
+          expect(
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5,
+            `${mode} ${width}`,
+          ).toBe(false);
+      unmount();
+    }
+  }
 });

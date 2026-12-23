@@ -1,5 +1,16 @@
 # @seanyeh77/ui
 
+## 0.90.0
+
+### Minor Changes
+
+- KpiCard：`onClick` 讓整張卡可以點（右上角有小箭頭），`actionLabel` 是按鈕的無障礙名稱。Button 和 Popover：`size="small"` 是 32 px 高。Popover：`iconOnly` 只顯示圖示，`label` 仍是無障礙名稱。
+
+### Patch Changes
+
+- ed5d90f: 修正：LineChart 點數少時，滑過的感應區、讀數和狀態帶不再超出圖的左右邊。KpiCard 和 ProgressRing 只在第一次出現時從 0 數上來，之後 `value` 改變直接顯示新值。Alert 和 Toast 裡不能斷行的長字串會換行，不再被切掉。
+- @seanyeh77/tokens@0.90.0
+
 ## 0.89.0
 
 ### Minor Changes

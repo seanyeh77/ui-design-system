@@ -513,3 +513,19 @@ lab：https://claude.ai/artifact/AyicJihvpMyFYdXaxZjxAV 。agent 建議 T2 F1 L1
 - `statusText` 和 `tone` 只換那一項的 Badge；計數和分段條的顏色仍依 `status`。
 - 狀態欄和這一組最長的狀態字一樣寬，最寬 12 em（窄時 8 em），再長就換行。
 - 「越低越好」對螢幕閱讀器是標題的說明，不是欄名的一部分；手機卡片不顯示。
+
+## 2026-12-23 可以點的 KpiCard、小尺寸按鈕、只有圖示的 Popover
+
+AEO 的需求。lab：https://claude.ai/artifact/9oypnfVjUSu8nq4cE2GgfH 。agent 建議 K2 S2 P1，Popover 照圖示按鈕的外觀做；SeanYeh 的選擇（原話）：「照你的意見」。
+
+- K2：KpiCard 給 `onClick` 時整張卡是按鈕，右上角一直有小箭頭，滑過時灰底。（K1 只有灰底；K3 名稱加虛線底線。）
+- S2：Button `size="small"` 高 32 px、13 px 字、左右內距 12 px，和安靜的 IconButton 一樣高。（S1 是 28 px。）
+- P1：觸控螢幕上外觀不變，點擊範圍 48 px。（P2 變回 40 px 高。）
+- Popover `iconOnly` 只顯示圖示，`label` 仍是無障礙名稱；`size="small"` 同 Button。
+
+### AI 定的細節（待確認）
+
+- KpiCard 的點擊範圍就是卡片本身，不往外放大；ConsoleLayout 排成一欄時往外 4 px（列距的一半，相鄰兩格不重疊）。
+- 沒給 `actionLabel` 時念「查看平均溫度的詳細資料」。
+- 小按鈕的圖示 16 px、圓角 `radius-sm`。
+- KpiCard 和 ProgressRing 只在第一次出現時數上來，沒有關掉動畫的 prop。

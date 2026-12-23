@@ -139,7 +139,7 @@ export type { MultiSelectOption, MultiSelectProps } from './components/MultiSele
 export { NotificationBell } from './components/NotificationBell/NotificationBell';
 export type { NotificationBellProps, NotificationItem } from './components/NotificationBell/NotificationBell';
 export { Popover } from './components/Popover/Popover';
-export type { PopoverProps } from './components/Popover/Popover';
+export type { PopoverBaseProps, PopoverProps } from './components/Popover/Popover';
 export { ProgressBar } from './components/ProgressBar/ProgressBar';
 export type { ProgressBarProps } from './components/ProgressBar/ProgressBar';
 export { RelativeTime } from './components/RelativeTime/RelativeTime';
