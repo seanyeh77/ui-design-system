@@ -78,3 +78,36 @@ test('a Tag in the secondary line wraps instead of being cut', async () => {
   expect(sub.scrollWidth).toBeLessThanOrEqual(sub.clientWidth + 1);
   expect(getComputedStyle(sub).whiteSpace).toBe('normal');
 });
+
+test('digits that get wider when their font loads late: the column is measured again, no figure runs past its cell', async () => {
+  const { container } = render(
+    <div style={{ width: 900 }}>
+      <style>{'.late .ui-dt-cell.is-num { letter-spacing: 0.1em }'}</style>
+      <DataTable
+        label="交易"
+        urlSync={false}
+        rows={[
+          { id: 1, name: '薪資', amount: 68000 },
+          { id: 2, name: '咖啡', amount: -320 },
+        ]}
+        columns={[
+          { key: 'name', label: '說明' },
+          { key: 'amount', label: '金額', format: 'money', currency: 'TWD', sign: 'money' },
+        ]}
+      />
+    </div>,
+  );
+  await document.fonts.ready;
+  await new Promise((r) => setTimeout(r, 100));
+  const cell = () => [...container.querySelectorAll<HTMLElement>('.ui-dt-body .ui-dt-cell.is-num')][0];
+  const past = () => {
+    const c = cell();
+    const to = c.getBoundingClientRect().right - parseFloat(getComputedStyle(c).paddingRight);
+    return (c.querySelector('.ui-change') as HTMLElement).getBoundingClientRect().right - to;
+  };
+  expect(past()).toBeLessThanOrEqual(1);
+  container.firstElementChild?.classList.add('late');
+  expect(past()).toBeGreaterThan(1);
+  document.fonts.dispatchEvent(new Event('loadingdone'));
+  await expect.poll(past).toBeLessThanOrEqual(1);
+});

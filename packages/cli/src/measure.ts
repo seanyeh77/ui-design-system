@@ -700,7 +700,17 @@ export function measure(): Findings {
         b.height - px(cs.borderTopWidth) - px(cs.paddingTop) - px(cs.borderBottomWidth) - px(cs.paddingBottom),
       );
       const tall = box.height > 2.5 * (bot - top);
-      rects.push(new DOMRect(box.left, tall ? top : box.top, box.width, tall ? bot - top : box.height));
+      const y = tall ? top : box.top;
+      const h = tall ? bot - top : box.height;
+      rects.push(new DOMRect(box.left, y, box.width, h));
+      // In a row (of a table, a list) each part is often a block of its own, only as wide as its words: a line of the row
+      // counts across the row's content box, as a title does. Only the line's own height: the row's padding stays empty.
+      const row = block.closest('[role=row], tr, li, [role=listitem]');
+      if (!row || row === block) continue;
+      const rs = getComputedStyle(row);
+      const rb = row.getBoundingClientRect();
+      const from = rb.left + px(rs.borderLeftWidth) + px(rs.paddingLeft);
+      rects.push(new DOMRect(from, y, rb.right - px(rs.borderRightWidth) - px(rs.paddingRight) - from, h));
     }
     const things =
       'img, svg, canvas, video, input, select, textarea, button, [role=button], [role=switch], [role=checkbox], [role=radio], [role=slider], [role=tab], [role=img], [role=progressbar], [role=meter]';

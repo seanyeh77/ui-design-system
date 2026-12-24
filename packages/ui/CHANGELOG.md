@@ -1,5 +1,19 @@
 # @seanyeh77/ui
 
+## 0.99.0
+
+### Minor Changes
+
+- PasskeyLogin：登入碼可以有英文字母（`codeFormat="alphanumeric"`），`title` 給和 `action` 不同的標題，`children` 放次要動作（「稍後」），`description`、`codeDescription` 可以是元素（放 Term）；AuthLayout 的 `description` 也可以。
+  
+  DataTable：在 `padding={false}` 的 Card 裡，頁碼不再超出右邊；兩位數以上的頁碼寬度算對；數字的字型較晚載入時欄寬會重算，金額不再超出格子。
+  
+  ui check：手機第一個畫面的內容比例，表格的列和清單項目裡每一行字算到整列寬，不再只算字的寬度。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.99.0
+
 ## 0.98.0
 
 ### Minor Changes

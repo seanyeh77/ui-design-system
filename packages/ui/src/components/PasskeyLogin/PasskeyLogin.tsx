@@ -17,22 +17,31 @@ export interface PasskeyLoginProps {
   brand?: React.ReactNode;
   /** What the page does, a verb: 「登入」 (default) or 「解鎖」. The title and the buttons use it: 「用 passkey 解鎖」. */
   action?: string;
-  /** One sentence under the title: 「閒置 15 分鐘，已自動鎖定。」 */
-  description?: string;
+  /** The title, when it says more than action: 「解鎖金庫」. Default: action. */
+  title?: string;
+  /** One sentence under the title: 「閒置 15 分鐘，已自動鎖定。」; `backticks` are code. An element when a word in it needs
+   *  a Term. */
+  description?: React.ReactNode;
   /** The passkey button was pressed: start navigator.credentials.get() here. */
   onPasskey: () => void;
-  /** Receives the sign-in code once it has codeLength digits. Leave it out when there is no sign-in code: the card then
+  /** Receives the sign-in code once it has codeLength digits (or letters and digits, see codeFormat). Leave it out when there is no sign-in code: the card then
    *  has only the passkey button. */
   onCode?: (code: string) => void;
-  /** Digits in the sign-in code. Default 6. */
+  /** How many characters the sign-in code has. Default 6. */
   codeLength?: number;
-  /** One sentence over the code field on where to find the code: 「在已登入的裝置上查看登入碼。」 */
-  codeDescription?: string;
+  /** What the code is made of: 'digits' (default; a number keyboard on phones) or 'alphanumeric' (letters and digits,
+   *  given to onCode as typed). */
+  codeFormat?: 'digits' | 'alphanumeric';
+  /** One sentence over the code field on where to find the code: 「在已登入的裝置上查看登入碼。」; `backticks` are code. */
+  codeDescription?: React.ReactNode;
   /** Errors from your check, the cause and the fix; `backticks` are code. passkey: over the passkey button. code: under
    *  the code field, which takes focus. */
   error?: { passkey?: string; code?: string } | null;
   /** The check is running: the button of the view on screen shows a spinner and ignores presses, keeping focus. */
   loading?: boolean;
+  /** Under the buttons, not in the code view: a minor action (<Button variant="quiet">稍後</Button>), what to do without
+   *  the passkey. */
+  children?: React.ReactNode;
   /** Extra class on the root element. */
   className?: string;
 }
@@ -51,8 +60,12 @@ export function PasskeyLogin(p: PasskeyLoginProps) {
   const field = React.useRef<HTMLInputElement>(null);
   const codeButton = React.useRef<HTMLButtonElement>(null);
   const view = byCode && !!p.onCode;
-  const valid = new RegExp(`^\\d{${n}}$`).test(code);
-  const err = bad && !valid ? tr('登入碼是 {n} 位數字，例如 {example}', { n, example: '1234567890'.repeat(Math.ceil(n / 10)).slice(0, n) }) : sent;
+  const digits = p.codeFormat !== 'alphanumeric';
+  const valid = new RegExp(`^${digits ? '\\d' : '[A-Za-z0-9]'}{${n}}$`).test(code);
+  const wrong = digits
+    ? tr('登入碼是 {n} 位數字，例如 {example}', { n, example: '1234567890'.repeat(Math.ceil(n / 10)).slice(0, n) })
+    : tr('登入碼是 {n} 個英文字母或數字，目前是 {m} 個字', { n, m: code.length });
+  const err = bad && !valid ? wrong : sent;
 
   // The button pressed goes away with its view: focus goes to the code field, and back to 「使用登入碼」.
   const lastView = React.useRef(view);
@@ -90,8 +103,12 @@ export function PasskeyLogin(p: PasskeyLoginProps) {
               value={code}
               // Codes are often pasted with a space or a hyphen in the middle.
               onChange={(v) => setCode(v.replace(/[\s-]/g, ''))}
-              placeholder={tr('{n} 位數字', { n })}
-              inputMode="numeric"
+              placeholder={digits ? tr('{n} 位數字', { n }) : tr('{n} 個英數字', { n })}
+              inputMode={digits ? 'numeric' : undefined}
+              // A capital added by the phone, or a word it corrects, would make a wrong code.
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               autoComplete="one-time-code"
               error={err}
             />
@@ -116,7 +133,7 @@ export function PasskeyLogin(p: PasskeyLoginProps) {
     );
   }
   return (
-    <AuthLayout logo={p.logo} brand={p.brand} title={action} description={p.description} className={p.className}>
+    <AuthLayout logo={p.logo} brand={p.brand} title={p.title || action} description={p.description} className={p.className}>
       {p.error?.passkey ? <Alert tone="danger">{p.error.passkey}</Alert> : null}
       <Button variant="primary" icon="key" loading={p.loading} className="ui-auth-btn" onClick={p.onPasskey}>
         {tr('用 passkey {action}', { action })}
@@ -129,6 +146,7 @@ export function PasskeyLogin(p: PasskeyLoginProps) {
           </Button>
         </>
       ) : null}
+      {p.children}
     </AuthLayout>
   );
 }

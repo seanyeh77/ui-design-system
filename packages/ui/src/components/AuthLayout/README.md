@@ -29,6 +29,7 @@
 - 它是整頁（`<main>`，最小高度 100dvh）：不放進 AppShell、Page 或 Card。
 - `steps` 只給有順序的設定精靈；`value` 是目前這一步，`title` 寫這一步的名稱。步驟的 `description`、`action` 不顯示：寫在 AuthLayout 的 `description` 和內容裡。
 - 沒完成前不能往下時，後面的步驟給 `status: 'locked'`，而且「下一步」要給 `disabled`：`locked` 只是顯示。
+- `description` 裡的名詞要解釋時給元素（裡面放 Term）；指令用 `` ` `` 包起來。
 - 換到下一步後焦點留在按鈕上；整頁換網址時呼叫 `focusMain()`。
 - `actions` 的按鈕平分卡片寬度，「上一步」在左、「下一步」在右；同時間只有一個 `primary`。
 

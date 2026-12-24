@@ -67,3 +67,34 @@ test('PasskeyLogin: action names the page and its buttons; loading ignores press
   expect(onPasskey).not.toHaveBeenCalled();
   expect(screen.getAllByRole('button').length).toBe(1);
 });
+
+test('PasskeyLogin: codeFormat="alphanumeric" sends letters as typed; the wrong length says how many it has', async () => {
+  const onCode = vi.fn();
+  render(<PasskeyLogin onPasskey={() => {}} onCode={onCode} codeLength={8} codeFormat="alphanumeric" />);
+  const user = userEvent.setup();
+  await user.click(button('使用登入碼'));
+  const field = screen.getByLabelText('登入碼') as HTMLInputElement;
+  expect(field.inputMode).not.toBe('numeric');
+  await user.type(field, 'aB3{Enter}');
+  expect(onCode).not.toHaveBeenCalled();
+  expect(screen.getByText('登入碼是 8 個英文字母或數字，目前是 3 個字')).toBeTruthy();
+  await user.clear(field);
+  await user.click(field);
+  await user.paste('aB3d-e5G7');
+  await user.keyboard('{Enter}');
+  expect(onCode).toHaveBeenCalledWith('aB3de5G7');
+});
+
+test('PasskeyLogin: title, a description with an element, and children under the buttons but not in the code view', async () => {
+  render(
+    <PasskeyLogin action="解鎖" title="解鎖金庫" description={<b>說明</b>} onPasskey={() => {}} onCode={() => {}}>
+      <button type="button">稍後</button>
+    </PasskeyLogin>,
+  );
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('解鎖金庫');
+  expect(button('用 passkey 解鎖')).toBeTruthy();
+  expect(screen.getByText('說明').tagName).toBe('B');
+  expect(button('使用登入碼').compareDocumentPosition(button('稍後')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  await userEvent.setup().click(button('使用登入碼'));
+  expect(screen.queryByRole('button', { name: '稍後' })).toBeNull();
+});

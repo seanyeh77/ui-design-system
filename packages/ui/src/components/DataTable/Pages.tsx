@@ -32,7 +32,7 @@ export function pageList(pages: number, now: number, n: number): number[] {
 }
 
 /** px a number's button takes with the 4 px after it (.ui-dt-page: at least 36 px, Geist Mono digits). */
-const buttonW = (page: number) => Math.max(36, String(page + 1).length * 9 + 18) + 4;
+const buttonW = (page: number) => Math.max(36, String(page + 1).length * 10 + 18) + 4;
 
 /** How many places fit in width (px; 0: not measured yet), by the widest numbers so it is the same on every page. 0: not
  *  even five fit. */

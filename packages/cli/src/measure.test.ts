@@ -378,6 +378,19 @@ test('content share: a phone page of padded cards is under 50 %, dense sections 
   ).join('');
   const dense = await run(shell(rows), 390);
   assert.ok(dense.contentShare && dense.contentShare.pct >= 50, `dense page: ${JSON.stringify(dense.contentShare)}`);
+  // The parts of a row as blocks of their own: its lines count across the row, its padding does not.
+  const list = (pad: number) =>
+    shell(
+      Array.from(
+        { length: 24 },
+        () =>
+          `<div role="row" style="padding:${pad}px 0"><div style="display:flex;justify-content:space-between;line-height:24px"><b>帳戶</b><b>1,234</b></div><div style="display:flex;gap:8px;font-size:12px;line-height:20px"><div>存款</div><div>3 小時前</div></div></div>`,
+      ).join(''),
+    );
+  const tight = (await run(list(8), 390)).contentShare;
+  assert.ok(tight && tight.pct >= 60, `rows of parts: ${JSON.stringify(tight)}`);
+  const loose = (await run(list(32), 390)).contentShare;
+  assert.ok(loose && loose.pct < 50, `rows with 32 px above and below: ${JSON.stringify(loose)}`);
   // A page whose content stops early, and a component outside a page frame, are not judged.
   assert.equal((await run(shell('<section style="padding:40px">一張卡片</section>'), 390)).contentShare, null);
   assert.equal((await run(airy.replace('ui-shell', 'demo'), 390)).contentShare, null);

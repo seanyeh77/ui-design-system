@@ -1644,6 +1644,11 @@
 .ui-card.is-flush > .ui-dt > :not(.ui-dt-scroller) {
   padding-inline: var(--space-4);
 }
+/* A margin here: the page numbers that fit are counted from this row's own width (Pages.tsx). */
+.ui-card.is-flush > .ui-dt > .ui-dt-foot {
+  margin-inline: var(--space-4);
+  padding-inline: 0;
+}
 /* Nothing under the table (no page numbers, no line of columns): the last row ends at the card's edge, without an empty
    band and a second line under it. */
 .ui-card.is-flush > .ui-dt:not(:has(> .ui-dt-foot, > .ui-dt-beside)) {

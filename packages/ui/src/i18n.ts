@@ -300,6 +300,8 @@ export const I18N: I18nState = {
       登入碼: 'Sign-in code',
       '{n} 位數字': '{n} digits',
       '登入碼是 {n} 位數字，例如 {example}': 'The sign-in code is {n} digits, e.g. {example}',
+      '{n} 個英數字': '{n} letters and digits',
+      '登入碼是 {n} 個英文字母或數字，目前是 {m} 個字': 'The sign-in code is {n} letters or digits; this one has {m} characters',
       或: 'or',
       返回: 'Back',
       請選擇: 'Select',

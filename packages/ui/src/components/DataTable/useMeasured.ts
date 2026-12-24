@@ -223,6 +223,9 @@ export function useMeasured({
     // table and its body only, not every text change inside a cell.
     const mo = new MutationObserver(later);
     for (const el of root.querySelectorAll(':scope > .ui-dt-scroller .ui-dt-table, :scope > .ui-dt-scroller .ui-dt-body')) mo.observe(el, { childList: true });
+    // Each time, not only the first: the digits' font can load after `ready` has settled, and is wider than its fallback.
+    const fonts = typeof document.fonts?.addEventListener === 'function' ? document.fonts : null;
+    fonts?.addEventListener('loadingdone', later);
     document.fonts?.ready.then(later).catch(() => {});
     // A wider or narrower table cuts long cells differently: the caret column follows. Only the width: a row growing
     // taller is not a reason to measure.
@@ -250,6 +253,7 @@ export function useMeasured({
       mo.disconnect();
       ro?.disconnect();
       po?.disconnect();
+      fonts?.removeEventListener('loadingdone', later);
       cancelAnimationFrame(frame);
       measureRef.current = () => {};
     };

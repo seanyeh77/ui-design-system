@@ -13,8 +13,8 @@ export interface AuthLayoutProps {
   brand?: React.ReactNode;
   /** The page's title: 「解鎖」, or the current step's name in a wizard. */
   title: string;
-  /** One or two sentences under the title; `backticks` are code. */
-  description?: string;
+  /** One or two sentences under the title; `backticks` are code. An element when a word in it needs a Term. */
+  description?: React.ReactNode;
   /** A wizard's steps (「第一次設定」), over the title with 「第 3 步，共 6 步」. Give 'locked' to the steps that cannot start
    *  yet. The card is 480 px wide, or up to 820 px when the steps then fit on one line. */
   steps?: StepperStep[];

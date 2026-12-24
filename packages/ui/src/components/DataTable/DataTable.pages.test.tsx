@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { expect, test } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { DataTable } from '../../index';
+import { Card, DataTable } from '../../index';
 import { pageList } from './Pages';
 
 const rowsOf = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i, name: `第 ${i + 1} 項` }));
@@ -69,4 +69,23 @@ test('partial: the counts say how many are loaded, not a total', () => {
   expect(document.querySelector('.ui-dt-range')?.textContent).toBe('第 1 至 25 筆，已載入 200 筆');
   rerender(<Table width={600} rows={200} />);
   expect(document.querySelector('.ui-dt-range')?.textContent).toBe('第 1 至 25 筆，共 200 筆');
+});
+
+test('in a Card without padding: the page numbers stay inside its 16 px, also with two and three digits', () => {
+  for (const pages of [7, 12, 120])
+    for (let width = 260; width <= 460; width += 10) {
+      const { container, unmount } = render(
+        <div style={{ width }}>
+          <Card padding={false}>
+            <DataTable label="交易" rows={rowsOf(pages * 25)} columns={[{ key: 'name', label: '名稱' }]} pageSize={25} urlSync={false} />
+          </Card>
+        </div>,
+      );
+      const last = within(nav()).queryByRole('button', { name: String(pages) });
+      if (last) fireEvent.click(last);
+      const card = (container.querySelector('.ui-card') as HTMLElement).getBoundingClientRect();
+      const next = within(nav()).getByRole('button', { name: '下一頁' }).getBoundingClientRect();
+      expect(next.right, `${pages} pages, ${width} px`).toBeLessThanOrEqual(card.right - 16 + 0.5);
+      unmount();
+    }
 });
