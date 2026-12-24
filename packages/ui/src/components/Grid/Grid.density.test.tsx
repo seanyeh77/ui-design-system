@@ -87,12 +87,15 @@ test('a Card in a Page has one ground at every width: no frame, the page ground,
   expect(desk).toEqual(phone);
 });
 
-test('a DataTable in card layout inside a frameless page Card keeps a box of its own: the table line and radius, no shadow', async () => {
-  await page.viewport(390, 844);
+test('a DataTable in card layout (600 px and up) inside a frameless page Card keeps a box of its own: the table line and radius, no shadow', async () => {
+  await page.viewport(700, 844);
   const { container } = render(
     <Page>
       <Card title="樓層">
-        <DataTable rows={[{ id: 1, name: '1F' }]} columns={[{ key: 'name', label: '名稱' }]} />
+        <DataTable
+          rows={[{ id: 1, name: '1F', a: 1, b: 2, c: 3, d: 4 }]}
+          columns={(['name', 'a', 'b', 'c', 'd'] as const).map((key) => ({ key, label: key, width: 200 }))}
+        />
       </Card>
     </Page>,
   );
@@ -181,4 +184,85 @@ test.each(['compact', 'standard', 'comfortable'] as const)('%s: Grid columns are
   const [a, b, c] = [...container.querySelectorAll('.ui-card')].map((e) => e.getBoundingClientRect());
   expect(Math.round(b.left - a.right)).toBeGreaterThanOrEqual(24);
   expect(Math.round(c.top - a.bottom)).toBe(px(document.documentElement, '--block-gap'));
+});
+
+const phoneGrid = (cards: React.ReactNode, columns: 1 | 4 = 4) =>
+  render(
+    <div style={{ '--page-gutter': '16px', padding: '0 16px' } as React.CSSProperties}>
+      <Grid columns={columns}>{cards}</Grid>
+    </div>,
+  );
+/** Left edge and width of every KPI card. */
+const spots = (root: Element) =>
+  [...root.querySelectorAll('.ui-kpi')].map((e) => e.getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.width)]);
+const kpis = (n: number, value = 1284000) => Array.from({ length: n }, (_, i) => <KpiCard key={i} label={`項目 ${i + 1}`} value={value} unit="元" />);
+
+test('phones: KPI cards of a Grid go two in a row, an odd last one takes the row; one column stays one', async () => {
+  await page.viewport(390, 844);
+  const left = [16, 175];
+  const right = [199, 175];
+  const row = [16, 358];
+  const two = phoneGrid(kpis(2));
+  expect(spots(two.container)).toEqual([left, right]);
+  expect(px(two.container.querySelector('.ui-kpi') as Element, 'border-top-left-radius')).toBeGreaterThan(0);
+  two.unmount();
+  const three = phoneGrid(kpis(3));
+  expect(spots(three.container)).toEqual([left, right, row]);
+  three.unmount();
+  const hero = phoneGrid([<KpiCard key="h" size="hero" label="淨資產" value={5} />, ...kpis(3)]);
+  expect(spots(hero.container)).toEqual([row, left, right, row]);
+  hero.unmount();
+  const one = phoneGrid(kpis(1));
+  expect(spots(one.container)).toEqual([[0, 390]]);
+  one.unmount();
+  const column = phoneGrid(kpis(2), 1);
+  expect(spots(column.container)).toEqual([
+    [0, 390],
+    [0, 390],
+  ]);
+  column.unmount();
+  await page.viewport(1280, 800);
+});
+
+test('phones: a figure too long for half the width puts the KPI cards back in one column, and a shorter one pairs them again', async () => {
+  await page.viewport(390, 844);
+  const cards = (value: number) => [
+    <KpiCard key="a" label="淨資產" value={value} format="money" compact={false} />,
+    <KpiCard key="b" label="本月支出" value={48200} format="money" />,
+  ];
+  const grid = (value: number) => (
+    <div style={{ '--page-gutter': '16px', padding: '0 16px' } as React.CSSProperties}>
+      <Grid columns={4}>{cards(value)}</Grid>
+    </div>
+  );
+  const { container, rerender } = render(grid(1284000000));
+  const widths = () => spots(container).map((x) => x[1]);
+  await expect.poll(widths).toEqual([390, 390]);
+  // It stays: the figure fits one column, and that alone does not pair them again.
+  await new Promise((r) => setTimeout(r, 100));
+  expect(widths()).toEqual([390, 390]);
+  rerender(grid(1284));
+  await expect.poll(widths).toEqual([175, 175]);
+  // Whole figures, never cut.
+  await expect.poll(() => [...container.querySelectorAll('.ui-kpi-value')].every((v) => v.scrollWidth <= v.clientWidth)).toBe(true);
+  await page.viewport(1280, 800);
+});
+
+test('phones: DataTable cards in a frameless Card run edge to edge, their text level with the page, each row at least 48 px', async () => {
+  await page.viewport(390, 844);
+  const { container } = render(
+    <div style={{ '--page-gutter': '16px', padding: '0 16px' } as React.CSSProperties}>
+      <Page>
+        <Card title="樓層">
+          <DataTable rows={[{ id: 1, name: '1F' }]} columns={[{ key: 'name', label: '名稱' }]} />
+        </Card>
+      </Page>
+    </div>,
+  );
+  await expect.poll(() => container.querySelector('.ui-dt.is-cards')).not.toBeNull();
+  const box = container.querySelector('.ui-dt-scroll') as Element;
+  expect([box.getBoundingClientRect().left, box.getBoundingClientRect().width]).toEqual([0, 390]);
+  expect(container.querySelector('.ui-dt-body .ui-dt-cell')?.getBoundingClientRect().left).toBe(16);
+  expect(container.querySelector('.ui-dt-body .ui-dt-row')?.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+  await page.viewport(1280, 800);
 });

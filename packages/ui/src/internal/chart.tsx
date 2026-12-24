@@ -2,7 +2,7 @@ import * as React from 'react';
 import { format } from '../format';
 import { tr } from '../i18n';
 import { announce } from '../announce';
-import { cssZoom, cx, reduced, resizeObserver, useMedia } from './util';
+import { cssZoom, cx, reduced, resizeObserver, useMedia, watchSize } from './util';
 import type { KpiCardProps } from '../components/KpiCard/KpiCard';
 
 /** 0 → 1 with an ease-out over ms, once, when it appears: a later value is shown at once, so a live figure does not
@@ -82,6 +82,28 @@ export function useFitText(ref: React.RefObject<HTMLElement | null>, deps: React
     return () => ro?.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller lists what changes the text
   }, deps);
+}
+
+/** Whether the KPI number, at its smallest (min px), is wider than half of the Grid the card is in: on phones two cards
+ *  share a row unless one says so (KpiCard.css). Worked out from the Grid's width, so it is the same in either layout. */
+export function useWiderThanHalf(ref: React.RefObject<HTMLElement | null>, deps: React.DependencyList, min = 20): boolean {
+  const [wide, setWide] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    const card = el?.closest<HTMLElement>('.ui-kpi');
+    const grid = card?.parentElement;
+    if (!el || !card || !grid?.matches('.ui-grid')) return;
+    return watchSize(grid, () => {
+      const css = getComputedStyle(card);
+      const len = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
+      const half = (grid.clientWidth - len('--block-gap')) / 2 - 2 * len('--card-padding');
+      const need = (el.querySelector('.ui-kpi-sizer')?.scrollWidth ?? 0) + (el.querySelector<HTMLElement>('.ui-kpi-unit')?.offsetWidth ?? 0);
+      const size = parseFloat(getComputedStyle(el).fontSize) || min;
+      setWide((need * min) / size + 4 > half);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller lists what changes the text
+  }, deps);
+  return wide;
 }
 
 interface ChartTipRow {

@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.96.0
+
+### Minor Changes
+
+- 手機的第一個畫面放得下更多資料：Grid 裡的 KpiCard 兩張一排（單數時最後一張佔整排，數字放不下時改回一欄）；DataTable 的卡片版面列距縮小，在 Page、Grid 的 Card 裡沒有外框、貼齊螢幕左右。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.96.0
+
 ## 0.95.0
 
 ### Minor Changes

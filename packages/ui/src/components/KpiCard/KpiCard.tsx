@@ -2,7 +2,7 @@ import * as React from 'react';
 import { format } from '../../format';
 import { devWarn } from '../../internal/dev';
 import { I18N, tr } from '../../i18n';
-import { kpiText, smoothPath, useCountUp, useFitText, type Point } from '../../internal/chart';
+import { kpiText, smoothPath, useCountUp, useFitText, useWiderThanHalf, type Point } from '../../internal/chart';
 import { cx, digits } from '../../internal/util';
 import { codeText } from '../InlineCode/InlineCode';
 import { Icon } from '../../icons/Icon';
@@ -105,7 +105,10 @@ export function KpiCard(props: KpiCardProps) {
   const text = (v: number) => (missing ? '-' : kpiText(v, { ...props, value: figure }, decimals));
   const valRef = React.useRef<HTMLDivElement>(null);
   // The hero number shrinks to 28 px at the least: below that it is no bigger than a normal KPI's.
-  useFitText(valRef, [value, props.format, unit, decimals, props.compact, props.currency, I18N.locale, size], hero ? 28 : 20);
+  const shown = [value, props.format, unit, decimals, props.compact, props.currency, I18N.locale, size];
+  useFitText(valRef, shown, hero ? 28 : 20);
+  // A hero has a row of its own anyway.
+  const wide = useWiderThanHalf(valRef, shown) && !hero;
   // No figure, no change of it either.
   const hasDelta = !missing && typeof delta === 'number';
   const up = hasDelta && delta > 0;
@@ -134,7 +137,7 @@ export function KpiCard(props: KpiCardProps) {
   }
   const showUnit = !missing && unit && props.format !== 'money';
   return (
-    <section className={cx('ui-kpi', compact && 'is-compact', hero && 'is-hero', onClick && 'is-action', className)}>
+    <section className={cx('ui-kpi', compact && 'is-compact', hero && 'is-hero', wide && 'is-wide', onClick && 'is-action', className)}>
       <div className="ui-kpi-label">
         {label}
         {onClick ? <Icon name="caret-right" size={14} className="ui-kpi-go" /> : null}

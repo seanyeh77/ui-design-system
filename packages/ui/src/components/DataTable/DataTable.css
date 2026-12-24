@@ -1200,6 +1200,27 @@
   height: 1lh;
   margin: 0 -8px 0 var(--space-1);
 }
+/* Phones: more rows on the first screen. The rows sit closer (a row is still a 48 px touch target), and in a Card
+   without a frame they have none either: they run edge to edge like the page's other sections, their text level with
+   the page's. */
+@media (max-width: 599px) {
+  .ui-dt.is-cards .ui-dt-body .ui-dt-row {
+    align-content: center;
+    min-height: 48px;
+    padding-block: var(--space-2);
+  }
+  .ui-dt.is-cards .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status) {
+    margin-top: 0;
+  }
+  :is(.ui-page, .ui-grid)
+    > .ui-card:not(.is-flush, :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    .ui-dt.is-cards
+    .ui-dt-scroll {
+    margin-inline: calc(-1 * var(--page-gutter, 0px));
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
 /* phoneSecondary takes secondary's place on a card. */
 :where(.ui-dt.is-cards) .ui-dt-body .ui-dt-sub.is-desk {
   display: none;

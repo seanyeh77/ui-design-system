@@ -125,6 +125,27 @@
   visibility: hidden;
 }
 
+/* Phones: the KPI cards of a Grid go two in a row, as cards (padding, radius and shadow as on desktop) rather than
+   sections across the screen; an odd last one takes the whole row. All go back to one column, as sections, when a figure
+   does not fit half the width at its smallest size (is-wide, KpiCard.tsx). Anything else in the Grid keeps a row. */
+@media (max-width: 599px) {
+  .ui-grid:not(.is-1, .is-ratio):has(> .ui-kpi ~ .ui-kpi):not(:has(> .ui-kpi.is-wide)) {
+    --cols: 2 !important;
+    column-gap: var(--block-gap);
+  }
+  .ui-grid:not(.is-1, .is-ratio):has(> .ui-kpi ~ .ui-kpi):not(:has(> .ui-kpi.is-wide)) > :not(.ui-kpi),
+  .ui-grid:not(.is-1, .is-ratio):has(> .ui-kpi ~ .ui-kpi):not(:has(> .ui-kpi.is-wide))
+    > .ui-kpi:nth-child(odd of .ui-kpi:not(.is-hero)):not(:has(~ .ui-kpi:not(.is-hero))) {
+    grid-column: 1 / -1;
+  }
+  .ui-grid:not(.is-1, .is-ratio):has(> .ui-kpi ~ .ui-kpi):not(:has(> .ui-kpi.is-wide)) > .ui-kpi {
+    margin-inline: 0;
+    padding-inline: var(--card-padding);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+}
+
 /* KpiCard size="compact": a 22 px number for a top bar, no sparkline, a target line; a verdict that is not success
    takes the target line's place in its color. */
 .ui-kpi.is-compact {
