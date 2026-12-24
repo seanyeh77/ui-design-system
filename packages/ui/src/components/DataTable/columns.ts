@@ -140,24 +140,31 @@ export function columnLayout<R extends Row>({
   let fits: boolean | undefined;
   const asksFit = () =>
     (fits ??= roomy && (boxW === 0 || leadW + shownCols.reduce((a, c) => a + Math.max(minOf(c, false), grows(c) ? want[c.key] || 0 : 0), 0) <= boxW - 2));
-  // A table that scrolls sideways past a sticky first column, all its other columns numbers: they share one width that
-  // fills the box exactly, so wherever the scroll comes to rest (scroll-snap) every column in view is whole. viewW: the
-  // box's inner width (px). Null when the columns fit, or cannot line up: a text column, or too few would show.
-  const evenly = (viewW: number): { width: number; start: number } | null => {
+  // A table that scrolls sideways past a sticky first column, all its other columns numbers: as it opens, whole columns
+  // fill the box exactly. With one width for all (snap) they do so wherever the scroll comes to rest. Where that would
+  // show fewer columns than their own widths do, each keeps its own, and those in view first share the room left.
+  // viewW: the box's inner width (px). Null when the columns fit, one is text, or not even one fits.
+  const evenly = (viewW: number): { widths: Record<string, number>; start: number; snap: boolean } | null => {
     const rest = shownCols.slice(1);
     if (!sticky || !viewW || rest.length < 2 || !rest.every(isNum)) return null;
     const least = rest.map((c) => minOf(c, false));
     const start = leadW + minOf(shownCols[0], false);
-    if (start + least.reduce((a, b) => a + b, 0) <= viewW) return null;
-    const n = Math.floor((viewW - start) / Math.max(...least));
-    // One wide column must not leave a single number in view where two fit at their own widths.
-    return n > 1 || (n === 1 && start + least[0] + least[1] > viewW) ? { width: (viewW - start) / n, start } : null;
+    const room = viewW - start;
+    let own = 0; // how many fit at their own widths
+    let used = 0;
+    while (own < rest.length && used + least[own] <= room) used += least[own++];
+    if (own === rest.length) return null;
+    const same = Math.floor(room / Math.max(...least));
+    const snap = same > 0 && same >= own;
+    if (!snap && !own) return null;
+    const width = (i: number) => (snap ? room / same : least[i] + (i < own ? (room - used) / own : 0));
+    return { widths: Object.fromEntries(rest.map((c, i) => [c.key, width(i)])), start, snap };
   };
   // Dragged widths fix the columns they name. The growing columns not dragged share what is left, down to their true
   // least widths, so the table stays filled and scrolls only when they cannot give more. With none left, the last
   // column takes the rest.
   const grid = (w: Record<string, number> | null, even: ReturnType<typeof evenly> = null): { gridTemplateColumns: string; minWidth: number } => {
-    const least = (c: DataTableColumn<R>) => w?.[c.key] ?? (even && c !== shownCols[0] ? even.width : minOf(c, !w && !even));
+    const least = (c: DataTableColumn<R>) => w?.[c.key] ?? even?.widths[c.key] ?? minOf(c, !w && !even);
     const flexes = (c: DataTableColumn<R>) => grows(c) && w?.[c.key] == null && !even;
     const filler = w && !shownCols.some(flexes) ? shownCols[shownCols.length - 1] : null;
     const colW = (c: DataTableColumn<R>) => (flexes(c) || c === filler ? `minmax(${least(c)}px, ${c.grow || 1}fr)` : `${least(c)}px`);

@@ -163,9 +163,15 @@ test('a number column wider than the box is drawn: it is never fully in view', a
   expect(drawn('a')).toBe(true);
 });
 
-test('one wide number column does not leave a single one in view: the columns keep their widths', async () => {
+test('one width for all would show fewer columns: each keeps its own, and those in view first fill the box', async () => {
   render(numbers(287, { columns: [{ key: 'name', label: '區域', width: 80 }, ...nums(['a', 'b']), ...nums(['c'], { width: 150 })] }));
   await settle();
   expect(box().classList.contains('is-snap')).toBe(false);
+  expect(partly()).toBe(0);
+  const right = (key: string) => (document.querySelector(`.ui-dt-head [data-col="${key}"]`) as HTMLElement).getBoundingClientRect().right;
+  expect(Math.abs(right('b') - (box().getBoundingClientRect().left + 1 + box().clientWidth))).toBeLessThan(1);
   expect([drawn('a'), drawn('b'), drawn('c')]).toEqual([true, true, false]);
+  await userEvent.click(screen.getByRole('button', { name: '往右看' }));
+  await waitFor(() => expect(drawn('c')).toBe(true));
+  expect(drawn('a')).toBe(false);
 });

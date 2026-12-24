@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.94.1
+
+### Patch Changes
+
+- DataTable：固定第一欄、其他欄都是數字時，如果一樣寬會少露一欄，各欄改用自己的寬度，一開始看得到的那幾欄平分剩下的空間，打開時仍剛好排滿整欄。
+- @seanyeh77/tokens@0.94.1
+
 ## 0.94.0
 
 ### Minor Changes

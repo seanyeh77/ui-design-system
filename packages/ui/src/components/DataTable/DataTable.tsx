@@ -299,15 +299,15 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     const even = inZoom || narrow || widths ? null : layout.evenly(viewW);
     const grid = layout.grid(inZoom ? zoomWidths : widths, even);
     // Whole columns at rest: nothing to leave out, and nothing blinks while it scrolls.
-    const part = inZoom ? zoomCut : overflows && !narrow && !even ? cut : [];
+    const part = inZoom ? zoomCut : overflows && !narrow && !even?.snap ? cut : [];
     const drawn: RowModel<R> = part.length
       ? { ...model, layout: { ...layout, cellClass: (c, ci, ...more) => layout.cellClass(c, ci, part.includes(c.key) && 'is-part', ...more) } }
       : model;
     return (
       <div className={cx('ui-dt-scroller', scrollMore && !narrow && !inZoom && 'has-more')}>
         <div
-          className={cx('ui-dt-scroll', shown.pages > 1 && 'is-paged', even && 'is-snap')}
-          style={even ? { scrollPaddingLeft: even.start } : undefined}
+          className={cx('ui-dt-scroll', shown.pages > 1 && 'is-paged', even?.snap && 'is-snap')}
+          style={even?.snap ? { scrollPaddingLeft: even.start } : undefined}
           ref={inZoom ? zoomScroll : scrollRef}
           onScroll={inZoom ? undefined : onScroll}
         >
