@@ -266,3 +266,19 @@ test('phones: DataTable cards in a frameless Card run edge to edge, their text l
   expect(container.querySelector('.ui-dt-body .ui-dt-row')?.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
   await page.viewport(1280, 800);
 });
+
+test('phones: fields on DataTable cards sit close, but a long text keeps 4 px before and after it', async () => {
+  await page.viewport(390, 844);
+  const columns = [
+    { key: 'name', label: '名稱' },
+    { key: 'a', label: '甲' },
+    { key: 'b', label: '乙' },
+    { key: 'c', label: '丙', long: true },
+    { key: 'd', label: '丁' },
+  ] as const;
+  const { container } = render(<DataTable rows={[{ id: 1, name: '1F', a: '1', b: '2', c: '長文字', d: '4' }]} columns={[...columns]} />);
+  await expect.poll(() => container.querySelector('.ui-dt.is-cards')).not.toBeNull();
+  const top = (key: string) => px(container.querySelector(`[data-rid] [data-col="${key}"]`) as Element, 'margin-top');
+  expect(['a', 'b', 'c', 'd'].map(top)).toEqual([0, 0, 4, 4]);
+  await page.viewport(1280, 800);
+});

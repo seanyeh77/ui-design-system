@@ -1209,7 +1209,8 @@
     min-height: 48px;
     padding-block: var(--space-2);
   }
-  .ui-dt.is-cards .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status) {
+  /* Not beside a long text: its lines would run into the next field's. */
+  .ui-dt.is-cards .ui-dt-body .ui-dt-cell[data-label]:not(.is-m-title, .is-m-status, .is-long, .is-long + *) {
     margin-top: 0;
   }
   :is(.ui-page, .ui-grid)
