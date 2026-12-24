@@ -76,6 +76,7 @@ const columns: DataTableColumn<Import>[] = [
 
 - `summary={{ key, items: [{ value, label }] }}`：工具列最前面的摘要分段，「全部」加各狀態和筆數（單位只念不寫），點了只看那一種。要處理的狀態放在「全部」後面。
 - `filters={[{ key, label, type: 'list' | 'range' }]}`：「篩選」彈出框，勾選即生效；條件列在工具列下方，可逐一移除。`list` 的選項沒給時從資料取出；`range` 用 `scale`、`unitLabel` 換輸入單位。選項互斥時 `multiple: false`。
+- `rows` 只是已經載入的一部分時給 `partial`：筆數寫「已載入 200 筆」，不寫「共 200 筆」。
 - 搜尋：預設搜尋所有欄位，按「/」移到搜尋框；`search.keys` 限定欄位，`render` 的欄位給 `searchText`；`search: false` 拿掉搜尋框。筆數：有 `summary` 時「全部 24」已經是筆數，工具列只在搜尋或篩選後顯示「10 / 24 筆」；沒有 `summary` 時一頁內的表格顯示「24 筆」，有頁碼時由下方的「第 1–10 筆，共 24 筆」說。螢幕閱讀器一律念得到筆數。每一處筆數的單位是 `unit`（預設「筆」）。
 - `toolbar={false}`：沒有工具列，給 3 到 5 列、不需要搜尋和篩選的小表格；點欄位標題仍可排序。
 - 排序：點欄位標題，Shift＋點加成下一層；`defaultSort`、`maxSort`，`sortValue` 給排序用的值，沒有值的列兩個方向都排最後，`sortable: false` 不能排序。

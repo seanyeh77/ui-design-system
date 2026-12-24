@@ -36,6 +36,7 @@ const form = useFormErrors(values, (v) => ({
 ```
 
 - 每個欄位都要給 `name`，和 `validate` 回傳的 key 相同：送出時靠它找到第一個有錯的欄位並移過去。Select、DatePicker 這類選擇器也用 `name`，焦點會移到它看得見的控制項。
+- 送出失敗後，使用者已經自己移到別的欄位時，焦點留在那裡。
 - `validate` 每個欄位回傳一句「原因加修正方式」，沒問題時回傳 `undefined`。
 - 不要在 `onChange` 裡自己設錯誤：打字到一半（「2026/1」）還不算錯。
 - 改完自動儲存的頁面（設定頁）沒有送出：離開欄位時 `form.onBlur('name')` 回傳這個欄位是否正確，正確才存：`onBlur={() => form.onBlur('name') && save()}`。只要判斷時用 `form.isValid('name')`。

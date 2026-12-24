@@ -284,6 +284,7 @@ tester.run('no-special-chars', rules['no-special-chars'], {
     '<InlineCode>src/a.ts</InlineCode>',
     { code: "const note = '// → not shown';", filename: 'src/view.tsx' },
     '<p>−NT$ 1,280</p>',
+    '<p>€ 12.50、£ 8、¥ 2,980、₩ 100,000</p>',
   ],
   invalid: [
     { code: '<p>B 區 ⚠ 接近上限</p>', errors: [{ message: /「⚠」.*StatusGlyph kind="warning"/ }] },
@@ -293,6 +294,7 @@ tester.run('no-special-chars', rules['no-special-chars'], {
     { code: '<p>9–17 點</p>', errors: 1 },
     { code: '<p>載入中…</p>', errors: 1 },
     { code: '<p>好 👍</p>', errors: 1 },
+    { code: '<p>\uffe6 100,000</p>', errors: 1 },
   ],
 });
 

@@ -630,13 +630,15 @@ export function measure(): Findings {
   // Special characters: in text that shows and in names, not in code (a path or a snippet is the data itself).
   {
     // The same test as the lint rule ui/no-special-chars: by Unicode category, with Chinese sentence punctuation, the
-    // unit signs ° ‰ ² ³ and the minus sign allowed.
+    // unit signs ° ‰ ² ³, currency signs and the minus sign allowed.
     const CJK_PUNCT = new Set([...'，。、：；！？「」『』（）【】《》〈〉〔〕〖〗［］｛｝']);
     const UNIT_OK = new Set(['°', '‰', '²', '³', '\u2212']);
     const specialChar = (text: string): string | null => {
       for (const ch of text) {
         const c = ch.codePointAt(0) ?? 0;
         if (c < 0x80 || UNIT_OK.has(ch) || CJK_PUNCT.has(ch)) continue;
+        // Currency signs (€, £, ¥, ₩), except the full-width ones.
+        if (c < 0xff00 && /\p{Sc}/u.test(ch)) continue;
         if (/[\p{S}\p{No}\p{P}]/u.test(ch)) return ch;
         if (c >= 0xff00 && c <= 0xffef && /[\p{L}\p{Nd}]/u.test(ch)) return ch;
       }

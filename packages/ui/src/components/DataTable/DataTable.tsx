@@ -16,7 +16,8 @@ import { checkProps } from './devChecks';
 import { cellText, isActive, rowText, type SortLevel } from './filters';
 import { HeadChecks, HeaderRow } from './Header';
 import { sortSentence } from './SortButton';
-import { BulkBar, ConditionChips, Pages, SummaryTabs, Toolbar, ViewTabs, rowCount } from './Toolbar';
+import { Pages } from './Pages';
+import { BulkBar, ConditionChips, SummaryTabs, Toolbar, ViewTabs, rowCount } from './Toolbar';
 import { hasPlace } from './rows';
 import { useCopyTable, useSlashHint } from './toolbarHooks';
 import type { DataTableProps, Row, RowOpenNeedsHref } from './types';
@@ -352,7 +353,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
       </div>
     );
   };
-  const pages = <Pages rows={shown} pageSize={pageSize} loading={p.loading} unitOf={unitOf} onPage={goPage} />;
+  const pages = <Pages rows={shown} pageSize={pageSize} loading={p.loading} partial={p.partial} unitOf={unitOf} onPage={goPage} />;
 
   return (
     <div

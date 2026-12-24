@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { SearchField, SideNav, type NavItem } from '../../index';
 
 const SECTIONS = [
@@ -135,4 +135,22 @@ test('account: avatar, name and role at the foot; its menu opens upward; collaps
   expect(tip.textContent).toBe('王小明');
   await userEvent.hover(small);
   await expect.poll(() => getComputedStyle(tip).opacity).toBe('1');
+});
+
+test('a named group: its name over the items, the same height collapsed, where a line stands for it', () => {
+  const sections = [
+    { items: [{ id: 'a', label: '帳戶', icon: 'house' as const }] },
+    { title: '管理', items: [{ id: 'b', label: '設定', icon: 'gear' as const }] },
+  ];
+  const { rerender } = render(<SideNav sections={sections} value="a" />);
+  const group = screen.getByRole('group', { name: '管理' });
+  expect(within(group).getByRole('button', { name: '設定' })).toBeTruthy();
+  expect(within(group).getByText('管理')).toBeTruthy();
+  expect(screen.queryByRole('separator')).toBeNull();
+  const top = () => screen.getByRole('button', { name: '設定' }).getBoundingClientRect().top;
+  const open = top();
+  rerender(<SideNav sections={sections} value="a" collapsed />);
+  expect(top()).toBe(open);
+  expect(screen.getByRole('group', { name: '管理' })).toBeTruthy();
+  expect(screen.queryByText('管理')).toBeNull();
 });

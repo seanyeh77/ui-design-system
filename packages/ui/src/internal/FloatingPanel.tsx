@@ -5,8 +5,9 @@ import { baseReason, type OpenChangeReason } from './open';
 export interface FloatingPanelProps {
   open: boolean;
   onOpenChange: (open: boolean, reason?: OpenChangeReason) => void;
-  /** The element that opens the panel; it must accept a ref (a native element or a component that passes ref on). */
-  trigger: React.ReactElement;
+  /** The element that opens the panel; it must accept a ref (a native element or a component that passes ref on). Leave
+   *  it out for a panel opened only from code (a key): it stands at `anchor`. */
+  trigger?: React.ReactElement;
   side?: 'top' | 'bottom';
   align?: 'start' | 'center' | 'end';
   sideOffset?: number;
@@ -55,7 +56,7 @@ export function FloatingPanel({
     focusOnOpen === false ? false : typeof focusOnOpen === 'string' ? () => popup.current?.querySelector<HTMLElement>(focusOnOpen) ?? true : undefined;
   return (
     <Popover.Root open={open} onOpenChange={(next, details) => onOpenChange(next, baseReason(details?.reason))}>
-      <Popover.Trigger render={trigger} openOnHover={openOnHover} delay={delay} closeDelay={150} />
+      {trigger ? <Popover.Trigger render={trigger} openOnHover={openOnHover} delay={delay} closeDelay={150} /> : null}
       <Popover.Portal>
         {/* Fixed, and no taller than the room left (floating.css): a tall panel scrolls inside itself instead of making the
             document taller than the window (AppShell scrolls its own main area). */}

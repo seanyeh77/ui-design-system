@@ -891,6 +891,19 @@
 .ui-dt-page:not(:disabled):not(.is-on):hover {
   background: var(--surface-sub);
 }
+/* 「…」 between two numbers, or the page when the numbers do not fit: goes to a page by its number. */
+.ui-dt-pages > .ui-dt-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.ui-dt-goto > form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
 /* No previous or next page: no border and muted, still 4.5:1 for the arrow (not a faded button under 3:1). */
 .ui-dt-page:disabled {
   border-color: transparent;

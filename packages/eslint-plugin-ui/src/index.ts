@@ -688,6 +688,8 @@ export function specialChar(text: string): string | null {
   for (const ch of text) {
     const c = ch.codePointAt(0) ?? 0;
     if (c < 0x80 || UNIT_OK.has(ch) || CJK_PUNCT.has(ch)) continue;
+    // Currency signs (€, £, ¥, ₩), except the full-width ones.
+    if (c < 0xff00 && /\p{Sc}/u.test(ch)) continue;
     if (/[\p{S}\p{No}\p{P}]/u.test(ch)) return ch;
     // Full-width Latin letters and digits: ASCII says the same.
     if (c >= 0xff00 && c <= 0xffef && /[\p{L}\p{Nd}]/u.test(ch)) return ch;

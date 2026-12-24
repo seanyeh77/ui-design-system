@@ -150,5 +150,7 @@ test('zh-TW, another currency: its country prefix, a no-break space and its own 
   expect(format.money(2980, { currency: 'USD' })).toBe('US$\u00a02,980.00');
   expect(format.money(-12.5, { currency: 'USD' })).toBe('\u2212US$\u00a012.50');
   expect(format.money(2980, { currency: 'JPY' })).toBe('¥\u00a02,980');
+  // The ordinary won sign, not the full-width one Intl writes here.
+  expect(format.money(2980, { currency: 'KRW' })).toBe('\u20a9\u00a02,980');
   expect(format.money(2980, { currency: 'HKD' })).toBe('HK$\u00a02,980.00');
 });

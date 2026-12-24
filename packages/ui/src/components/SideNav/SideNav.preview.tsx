@@ -41,7 +41,7 @@ export default function Preview() {
               { id: 'usage', label: '用量', icon: 'gauge' },
             ],
           },
-          { items: [{ id: 'settings', label: '設定', icon: 'sliders-horizontal' }] },
+          { title: '管理', items: [{ id: 'settings', label: '設定', icon: 'sliders-horizontal' }] },
         ]}
       />
     </div>

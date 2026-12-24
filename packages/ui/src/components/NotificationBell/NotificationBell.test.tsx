@@ -30,3 +30,11 @@ test('NotificationBell: controlled open stays open after a pick', async () => {
   // Controlled: stays open until the page changes `open`.
   expect(screen.getByRole('button', { name: /部署完成/ })).toBeTruthy();
 });
+
+test('unreadCount: the number and the name use it, not the items that were loaded', () => {
+  const items = [{ id: 1, title: '備份完成' }];
+  const { rerender } = render(<NotificationBell items={items} unreadCount={73} />);
+  expect(screen.getByRole('button', { name: '通知中心，73 則未讀' }).textContent).toBe('73');
+  rerender(<NotificationBell items={items} unreadCount={0} />);
+  expect(screen.getByRole('button', { name: '通知中心' }).textContent).toBe('');
+});

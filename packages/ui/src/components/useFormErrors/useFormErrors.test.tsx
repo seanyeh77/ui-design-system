@@ -111,3 +111,18 @@ test('useFormErrors: isValid(name), and onBlur returns whether the field is vali
   await user.tab();
   expect(save).toHaveBeenCalledWith('web');
 });
+
+test('useFormErrors: after a failed send, focus is not taken from a field the person went to meanwhile', async () => {
+  render(<Form onSave={() => {}} />);
+  const email = screen.getByRole('textbox', { name: 'Email' });
+  const send = screen.getByRole('button', { name: '儲存' });
+  send.focus();
+  send.click();
+  email.focus();
+  await new Promise((r) => setTimeout(r, 100));
+  expect(document.activeElement).toBe(email);
+  // Nobody moved: the first invalid field.
+  send.focus();
+  send.click();
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('textbox', { name: /名稱/ })));
+});

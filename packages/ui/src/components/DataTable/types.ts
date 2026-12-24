@@ -175,6 +175,9 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
   /** What one row is, after every count (the summary, 「24 筆」, the pages, 「已選 2 筆」): 「個」, 「件」. A function gets
    *  the count, for plurals in other languages. Default 「筆」. */
   unit?: CountUnit;
+  /** `rows` is only what was loaded so far, not everything there is: the counts say 「已載入 200 筆」 instead of a
+   *  total. Default false. */
+  partial?: boolean;
   /** Data is still loading: the toolbar and header stay, and skeleton rows of the columns' shape take the rows'
    *  place, as many as pageSize, at most 10. Default false. */
   loading?: boolean;

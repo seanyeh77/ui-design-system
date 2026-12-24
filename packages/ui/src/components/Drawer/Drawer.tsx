@@ -4,6 +4,7 @@ import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { Button } from '../Button/Button';
 import { devWarn } from '../../internal/dev';
+import { ToastRoom } from '../../internal/toastRoom';
 import { baseReason, useOpenState, type OpenChangeReason } from '../../internal/open';
 import { includeIcons } from '../../icons/store';
 import phX from '../../icons/ph/x';
@@ -112,6 +113,7 @@ export function Drawer({
             </button>
           </div>
           <div className="ui-drawer-body">{children}</div>
+          <ToastRoom side={side} />
           {asking ? (
             <div className="ui-drawer-foot is-asking" role="group" aria-labelledby={qid} aria-describedby={qid + '-t'}>
               <div className="ui-drawer-ask">

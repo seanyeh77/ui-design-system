@@ -3,8 +3,6 @@ import { format } from '../../format';
 import { tr, type CountUnit } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { includeIcons } from '../../icons/store';
-import phCaretLeft from '../../icons/ph/caret-left';
-import phCaretRight from '../../icons/ph/caret-right';
 import phCheck from '../../icons/ph/check';
 import phX from '../../icons/ph/x';
 import { cx, monoNums, seenOnly } from '../../internal/util';
@@ -22,9 +20,9 @@ import type { Conditions } from './useConditions';
 import type { ShownRows } from './useRows';
 import type { Selection } from './useSelection';
 
-includeIcons(phCaretLeft, phCaretRight, phCheck, phX);
+includeIcons(phCheck, phX);
 
-type UnitOf = (n: number) => string;
+export type UnitOf = (n: number) => string;
 /** The table a part belongs to: the page's, or the one in the 「放大表格」 dialog. */
 type Root = React.RefObject<HTMLDivElement | null>;
 
@@ -106,13 +104,19 @@ export function rowCount<R extends Row>(p: DataTableProps<R>, rows: ShownRows<R>
   const n = rows.list.length;
   const total = rows.all.length;
   const filtered = n !== total;
-  const text = p.loading ? tr('載入中') : filtered ? format.fractionLabel(n, total, unitOf(total)) : `${format.number(n)} ${unitOf(n)}`;
+  const text = p.loading
+    ? tr('載入中')
+    : filtered
+      ? format.fractionLabel(n, total, unitOf(total))
+      : p.partial
+        ? tr('已載入 {n} {unit}', { n: format.number(n), unit: unitOf(n) })
+        : `${format.number(n)} ${unitOf(n)}`;
   // Shown 「6 / 24 筆」; read 「24 筆中的 6 筆」, not 「6 斜線 24 筆」. The shown one is drawn by CSS, so the page's text has
   // only the readable one (no 「6 / 24 筆24 筆中的 6 筆」 when copied or read by a tool).
   const seen = () =>
     filtered
       ? seenOnly(tr('{n} / {total} {unit}', { n: '\u0001', total: '\u0002', unit: unitOf(total) }), [format.number(n), format.number(total)])
-      : seenOnly(tr('{n} {unit}', { n: '\u0001', unit: unitOf(n) }), [format.number(n)]);
+      : seenOnly(tr(p.partial ? '已載入 {n} {unit}' : '{n} {unit}', { n: '\u0001', unit: unitOf(n) }), [format.number(n)]);
   return { show: filtered || (!p.summary && rows.pages <= 1 && !p.loading), text, seen };
 }
 
@@ -275,56 +279,6 @@ export function BulkBar({
       <button type="button" className="ui-dt-bulk-close" aria-label={tr('取消選取')} onClick={clear}>
         <Icon name="x" size={16} />
       </button>
-    </div>
-  );
-}
-
-/** Under the table: the range of rows on this page and the page numbers. One page: the count above the table already
- *  says how many rows there are, so nothing. While loading the count is not known yet: no range from the rows of before. */
-export function Pages<R extends Row>({
-  rows,
-  pageSize,
-  loading,
-  unitOf,
-  onPage,
-}: {
-  rows: ShownRows<R>;
-  pageSize: number;
-  loading: boolean | undefined;
-  unitOf: UnitOf;
-  onPage: (n: number) => void;
-}) {
-  const { pages, pageNow, start } = rows;
-  const n = rows.list.length;
-  if (pages <= 1 || loading) return null;
-  return (
-    <div className="ui-dt-foot">
-      <span className="ui-dt-range">
-        {monoNums(tr('第 {a} 至 {b} {unit}，共 {n} {unit}', { a: '\u0001', b: '\u0002', n: '\u0003', unit: unitOf(n) }), [
-          start + 1,
-          Math.min(n, start + pageSize),
-          format.number(n),
-        ])}
-      </span>
-      <nav className="ui-dt-pages" aria-label={tr('分頁')}>
-        <button type="button" className="ui-dt-page" aria-label={tr('上一頁')} disabled={pageNow === 0} onClick={() => onPage(pageNow - 1)}>
-          <Icon name="caret-left" size={16} />
-        </button>
-        {Array.from({ length: pages }, (_, i) => (
-          <button
-            key={i}
-            type="button"
-            className={cx('ui-dt-page', i === pageNow && 'is-on')}
-            aria-current={i === pageNow ? 'page' : undefined}
-            onClick={() => onPage(i)}
-          >
-            {String(i + 1)}
-          </button>
-        ))}
-        <button type="button" className="ui-dt-page" aria-label={tr('下一頁')} disabled={pageNow >= pages - 1} onClick={() => onPage(pageNow + 1)}>
-          <Icon name="caret-right" size={16} />
-        </button>
-      </nav>
     </div>
   );
 }

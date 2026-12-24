@@ -25,6 +25,9 @@ export interface NotificationItem {
 export interface NotificationBellProps extends OpenStateProps {
   /** The notifications, newest first; unread ones count on the bell. */
   items: NotificationItem[];
+  /** All unread notifications, when `items` holds only the newest: the number on the bell and in its name. Default: the
+   *  unread ones in `items`. */
+  unreadCount?: number;
   /** Called with the notification the person picks (usually: mark it read and go to it); the panel then closes. */
   onSelect?: (item: NotificationItem) => void;
   /** Called by 「全部標為已讀」; without it the button is not shown. */
@@ -34,13 +37,13 @@ export interface NotificationBellProps extends OpenStateProps {
 }
 
 /** The bell in the top bar: a red count (99+ above 99) and a 360 px panel of notifications grouped by time. */
-export function NotificationBell({ items, onSelect, onReadAll, emptyText, open: openProp, defaultOpen, onOpenChange }: NotificationBellProps) {
+export function NotificationBell({ items, unreadCount, onSelect, onReadAll, emptyText, open: openProp, defaultOpen, onOpenChange }: NotificationBellProps) {
   const [open, setOpen] = useOpenState({ open: openProp, defaultOpen, onOpenChange });
   const pick = (it: NotificationItem) => {
     onSelect?.(it);
     setOpen(false, 'select');
   };
-  const unread = items.filter((it) => !it.read).length;
+  const unread = unreadCount ?? items.filter((it) => !it.read).length;
   const groups: { title: string; items: NotificationItem[] }[] = [];
   for (const it of items) {
     const g = it.group || '';

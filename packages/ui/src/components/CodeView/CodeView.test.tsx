@@ -561,3 +561,18 @@ test('codeTheme: the page theme by default; contrast (on the view or on an ances
     document.documentElement.removeAttribute('data-theme');
   }
 });
+
+test('without a header nothing hidden from screen readers takes focus, and ? still opens the shortcuts', async () => {
+  const user = userEvent.setup();
+  const { container } = render(<CodeView code={'npm i\nnpm test'} language="sh" header={false} />);
+  expect(container.querySelector('[aria-hidden="true"] :is(button, a, [tabindex]), [aria-hidden="true"]:is(button, [tabindex])')).toBeNull();
+  const code = container.querySelector('pre') as HTMLElement;
+  await user.tab();
+  expect(document.activeElement).toBe(code);
+  await user.keyboard('?');
+  const panel = await screen.findByRole('dialog', { name: '鍵盤操作' });
+  // At the code's top right.
+  expect(Math.abs(panel.getBoundingClientRect().right - code.getBoundingClientRect().right)).toBeLessThan(24);
+  await user.keyboard('{Escape}');
+  await waitFor(() => expect(document.activeElement).toBe(code));
+});

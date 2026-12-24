@@ -14,7 +14,8 @@ export interface UseFormErrors<V> {
   onBlur: (name: keyof V & string) => boolean;
   /** Whether one field passes validate now, shown or not: form.isValid('name'). */
   isValid: (name: keyof V & string) => boolean;
-  /** Wraps your submit handler: shows every error and focuses the first invalid field (by its `name`), or runs handler
+  /** Wraps your submit handler: shows every error and focuses the first invalid field (by its `name`;
+   *  not when the person has moved to another field meanwhile), or runs handler
    *  with the values when there are none. Use as <form onSubmit={form.submit(save)}> or onClick={form.submit(save)}. */
   submit: (handler: (values: V) => void) => (event?: React.SyntheticEvent) => void;
   /** Forgets what was left and sent (after a save, or a new item in the same form). */
@@ -62,8 +63,13 @@ export function useFormErrors<V extends Record<string, unknown>>(values: V, vali
         })
         .filter((e): e is HTMLElement => !!e)
         .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
-      // After the errors render, so the field is read with its error.
-      requestAnimationFrame(() => els[0]?.focus());
+      // After the errors render, so the field is read with its error. By then the person may have moved to another field
+      // on their own: focus stays there, or what they type lands in the wrong field.
+      const from = document.activeElement;
+      requestAnimationFrame(() => {
+        const now = document.activeElement;
+        if (now === from || !now || now === document.body) els[0]?.focus();
+      });
     },
     [],
   );

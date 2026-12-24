@@ -237,7 +237,9 @@ function money(v: number, o: { currency?: string; compact?: boolean; like?: numb
     const symbol = parts
       .filter((x) => x.type === 'currency')
       .map((x) => x.value)
-      .join('');
+      .join('')
+      // Intl writes the won sign full-width here (U+FFE6): the ordinary one, as wide as ¥.
+      .replace(/\uffe6/, '\u20a9');
     const num = parts
       .filter((x) => ['integer', 'group', 'decimal', 'fraction'].includes(x.type))
       .map((x) => x.value)

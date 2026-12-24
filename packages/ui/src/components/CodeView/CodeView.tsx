@@ -376,14 +376,17 @@ function matchTerms(
 function KeysPanel(p: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  trigger: React.ReactElement;
+  /** The button that opens it; without a header there is none, and it stands at the code's top right. */
+  trigger?: React.ReactElement;
   keys: { k: string; label: string; what: string }[];
 }) {
-  return (
+  const corner = React.useRef<HTMLSpanElement>(null);
+  const panel = (
     <FloatingPanel
       open={p.open}
       onOpenChange={p.onOpenChange}
       trigger={p.trigger}
+      anchor={p.trigger ? undefined : corner}
       side="bottom"
       align="end"
       className="ui-popover ui-cv-keys"
@@ -406,6 +409,14 @@ function KeysPanel(p: {
         </div>
       </dl>
     </FloatingPanel>
+  );
+  return p.trigger ? (
+    panel
+  ) : (
+    <>
+      <span ref={corner} className="ui-cv-keyanchor" aria-hidden="true" />
+      {panel}
+    </>
   );
 }
 
@@ -843,7 +854,7 @@ export function CodeView<L extends CodeLink = CodeLink>({
       requestAnimationFrame(() => body.current?.focus());
     }
   };
-  const keysPanel = (trigger: React.ReactElement) => <KeysPanel open={keysOpen} onOpenChange={onKeysChange} trigger={trigger} keys={keys} />;
+  const keysPanel = (trigger?: React.ReactElement) => <KeysPanel open={keysOpen} onOpenChange={onKeysChange} trigger={trigger} keys={keys} />;
   const keysBtn = keysPanel(<IconButton variant="quiet" icon="keyboard" label={tr('鍵盤操作')} onClick={() => (byKey.current = false)} />);
   const head =
     header === 'float' ? (
@@ -854,7 +865,7 @@ export function CodeView<L extends CodeLink = CodeLink>({
       </div>
     ) : header === false ? (
       // No header: ? still opens the list, placed at the code's top right.
-      keysPanel(<span className="ui-cv-keyanchor" aria-hidden="true" />)
+      keysPanel()
     ) : file || title || copy ? (
       <div className="ui-cv-head">
         {file ? (
@@ -873,7 +884,7 @@ export function CodeView<L extends CodeLink = CodeLink>({
         {keysBtn}
       </div>
     ) : (
-      keysPanel(<span className="ui-cv-keyanchor" aria-hidden="true" />)
+      keysPanel()
     );
   return (
     <div

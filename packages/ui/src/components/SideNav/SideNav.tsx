@@ -24,6 +24,9 @@ export interface NavItem {
 }
 
 export interface NavSection {
+  /** The group's name above its items, 2 to 6 characters: 管理. Collapsed, a line in its place. Without it: a line
+   *  between this group and the one before. */
+  title?: string;
   items: NavItem[];
 }
 
@@ -80,7 +83,7 @@ function NavBrandRow({ brand, collapsed }: { brand: React.ReactNode | NavBrand; 
 }
 
 export interface SideNavProps {
-  /** Groups separated by a divider. */
+  /** Groups, each with a name (`title`) or a line before it. */
   sections: NavSection[];
   /** Id of the current page. */
   value: string;
@@ -205,12 +208,22 @@ export function SideNav({ sections, value, onChange, collapsed = false, onCollap
               style={{ top: bar.top, bottom: bar.bottom, transform: moving ? 'scaleX(.7)' : 'none', transition: dropTransition('top', 'bottom', bar.down) }}
             />
           ) : null}
-          {sections.map((sec, i) => (
-            <React.Fragment key={i}>
-              {i > 0 ? <div className="ui-nav-divider" role="separator" /> : null}
-              {sec.items.flatMap((it) => row(it, false))}
-            </React.Fragment>
-          ))}
+          {sections.map((sec, i) =>
+            sec.title ? (
+              <div key={i} className="ui-nav-group" role="group" aria-label={sec.title}>
+                {/* As tall collapsed as open: the items stay where they are when the sidebar opens over the content. */}
+                <div className={cx('ui-nav-title', i === 0 && 'is-first')} aria-hidden="true">
+                  {collapsed ? null : sec.title}
+                </div>
+                {sec.items.flatMap((it) => row(it, false))}
+              </div>
+            ) : (
+              <React.Fragment key={i}>
+                {i > 0 ? <div className="ui-nav-divider" role="separator" /> : null}
+                {sec.items.flatMap((it) => row(it, false))}
+              </React.Fragment>
+            ),
+          )}
         </div>
       </nav>
       {account ? (

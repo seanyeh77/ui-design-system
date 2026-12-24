@@ -1,5 +1,27 @@
 # @seanyeh77/ui
 
+## 0.95.0
+
+### Minor Changes
+
+- DataTable：頁數多時頁碼會省略中間的頁，不再超出畫面，點省略的地方輸入頁碼可以到任何一頁；新的 `partial` 把「共 200 筆」寫成「已載入 200 筆」。
+  
+  SideNav、AppShell：每組可以給名稱（`title`）。
+  
+  NotificationBell：新的 `unreadCount`，未讀數不再只能從 `items` 算。
+  
+  Toast：抽屜開著時訊息不蓋住抽屜的按鈕。
+  
+  CodeView：沒有標頭時，螢幕閱讀器看不到的元素不再能取得焦點。
+  
+  useFormErrors：送出失敗後，使用者已經移到別的欄位時不搶焦點。
+  
+  `format.money`：韓元寫一般寬度的 ₩。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.95.0
+
 ## 0.94.1
 
 ### Patch Changes

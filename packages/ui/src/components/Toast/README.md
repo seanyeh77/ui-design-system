@@ -24,6 +24,7 @@ toast('儲存失敗：網路中斷，請稍後再試', { tone: 'danger' });
 
 - `<Toaster />` 是一直存在的 polite live region（`role="region"`，名稱「通知」），新訊息加進去時螢幕閱讀器會念出；F6 把焦點移到訊息上，Shift Tab 回到原處。
 - 多則訊息由下往上疊，最新的在最下面；每則都有 ×（「關閉通知」）。
+- 抽屜（Drawer）開著時，訊息移到抽屜旁邊；旁邊不到 360 px 時（手機）放在抽屜的按鈕列上方。不會蓋住按鈕，按「復原」也不會關掉抽屜。
 - `useToast()` 回傳 `{ toast, close }`，在元件裡用；`toast.close(id)` 關掉一則，不給 id 時全部關掉。
 - `<Toast>` 只畫出卡片本身（`role="status"`），給文件、預覽或自訂位置用；一般頁面用 `toast()`。
 - 卡片樣式：`surface` 底色、`line` 細框、`shadow-overlay` 陰影，最小高度 48 px，文字 `text-compact`。

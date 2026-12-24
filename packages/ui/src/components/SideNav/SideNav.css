@@ -177,6 +177,31 @@
   transform-origin: left center;
   pointer-events: none;
 }
+/* A named group: its name over the items; collapsed, a line in the middle of the same height. */
+.ui-nav-group {
+  display: contents;
+}
+.ui-nav-title {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 12px 6px;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.ui-sidenav.is-collapsed .ui-nav-title:not(.is-first)::before {
+  content: '';
+  flex: 1;
+  align-self: center;
+  height: 1px;
+  margin: 6px -6px 0;
+  background: var(--line);
+}
 .ui-nav-divider {
   height: 1px;
   margin: 8px 6px;
