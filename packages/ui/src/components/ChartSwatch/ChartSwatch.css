@@ -1,0 +1,5 @@
+/* ChartSwatch: the legend's square (.ui-chart-swatch in chart.css) inside a line of text, before the name. */
+.ui-chart-swatch.is-inline {
+  display: inline-block;
+  margin-inline-end: var(--space-2);
+}

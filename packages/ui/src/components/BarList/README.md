@@ -20,7 +20,7 @@ h(UI.BarList, {
 ```
 
 - 由大到小排；長條長度依最大的一列，比例依全部的合計（只列前 10 名時用 `total` 給全部的合計）。
-- 顏色：分類排行給 `colors="category"`，順序和 DonutChart 相同（`chart-1`、`2`、`3`、`5`、`6`、`7`，「其他」`chart-4`）；商家這種沒有固定顏色的排行用預設 `'single'`（全部 `chart-1`）。
+- 顏色：分類排行給 `colors="category"`，順序和 DonutChart 相同（`chart-1`、`2`、`3`、`5`、`6`、`7`，第 7 個起和「其他」`chart-4`）；商家這種沒有固定顏色的排行用預設 `'single'`（全部 `chart-1`）。
 - 要能點時給 `value` 和 `onChange`：每一列變成按鈕（Tab、Enter），選中的列 `aria-pressed`。不給時只顯示。
 - 金額依 `currency` 寫成「NT$ 18,420」，沒有時是數字加 `unit`；比例 1 位小數。數值不能是負的（收入和支出一起比用 BarChart 的 `signColors="money"`）。
 

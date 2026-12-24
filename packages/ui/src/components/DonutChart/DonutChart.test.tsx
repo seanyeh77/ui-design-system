@@ -33,6 +33,18 @@ test('over seven parts: the first six and 「其他」 (the rest summed) in char
   expect(donutParts(SPEND.slice(0, 7)).map((p) => p.label)).toEqual(SPEND.slice(0, 7).map((d) => d.label));
 });
 
+test('seven named parts: seven colors, the last in chart-4', () => {
+  const colors = donutParts(SPEND.slice(0, 7)).map((p) => p.color);
+  expect(new Set(colors).size).toBe(7);
+  expect(colors[6]).toBe('var(--chart-4)');
+});
+
+test('over seven parts with an 「其他」 among the first: one 「其他」, last, with everything that is not shown', () => {
+  const parts = donutParts([SPEND[0], { label: '其他', value: 700 }, ...SPEND.slice(1)]);
+  expect(parts.map((p) => p.label)).toEqual(['餐飲', '居住', '交通', '購物', '娛樂', '醫療', '其他']);
+  expect(parts[6].value).toBe(5700);
+});
+
 test('the total in the middle; each legend row has its amount and share; a table for screen readers', () => {
   const { container } = render(<DonutChart label="本月支出" centerLabel="本月支出" currency="TWD" data={SPEND.slice(0, 3)} />);
   expect(container.querySelector('.ui-donut-total')?.textContent).toBe('NT$ 34,000');
@@ -112,4 +124,11 @@ test('in a narrow page column (frameless Card in a Grid [2, 1]), the legend stay
   const card = container.querySelectorAll('.ui-card')[1].getBoundingClientRect();
   for (const el of container.querySelectorAll('.ui-donut-share, .ui-donut-amount'))
     expect(el.getBoundingClientRect().right, el.textContent ?? '').toBeLessThanOrEqual(card.right + 0.5);
+});
+
+test('total: the figure the page already has, in the middle and in the table; the shares stay those of the parts', () => {
+  const { container } = render(<DonutChart label="資產" currency="TWD" total={34001} data={SPEND.slice(0, 3)} />);
+  expect(container.querySelector('.ui-donut-total')?.textContent).toBe('NT$\u00a034,001');
+  expect(screen.getByRole('table', { name: '資產' }).textContent).toContain('34,001');
+  expect([...container.querySelectorAll('.ui-donut-share')].map((e) => e.textContent)).toEqual(['37.6%', '52.9%', '9.4%']);
 });

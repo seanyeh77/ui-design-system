@@ -3,6 +3,7 @@ import { format, isoDay } from '../../format';
 import { tr } from '../../i18n';
 import { DEV, devWarn } from '../../internal/dev';
 import { TrendIcon } from '../../internal/glyphs';
+import { sumOf } from '../../internal/sum';
 import { cx, monoNums, nodeText } from '../../internal/util';
 import { changeDir } from '../Change/Change';
 import { RelativeTime } from '../RelativeTime/RelativeTime';
@@ -228,7 +229,7 @@ export function totalContent<R extends Row>(
     return <span className="ui-dt-qty">{monoNums(tr('合計 {n} {unit}', { n: '\u0001', unit: unitOf(rowsAll.length) }), [format.number(rowsAll.length)])}</span>;
   if (typeof how === 'function') return how(rowsAll);
   if (how === 'sum' || how === 'avg') {
-    const sum = rowsAll.reduce((a, r) => a + (Number(get(r, c.key)) || 0), 0);
+    const sum = sumOf(rowsAll.map((r) => Number(get(r, c.key)) || 0));
     const val = how === 'sum' ? sum : sum / (rowsAll.length || 1);
     const num = cellText({ ...(how === 'avg' && !c.format ? { ...c, decimals: 1 } : c), unit: undefined }, val);
     return (

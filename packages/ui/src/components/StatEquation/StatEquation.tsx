@@ -2,6 +2,7 @@ import * as React from 'react';
 import { format, MINUS, plainMinus } from '../../format';
 import { isZhTW, tr } from '../../i18n';
 import { devWarn } from '../../internal/dev';
+import { sumOf } from '../../internal/sum';
 import { cx } from '../../internal/util';
 
 export interface StatTerm {
@@ -42,7 +43,7 @@ function split(text: string): { sign: string; prefix: string; digits: string } {
  *  (「= 收入 NT$ 85,000 − 支出 NT$ 62,300」). Only adding and subtracting. A block without its own card: put it in a
  *  Card or a Grid cell. */
 export function StatEquation({ label, terms, result, format: fmt = 'number', currency, unit, decimals, className }: StatEquationProps) {
-  const sum = terms.reduce((s, t) => s + (t.op === '-' ? -t.value : t.value), 0);
+  const sum = sumOf(terms.map((t) => (t.op === '-' ? -t.value : t.value)));
   const dec = decimals ?? (fmt === 'percent' ? 1 : unit === '%' ? 1 : 0);
   devWarn(terms.length === 0, 'StatEquation', 'terms is empty. Give the parts the result is computed from, or use KpiCard for a single figure.');
   devWarn(

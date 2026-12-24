@@ -61,6 +61,7 @@
 @import './components/ChoiceCard/ChoiceCard.css' layer(ui.components);
 @import './components/Change/Change.css' layer(ui.components);
 @import './components/DonutChart/DonutChart.css' layer(ui.components);
+@import './components/ChartSwatch/ChartSwatch.css' layer(ui.components);
 @import './components/BarList/BarList.css' layer(ui.components);
 @import './components/DataTable/DataTable.css' layer(ui.components);
 @import './components/ProjectSwitcher/ProjectSwitcher.css' layer(ui.components);

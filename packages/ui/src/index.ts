@@ -108,6 +108,8 @@ export type { InfoLineProps } from './components/InfoLine/InfoLine';
 export { Change } from './components/Change/Change';
 export { DonutChart } from './components/DonutChart/DonutChart';
 export type { DonutChartProps, DonutDatum } from './components/DonutChart/DonutChart';
+export { ChartSwatch } from './components/ChartSwatch/ChartSwatch';
+export type { ChartSwatchProps } from './components/ChartSwatch/ChartSwatch';
 export { BarList } from './components/BarList/BarList';
 export { StatusGlyph } from './components/StatusGlyph/StatusGlyph';
 export type { StatusGlyphProps } from './components/StatusGlyph/StatusGlyph';

@@ -1,5 +1,19 @@
 # @seanyeh77/ui
 
+## 0.97.0
+
+### Minor Changes
+
+- 新元件 ChartSwatch：在表格的名稱前面放和 DonutChart、BarList 同色的色塊（給同一個 `data` 和名稱），或用 1 到 7 的編號對應 LineChart、BarChart 的一組資料。
+  
+  DonutChart：剛好 7 塊時 7 塊都不同色（第 7 塊用 `chart-4`，原本和第 1 塊相同）；超過 7 塊而資料裡已有「其他」時，合併成一個「其他」。BarList 的 `colors="category"` 第 7 列起用 `chart-4`，不再重複前面的顏色。
+  
+  DonutChart、DataTable 的合計列、StatEquation：有小數的金額加總不再有浮點誤差（總額剛好 .50 時會少 1 元）。DonutChart 新增 `total`：給頁面已經算好的總額。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.97.0
+
 ## 0.96.0
 
 ### Minor Changes

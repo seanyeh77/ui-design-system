@@ -1,5 +1,8 @@
 import * as React from 'react';
+import { categoryColors } from '../../internal/categories';
 import { ChartTable } from '../../internal/chart';
+import { devWarn } from '../../internal/dev';
+import { sumOf } from '../../internal/sum';
 import { cx, useFontLoads } from '../../internal/util';
 import { format } from '../../format';
 import { tr } from '../../i18n';
@@ -24,6 +27,9 @@ export interface DonutChartProps {
   unit?: string;
   /** Decimals of the amounts. Default 0. */
   decimals?: number;
+  /** The total to write, when the page already has it (from the server), so both show the same figure. Default: the
+   *  sum of data. The ring and the shares are always of that sum. */
+  total?: number;
   /** The selected slice's label (controlled); null for none. */
   value?: string | null;
   /** A slice was picked (a click on it or on its legend row, or Enter or Space on the row): its label and datum, e.g. to
@@ -35,22 +41,17 @@ export interface DonutChartProps {
   className?: string;
 }
 
-// Slices in chart-1, 2, 3, 5, 6, 7; 「其他」 in chart-4, the neutral warm grey.
-export const SLICE = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)', 'var(--chart-6)', 'var(--chart-7)'];
-export const OTHER = 'var(--chart-4)';
-
-/** Seven parts at most: the first six and 「其他」 (their sum) when there are more. */
-export function donutParts(data: DonutDatum[]): (DonutDatum & { color: string; other: boolean })[] {
+/** Seven parts at most. With more, the first six named ones and 「其他」: the sum of the rest and of a 「其他」 in the data. */
+export function donutParts(data: DonutDatum[]): (DonutDatum & { color: string })[] {
   const other = tr('其他');
-  const kept = data.length > 7 ? data.slice(0, 6) : data;
-  const rest = data.length > 7 ? data.slice(6).reduce((s, d) => s + Math.max(0, d.value), 0) : 0;
-  let k = 0;
-  const parts = kept.map((d) => {
-    const isOther = d.label === other;
-    return { ...d, value: Math.max(0, d.value), other: isOther, color: isOther ? OTHER : SLICE[k++ % SLICE.length] };
-  });
-  if (data.length > 7) parts.push({ label: other, value: rest, other: true, color: OTHER });
-  return parts;
+  let parts = data.map((d) => ({ label: d.label, value: Math.max(0, d.value) }));
+  if (parts.length > 7) {
+    const kept = parts.filter((d) => d.label !== other).slice(0, 6);
+    const rest = sumOf(parts.filter((d) => !kept.includes(d)).map((d) => d.value));
+    parts = [...kept, { label: other, value: rest }];
+  }
+  const colors = categoryColors(parts.map((d) => d.label));
+  return parts.map((d, i) => ({ ...d, color: colors[i] }));
 }
 
 /** 「NT$ 124.6 萬」: the figure in Geist Mono, the Chinese unit (萬, 億) in the text font. */
@@ -67,9 +68,26 @@ function CjkUnit({ text }: { text: string }) {
 
 /** A part of a whole as a ring: up to six slices and 「其他」, the total in the middle, and a legend with each amount
  *  and share. With onChange the slices and legend rows can be picked (to drill down). */
-export function DonutChart({ data, label, centerLabel, currency, unit, decimals = 0, value, onChange, size = 180, className }: DonutChartProps) {
+export function DonutChart({
+  data,
+  label,
+  centerLabel,
+  currency,
+  unit,
+  decimals = 0,
+  total: totalProp,
+  value,
+  onChange,
+  size = 180,
+  className,
+}: DonutChartProps) {
   const parts = donutParts(data);
-  const total = parts.reduce((s, d) => s + d.value, 0);
+  const total = sumOf(parts.map((d) => d.value));
+  devWarn(
+    () => totalProp !== undefined && Math.abs(totalProp - total) > Math.max(data.length * 10 ** -decimals, total * 0.001),
+    'DonutChart',
+    () => `total ${totalProp} is not the sum of data (${total}), and the ring and shares are of that sum. Add what is missing to data, e.g. as 「其他」.`,
+  );
   const amount = (v: number) => (currency ? format.money(v, { currency }) : format.number(v, decimals) + (unit ? ' ' + unit : ''));
   const share = (v: number) => (total > 0 ? format.percent((v / total) * 100, 1) : '-');
   const [hover, setHover] = React.useState<string | null>(null);
@@ -93,8 +111,9 @@ export function DonutChart({ data, label, centerLabel, currency, unit, decimals 
   // The total fits the hole: 16 px when it can, down to 12 px, then the compact form (「NT$ 124.6 萬」); the full value
   // stays in the legend and the table. The hole is 76 of 120 across; its text row is about 84 % of that.
   const holeW = Math.floor(((size * 2 * r) / 120) * 0.84);
-  const full = amount(total);
-  const short = currency ? format.money(total, { currency, compact: true }) : format.compact(total) + (unit ? '\u00a0' + unit : '');
+  const written = totalProp ?? total;
+  const full = amount(written);
+  const short = currency ? format.money(written, { currency, compact: true }) : format.compact(written) + (unit ? '\u00a0' + unit : '');
   const totalRef = React.useRef<HTMLSpanElement>(null);
   const fonts = useFontLoads();
   const [fit, setFit] = React.useState<{ key: string; px: number | null; compact: boolean }>({ key: '', px: null, compact: false });

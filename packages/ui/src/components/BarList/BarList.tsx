@@ -1,9 +1,8 @@
 import * as React from 'react';
+import { categoryColors } from '../../internal/categories';
 import { cx } from '../../internal/util';
 import { format } from '../../format';
-import { tr } from '../../i18n';
 import { devWarn } from '../../internal/dev';
-import { OTHER, SLICE } from '../DonutChart/DonutChart';
 
 export interface BarListItem {
   /** The row's name: 「餐飲」, a merchant. Unique; also what onChange gives back. */
@@ -23,7 +22,7 @@ export interface BarListProps {
   unit?: string;
   /** Decimals of the amounts. Default 0. */
   decimals?: number;
-  /** 'category': each row in its category's color, in DonutChart's order (chart-1, 2, 3, 5, 6, 7; 「其他」 chart-4), so a
+  /** 'category': each row in its category's color, in DonutChart's order (chart-1, 2, 3, 5, 6, 7; 「其他」 and the seventh on chart-4), so a
    *  list beside its donut matches it. 'single' (default): every bar chart-1, for rankings without fixed colors such as
    *  merchants. */
   colors?: 'single' | 'category';
@@ -51,9 +50,7 @@ export function BarList({ items, label, currency, unit, decimals = 0, colors = '
   const max = Math.max(0, ...rows.map((r) => r.value));
   const amount = (v: number) => (currency ? format.money(v, { currency }) : format.number(v, decimals) + (unit ? ' ' + unit : ''));
   const share = (v: number) => (sum > 0 ? format.percent((v / sum) * 100, 1) : '-');
-  const other = tr('其他');
-  let k = 0;
-  const color = rows.map((r) => (colors === 'category' ? (r.label === other ? OTHER : SLICE[k++ % SLICE.length]) : 'var(--chart-1)'));
+  const color = colors === 'category' ? categoryColors(rows.map((r) => r.label)) : rows.map(() => 'var(--chart-1)');
   return (
     <ul className={cx('ui-barlist', className)} aria-label={label}>
       {rows.map((r, i) => {
