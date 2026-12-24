@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.97.1
+
+### Patch Changes
+
+- DonutChart：總額較長時（例如「NT$ 1,145,000」），字型載入後不會再變回原本的大小、蓋到圓環上。
+- @seanyeh77/tokens@0.97.1
+
 ## 0.97.0
 
 ### Minor Changes

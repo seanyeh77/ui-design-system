@@ -122,9 +122,12 @@ export function DonutChart({
   React.useLayoutEffect(() => {
     const el = totalRef.current;
     if (!el) return;
+    // Measured at the full size, then put back: React writes the size only when it differs from the last one it wrote.
+    const was = el.style.fontSize;
     el.style.fontSize = '';
     const base = parseFloat(getComputedStyle(el).fontSize) || 16;
     const need = el.scrollWidth;
+    el.style.fontSize = was;
     if (need <= holeW) return setFit((f) => (f.key === key && f.px === null && f.compact === compact ? f : { key, px: null, compact }));
     const px = Math.floor((base * holeW) / need);
     if (px < 12 && !compact) return setFit({ key, px: null, compact: true });

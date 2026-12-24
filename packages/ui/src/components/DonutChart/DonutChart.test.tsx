@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { page } from 'vitest/browser';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as React from 'react';
 import { DonutChart } from '../../index';
@@ -131,4 +131,14 @@ test('total: the figure the page already has, in the middle and in the table; th
   expect(container.querySelector('.ui-donut-total')?.textContent).toBe('NT$\u00a034,001');
   expect(screen.getByRole('table', { name: '資產' }).textContent).toContain('34,001');
   expect([...container.querySelectorAll('.ui-donut-share')].map((e) => e.textContent)).toEqual(['37.6%', '52.9%', '9.4%']);
+});
+
+test('a total made smaller stays so when fonts load later and give the same size again', async () => {
+  const { container } = render(<DonutChart label="資產配置" currency="TWD" data={[{ label: '股票', value: 1145000 }]} />);
+  const total = container.querySelector('.ui-donut-total') as HTMLElement;
+  await document.fonts.ready;
+  await expect.poll(() => total.style.fontSize).not.toBe('');
+  const px = total.style.fontSize;
+  await act(async () => void document.fonts.dispatchEvent(new Event('loadingdone')));
+  expect(total.style.fontSize).toBe(px);
 });
