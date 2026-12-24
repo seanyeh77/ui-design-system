@@ -69,11 +69,13 @@ test('a Card in a Page has one ground at every width: no frame, the page ground,
     const { container, unmount } = render(
       <div style={{ '--page-gutter': '16px', padding: '0 16px' } as React.CSSProperties}>
         <Page>
+          <Card title="總覽">x</Card>
           <Card title="收支">x</Card>
         </Page>
       </div>,
     );
-    const card = container.querySelector('.ui-card') as HTMLElement;
+    // The second: on phones the page's first block has no line above it.
+    const card = container.querySelectorAll('.ui-card')[1] as HTMLElement;
     const s = getComputedStyle(card);
     const r = { bg: s.backgroundColor, shadow: s.boxShadow, line: s.borderTopWidth, inset: Math.round(card.getBoundingClientRect().left) };
     unmount();
@@ -281,4 +283,72 @@ test('phones: fields on DataTable cards sit close, but a long text keeps 4 px be
   const top = (key: string) => px(container.querySelector(`[data-rid] [data-col="${key}"]`) as Element, 'margin-top');
   expect(['a', 'b', 'c', 'd'].map(top)).toEqual([0, 0, 4, 4]);
   await page.viewport(1280, 800);
+});
+
+test('phones: a frameless Card has half the padding above and below; the first block of the page has no line or padding above', async () => {
+  const card = (t: string, flush = false) => (
+    <Card title={t} padding={flush ? false : undefined}>
+      <div>{t}</div>
+    </Card>
+  );
+  const top = (el: Element) => {
+    const c = getComputedStyle(el);
+    const h = getComputedStyle(el.querySelector('.ui-card-head') as Element);
+    return [parseFloat(c.borderTopWidth), parseFloat(c.paddingTop) + parseFloat(h.paddingTop)];
+  };
+  const pages = {
+    first: (
+      <Page>
+        {card('一')}
+        {card('二')}
+        {card('三', true)}
+      </Page>
+    ),
+    flush: <Page>{card('一', true)}</Page>,
+    grid: (
+      <Page>
+        <Grid columns={[2, 1]}>
+          <Page>
+            {card('一')}
+            {card('二')}
+          </Page>
+          <Page>{card('三')}</Page>
+        </Grid>
+      </Page>
+    ),
+    // Something above the Page, or a KPI card first: the line parts them.
+    after: (
+      <>
+        <p>前面</p>
+        <Page>{card('一')}</Page>
+      </>
+    ),
+  };
+  document.documentElement.dataset.density = 'standard';
+  await page.viewport(390, 800);
+  const read = (k: keyof typeof pages) => {
+    const { container, unmount } = render(pages[k]);
+    const out = [...container.querySelectorAll('.ui-card')].map(top);
+    unmount();
+    return out;
+  };
+  expect(read('first')).toEqual([
+    [0, 0],
+    [1, 8],
+    [1, 8],
+  ]);
+  expect(read('flush')).toEqual([[0, 0]]);
+  expect(read('grid')).toEqual([
+    [0, 0],
+    [1, 8],
+    [1, 8],
+  ]);
+  expect(read('after')).toEqual([[1, 8]]);
+  await page.viewport(1280, 800);
+  expect(read('first')).toEqual([
+    [1, 16],
+    [1, 16],
+    [1, 16],
+  ]);
+  delete document.documentElement.dataset.density;
 });

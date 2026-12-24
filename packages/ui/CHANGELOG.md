@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.100.0
+
+### Minor Changes
+
+- 手機（600 px 以下）：Page、Grid 裡沒有框的 Card 上下內距減半（標準密度 16 → 8 px），頁面第一個區塊上方不再有線和內距。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.100.0
+
 ## 0.99.0
 
 ### Minor Changes

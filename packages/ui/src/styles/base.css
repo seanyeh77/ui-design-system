@@ -210,6 +210,41 @@ html.ui-theme-fade * {
   }
 }
 
+/* Phones: a Card without a frame has half the padding above and below (8 px at the standard density), so more of the page
+   is on the first screen; the line above it stays. The page's first block has neither line nor padding: only the top bar
+   is above it. */
+@media (max-width: 599px) {
+  :is(.ui-page, .ui-grid)
+    > .ui-card:not(.is-flush, :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *)) {
+    padding-block: calc(var(--card-padding) / 2);
+  }
+  :is(.ui-page, .ui-grid)
+    > .ui-card.is-flush:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    > :is(.ui-card-head, .ui-dt:first-child) {
+    padding-top: calc(var(--card-padding) / 2);
+  }
+  :is(
+    .ui-page:first-child:not(.ui-grid > *) > .ui-card:first-child,
+    .ui-page:first-child:not(.ui-grid > *) > .ui-grid:first-child > .ui-card:first-child,
+    .ui-page:first-child:not(.ui-grid > *) > .ui-grid:first-child > .ui-page:first-child > .ui-card:first-child
+  ):not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *)) {
+    border-top: 0;
+  }
+  :is(
+    .ui-page:first-child:not(.ui-grid > *) > .ui-card:first-child,
+    .ui-page:first-child:not(.ui-grid > *) > .ui-grid:first-child > .ui-card:first-child,
+    .ui-page:first-child:not(.ui-grid > *) > .ui-grid:first-child > .ui-page:first-child > .ui-card:first-child
+  ):not(.is-flush, :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *)),
+  :is(
+      .ui-page:first-child:not(.ui-grid > *) > .ui-card:first-child,
+      .ui-page:first-child:not(.ui-grid > *) > .ui-grid:first-child > .ui-card:first-child,
+      .ui-page:first-child:not(.ui-grid > *) > .ui-grid:first-child > .ui-page:first-child > .ui-card:first-child
+    ).is-flush:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    > :is(.ui-card-head, .ui-dt:first-child) {
+    padding-top: 0;
+  }
+}
+
 /* Drag to reorder (DataTable onReorder, TreeList onReorder): a grip 24 px wide whose room is kept; it shows while the
    pointer is on the row, the row has focus or it is being dragged, and always on touch screens. Only the grip starts a
    drag (touch-action: none on it alone), so scrolling a list by touch never moves a row. */
