@@ -8,6 +8,17 @@ export const Default = { render: () => <Preview /> };
 /** good overrides the direction: a shorter response time is an improvement though the number fell. */
 export const Good = { render: () => <UI.KpiCard label="平均回應時間" value={184} unit="ms" delta={-12.5} good /> };
 
+/** sign: a loss, no change, abbreviated; an amount in or out. */
+export const Sign = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 16 }}>
+      <UI.KpiCard label="未實現損益" value={-1284000} format="money" sign="market" delta={-3.2} compareLabel="報酬率" />
+      <UI.KpiCard label="今日損益" value={0} format="money" sign="market" delta={0} compareLabel="報酬率" />
+      <UI.KpiCard label="本月結餘" value={22700} format="money" compact={false} sign="money" />
+    </div>
+  ),
+};
+
 /** onClick: the whole card opens the details. */
 export const Clickable = {
   render: () => (

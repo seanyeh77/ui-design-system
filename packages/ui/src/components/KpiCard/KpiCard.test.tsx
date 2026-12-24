@@ -227,3 +227,45 @@ test('no value (null, undefined, NaN): 「-」 read as 無資料, no unit or cha
   expect(text('.ui-kpi-value .ui-visually-hidden')).toBe('0.0 °C');
   expect(container.querySelector('.ui-kpi-delta')).not.toBeNull();
 });
+
+test('sign="market": + or −, an arrow and the market color on the figure and its change; read as a word', () => {
+  const { container } = render(
+    <>
+      <KpiCard label="賺" value={41000} format="money" compact={false} sign="market" delta={5.9} compareLabel="報酬率" />
+      <KpiCard label="賠" value={-1284000} format="money" sign="market" delta={-3.2} compareLabel="報酬率" />
+      <KpiCard label="平" value={0.3} format="money" sign="market" delta={0.04} compareLabel="報酬率" />
+      <span id="up" style={{ color: 'var(--market-up)' }} />
+      <span id="down" style={{ color: 'var(--market-down)' }} />
+    </>,
+  );
+  const cards = [...container.querySelectorAll<HTMLElement>('.ui-kpi')];
+  const q = (i: number, s: string) => cards[i].querySelector<HTMLElement>(s) as HTMLElement;
+  const color = (el: Element) => getComputedStyle(el).color;
+  const text = (i: number, s: string) => q(i, s).textContent?.replace(/\u00a0/g, ' ');
+  expect([0, 1, 2].map((i) => text(i, '.ui-kpi-sizer'))).toEqual(['+NT$ 41,000', '−NT$ 128.4萬', 'NT$ 0']);
+  expect([0, 1, 2].map((i) => !!q(i, '.ui-kpi-sizer .ui-kpi-arrow'))).toEqual([true, true, false]);
+  expect(color(q(0, '.ui-kpi-value'))).toBe(color(container.querySelector('#up') as Element));
+  expect(color(q(1, '.ui-kpi-value'))).toBe(color(container.querySelector('#down') as Element));
+  expect(text(0, '.ui-kpi-value .ui-visually-hidden')).toBe('上漲 NT$ 41,000');
+  expect(text(1, '.ui-kpi-value .ui-visually-hidden')).toBe('下跌 NT$ 128.4 萬');
+  expect(text(2, '.ui-kpi-value .ui-visually-hidden')).toBe('持平 NT$ 0');
+  expect([0, 1, 2].map((i) => q(i, '.ui-kpi-change [aria-hidden]:not(svg)')?.textContent ?? '')).toEqual(['+', '−', '']);
+  expect([0, 1, 2].map((i) => text(i, '.ui-kpi-note'))).toEqual(['報酬率', '報酬率', '報酬率']);
+  expect(q(0, '.ui-kpi-change').className).toContain('is-rise');
+  expect(q(2, '.ui-kpi-change').className).toContain('is-flat');
+});
+
+test('sign="money": + or − in the income or expense color, no arrow; no value stays a muted 「-」', () => {
+  const { container } = render(
+    <>
+      <KpiCard label="結餘" value={-2340} format="money" sign="money" />
+      <KpiCard label="沒有" value={null} format="money" sign="money" />
+      <span id="out" style={{ color: 'var(--expense)' }} />
+    </>,
+  );
+  const [out, none] = [...container.querySelectorAll<HTMLElement>('.ui-kpi-value')];
+  expect(out.querySelector('.ui-kpi-sizer')?.textContent).toBe('−NT$\u00a02,340');
+  expect(out.querySelector('.ui-kpi-arrow')).toBeNull();
+  expect(getComputedStyle(out).color).toBe(getComputedStyle(container.querySelector('#out') as Element).color);
+  expect(none.querySelector('.ui-kpi-sizer')?.textContent).toBe('-');
+});

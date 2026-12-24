@@ -1,6 +1,6 @@
 import * as UI from '../../index';
 
-export const dsCard = { group: 'Data', height: 640 };
+export const dsCard = { group: 'Data', height: 780 };
 
 export default function Preview() {
   // Page and Grid space the cards: block-gap between rows, as on any page.
@@ -40,6 +40,11 @@ export default function Preview() {
             direction="down"
             spark={[3, 3, 4, 3, 3, 4, 3, 4, 4, 3, 4, 5, 4, 5]}
           />
+        </UI.Grid>
+        {/* sign: a gain or a loss, with its + or − and the market colors; the rate under it the same way. */}
+        <UI.Grid columns={2}>
+          <UI.KpiCard label="成本" value={695000} format="money" compact={false} />
+          <UI.KpiCard label="未實現損益" value={41000} format="money" compact={false} sign="market" delta={5.9} compareLabel="報酬率" />
         </UI.Grid>
         {/* size="compact" for a top bar: the verdict shows only when it is not success. */}
         <UI.Grid columns={3}>

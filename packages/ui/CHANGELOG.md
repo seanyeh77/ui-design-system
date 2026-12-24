@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.98.0
+
+### Minor Changes
+
+- KpiCard 新增 `sign`：數字本身是賺賠時（未實現損益），`sign="market"` 加上箭頭、正負號和市場色，`delta` 也寫正負號；`sign="money"` 用收入或支出色。寫法和念法跟 Change 相同。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.98.0
+
 ## 0.97.1
 
 ### Patch Changes

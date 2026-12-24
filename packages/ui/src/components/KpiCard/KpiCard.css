@@ -57,6 +57,24 @@
   white-space: nowrap;
   color: var(--ink);
 }
+/* sign: the figure in the market colors, or in the income or expense color (as Change). */
+.ui-kpi-value.is-market-up {
+  color: var(--market-up);
+}
+.ui-kpi-value.is-market-down {
+  color: var(--market-down);
+}
+.ui-kpi-value.is-money-up {
+  color: var(--income);
+}
+.ui-kpi-value.is-money-down {
+  color: var(--expense);
+}
+/* Half size, like the unit: the figure stays the first thing seen. */
+.ui-kpi-arrow {
+  margin-right: 4px;
+  font-size: 0.5em;
+}
 /* No value: 「-」 as in a table's empty cell. */
 .ui-kpi-value.is-missing {
   color: var(--ink-muted);

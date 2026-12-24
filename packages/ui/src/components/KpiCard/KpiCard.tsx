@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { format } from '../../format';
+import { format, MINUS } from '../../format';
 import { devWarn } from '../../internal/dev';
 import { I18N, tr } from '../../i18n';
 import { kpiText, smoothPath, useCountUp, useFitText, useWiderThanHalf, type Point } from '../../internal/chart';
@@ -20,6 +20,10 @@ export interface KpiCardProps {
   value: number | null | undefined;
   /** 'money' shows NT$ 1,280; 'percent' 1 decimal without the % sign: pass unit="%" (same as DataTable). Default 'number'. */
   format?: 'number' | 'money' | 'percent';
+  /** The figure is itself a gain or a loss: write its + or − and color it, as Change does and as a DataTable column's
+   *  `sign`. 'market': a price move or an unrealized gain, in the market colors with an arrow, read 「上漲」「下跌」; its
+   *  delta is written the same way (+5.9%). 'money': an amount in or out, in the income or expense color. */
+  sign?: 'market' | 'money';
   /** For money. Default: the locale's currency (TWD). */
   currency?: string;
   /** Abbreviate from 1 萬 (default true). The only place numbers are abbreviated. */
@@ -35,7 +39,7 @@ export interface KpiCardProps {
   deltaUnit?: '%' | 'pt';
   /** Which way is better: 'up' (default; revenue, users) or 'down' (error rate, response time, cost); sets good or bad
    *  from delta's sign. 'market': neither, a price move: the change in the market colors (red up, green down by default)
-   *  and 「（上漲）」「（下跌）」 after the comparison. */
+   *  and 「（上漲）」「（下跌）」 after the comparison. Default with sign="market": 'market'. */
   direction?: 'up' | 'down' | 'market';
   /** Overrides direction: whether this change is good (true) or bad (false), whatever its sign. */
   good?: boolean;
@@ -84,7 +88,8 @@ export function KpiCard(props: KpiCardProps) {
     decimals = unit === '%' ? 1 : 0,
     delta,
     deltaUnit,
-    direction = 'up',
+    sign,
+    direction = sign === 'market' ? 'market' : 'up',
     good,
     spark,
     compareLabel,
@@ -103,24 +108,41 @@ export function KpiCard(props: KpiCardProps) {
   const missing = value === null || value === undefined || Number.isNaN(value);
   const figure = missing ? 0 : value;
   const text = (v: number) => (missing ? '-' : kpiText(v, { ...props, value: figure }, decimals));
+  // With sign: + or − before the figure without its own; none, and no color, when it rounds to zero (as in Change).
+  const dir = !sign || !/[1-9]/.test(text(figure)) ? null : figure > 0 ? 'up' : 'down';
+  const signed = (v: number) => (sign ? (dir === 'up' ? '+' : dir ? MINUS : '') + text(Math.abs(v)) : text(v));
+  const drawn = (v: number) => (
+    <>
+      {sign === 'market' && dir ? (
+        <span className="ui-kpi-arrow">
+          <TrendIcon up={dir === 'up'} />
+        </span>
+      ) : null}
+      {sansCjk(signed(v))}
+    </>
+  );
+  // Read as the word and the figure once (「上漲 NT$ 41,000」), as Change is.
+  const marketWord = (d: 'up' | 'down' | null) => (d === 'up' ? tr('上漲') : d ? tr('下跌') : tr('持平'));
+  const spoken = sign === 'market' ? marketWord(dir) + ' ' + text(Math.abs(figure)) : signed(figure);
   const valRef = React.useRef<HTMLDivElement>(null);
   // The hero number shrinks to 28 px at the least: below that it is no bigger than a normal KPI's.
-  const shown = [value, props.format, unit, decimals, props.compact, props.currency, I18N.locale, size];
+  const shown = [value, props.format, unit, decimals, props.compact, props.currency, I18N.locale, size, sign];
   useFitText(valRef, shown, hero ? 28 : 20);
   // A hero has a row of its own anyway.
   const wide = useWiderThanHalf(valRef, shown) && !hero;
   // No figure, no change of it either.
   const hasDelta = !missing && typeof delta === 'number';
-  const up = hasDelta && delta > 0;
-  const flat = hasDelta && delta === 0;
-  // No change is neither good nor bad: no arrow, no word, muted.
-  const isGood = good ?? (direction === 'down' ? hasDelta && delta < 0 : up);
   // The change follows decimals when it is given (decimals={1}: 「0.4 個百分點」, not 「0.40」).
   const dTxt = hasDelta
     ? deltaUnit === 'pt'
       ? tr('{n} 個百分點', { n: format.number(Math.abs(delta), props.decimals ?? 2) })
       : format.percent(Math.abs(delta), props.decimals ?? 1)
     : '';
+  const up = hasDelta && delta > 0;
+  const signedDelta = sign === 'market' && direction === 'market';
+  // No change is neither good nor bad: no arrow, no word, muted.
+  const flat = hasDelta && (delta === 0 || (signedDelta && !/[1-9]/.test(dTxt)));
+  const isGood = good ?? (direction === 'down' ? hasDelta && delta < 0 : up);
   let sparkD: string | null = null;
   let area: { line: string; fill: string; y: number } | null = null;
   if (hero && spark && spark.length > 1) {
@@ -142,13 +164,13 @@ export function KpiCard(props: KpiCardProps) {
         {label}
         {onClick ? <Icon name="caret-right" size={14} className="ui-kpi-go" /> : null}
       </div>
-      <div ref={valRef} className={cx('ui-kpi-value', missing && 'is-missing')}>
+      <div ref={valRef} className={cx('ui-kpi-value', missing && 'is-missing', !missing && dir && `is-${sign}-${dir}`)}>
         {/* The final figure for screen readers, as text (an aria-label on a div without a role is not read); the
             counting figure is hidden from them. */}
-        <span className="ui-visually-hidden">{missing ? tr('無資料') : text(figure) + (showUnit ? ' ' + unit : '')}</span>
+        <span className="ui-visually-hidden">{missing ? tr('無資料') : spoken + (showUnit ? ' ' + unit : '')}</span>
         <span className="ui-kpi-num" aria-hidden="true">
-          <span className="ui-kpi-sizer">{sansCjk(text(figure))}</span>
-          <span className="ui-kpi-live">{sansCjk(text(figure * t))}</span>
+          <span className="ui-kpi-sizer">{drawn(figure)}</span>
+          <span className="ui-kpi-live">{drawn(figure * t)}</span>
         </span>
         {showUnit ? (
           <span className="ui-kpi-unit" aria-hidden="true">
@@ -169,12 +191,15 @@ export function KpiCard(props: KpiCardProps) {
                 <TrendIcon up={up} />{' '}
               </>
             )}
+            {/* With sign, the change has its + or − too; the word is for screen readers. */}
+            {signedDelta ? <span className="ui-visually-hidden">{marketWord(flat ? null : up ? 'up' : 'down') + ' '}</span> : null}
+            {signedDelta && !flat ? <span aria-hidden="true">{digits(up ? '+' : MINUS)}</span> : null}
             {digits(dTxt)}
           </span>
           {/* Good or bad is not only a colour (WCAG 1.4.1): the word follows the comparison period, muted. */}
           <span className="ui-kpi-note">
             {(compareLabel || tr('較上週')) +
-              (flat ? '' : direction === 'market' ? (up ? tr('（上漲）') : tr('（下跌）')) : isGood ? tr('（改善）') : tr('（變差）'))}
+              (flat || signedDelta ? '' : direction === 'market' ? (up ? tr('（上漲）') : tr('（下跌）')) : isGood ? tr('（改善）') : tr('（變差）'))}
           </span>
         </div>
       ) : null}
