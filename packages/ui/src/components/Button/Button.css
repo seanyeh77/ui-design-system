@@ -18,6 +18,11 @@
     transform var(--dur-hover) ease,
     border-color var(--dur-hover) ease;
 }
+/* With href: a link that looks like the button. */
+a.ui-btn {
+  box-sizing: border-box;
+  text-decoration: none;
+}
 /* As high as a quiet IconButton, so the two line up in one row. */
 .ui-btn.is-small {
   height: 32px;

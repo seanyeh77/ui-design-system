@@ -87,3 +87,47 @@ test('LoginCard: an account error from the sign-in check is in the field descrip
   expect(described(screen.getByLabelText('帳號'))).toBe('找不到這個帳號，請確認拼字。');
   expect(document.activeElement).toBe(screen.getByLabelText('帳號'));
 });
+
+test('LoginCard: other ways to sign in come after the form; Google brings its text and mark, others their label', async () => {
+  const google = vi.fn();
+  const onSubmit = vi.fn();
+  render(
+    <LoginCard
+      onSubmit={onSubmit}
+      providers={[
+        { id: 'google', onClick: google },
+        { id: 'keycloak', label: '使用 Keycloak 登入', href: '/auth/keycloak' },
+      ]}
+      links={[{ label: '註冊新帳號', href: '/signup' }]}
+    />,
+  );
+  const submit = screen.getByRole('button', { name: '登入' });
+  const g = screen.getByRole('button', { name: '使用 Google 帳號繼續' });
+  const k = screen.getByRole('link', { name: '使用 Keycloak 登入' });
+  const signup = screen.getByRole('link', { name: '註冊新帳號' });
+  const tops = [submit, g, k, signup].map((el) => el.getBoundingClientRect().top);
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  expect(g.querySelector('svg')).not.toBeNull();
+  expect(k.getAttribute('href')).toBe('/auth/keycloak');
+  // All three buttons fill the card.
+  const widths = [submit, g, k].map((el) => Math.round(el.getBoundingClientRect().width));
+  expect(new Set(widths).size).toBe(1);
+  await userEvent.setup().click(g);
+  expect(google).toHaveBeenCalledTimes(1);
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+test('LoginCard accountType="email": an email field; an incomplete address is not sent', async () => {
+  const onSubmit = vi.fn();
+  render(<LoginCard accountType="email" onSubmit={onSubmit} description="完成後會加入「資料結構」。" />);
+  const mail = screen.getByLabelText('Email') as HTMLInputElement;
+  expect(mail.type).toBe('email');
+  expect(screen.getByText('完成後會加入「資料結構」。')).toBeTruthy();
+  const user = userEvent.setup();
+  await user.type(mail, 'sean');
+  await user.type(screen.getByLabelText('密碼'), 'secret{Enter}');
+  expect(onSubmit).not.toHaveBeenCalled();
+  expect(described(mail)).toBe('請輸入完整的 Email，例如 name@example.com');
+  await user.type(mail, '@example.com{Enter}');
+  expect(onSubmit).toHaveBeenCalledWith({ account: 'sean@example.com', password: 'secret' });
+});

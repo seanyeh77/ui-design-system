@@ -70,6 +70,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-3);
+  /* As high as a small button, so the facts are level in a row where only some cards have one. */
+  box-sizing: content-box;
+  min-height: 32px;
   margin-top: auto;
   padding-top: var(--space-3);
   color: var(--ink-muted);
@@ -77,6 +80,40 @@
 }
 .ui-card.is-flush > .ui-card-foot {
   padding: var(--space-3) var(--flush-inset);
+}
+/* href: a link over the whole card, an arrow at the top right. The controls in the card stay above the link. */
+.ui-card.is-link {
+  position: relative;
+  isolation: isolate;
+}
+.ui-card.is-link > .ui-card-head {
+  flex-wrap: nowrap;
+}
+.ui-card-go {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+.ui-card-actions + .ui-card-go {
+  margin-left: 0;
+}
+.ui-card-open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.ui-card-open:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+:where(.ui-card.is-link) :where(a, button, input, select, textarea, [tabindex]):where(:not(.ui-card-open)) {
+  position: relative;
+  z-index: 1; /* token-exempt: above the link, inside the card's own stacking context */
+}
+@media (min-width: 600px) {
+  .ui-card.is-link:has(> .ui-card-open:hover) {
+    background: var(--surface-sub);
+  }
 }
 :is(.ui-card, .ui-tree, .ui-settings-section, .ui-dialog, .ui-drawer) :is(.ui-tree, .ui-kpi, .ui-settings-section, .ui-danger, .ui-alert) {
   box-shadow: none;

@@ -269,6 +269,13 @@ test('hand-written buttons, links and text fields are native controls; component
   assert.doesNotMatch(res.native.join(' '), /取消|說明|文件/);
 });
 
+test('href on a button that is no link is reported; a link with the look of a button is not', async (t) => {
+  if (skip) return t.skip(skip);
+  const res = await run(`<button class="ui-btn" href="#a">查看課程</button><a class="ui-btn" href="#b">前往登入</a>`);
+  assert.equal(res.native.length, 1);
+  assert.match(res.native[0], /查看課程.*opens nothing/);
+});
+
 test('a field box counts as the control in a toolbar row', async (t) => {
   if (skip) return t.skip(skip);
   const res = await run(

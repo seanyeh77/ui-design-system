@@ -8,6 +8,13 @@
   font-size: var(--text-compact);
   font-weight: 600;
 }
+/* The label with something at the right end of its line (labelEnd). */
+.ui-field-labelrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
 .ui-field-box {
   position: relative;
 }
@@ -50,9 +57,8 @@
   color: var(--danger-text);
 }
 /* Every field type with an error: the red border (1.5 px, as TextField) and the warning icon. In a field that is a row
-   (password, date, select, multi-select) the icon sits in the row before its own button or caret; in a text area it
+   (date, select, multi-select) the icon sits in the row before its own button or caret; in a text area it
    sits at the top right. */
-.ui-pwfield.is-invalid,
 .ui-datefield.is-invalid,
 .ui-select-trigger.is-invalid,
 .ui-ms.is-invalid {
@@ -63,7 +69,6 @@
   flex: none;
   transform: none;
 }
-.ui-pwfield .ui-field-icon.is-inline,
 .ui-datefield .ui-field-icon.is-inline {
   margin-left: var(--space-2);
 }
@@ -146,8 +151,7 @@
 .ui-field-hint.is-error {
   color: var(--danger-text);
 }
-.ui-datefield-input,
-.ui-pwfield-input {
+.ui-datefield-input {
   flex: 1 1 auto;
   min-width: 0;
   height: 100%;
@@ -159,7 +163,7 @@
   font: inherit;
   font-size: var(--text-control);
 }
-/* The icon button inside a field (DatePicker's calendar, LoginCard's show password). */
+/* The icon button inside a field (DatePicker's calendar, TextField's show password). */
 .ui-datefield-btn {
   flex: 0 0 32px;
   width: 32px;
@@ -184,7 +188,7 @@
   border-radius: 2px;
   background: currentColor;
 }
-/* Disabled fields built from a box (DatePicker, MultiSelect, the password field): the same gray as a disabled input. */
+/* Disabled fields built from a box (DatePicker, MultiSelect): the same gray as a disabled input. */
 .is-disabled :is(.ui-datefield, .ui-ms) {
   background: var(--surface-sub);
   border-color: transparent;
@@ -199,7 +203,7 @@
 label:has(> .ui-switch) {
   font-size: var(--text-control);
 }
-/* TextField with prefix, suffix or unit: the box draws the border (like the password field) and the input inside is
+/* TextField with prefix, suffix or unit: the box draws the border and the input inside is
    bare, so the muted text sits inside the same frame. */
 .ui-field-box.has-affix {
   display: flex;
@@ -258,6 +262,10 @@ label:has(> .ui-switch) {
   font-size: var(--text-control);
   white-space: pre;
   pointer-events: none;
+}
+/* The eye button ends 4 px inside the frame, like DatePicker's calendar button. */
+.ui-field-eye {
+  margin-right: calc(4px - var(--space-3));
 }
 .ui-field-mirror {
   visibility: hidden;

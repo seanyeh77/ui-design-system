@@ -1,6 +1,8 @@
-import { expect, test } from 'vitest';
-import { render } from '@testing-library/react';
-import { Card, DataTable } from '../../index';
+import { expect, test, vi } from 'vitest';
+import { page } from 'vitest/browser';
+import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { Button, Card, DataTable, Grid, InfoLine } from '../../index';
 
 test('padding: false keeps 16 px around the title and the DataTable tools; the table reaches the card edges', () => {
   const { container } = render(
@@ -102,4 +104,61 @@ test('Card: actions that do not fit beside 8 characters of title move under it; 
   expect(Math.round(actions.getBoundingClientRect().right)).toBe(
     Math.round((container.querySelector('.ui-card') as HTMLElement).getBoundingClientRect().right - 16),
   );
+});
+
+test('href: the whole card is one link named by the title; a button in it works alone', async () => {
+  const go = vi.fn((e: React.MouseEvent) => e.preventDefault());
+  const more = vi.fn();
+  const { container } = render(
+    <div style={{ width: 320 }}>
+      <Card title="Docker 入門" href="/courses/docker" onClick={go} footer={<Button onClick={more}>繼續</Button>}>
+        從執行第一個容器開始。
+      </Card>
+    </div>,
+  );
+  const link = screen.getByRole('link', { name: 'Docker 入門' });
+  expect(link.getAttribute('href')).toBe('/courses/docker');
+  const card = (container.querySelector('.ui-card') as HTMLElement).getBoundingClientRect();
+  const at = (x: number, y: number) => document.elementFromPoint(card.left + x, card.top + y);
+  // The corners, the title and the text all belong to the link.
+  for (const [x, y] of [
+    [14, 14],
+    [card.width - 14, 14],
+    [40, 34],
+    [40, 76],
+    [14, card.height - 14],
+  ])
+    expect(at(x, y), `${x},${y}`).toBe(link);
+  const button = screen.getByRole('button', { name: '繼續' });
+  const b = button.getBoundingClientRect();
+  expect(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)).toBe(button);
+  const user = userEvent.setup();
+  await user.click(button);
+  expect([more.mock.calls.length, go.mock.calls.length]).toEqual([1, 0]);
+  await user.click(link);
+  expect([more.mock.calls.length, go.mock.calls.length]).toEqual([1, 1]);
+});
+
+test('footer: the facts are level in a row where only one card has a small button', async () => {
+  await page.viewport(1280, 800);
+  const { container } = render(
+    <Grid columns={2}>
+      <Card title="Docker 入門" footer={<InfoLine items={['5 關']} />}>
+        說明
+      </Card>
+      <Card
+        title="SSH 基礎"
+        footer={
+          <>
+            <InfoLine items={['2 關']} />
+            <Button size="small">繼續</Button>
+          </>
+        }
+      >
+        說明
+      </Card>
+    </Grid>,
+  );
+  const [a, b] = [...container.querySelectorAll('.ui-infoline')].map((el) => el.getBoundingClientRect().top);
+  expect(Math.abs(a - b)).toBeLessThanOrEqual(1);
 });

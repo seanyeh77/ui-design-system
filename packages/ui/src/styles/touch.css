@@ -4,6 +4,7 @@
   :where(
     button:not(.ui-term):not(.ui-code):not(.ui-cal-day):not(.ui-dt-view),
     a.ui-login-forgot,
+    a.ui-auth-link,
     a.ui-btn,
     [role='tab']:not(.ui-dt-view),
     [role='switch'],
@@ -25,6 +26,7 @@
   :where(
     button:not(.ui-term):not(.ui-code):not(.ui-cal-day):not(.ui-dt-view),
     a.ui-login-forgot,
+    a.ui-auth-link,
     a.ui-btn,
     [role='tab']:not(.ui-dt-view),
     [role='switch'],
@@ -51,7 +53,6 @@
   .ui-input,
   .ui-select-trigger,
   .ui-datefield,
-  .ui-pwfield,
   .ui-field-box.has-affix {
     height: var(--touch-target);
   }

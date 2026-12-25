@@ -128,11 +128,14 @@ export type { LineChartProps, LineSeries, LineBand, LineThreshold } from './comp
 export { LoadingBar } from './components/LoadingBar/LoadingBar';
 export type { LoadingBarProps } from './components/LoadingBar/LoadingBar';
 export { AuthLayout } from './components/AuthLayout/AuthLayout';
-export type { AuthLayoutProps } from './components/AuthLayout/AuthLayout';
+export type { AuthLayoutProps, AuthLink } from './components/AuthLayout/AuthLayout';
 export { PasskeyLogin } from './components/PasskeyLogin/PasskeyLogin';
 export type { PasskeyLoginProps } from './components/PasskeyLogin/PasskeyLogin';
 export { LoginCard } from './components/LoginCard/LoginCard';
 export type { LoginCardProps } from './components/LoginCard/LoginCard';
+export { SignupCard } from './components/SignupCard/SignupCard';
+export type { SignupCardProps } from './components/SignupCard/SignupCard';
+export type { AuthProvider } from './internal/auth';
 export { Menu } from './components/Menu/Menu';
 export type { MenuItem, MenuProps } from './components/Menu/Menu';
 export { MobileTabBar } from './components/MobileTabBar/MobileTabBar';

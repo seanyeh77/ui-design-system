@@ -36,10 +36,16 @@
     {
       "name": "login",
       "type": "registry:block",
-      "title": "Sign-in page",
-      "description": "A centered sign-in card with per-field errors from your sign-in check.",
+      "title": "Sign-in pages",
+      "description": "Sign-in, sign-up, forgotten password, 「請查看信箱」 and a new password: centered cards with per-field errors, Google and other providers under the form.",
       "dependencies": ["@seanyeh77/ui"],
-      "files": [{ "path": "packages/blocks/src/login/Login.tsx", "type": "registry:block", "target": "components/blocks/login/Login.tsx" }]
+      "files": [
+        { "path": "packages/blocks/src/login/Login.tsx", "type": "registry:block", "target": "components/blocks/login/Login.tsx" },
+        { "path": "packages/blocks/src/login/Signup.tsx", "type": "registry:block", "target": "components/blocks/login/Signup.tsx" },
+        { "path": "packages/blocks/src/login/ForgotPassword.tsx", "type": "registry:block", "target": "components/blocks/login/ForgotPassword.tsx" },
+        { "path": "packages/blocks/src/login/ResetPassword.tsx", "type": "registry:block", "target": "components/blocks/login/ResetPassword.tsx" },
+        { "path": "packages/blocks/src/login/CheckMail.tsx", "type": "registry:block", "target": "components/blocks/login/CheckMail.tsx" }
+      ]
     }
   ]
 }

@@ -1,5 +1,25 @@
 # @seanyeh77/ui
 
+## 0.104.0
+
+### Minor Changes
+
+- 登入頁可以加其他登入方式和註冊：
+  
+  - LoginCard 新增 `providers`（Google、Keycloak 等，排在表單下面、「或」之後）、`links`（「註冊新帳號」）、`description`、`accountType="email"`。
+  - 新元件 SignupCard：名稱、Email、新密碼，密碼規則一開始就看得到。
+  - AuthLayout 新增 `links`（「返回登入」）。`ui add login` 多了註冊、忘記密碼、請查看信箱、設定新密碼的頁面。
+  - `TextField type="password"` 有「顯示密碼」按鈕；新增 `labelEnd`（標籤那一行右端的連結）。
+  - Card 新增 `href`：整張卡片可以點（課程、專案），標題右邊有箭頭，裡面的按鈕仍可單獨按。取代卡片裡的「查看課程」按鈕。
+  - Button 新增 `href`：按了換頁的按鈕，畫成連結、外觀不變。0.103.0 以前寫 `<Button href>` 按了不會換頁；`ui check` 現在會擋寫了 `href` 卻不是連結的元素。
+  
+  自己的 CSS 若用到 `.ui-pwfield`，改用 `.ui-field-box`。
+
+### Patch Changes
+
+- 80599dd: `ui check`：滑鼠一開始停在右下角，不再停在左上角把收合的側邊欄頂開，也不再偶爾回報側邊欄文字的 color-contrast。
+- @seanyeh77/tokens@0.104.0
+
 ## 0.103.0
 
 ### Minor Changes

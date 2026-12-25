@@ -767,3 +767,27 @@ SeanYeh 的原話：「減少使用橫線，要可以像是附圖」（附 Exerc
 - PageHeader 標題在 600 px 以上從 24 px 加大到 31 px。Card 裡的 Markdown 內文是 `ink-muted`，標題最大 16 px，比 Card 標題（18 px）小。
 - 表格的列之間和表頭下方用同一種線（`line`）；淺色的斑馬紋保留。
 - Card 新增 `footer`（固定在底部），`ui check` 會擋同一排卡片裡高度不一的按鈕。
+
+## 2026-12-26 登入頁：其他登入方式、註冊
+
+SeanYeh 看過 cs-skill-learn 的登入畫面後要那個 session「請 design system 改」；缺口由那個 session 整理。做到一半時 SeanYeh 指定位置（原話）：「其他登入方法，如 keyclock google 等應該要放在下面」。
+
+- 順序由上到下：表單、「或」、其他登入方式、文字連結。
+
+### AI 定的細節（待確認）
+
+- 「或」沿用 PasskeyLogin 的樣子，字在一條線中間。
+- Google 自帶四色標誌和「使用 Google 帳號繼續」；其他的沒有給標誌時用鑰匙圖示。都是外框按鈕，和主要按鈕同寬。
+- 「註冊新帳號」「先瀏覽課程」是同一組置中的文字連結（`links`），不是按鈕。「忘記密碼」留在密碼標籤旁。
+- 註冊是新元件 SignupCard，沒有「再輸入一次密碼」，因為可以按眼睛看。忘記密碼、請查看信箱、設定新密碼用 AuthLayout 拼成範本，放在 `login` 範本裡。
+- `TextField type="password"` 都有眼睛按鈕，不能關掉。
+- Button 新增 `href`：畫成連結、外觀不變。
+
+## 2026-12-26 整張卡片可以點
+
+SeanYeh 對 cs-skill-learn 的課程卡片說（由那個 session 轉來的原話）：「查看課程不要做成一個鈕整個都要可以點」。Card 新增 `href`。
+
+### AI 定的細節（待確認）
+
+- 樣子照 KpiCard 可以點時的樣子：標題右邊一個箭頭，滑過是灰底（600 px 以上）。
+- 卡片裡的「繼續」這類按鈕疊在上面，可以單獨按。

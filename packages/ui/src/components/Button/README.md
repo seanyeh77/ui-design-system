@@ -15,6 +15,7 @@
 
 - 層級：`primary` 實心，每個區塊（一張卡片、一個表單）最多一個；`secondary`（預設）外框；`quiet` 無框，給次要的動作和工具列。
 - `danger`：實心 `danger`，用在刪除等無法復原的動作。一定要確認：給 `confirm={{ title, body }}`，按下時先跳出 Dialog，按 Dialog 裡的紅色按鈕才執行 `onClick`；放在確認框裡的那顆按鈕本身改給 `confirmed`。兩者都沒給時型別檢查不會過。
+- 按了是換頁時給 `href`（「查看課程」）：畫出來是連結、外觀不變，可以在新分頁開啟。句子裡的連結用 Link。
 - 按鈕文字只用動詞，例如「儲存」、「刪除」，不寫「確定」。
 - `size="small"`（高 32 px、13 px 字）放在卡片標題列、表格下方的一行或密集的監控畫面，和 `variant="quiet"` 的 IconButton 一樣高；頁面和表單的主要動作用預設的 40 px。
 - `loading` 顯示轉圈，按了不執行（`aria-disabled` 加 `aria-busy`，不設 `disabled`），焦點留在按鈕上；文字改成進行式（「儲存中」）。

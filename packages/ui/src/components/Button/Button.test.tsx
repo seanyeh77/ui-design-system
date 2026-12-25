@@ -76,3 +76,34 @@ test('IconButton: disabled while focused hands focus to a neighbour', async () =
   expect(document.activeElement).not.toBe(document.body);
   expect(document.activeElement).toBe(screen.getByRole('button', { name: '新增' }));
 });
+
+test('Button href: a link with the look of the button; loading does not follow it, disabled is a button', async () => {
+  const onClick = vi.fn((e: React.MouseEvent) => e.preventDefault());
+  const { rerender } = render(
+    <Button variant="quiet" href="#course" onClick={onClick}>
+      查看課程
+    </Button>,
+  );
+  const user = userEvent.setup();
+  const link = screen.getByRole('link', { name: '查看課程' });
+  expect(link.getAttribute('href')).toBe('#course');
+  expect(link.hasAttribute('type')).toBe(false);
+  expect(getComputedStyle(link).textDecorationLine).toBe('none');
+  expect(link.getBoundingClientRect().height).toBe(40);
+  await user.click(link);
+  expect(onClick).toHaveBeenCalledTimes(1);
+  rerender(
+    <Button href="#course" loading onClick={onClick}>
+      查看課程
+    </Button>,
+  );
+  await user.click(screen.getByRole('link'));
+  expect(onClick).toHaveBeenCalledTimes(1);
+  expect(location.hash).not.toBe('#course');
+  rerender(
+    <Button href="#course" disabled>
+      查看課程
+    </Button>,
+  );
+  expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(true);
+});

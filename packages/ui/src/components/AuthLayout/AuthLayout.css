@@ -74,3 +74,47 @@
   flex: 1 1 0;
   min-width: 0;
 }
+/* 「或」 between two ways to sign in (PasskeyLogin, the provider buttons of LoginCard and SignupCard), on a line. */
+.ui-auth-or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--text-compact);
+}
+.ui-auth-or::before,
+.ui-auth-or::after {
+  content: '';
+  flex: 1 1 0;
+  border-top: 1px solid var(--line);
+}
+/* The other ways out of the card (「註冊新帳號」「先瀏覽課程」), centered at its end. Each is 40 px high to press; the
+   margin keeps the card's own room under the text. */
+.ui-auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-5);
+  margin-bottom: -10px;
+}
+.ui-auth-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-compact);
+}
+.ui-auth-provider > svg,
+.ui-auth-provider > img {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 599px) {
+  .ui-auth-link {
+    min-height: var(--touch-target);
+  }
+}

@@ -140,7 +140,7 @@ export function PasskeyLogin(p: PasskeyLoginProps) {
       </Button>
       {p.onCode ? (
         <>
-          <div className="ui-pklogin-or">{tr('或')}</div>
+          <div className="ui-auth-or">{tr('或')}</div>
           <Button ref={codeButton} variant="secondary" className="ui-auth-btn" onClick={() => setByCode(true)}>
             {tr('使用登入碼')}
           </Button>

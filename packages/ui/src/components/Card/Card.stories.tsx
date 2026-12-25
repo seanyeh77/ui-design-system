@@ -11,8 +11,8 @@ const COURSES = [
   { name: 'Vim 入門', text: '用更少的按鍵完成編輯。', facts: ['2 關', '約 1 小時'], joined: true },
 ];
 
-/** A row of cards with `footer`: the facts and the buttons are level, however long the text is. */
-export const RowWithFooter = {
+/** Each card is a link (`href`); the facts are level, however long the text is. A button in the footer works alone. */
+export const RowOfLinks = {
   render: () => (
     <UI.Page>
       <UI.Grid columns={3}>
@@ -20,11 +20,12 @@ export const RowWithFooter = {
           <UI.Card
             key={c.name}
             title={c.name}
+            href={`#${c.name}`}
             actions={c.joined ? <UI.Badge status="done">已加入</UI.Badge> : undefined}
             footer={
               <>
                 <UI.InfoLine items={c.facts} />
-                <UI.Button>查看課程</UI.Button>
+                {c.joined ? <UI.Button size="small">繼續</UI.Button> : null}
               </>
             }
           >

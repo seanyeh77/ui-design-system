@@ -298,6 +298,10 @@ export function measure(): Findings {
     for (const el of document.querySelectorAll(q))
       if (visible(el) && !el.matches(UI_CLASS) && !el.closest('.ui-md')) out.native.push(`${describe(el)} → use ${use}`);
 
+  // An href on something that is not a link (a component without that prop passed it on): pressing it goes nowhere.
+  for (const el of document.querySelectorAll('button[href], div[href], span[href], section[href]'))
+    if (visible(el)) out.native.push(`${describe(el)} has href but is no link, so it opens nothing → use Link, or Button and Card with href`);
+
   // 6. Text that must stay on one line: buttons, tabs, table headers, labels, interface headings. Headings in
   // Markdown content (.ui-md-h) are written by the document's author, whose length the page cannot control: they wrap.
   for (const el of document.querySelectorAll<HTMLElement>('.ui-btn, .ui-tab, [role=columnheader], .ui-field-label, h1, h2, h3, h4')) {

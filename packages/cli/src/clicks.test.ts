@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium, type Browser } from 'playwright';
 import { clickSmoke } from './clicks.ts';
+import { parkPointer } from './shots.ts';
 
 let browser: Browser | undefined;
 let skip: string | false = false;
@@ -60,4 +61,17 @@ test('an error thrown by a click is reported with what was clicked', async (t) =
   const res = await run(`<button onclick="throw new Error('boom')">同步</button>`);
   assert.equal(res.errors.length, 1);
   assert.match(res.errors[0], /同步.*boom/);
+});
+
+test('the pointer waits in the bottom right corner: what is in the top left corner is not hovered', async (t) => {
+  if (skip || !browser) return t.skip(skip || 'no browser');
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.setContent(`<!doctype html><body style="margin:0"><nav style="width:63px;height:900px"
+    onpointerenter="this.dataset.over='yes'" onpointerleave="this.dataset.over='no'"></nav>`);
+  const over = () => page.locator('nav').getAttribute('data-over');
+  await page.mouse.move(5, 5);
+  assert.equal(await over(), 'yes');
+  await parkPointer(page);
+  assert.equal(await over(), 'no');
+  await page.close();
 });

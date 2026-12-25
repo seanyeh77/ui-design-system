@@ -12,6 +12,8 @@
 - 標籤一定要有，不要只靠 placeholder；不需要看到標籤時（工具列的搜尋）加 `hideLabel`，螢幕閱讀器仍念得到。
 - 自己給的 `aria-describedby`、`aria-invalid` 會保留，和提示或錯誤合在一起。
 - 錯誤：`error` 給一句原因加修正方式（「Email 格式不正確，例如 name@example.com」）。離開欄位（blur）或送出表單時才設定，不在每次按鍵時設定；改正後立刻清掉。欄位多時用 `useFormErrors` 處理這些時機。
+- 密碼：`type="password"` 自動有「顯示密碼」的眼睛按鈕；登入給 `autoComplete="current-password"`，註冊和重設給 `"new-password"`，規則寫在 `hint`（「至少 8 個字元」）。
+- `labelEnd`：標籤那一行右端的連結，例如密碼旁的「忘記密碼」。
 - 必填：`required` 會在標籤後加紅色星號（`danger`）。
 - 金額、數量和網址的固定部分寫在框裡，不寫進標籤或 placeholder：`prefix="NT$"`（框的開頭）、`suffix="元"` 或 `".example.com"`（框的結尾）、`unit="GB"`（緊接在輸入的字後面）。三者都是灰字，螢幕閱讀器跟著說明念。
 

@@ -37,6 +37,9 @@ export type ButtonProps =
       /** primary: the one main action of a section (solid). secondary (default): everything else (outline). quiet:
        *  low-emphasis and toolbar actions, text only with no border, a gray background on hover. */
       variant?: 'primary' | 'secondary' | 'quiet';
+      /** Goes to a page (「查看課程」): a real link that looks like the button, so it opens in a new tab and copies as an
+       *  address. onClick still runs (a router may call preventDefault). With disabled it is a disabled button. */
+      href?: string;
     })
   | (ButtonBase & {
       /** Destructive. Must be confirmed: pass `confirm`, or `confirmed` when this button is itself inside the confirm Dialog. */
@@ -56,7 +59,7 @@ export type ButtonProps =
 /** Buttons. Labels are verbs; one primary per section; danger actions are always confirmed. */
 export function Button(props: ButtonProps) {
   const { variant = 'secondary', size, loading, icon, className, children, disabled, onClick, ref, ...other } = props;
-  const { confirm, confirmed, ...native } = other as typeof other & { confirm?: DangerConfirm; confirmed?: boolean };
+  const { confirm, confirmed, href, ...native } = other as typeof other & { confirm?: DangerConfirm; confirmed?: boolean; href?: string };
   const [asking, setAsking] = React.useState(false);
   devWarn(
     variant === 'danger' && !confirm && !confirmed,
@@ -75,12 +78,34 @@ export function Button(props: ButtonProps) {
     [ref],
   );
   const ownEvent = React.useRef<{ event: React.MouseEvent<HTMLButtonElement>; button: HTMLButtonElement } | null>(null);
+  const look = cx('ui-btn', 'ui-btn-' + variant, size === 'small' && 'is-small', loading && 'is-loading', className);
+  if (href !== undefined && !disabled) {
+    // A link: no button-only attributes (type and the form ones), the same look and the same loading behaviour.
+    const { type: _t, form: _f, formAction: _a, name: _n, value: _v, ...rest } = native;
+    return (
+      <a
+        {...(rest as unknown as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
+        ref={setRef as unknown as React.Ref<HTMLAnchorElement>}
+        href={href}
+        className={look}
+        aria-disabled={loading || native['aria-disabled'] || undefined}
+        aria-busy={loading || undefined}
+        onClick={(e) => {
+          if (loading) e.preventDefault();
+          else onClick?.(e as unknown as React.MouseEvent<HTMLButtonElement>);
+        }}
+      >
+        {loading ? <Spinner /> : icon ? <IconOf icon={icon} /> : null}
+        {children}
+      </a>
+    );
+  }
   const button = (
     <button
       type="button"
       {...native}
       ref={setRef}
-      className={cx('ui-btn', 'ui-btn-' + variant, size === 'small' && 'is-small', loading && 'is-loading', className)}
+      className={look}
       disabled={disabled}
       // Loading keeps the button focusable: aria-disabled and a press that does nothing, so focus never falls to the page.
       aria-disabled={loading || native['aria-disabled'] || undefined}

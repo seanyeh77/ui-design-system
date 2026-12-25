@@ -2,7 +2,7 @@
 
 ## 用法
 
-登入前後的整頁（第一次設定、解鎖、輸入備援密語）：頁面底色上置中一張卡片，由上到下是品牌、設定精靈的步驟、標題、內容和按鈕；帳號密碼登入用 LoginCard，passkey 登入或解鎖用 PasskeyLogin。
+登入前後的整頁（第一次設定、解鎖、輸入備援密語）：頁面底色上置中一張卡片，由上到下是品牌、設定精靈的步驟、標題、內容和按鈕；帳號密碼登入用 LoginCard，註冊用 SignupCard，passkey 登入或解鎖用 PasskeyLogin。
 
 ```tsx
 <AuthLayout
@@ -17,12 +17,18 @@
   ]}
   actions={
     <>
-      <Button variant="secondary" onClick={back}>上一步</Button>
-      <Button variant="primary" disabled={!created} onClick={next}>下一步</Button>
+      <Button variant="secondary" onClick={back}>
+        上一步
+      </Button>
+      <Button variant="primary" disabled={!created} onClick={next}>
+        下一步
+      </Button>
     </>
   }
 >
-  <Button variant="primary" icon="key" onClick={create}>建立 passkey</Button>
+  <Button variant="primary" icon="key" onClick={create}>
+    建立 passkey
+  </Button>
 </AuthLayout>
 ```
 
@@ -31,6 +37,7 @@
 - 沒完成前不能往下時，後面的步驟給 `status: 'locked'`，而且「下一步」要給 `disabled`：`locked` 只是顯示。
 - `description` 裡的名詞要解釋時給元素（裡面放 Term）；指令用 `` ` `` 包起來。
 - 換到下一步後焦點留在按鈕上；整頁換網址時呼叫 `focusMain()`。
+- 「返回登入」這類離開的連結用 `links={[{ label, href }]}`，置中排在最下面。忘記密碼、請查看信箱、設定新密碼的範本：`ui add login`。
 - `actions` 的按鈕平分卡片寬度，「上一步」在左、「下一步」在右；同時間只有一個 `primary`。
 
 ## 版面

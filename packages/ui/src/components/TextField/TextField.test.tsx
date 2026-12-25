@@ -88,3 +88,30 @@ test('a press on the prefix, suffix or unit text focuses the input', () => {
   press(off.closest('.ui-field')?.querySelector('.ui-field-affix'));
   expect(document.activeElement).not.toBe(off);
 });
+
+test('type="password": a button shows the text; pressing it leaves the text and does not send the form', async () => {
+  const { userEvent } = await import('@testing-library/user-event');
+  let sent = 0;
+  const { container, getByLabelText, getByRole } = render(
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        sent++;
+      }}
+    >
+      <TextField label="新密碼" type="password" autoComplete="new-password" hint="至少 8 個字元" labelEnd={<a href="#x">忘記密碼</a>} />
+    </form>,
+  );
+  const input = getByLabelText('新密碼') as HTMLInputElement;
+  const user = userEvent.setup();
+  await user.type(input, 'secret');
+  expect(input.type).toBe('password');
+  await user.click(getByRole('button', { name: '顯示密碼' }));
+  expect(input.type).toBe('text');
+  expect(input.value).toBe('secret');
+  expect(sent).toBe(0);
+  // The link sits on the label's line, at the field's right edge.
+  const link = container.querySelector('a') as HTMLElement;
+  const field = container.querySelector('.ui-field') as HTMLElement;
+  expect(Math.round(link.getBoundingClientRect().right)).toBe(Math.round(field.getBoundingClientRect().right));
+});

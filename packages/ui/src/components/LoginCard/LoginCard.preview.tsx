@@ -1,7 +1,7 @@
 import * as React from 'react';
 import * as UI from '../../index';
 
-export const dsCard = { group: 'Pages', height: 540, bodyStyle: 'padding: 0' };
+export const dsCard = { group: 'Pages', height: 680, bodyStyle: 'padding: 0' };
 
 export default function Preview() {
   const [e, setE] = React.useState<UI.LoginCardProps['error']>(null);
@@ -16,6 +16,14 @@ export default function Preview() {
           </>
         }
         forgotHref="#"
+        providers={[
+          { id: 'google', href: '#google' },
+          { id: 'keycloak', label: '使用 Keycloak 登入', href: '#keycloak' },
+        ]}
+        links={[
+          { label: '註冊新帳號', href: '#signup' },
+          { label: '先瀏覽課程', href: '#explore' },
+        ]}
         error={e}
         onSubmit={(v) => {
           if (v.account === 'demo' && v.password === '1234') {
