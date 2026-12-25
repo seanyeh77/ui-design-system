@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.105.0
+
+### Minor Changes
+
+- d8b951a: SignupCard 新增 `defaultValue`：從「請查看信箱」回來修改 Email 時，名稱和 Email 保留填過的內容。`ui add login` 的註冊頁也這樣做。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.105.0
+
 ## 0.104.0
 
 ### Minor Changes
