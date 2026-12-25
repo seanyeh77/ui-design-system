@@ -1,5 +1,13 @@
 # @seanyeh77/ui-cli
 
+## 0.102.0
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @seanyeh77/ui@0.102.0
+
 ## 0.101.1
 
 ### Patch Changes

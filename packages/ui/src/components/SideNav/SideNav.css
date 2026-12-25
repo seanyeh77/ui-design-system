@@ -17,6 +17,8 @@
   background: none;
   border: 0;
 }
+/* 63 px: the icons keep the place they have open, their middle 31 px from the left edge, and the same 31 px is left on
+   the right, before the 1 px border. */
 .ui-sidenav.is-collapsed {
   width: var(--sidebar-collapsed);
 }
@@ -128,7 +130,7 @@
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--ink-muted);
+  color: var(--ink);
   font: inherit;
   font-size: var(--text-control);
   font-weight: 500;
@@ -140,48 +142,105 @@
     background-color var(--dur-hover) ease,
     color var(--dur-hover) ease;
 }
-.ui-nav-item.is-sub {
-  padding-left: 44px;
-  font-size: var(--text-compact);
-}
 .ui-nav-item:hover:not(.is-selected) {
   background: var(--surface-sub);
 }
+/* The selected page: a grey ground a step darker than hover, its icon filled in the text colour. */
 .ui-nav-item.is-selected {
-  /* The selected page: a grey ground a step darker than hover, with the accent bar at the left edge. */
   background: color-mix(in srgb, var(--ink) 9%, var(--surface));
-  color: var(--ink);
-  font-weight: 700;
+}
+.ui-nav-icon,
+.ui-nav-chev {
+  color: var(--ink-muted);
 }
 .ui-nav-item.is-selected .ui-nav-icon {
-  color: var(--accent-text);
+  color: var(--ink);
 }
 .ui-nav-label {
   flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .ui-nav-chev {
-  transition: transform 0.25s ease;
+  flex: none;
 }
 .ui-nav-chev.is-open {
   transform: rotate(90deg);
 }
-.ui-nav-bar {
+/* The names fade while the sidebar changes its width; the icons keep their place. */
+.ui-nav-label,
+.ui-nav-title-text,
+.ui-nav-who,
+.ui-nav-acct-caret,
+.ui-nav-chev {
+  transition:
+    opacity var(--dur-toggle) var(--ease-glide),
+    visibility var(--dur-toggle),
+    transform var(--dur-toggle) var(--ease-glide);
+}
+.ui-sidenav.is-collapsed :is(.ui-nav-label, .ui-nav-title-text, .ui-nav-who, .ui-nav-acct-caret, .ui-nav-chev) {
+  opacity: 0;
+  visibility: hidden;
+}
+/* The children: a list along a line under the middle of the parent's icon (10 px item padding + half the 22 px icon),
+   their names under the parent's name. It opens and closes by its height, in step with the sidebar's width. */
+.ui-nav-sub {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-toggle) var(--ease-glide),
+    visibility var(--dur-toggle);
+}
+.ui-nav-sub.is-open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.ui-nav-sub-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow: hidden;
+}
+.ui-nav-sub-in::before {
+  content: '';
   position: absolute;
-  z-index: var(--z-raised);
-  left: 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
-  transform-origin: left center;
-  pointer-events: none;
+  top: 4px;
+  bottom: 2px;
+  left: 21px;
+  width: 1px;
+  background: var(--line);
+}
+.ui-nav-sub-in > .ui-nav-row {
+  flex: none;
+  margin-left: 30px;
+}
+.ui-nav-sub-in > .ui-nav-row:first-child {
+  margin-top: 2px;
+}
+.ui-nav-item.is-sub {
+  padding-left: 14px;
+  font-size: var(--text-compact);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-nav-sub,
+  .ui-nav-label,
+  .ui-nav-title-text,
+  .ui-nav-who,
+  .ui-nav-acct-caret,
+  .ui-nav-chev {
+    transition: none;
+  }
 }
 /* A named group: its name over the items; collapsed, a line in the middle of the same height. */
 .ui-nav-group {
   display: contents;
 }
 .ui-nav-title {
+  position: relative;
   display: flex;
   align-items: flex-end;
   box-sizing: border-box;
@@ -194,13 +253,25 @@
   line-height: 20px;
   white-space: nowrap;
 }
-.ui-sidenav.is-collapsed .ui-nav-title:not(.is-first)::before {
+.ui-nav-title:not(.is-first)::before {
   content: '';
-  flex: 1;
-  align-self: center;
+  position: absolute;
+  top: 21px;
+  left: 6px;
+  right: 6px;
   height: 1px;
-  margin: 6px -6px 0;
   background: var(--line);
+  opacity: 0;
+}
+/* The line comes once the name has faded, so it never runs through it. */
+.ui-sidenav.is-collapsed .ui-nav-title:not(.is-first)::before {
+  opacity: 1;
+  transition: opacity var(--dur-hover) ease var(--dur-hover);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-sidenav.is-collapsed .ui-nav-title:not(.is-first)::before {
+    transition: none;
+  }
 }
 .ui-nav-divider {
   height: 1px;
@@ -269,17 +340,9 @@
   transform: scaleX(-1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ui-nav-bar {
-    transition: opacity var(--dur-hover) ease !important;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
   .ui-sidenav {
     transition: none;
   }
-}
-.ui-shell > .ui-sidenav {
-  flex: 0 0 auto;
 }
 .ui-shell-rail > .ui-sidenav {
   position: absolute;
@@ -302,7 +365,7 @@
   }
 }
 /* The account at the foot (option A): a round avatar (the name's first character on accent-soft), the name and the
-   role on two lines, a caret up; its menu opens upward. Collapsed: the avatar alone, centred in the 72 px strip, its
+   role on two lines, a caret up; its menu opens upward. Collapsed: the avatar alone, in the same place, its
    name beside it on hover and focus (the same tip as the items). */
 .ui-nav-account {
   position: relative;
@@ -314,8 +377,10 @@
   display: flex;
   width: 100%;
   min-height: var(--touch-target);
-  gap: 10px;
-  padding: 6px 10px;
+  /* The avatar's middle is on the icons' line (31 px from the edge), the name starts where theirs do. */
+  gap: 7px;
+  padding: 6px 10px 6px 5px;
+  overflow: hidden;
   text-align: left;
 }
 .ui-nav-avatar {
@@ -359,10 +424,6 @@
 .ui-nav-acct-caret {
   flex: none;
   color: var(--ink-muted);
-}
-.ui-sidenav.is-collapsed .ui-nav-account .ui-menu-trigger.ui-nav-acct {
-  justify-content: center;
-  padding: 6px 0;
 }
 .ui-nav-account:hover .ui-nav-tip,
 .ui-nav-acct:focus-visible + .ui-nav-tip {

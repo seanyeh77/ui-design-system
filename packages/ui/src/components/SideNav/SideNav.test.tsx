@@ -71,6 +71,28 @@ test('SideNav: the collapse icon sits on the same vertical line as the item icon
   }
 });
 
+test('collapsed, everything stands in the middle of the strip: the same room left and right', async () => {
+  const { container } = render(
+    <div style={{ height: 600, display: 'flex' }}>
+      <SideNav
+        sections={SECTIONS}
+        value="home"
+        collapsed
+        onCollapsedChange={() => {}}
+        brand="專案中心"
+        account={{ name: '王小明', items: [{ label: '登出' }] }}
+      />
+    </div>,
+  );
+  const side = container.querySelector('.ui-sidenav') as HTMLElement;
+  const from = side.getBoundingClientRect().left;
+  for (const sel of ['.ui-nav-mark', '.ui-nav-item.is-selected', '.ui-nav-icon', '.ui-nav-avatar', '.ui-nav-collapse .ui-icon']) {
+    const r = (container.querySelector(sel) as Element).getBoundingClientRect();
+    // clientWidth: without the border on the right.
+    expect(r.left - from, sel).toBeCloseTo(from + side.clientWidth - r.right, 0);
+  }
+});
+
 test('SideNav: onCollapsedChange gets the state to set; overlay always asks to expand; it is the only button there', async () => {
   const onCollapsedChange = vi.fn();
   const a = render(<SideNav sections={SECTIONS} value="home" collapsed onCollapsedChange={onCollapsedChange} />);
@@ -114,11 +136,11 @@ test('account: avatar, name and role at the foot; its menu opens upward; collaps
   const btn = screen.getByRole('button', { name: '王小明，助教 的帳號選單' });
   expect(btn.textContent).toContain('王小明');
   expect(btn.textContent).toContain('助教');
-  // Its own spacing, not Menu's: 10 px between the avatar and the name, and the avatar 10 px in.
+  // Its own spacing, not Menu's: the avatar centred on the icons above, the name in line with theirs.
   const av = btn.querySelector('.ui-nav-avatar') as HTMLElement;
   const who = btn.querySelector('.ui-nav-who') as HTMLElement;
-  expect(Math.round(who.getBoundingClientRect().left - av.getBoundingClientRect().right)).toBe(10);
-  expect(Math.round(av.getBoundingClientRect().left - btn.getBoundingClientRect().left)).toBe(10);
+  expect(Math.round(who.getBoundingClientRect().left - av.getBoundingClientRect().right)).toBe(7);
+  expect(Math.round(av.getBoundingClientRect().left - btn.getBoundingClientRect().left)).toBe(5);
   await userEvent.click(btn);
   const menu = await screen.findByRole('menu');
   expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(btn.getBoundingClientRect().top + 1);
@@ -130,14 +152,15 @@ test('account: avatar, name and role at the foot; its menu opens upward; collaps
     </div>,
   );
   const small = screen.getByRole('button', { name: '王小明，助教 的帳號選單' });
-  expect(small.textContent).toBe('王');
+  expect(small.querySelector('.ui-nav-avatar')?.textContent).toBe('王');
+  await expect.poll(() => getComputedStyle(small.querySelector('.ui-nav-who') as Element).visibility).toBe('hidden');
   const tip = small.parentElement?.querySelector('.ui-nav-tip') as HTMLElement;
   expect(tip.textContent).toBe('王小明');
   await userEvent.hover(small);
   await expect.poll(() => getComputedStyle(tip).opacity).toBe('1');
 });
 
-test('a named group: its name over the items, the same height collapsed, where a line stands for it', () => {
+test('a named group: its name over the items, the same height collapsed, where a line stands for it', async () => {
   const sections = [
     { items: [{ id: 'a', label: '帳戶', icon: 'house' as const }] },
     { title: '管理', items: [{ id: 'b', label: '設定', icon: 'gear' as const }] },
@@ -152,5 +175,77 @@ test('a named group: its name over the items, the same height collapsed, where a
   rerender(<SideNav sections={sections} value="a" collapsed />);
   expect(top()).toBe(open);
   expect(screen.getByRole('group', { name: '管理' })).toBeTruthy();
-  expect(screen.queryByText('管理')).toBeNull();
+  await expect.poll(() => getComputedStyle(screen.getByText('管理')).visibility).toBe('hidden');
+});
+
+const TREE = [
+  {
+    items: [
+      {
+        id: 'dns',
+        label: 'DNS',
+        icon: 'house' as const,
+        children: [
+          { id: 'records', label: '紀錄' },
+          { id: 'dnsset', label: '設定' },
+        ],
+      },
+      { id: 'mail', label: '信箱', icon: 'list' as const, children: [{ id: 'rules', label: '規則' }] },
+    ],
+  },
+];
+
+test('children: collapsing the sidebar folds the open lists away step by step; opening brings back only those that were open', async () => {
+  const box = (collapsed: boolean) => (
+    <div style={{ height: 500, display: 'flex' }}>
+      <SideNav sections={TREE} value="records" collapsed={collapsed} onCollapsedChange={() => {}} />
+    </div>
+  );
+  const { container, rerender } = render(box(false));
+  const [dns, mail] = [...container.querySelectorAll<HTMLElement>('.ui-nav-sub')];
+  const h = (el?: HTMLElement) => el?.getBoundingClientRect().height ?? -1;
+  // The names line up with the parent's, the line with the middle of its icon.
+  const left = (t: string) => screen.getByText(t).getBoundingClientRect().left;
+  expect(Math.abs(left('紀錄') - left('DNS'))).toBeLessThan(1);
+  const full = h(dns);
+  expect(full).toBeGreaterThan(80);
+  await userEvent.click(screen.getByRole('button', { name: '信箱' }));
+  expect(screen.getByRole('button', { name: '信箱' }).getAttribute('aria-expanded')).toBe('false');
+  await expect.poll(() => h(mail)).toBe(0);
+  expect(screen.queryByRole('button', { name: '規則' })).toBeNull();
+
+  const seen: number[] = [];
+  const watch = async (collapsed: boolean) => {
+    seen.length = 0;
+    rerender(box(collapsed));
+    const end = performance.now() + 600;
+    while (performance.now() < end) {
+      seen.push(h(dns));
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+  };
+  await watch(true);
+  expect(seen.some((v) => v > 2 && v < full - 2)).toBe(true);
+  expect(h(dns)).toBe(0);
+  expect(screen.queryByRole('button', { name: '紀錄' })).toBeNull();
+  // Folded away, the page marks its parent, and only that one is the current page.
+  expect(container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'DNS' }).getAttribute('aria-current')).toBe('page');
+  await watch(false);
+  expect(seen.some((v) => v > 2 && v < full - 2)).toBe(true);
+  expect(h(dns)).toBe(full);
+  expect(h(mail)).toBe(0);
+  expect(screen.getByRole('button', { name: '紀錄' }).getAttribute('aria-current')).toBe('page');
+});
+
+test('children: with a storageKey the closed lists stay closed on the next visit', async () => {
+  localStorage.removeItem('t-nav');
+  const nav = <SideNav sections={TREE} value="records" storageKey="t-nav" />;
+  const a = render(nav);
+  await userEvent.click(screen.getByRole('button', { name: '信箱' }));
+  a.unmount();
+  render(nav);
+  expect(screen.getByRole('button', { name: '信箱' }).getAttribute('aria-expanded')).toBe('false');
+  expect(screen.getByRole('button', { name: 'DNS' }).getAttribute('aria-expanded')).toBe('true');
+  localStorage.removeItem('t-nav');
 });

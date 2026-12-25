@@ -3,10 +3,14 @@ import { format } from '../../format';
 import { tr, type CountUnit } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { includeIcons } from '../../icons/store';
+import phCaretDoubleLeft from '../../icons/ph/caret-double-left';
+import phCaretDoubleRight from '../../icons/ph/caret-double-right';
 import phCheck from '../../icons/ph/check';
+import phCornersOut from '../../icons/ph/corners-out';
 import phX from '../../icons/ph/x';
 import { cx, monoNums, seenOnly } from '../../internal/util';
 import { Button } from '../Button/Button';
+import { IconButton } from '../IconButton/IconButton';
 import { SearchField } from '../SearchField/SearchField';
 import { Tabs } from '../Tabs/Tabs';
 import { get } from './columns';
@@ -20,7 +24,7 @@ import type { Conditions } from './useConditions';
 import type { ShownRows } from './useRows';
 import type { Selection } from './useSelection';
 
-includeIcons(phCheck, phX);
+includeIcons(phCaretDoubleLeft, phCaretDoubleRight, phCheck, phCornersOut, phX);
 
 export type UnitOf = (n: number) => string;
 /** The table a part belongs to: the page's, or the one in the 「放大表格」 dialog. */
@@ -120,10 +124,11 @@ export function rowCount<R extends Row>(p: DataTableProps<R>, rows: ShownRows<R>
   return { show: filtered || (!p.summary && rows.pages <= 1 && !p.loading), text, seen };
 }
 
-/** The toolbar, on the page and again in the 「放大表格」 dialog with the same state. One row of tools: search, 「篩選」,
- *  the count, 「排序」 and 「⋯」 (欄位, 複製成 Markdown, 放大表格), every one 40 px tall. Without a search field the title
- *  goes on the same row: the caption in front of the tools, or, when the table sits under a Card's title, the tools
- *  move into that title row (inHead). How it wraps depends on the table's own width (container query in styles.css). */
+/** The toolbar, on the page and again in the 「放大表格」 dialog with the same state. Search on the left; at the right end
+ *  the count, then the tools as quiet icons (篩選, 排序, 放大表格 and the settings menu), in accent while in use, and
+ *  the page's `action`, the one with words. 「»」 puts the tools not in use away. Without a search field the title goes on
+ *  the same row: the caption in front of the tools, or, when the table sits under a Card's title, the tools move into
+ *  that title row (inHead). How it wraps depends on the table's own width (container query in DataTable.css). */
 export function Toolbar<R extends Row>({
   p,
   cols,
@@ -139,6 +144,9 @@ export function Toolbar<R extends Row>({
   onSort,
   onResort,
   menu,
+  onZoom,
+  folded,
+  onFold,
   copied,
 }: {
   p: DataTableProps<R>;
@@ -158,6 +166,10 @@ export function Toolbar<R extends Row>({
   onSort: (next: SortLevel[]) => void;
   onResort: () => void;
   menu: React.ComponentProps<typeof MoreMenu<R>>;
+  onZoom: (() => void) | undefined;
+  /** The tools not in use are put away (the reader's choice). */
+  folded: boolean;
+  onFold: (folded: boolean) => void;
   copied: boolean;
 }) {
   const { search = {} } = p;
@@ -165,6 +177,16 @@ export function Toolbar<R extends Row>({
   const inZoom = place === 'zoom';
   const onPage = place === 'page';
   const query = { cols, filters, values, q: conditions.mark, searchKeys: search ? search.keys : undefined };
+  // Folding puts away the tools that change nothing now; one in use stays, as do the count, the settings and the action.
+  // Not on phones, whose row has only the few that are left, nor for a single icon.
+  const activeCount = filters.filter((f) => isActive(values[f.key])).length;
+  const idle = { filter: filters.length > 0 && !activeCount, sort: sortCols.length > 0 && !sort.length, zoom: !!onZoom && !narrow };
+  const tools = [filters.length > 0, sortCols.length > 0, !!onZoom].filter(Boolean).length;
+  const canFold = !narrow && tools > 1 && Object.values(idle).some(Boolean);
+  // A tool whose panel was opened stays until the tools are folded again: clearing a filter in its own panel must not
+  // take the panel's button away.
+  const [opened, setOpened] = React.useState<{ filter?: boolean; sort?: boolean }>({});
+  const away = canFold && folded;
   return (
     <div className={cx('ui-dt-tools', place === 'head' && 'is-inhead', !!summary && onPage && 'has-summary', onerow && onPage && 'is-onerow')}>
       {summary && onPage ? <div className="ui-dt-sumwrap">{summary}</div> : null}
@@ -190,17 +212,6 @@ export function Toolbar<R extends Row>({
         </div>
       ) : null}
       <div className="ui-dt-actions">
-        {filters.length ? (
-          <FilterButton
-            boundary={root}
-            filters={filters}
-            values={values}
-            activeCount={filters.filter((f) => isActive(values[f.key])).length}
-            count={(f, v) => rows.all.filter((x) => passes(query, x.r, f.key) && matches(f, x.r, f.type === 'list' ? [v] : undefined)).length}
-            onChange={setFilter}
-            onClear={clearFilters}
-          />
-        ) : null}
         {count.show ? (
           <span className="ui-dt-result">
             <span aria-hidden="true">{count.seen()}</span>
@@ -213,7 +224,37 @@ export function Toolbar<R extends Row>({
             {rows.pending ? <span className="ui-dt-dot" aria-hidden="true" /> : null}
           </Button>
         ) : null}
-        {sortCols.length ? <SortButton cols={sortCols} levels={sort} max={maxSort} onChange={onSort} boundary={root} /> : null}
+        {canFold ? (
+          <IconButton
+            className="ui-dt-tool ui-dt-fold"
+            variant="quiet"
+            icon={folded ? 'caret-double-left' : 'caret-double-right'}
+            label={folded ? tr('顯示所有工具') : tr('收合工具')}
+            aria-expanded={!folded}
+            onClick={() => {
+              setOpened({});
+              onFold(!folded);
+            }}
+          />
+        ) : null}
+        {filters.length && !(away && idle.filter && !opened.filter) ? (
+          <FilterButton
+            boundary={root}
+            filters={filters}
+            values={values}
+            activeCount={activeCount}
+            count={(f, v) => rows.all.filter((x) => passes(query, x.r, f.key) && matches(f, x.r, f.type === 'list' ? [v] : undefined)).length}
+            onChange={setFilter}
+            onClear={clearFilters}
+            onOpen={() => setOpened((o) => ({ ...o, filter: true }))}
+          />
+        ) : null}
+        {sortCols.length && !(away && idle.sort && !opened.sort) ? (
+          <SortButton cols={sortCols} levels={sort} max={maxSort} onChange={onSort} boundary={root} onOpen={() => setOpened((o) => ({ ...o, sort: true }))} />
+        ) : null}
+        {idle.zoom && !away ? (
+          <IconButton className="ui-dt-tool ui-dt-zoombtn" variant="quiet" icon="corners-out" label={tr('放大表格')} onClick={onZoom} />
+        ) : null}
         {narrow ? null : <MoreMenu {...menu} />}
         {p.action && !inZoom ? <div className="ui-dt-primary">{p.action}</div> : null}
         {copied && !narrow ? (
@@ -250,7 +291,13 @@ export function ConditionChips<R extends Row>({ conditions, root }: { conditions
       chips.push({ id: f.key, text: tr('{name}：{value}', { name: f.label, value: range }), remove: () => setFilter(f.key, undefined) });
     }
   }
-  return <FilterChips chips={chips} onClear={clearFilters} filterButton={() => root.current?.querySelector<HTMLElement>('.ui-dt-filterbtn') ?? null} />;
+  return (
+    <FilterChips
+      chips={chips}
+      onClear={clearFilters}
+      filterButton={() => root.current?.querySelector<HTMLElement>('.ui-dt-filterbtn') ?? root.current?.querySelector<HTMLElement>('.ui-dt-fold') ?? null}
+    />
+  );
 }
 
 /** While rows are selected: the count, the bulk actions and 「取消選取」 in a toolbar above the table (not a row of the

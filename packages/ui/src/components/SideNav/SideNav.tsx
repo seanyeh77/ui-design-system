@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { tr } from '../../i18n';
 import { Icon, IconOf, type IconSource } from '../../icons/Icon';
-import { dropTransition, useMoving } from '../../motion';
 import { announce } from '../../announce';
-import { cssZoom, cx } from '../../internal/util';
+import { cx } from '../../internal/util';
+import { asIds, useStored } from '../../internal/stored';
 import { devWarn } from '../../internal/dev';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { Menu, type MenuItem } from '../Menu/Menu';
@@ -19,7 +19,7 @@ export interface NavItem {
   label: string;
   /** Top-level items have an icon; the selected one is filled. */
   icon?: IconSource;
-  /** Second level, shown under the item; it opens and closes. */
+  /** Second level, shown under the item along a line; an arrow at the right end opens and closes it. */
   children?: NavItem[];
 }
 
@@ -89,15 +89,15 @@ export interface SideNavProps {
   value: string;
   /** Called with the id of the item the person picks. */
   onChange?: (id: string) => void;
-  /** 72 px with icons only, labels as tooltips. */
+  /** 63 px with icons only, labels as tooltips. */
   collapsed?: boolean;
   /** Adds the collapse button at the bottom left; called with the state it asks for. */
   onCollapsedChange?: (collapsed: boolean) => void;
-  /** Open over the content only for now (AppShell's 72 px strip while the pointer or the focus is on it): the button
+  /** Open over the content only for now (AppShell's 63 px strip while the pointer or the focus is on it): the button
    *  says 「展開側邊欄」 whatever the width and asks for collapsed = false, keeping the sidebar open beside the
    *  content. */
   overlay?: boolean;
-  /** The product at the top. Prefer { mark, name, href }: collapsed (72 px) it shows only the mark, still a link
+  /** The product at the top. Prefer { mark, name, href }: collapsed (63 px) it shows only the mark, still a link
    *  named by `name`; open, the mark with the name fading in beside it. Text alone gets its first character in an
    *  accent square as the mark. Any other element is hidden while collapsed. */
   brand?: React.ReactNode | NavBrand;
@@ -106,6 +106,9 @@ export interface SideNavProps {
   /** The signed-in person at the foot of the sidebar: avatar, name and role; a menu opens upward with items (帳號,
    *  切換角色, 登出). Collapsed, the avatar alone, its name on hover and focus. */
   account?: NavAccount;
+  /** Keeps which lists of children the reader closed in localStorage under this name (AppShell: ui-nav-closed). Without
+   *  it they are kept until the page is left. */
+  storageKey?: string;
   /** Extra class on the root element. */
   className?: string;
 }
@@ -121,14 +124,24 @@ export interface NavAccount {
   items: MenuItem[];
 }
 
-/** The 240 px dashboard sidebar (72 px collapsed). The selection bar moves like a droplet. */
-export function SideNav({ sections, value, onChange, collapsed = false, onCollapsedChange, overlay = false, brand, label, account, className }: SideNavProps) {
+const NONE: string[] = [];
+
+/** The 208 px dashboard sidebar (63 px collapsed). Collapsing folds the open lists of children away with it; opening
+ *  brings back the ones that were open. */
+export function SideNav({
+  sections,
+  value,
+  onChange,
+  collapsed = false,
+  onCollapsedChange,
+  overlay = false,
+  brand,
+  label,
+  account,
+  storageKey,
+  className,
+}: SideNavProps) {
   const toggle = onCollapsedChange ? () => onCollapsedChange(overlay ? false : !collapsed) : undefined;
-  const refs = React.useRef<Record<string, HTMLButtonElement | null>>({});
-  const wrap = React.useRef<HTMLDivElement>(null);
-  const [bar, setBar] = React.useState({ top: 0, bottom: 0, show: false, down: true });
-  const last = React.useRef<{ top: number; bottom: number } | null>(null);
-  const [moving, bump] = useMoving();
   // A page change is announced (not the first page): screen readers hear where they are now.
   const firstValue = React.useRef<string | undefined>(value);
   React.useEffect(() => {
@@ -139,88 +152,73 @@ export function SideNav({ sections, value, onChange, collapsed = false, onCollap
     if (it) announce(it.label);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the page changes
   }, [value]);
-  const [closed, setClosed] = React.useState<Record<string, boolean>>({});
-  const closedKey = Object.keys(closed)
-    .filter((k) => closed[k])
-    .join();
-  React.useLayoutEffect(() => {
-    let el = refs.current[value];
-    if (!el) {
-      const parent = sections.flatMap((s) => s.items).find((it) => it.children?.some((c) => c.id === value));
-      el = parent ? refs.current[parent.id] : null;
-    }
-    const box = wrap.current;
-    if (!el || !box) return;
-    const y = (el.getBoundingClientRect().top - box.getBoundingClientRect().top) / cssZoom(box);
-    const top = Math.round(y) + 8;
-    const bottom = Math.round(box.clientHeight - y - el.offsetHeight) + 8;
-    const prev = last.current;
-    if (prev && prev.top === top && prev.bottom === bottom) return;
-    if (prev && prev.top !== top) bump();
-    last.current = { top, bottom };
-    setBar({ top, bottom, show: true, down: !prev || top >= prev.top });
-  }, [value, collapsed, closedKey, sections, bump]);
+  // The lists the reader closed. Collapsing the sidebar folds every list away without changing this, so the ones that
+  // were open open again with it.
+  const [closed, setClosed] = useStored<string[]>(storageKey, asIds, NONE);
 
-  const row = (it: NavItem, sub: boolean): React.ReactNode[] => {
+  const button = (it: NavItem, sub: boolean, shown = true): React.ReactNode => {
     const kids = it.children ?? [];
-    const hasKids = kids.length > 0 && !collapsed;
-    const isOpen = !closed[it.id];
-    const selected = value === it.id || ((!hasKids || !isOpen) && kids.some((c) => c.id === value));
-    const out: React.ReactNode[] = [
-      <div key={it.id} className="ui-nav-row">
-        <button
-          type="button"
-          ref={(n) => {
-            refs.current[it.id] = n;
-          }}
-          className={cx('ui-nav-item', sub && 'is-sub', selected && 'is-selected')}
-          aria-current={selected ? 'page' : undefined}
-          aria-expanded={hasKids ? isOpen : undefined}
-          aria-label={collapsed ? it.label : undefined}
-          // Collapsed, a parent opens its first page; the page switches between its siblings itself.
-          onClick={() => (hasKids ? setClosed({ ...closed, [it.id]: isOpen }) : onChange?.(kids[0]?.id ?? it.id))}
-        >
-          {it.icon && !sub ? <IconOf icon={it.icon} size={22} filled={selected} className="ui-nav-icon" /> : null}
-          {collapsed ? null : <span className="ui-nav-label">{it.label}</span>}
-          {hasKids ? <Icon name="caret-right" size={16} className={cx('ui-nav-chev', isOpen && 'is-open')} /> : null}
-        </button>
-        {collapsed ? (
-          <span className="ui-nav-tip" role="tooltip">
-            {it.label}
-          </span>
+    const hasKids = !sub && kids.length > 0;
+    const isOpen = hasKids && !collapsed && !closed.includes(it.id);
+    // A page whose list is folded away marks its parent.
+    const selected = (shown && value === it.id) || (hasKids && !isOpen && kids.some((c) => c.id === value));
+    const toggles = hasKids && !collapsed;
+    return (
+      <React.Fragment key={it.id}>
+        <div className="ui-nav-row">
+          <button
+            type="button"
+            className={cx('ui-nav-item', sub && 'is-sub', selected && 'is-selected')}
+            aria-current={selected ? 'page' : undefined}
+            aria-expanded={toggles ? isOpen : undefined}
+            aria-label={collapsed ? it.label : undefined}
+            // Collapsed, a parent opens its first page; the page switches between its siblings itself.
+            onClick={() => (toggles ? setClosed(isOpen ? [...closed, it.id] : closed.filter((id) => id !== it.id)) : onChange?.(kids[0]?.id ?? it.id))}
+          >
+            {it.icon && !sub ? <IconOf icon={it.icon} size={22} filled={selected} className="ui-nav-icon" /> : null}
+            <span className="ui-nav-label">{it.label}</span>
+            {hasKids ? <Icon name="caret-right" size={16} className={cx('ui-nav-chev', isOpen && 'is-open')} /> : null}
+          </button>
+          {collapsed && !sub ? (
+            <span className="ui-nav-tip" role="tooltip">
+              {it.label}
+            </span>
+          ) : null}
+        </div>
+        {hasKids ? (
+          // Always there, so it can open and close by its height; closed, it is `visibility: hidden` (no Tab stops).
+          <div className={cx('ui-nav-sub', isOpen && 'is-open')}>
+            <div className="ui-nav-sub-in">{kids.map((c) => button(c, true, isOpen))}</div>
+          </div>
         ) : null}
-      </div>,
-    ];
-    if (hasKids && isOpen) for (const c of kids) out.push(...row(c, true));
-    return out;
+      </React.Fragment>
+    );
   };
+  const entry = (it: NavItem) => (
+    <div key={it.id} className="ui-nav-entry">
+      {button(it, false)}
+    </div>
+  );
 
   const toggleLabel = collapsed || overlay ? tr('展開側邊欄') : tr('收合側邊欄');
   return (
     <aside className={cx('ui-sidenav', collapsed && 'is-collapsed', className)}>
       {brand ? <NavBrandRow brand={brand} collapsed={collapsed} /> : null}
       <nav className="ui-nav-list" aria-label={label || tr('主要導覽')}>
-        <div ref={wrap} className="ui-nav-inner">
-          {bar.show ? (
-            <span
-              className="ui-nav-bar"
-              aria-hidden="true"
-              style={{ top: bar.top, bottom: bar.bottom, transform: moving ? 'scaleX(.7)' : 'none', transition: dropTransition('top', 'bottom', bar.down) }}
-            />
-          ) : null}
+        <div className="ui-nav-inner">
           {sections.map((sec, i) =>
             sec.title ? (
               <div key={i} className="ui-nav-group" role="group" aria-label={sec.title}>
                 {/* As tall collapsed as open: the items stay where they are when the sidebar opens over the content. */}
                 <div className={cx('ui-nav-title', i === 0 && 'is-first')} aria-hidden="true">
-                  {collapsed ? null : sec.title}
+                  <span className="ui-nav-title-text">{sec.title}</span>
                 </div>
-                {sec.items.flatMap((it) => row(it, false))}
+                {sec.items.map(entry)}
               </div>
             ) : (
               <React.Fragment key={i}>
                 {i > 0 ? <div className="ui-nav-divider" role="separator" /> : null}
-                {sec.items.flatMap((it) => row(it, false))}
+                {sec.items.map(entry)}
               </React.Fragment>
             ),
           )}
@@ -240,13 +238,11 @@ export function SideNav({ sections, value, onChange, collapsed = false, onCollap
                 <span className="ui-nav-avatar" aria-hidden="true">
                   {account.avatar ?? Array.from(account.name)[0]}
                 </span>
-                {collapsed ? null : (
-                  <span className="ui-nav-who" aria-hidden="true">
-                    <span className="ui-nav-who-name">{account.name}</span>
-                    {account.role ? <span className="ui-nav-who-role">{account.role}</span> : null}
-                  </span>
-                )}
-                {collapsed ? null : <Icon name="caret-up" size={16} className="ui-nav-acct-caret" />}
+                <span className="ui-nav-who" aria-hidden="true">
+                  <span className="ui-nav-who-name">{account.name}</span>
+                  {account.role ? <span className="ui-nav-who-role">{account.role}</span> : null}
+                </span>
+                <Icon name="caret-up" size={16} className="ui-nav-acct-caret" />
               </>
             }
           />

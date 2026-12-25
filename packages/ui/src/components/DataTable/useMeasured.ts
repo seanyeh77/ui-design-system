@@ -176,10 +176,7 @@ export function useMeasured({
         const actions = tools.querySelector<HTMLElement>(':scope > .ui-dt-actions');
         let need2 = (tabs?.scrollWidth ?? 0) + (tools.querySelector(':scope > .ui-dt-search') ? SEARCH_MIN + 2 * TOOL_GAP : TOOL_GAP);
         const parts = actions ? [...(actions.children as HTMLCollectionOf<HTMLElement>)].filter((e) => getComputedStyle(e).position !== 'absolute') : [];
-        for (const e of parts) {
-          const text = e.querySelector<HTMLElement>('.ui-dt-sortbtn-text');
-          need2 += e.getBoundingClientRect().width + (text ? Math.max(0, text.scrollWidth - text.clientWidth) : 0);
-        }
+        for (const e of parts) need2 += e.getBoundingClientRect().width;
         need2 += Math.max(0, parts.length - 1) * TOOL_GAP;
         next.onerow = need2 <= tools.clientWidth;
       }

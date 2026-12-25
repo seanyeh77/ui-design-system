@@ -14,12 +14,11 @@ import phArrowUUpLeft from '../../icons/ph/arrow-u-up-left';
 import phCaretRight from '../../icons/ph/caret-right';
 import phColumns from '../../icons/ph/columns';
 import phCopy from '../../icons/ph/copy';
-import phCornersOut from '../../icons/ph/corners-out';
-import phDotsThree from '../../icons/ph/dots-three';
 import phFunnel from '../../icons/ph/funnel';
+import phSlidersHorizontal from '../../icons/ph/sliders-horizontal';
 import phX from '../../icons/ph/x';
 
-includeIcons(phArrowUUpLeft, phCaretRight, phColumns, phCopy, phCornersOut, phDotsThree, phFunnel, phX);
+includeIcons(phArrowUUpLeft, phCaretRight, phColumns, phCopy, phFunnel, phSlidersHorizontal, phX);
 
 /** Marks the first match of q in text. */
 export function markMatch(text: React.ReactNode, q: string): React.ReactNode {
@@ -35,25 +34,23 @@ export function markMatch(text: React.ReactNode, q: string): React.ReactNode {
   );
 }
 
-/** The toolbar's 「⋯」 (更多表格操作): the secondary tools in one menu. 「欄位」 opens a submenu of checkboxes (the first
- *  column cannot be hidden) with 「還原預設」 at its end; 「複製成 Markdown」 and 「放大表格」 follow. A tool that is off
+/** The toolbar's sliders icon (更多表格操作): the table's settings in one menu. 「欄位」 opens a submenu of checkboxes (the first
+ *  column cannot be hidden) with 「還原預設」 at its end; 「複製成 Markdown」 follows. A tool that is off
  *  is left out; with none the button is not drawn. Keyboard: Base UI Menu (↑ ↓, → opens the submenu, Esc closes). */
 export function MoreMenu<R extends Row>({
   columns,
   onCopy,
-  onZoom,
 }: {
   columns?: { cols: DataTableColumn<R>[]; hidden: Record<string, boolean>; onToggle: (key: string) => void; onReset: () => void };
   onCopy?: () => void;
-  onZoom?: () => void;
 }) {
-  if (!columns && !onCopy && !onZoom) return null;
+  if (!columns && !onCopy) return null;
   const label = tr('更多表格操作');
   return (
     <BaseMenu.Root>
       <Tooltip label={label} describe={false}>
-        <BaseMenu.Trigger className={cx('ui-iconbtn', 'is-quiet', 'ui-menu-trigger', 'ui-dt-menubtn')} aria-label={label}>
-          <Icon name="dots-three" size={20} />
+        <BaseMenu.Trigger className={cx('ui-dt-tool', 'ui-menu-trigger', 'ui-dt-menubtn')} aria-label={label}>
+          <Icon name="sliders-horizontal" size={20} />
         </BaseMenu.Trigger>
       </Tooltip>
       <BaseMenu.Portal>
@@ -104,12 +101,6 @@ export function MoreMenu<R extends Row>({
               <BaseMenu.Item className="ui-menu-item" onClick={onCopy}>
                 <Icon name="copy" size={16} />
                 <span className="ui-menu-label">{tr('複製成 Markdown')}</span>
-              </BaseMenu.Item>
-            ) : null}
-            {onZoom ? (
-              <BaseMenu.Item className="ui-menu-item" onClick={onZoom}>
-                <Icon name="corners-out" size={16} />
-                <span className="ui-menu-label">{tr('放大表格')}</span>
               </BaseMenu.Item>
             ) : null}
           </BaseMenu.Popup>
@@ -178,28 +169,30 @@ interface FilterButtonProps<R extends Row> {
   count: (f: ResolvedFilter<R>, value: string) => number;
   onChange: (key: string, value: FilterValue) => void;
   onClear: () => void;
+  /** The panel was opened. */
+  onOpen?: () => void;
   /** The table: the panel stays over it. */
   boundary?: React.RefObject<Element | null>;
 }
 
-/** 「篩選」 with the number of active filters; options apply at once and show how many rows they would leave. */
-export function FilterButton<R extends Row>({ filters, values, activeCount, count, onChange, onClear, boundary }: FilterButtonProps<R>) {
+/** The 「篩選」 icon, in accent with the number of active filters while there are any; options apply at once and show how many rows they would leave. */
+export function FilterButton<R extends Row>({ filters, values, activeCount, count, onChange, onClear, onOpen, boundary }: FilterButtonProps<R>) {
   const [open, setOpen] = React.useState(false);
+  const label = activeCount ? tr('篩選，已套用 {n} 個條件', { n: activeCount }) : tr('篩選');
   return (
     <FloatingPanel
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o) onOpen?.();
+      }}
       boundary={boundary}
       className="ui-dt-filterpop"
       aria-label={tr('篩選')}
+      tooltip={label}
       trigger={
-        <button
-          type="button"
-          className={cx('ui-btn', 'ui-btn-secondary', 'ui-dt-filterbtn', open && 'is-open', activeCount > 0 && 'is-active')}
-          aria-label={activeCount ? tr('篩選，已套用 {n} 個條件', { n: activeCount }) : undefined}
-        >
+        <button type="button" className={cx('ui-dt-tool', 'ui-dt-filterbtn', open && 'is-open', activeCount > 0 && 'is-active')} aria-label={label}>
           <Icon name="funnel" size={20} />
-          <span className="ui-dt-btntext">{tr('篩選')}</span>
           {activeCount ? <span className="ui-pop-count">{activeCount}</span> : null}
         </button>
       }

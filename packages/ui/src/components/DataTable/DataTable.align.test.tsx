@@ -49,10 +49,9 @@ test('with an action, the count and the other buttons stay beside it at the righ
   for (const width of [960, 1920]) {
     await page.viewport(width, 800);
     const { container, unmount } = render(<Page>{table(2)}</Page>);
-    const seen = [...(container.querySelector('.ui-dt-actions')?.children ?? [])]
-      .filter((e) => !e.querySelector('.ui-dt-filterbtn') && !e.matches('.ui-dt-filterbtn'))
-      .map((e) => e.getBoundingClientRect());
-    expect(seen.length).toBe(4);
+    const seen = [...(container.querySelector('.ui-dt-actions')?.children ?? [])].map((e) => e.getBoundingClientRect());
+    // Count, fold, filter, sort, zoom, settings, action.
+    expect(seen.length).toBe(7);
     for (let i = 1; i < seen.length; i++) expect(seen[i].left - seen[i - 1].right, `gap ${i} at ${width} px`).toBeLessThanOrEqual(9);
     unmount();
   }
@@ -79,4 +78,44 @@ test('a framed Card keeps 16 px beside the tools; the bulk bar keeps its padding
   fireEvent.click(await screen.findByRole('checkbox', { name: /open/ }));
   await expect.poll(() => bare.querySelector('.ui-dt-chip')).not.toBeNull();
   near(box(bare, '.ui-dt-chip').left, box(bare, '.ui-dt-scroll').left, 'chip');
+});
+
+test('fold: the tools not in use are put away, one in use, the settings and the action stay; remembered under storageKey', async () => {
+  localStorage.removeItem('ui-dt-tools:fold-test');
+  const draw = () =>
+    render(
+      <DataTable
+        label="我開的課"
+        rows={rows}
+        columns={[
+          { key: 'name', label: '課程' },
+          { key: 'state', label: '狀態' },
+          { key: 'id', label: '編號' },
+        ]}
+        filters={[{ key: 'state', label: '狀態', type: 'list' }]}
+        action={<Button variant="primary">新增</Button>}
+        storageKey="fold-test"
+        urlSync={false}
+      />,
+    );
+  const names = (root: Element) => [...root.querySelectorAll('.ui-dt-actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent);
+  const { container, unmount } = draw();
+  expect(names(container)).toEqual(['收合工具', '篩選', '排序', '放大表格', '更多表格操作', '新增']);
+  fireEvent.click(screen.getByRole('button', { name: '收合工具' }));
+  expect(names(container)).toEqual(['顯示所有工具', '更多表格操作', '新增']);
+  // Sorted from the heading: the sort icon is back, in accent, with its count.
+  fireEvent.click(screen.getByRole('button', { name: '課程' }));
+  expect(names(container)).toEqual(['顯示所有工具', '排序：課程 由小到大', '更多表格操作', '新增']);
+  const sort = container.querySelector('.ui-dt-sortbtn') as HTMLElement;
+  expect(sort.classList.contains('is-active')).toBe(true);
+  expect(sort.textContent).toBe('1');
+  // Cleared in its own panel: the panel and its button stay.
+  fireEvent.click(sort);
+  fireEvent.click(await screen.findByRole('button', { name: '清除全部' }));
+  expect(screen.getByRole('dialog', { name: '排序' })).toBeTruthy();
+  expect(container.querySelector('.ui-dt-sortbtn')).toBe(sort);
+  unmount();
+  const again = draw();
+  await expect.poll(() => names(again.container)).toEqual(['顯示所有工具', '更多表格操作', '新增']);
+  localStorage.removeItem('ui-dt-tools:fold-test');
 });

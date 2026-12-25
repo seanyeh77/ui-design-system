@@ -198,7 +198,7 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
    *  caret at the row's start or a click on the row; in cards by 「顯示細節」. Several rows can be open. Long output
    *  belongs in a Drawer. Return nothing for a row without details. */
   details?: (row: R) => ReadonlyArray<{ label: string; value: React.ReactNode }> | null | undefined;
-  /** false: no toolbar row at all (no search, 「篩選」, 「排序」, 「⋯」 or count), for a small table of a few rows that
+  /** false: no toolbar row at all (no search, 「篩選」, 「排序」, settings or count), for a small table of a few rows that
    *  needs none of them. Headings still sort on click. Default true. */
   toolbar?: boolean;
   /** Search box (default on; false hides it). Searches every column unless keys is given. */
@@ -276,16 +276,16 @@ export interface DataTableProps<R extends Row = Record<string, unknown>> {
   totals?: Partial<Record<string, Total<R>>>;
   /** Keep the first column visible while scrolling sideways. */
   stickyFirst?: boolean;
-  /** 「欄位」 in the 「⋯」 menu, to hide columns. Default true. */
+  /** 「欄位」 in the toolbar's settings menu, to hide columns. Default true. */
   columnMenu?: boolean;
   /** Remembers the column widths readers drag (the borders in the header) and the columns they hide or show, in
-   *  localStorage under this name (ui-dt-width:<storageKey>, ui-dt-cols:<storageKey>). Without it they go back to the
+   *  localStorage under this name (ui-dt-width:, ui-dt-cols: and, for tools put away with 「»」, ui-dt-tools:, then the name). Without it they go back to the
    *  defaults when the page reloads. resetKey does not clear them: they are the reader's own; 「欄位」 → 「還原預設」 does. */
   storageKey?: string;
-  /** 「放大表格」 in the 「⋯」 menu: the whole table, with its search, filters, sort and pages, in a dialog up to
+  /** The 「放大表格」 icon in the toolbar: the whole table, with its search, filters, sort and pages, in a dialog up to
    *  1200 px wide. A click on a link inside closes the dialog. Not on phones. Default true. */
   zoom?: boolean;
-  /** 「複製成 Markdown」 in the 「⋯」 menu: every row the search and filters keep (all pages), in the shown columns and
+  /** 「複製成 Markdown」 in the toolbar's settings menu: every row the search and filters keep (all pages), in the shown columns and
    *  order; each cell is the column's fullText, else its searchText, else its value. A function gives your own
    *  text from the same rows (all pages, sorted); false leaves it out. Default true. */
   copy?: boolean | ((rows: R[]) => string);

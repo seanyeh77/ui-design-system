@@ -8,12 +8,12 @@ import type { SortLevel } from './filters';
 import { includeIcons } from '../../icons/store';
 import phArrowDown from '../../icons/ph/arrow-down';
 import phArrowUp from '../../icons/ph/arrow-up';
+import phArrowsDownUp from '../../icons/ph/arrows-down-up';
 import phDotsSixVertical from '../../icons/ph/dots-six-vertical';
 import phPlus from '../../icons/ph/plus';
-import phSortAscending from '../../icons/ph/sort-ascending';
 import phX from '../../icons/ph/x';
 
-includeIcons(phArrowDown, phArrowUp, phDotsSixVertical, phPlus, phSortAscending, phX);
+includeIcons(phArrowDown, phArrowUp, phArrowsDownUp, phDotsSixVertical, phPlus, phX);
 
 export interface SortColumn {
   key: string;
@@ -42,10 +42,12 @@ interface SortButtonProps {
   max: number;
   onChange: (levels: SortLevel[]) => void;
   boundary?: React.RefObject<Element | null>;
+  /** The panel was opened. */
+  onOpen?: () => void;
 }
 
-/** The toolbar's 「排序」 button: it shows the current sort and opens a panel to add, order, flip and remove levels. */
-export function SortButton({ cols, levels, max, onChange, boundary }: SortButtonProps) {
+/** The toolbar's 「排序」 icon, in accent with the number of levels while a sort is on (its name and Tooltip say which): it opens a panel to add, order, flip and remove levels. */
+export function SortButton({ cols, levels, max, onChange, boundary, onOpen }: SortButtonProps) {
   const [open, setOpen] = React.useState(false);
   const [adding, setAdding] = React.useState(false);
   const [drag, setDrag] = React.useState<{ from: number; over: number } | null>(null);
@@ -83,33 +85,24 @@ export function SortButton({ cols, levels, max, onChange, boundary }: SortButton
     const group = e.currentTarget.parentElement;
     requestAnimationFrame(() => group?.querySelector<HTMLElement>(`[data-dir="${other}"]`)?.focus());
   };
-  const shown = levels.map((l) => name(l.key) + ' ' + (l.dir === 'asc' ? tr('由小到大') : tr('由大到小'))).join(tr('、'));
   const read = levels.map((l) => name(l.key) + ' ' + dirWord(l.dir)).join(tr('、'));
+  const label = levels.length ? tr('排序：{list}', { list: read }) : tr('排序');
   return (
     <FloatingPanel
       open={open}
       onOpenChange={(o) => {
         setOpen(o);
-        if (!o) setAdding(false);
+        if (o) onOpen?.();
+        else setAdding(false);
       }}
       boundary={boundary}
       className="ui-dt-sortpop"
       aria-label={tr('排序')}
+      tooltip={label}
       trigger={
-        <button
-          type="button"
-          className={cx('ui-btn', 'ui-btn-secondary', 'ui-dt-sortbtn', open && 'is-open', levels.length > 0 && 'is-on')}
-          aria-label={levels.length ? tr('排序：{list}', { list: read }) : tr('排序')}
-        >
-          <Icon name="sort-ascending" size={20} />
-          {/* The whole sort, or on a narrow table (container query) 「排序」 and the number of levels. */}
-          <span className="ui-dt-sortbtn-text">{levels.length ? tr('排序：{list}', { list: shown }) : tr('排序')}</span>
-          {levels.length ? (
-            <span className="ui-dt-sortbtn-short">
-              <span className="ui-dt-btntext">{tr('排序')}</span>
-              <span className="ui-pop-count">{levels.length}</span>
-            </span>
-          ) : null}
+        <button type="button" className={cx('ui-dt-tool', 'ui-dt-sortbtn', open && 'is-open', levels.length > 0 && 'is-active')} aria-label={label}>
+          <Icon name="arrows-down-up" size={20} />
+          {levels.length ? <span className="ui-pop-count">{levels.length}</span> : null}
         </button>
       }
     >

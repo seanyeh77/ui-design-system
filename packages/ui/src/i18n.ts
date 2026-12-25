@@ -87,6 +87,8 @@ export const I18N: I18nState = {
       離開全螢幕: 'Exit full screen',
       側欄: 'Side panel',
       更多表格操作: 'More table actions',
+      收合工具: 'Hide tools',
+      顯示所有工具: 'Show all tools',
       還原預設: 'Restore defaults',
       已還原預設的欄位與欄寬: 'Columns and widths restored to defaults',
       套用的篩選: 'Applied filters',

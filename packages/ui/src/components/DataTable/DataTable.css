@@ -27,8 +27,7 @@
   align-items: center;
   gap: 8px;
 }
-/* Search on the left; the count and every button in one group on the right that keeps to one line: when it runs out of
-   room the sort button's text is cut with … first. Every control is 40 px tall. */
+/* Search on the left; the count, the tools and the page's action in one group at the right end. Every one is 40 px tall. */
 .ui-dt-tools > .ui-dt-search {
   position: relative;
   flex: 0 1 320px;
@@ -58,20 +57,45 @@
   line-height: 1;
   pointer-events: none;
 }
-.ui-dt-actions > :is(.ui-dt-filterbtn, .ui-dt-sortbtn) {
+/* A tool: a quiet icon (its name in a Tooltip), 40 px. In use (a filter or a sort is on) it is in accent, with how many. */
+.ui-dt-tool,
+.ui-iconbtn.is-quiet.ui-dt-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: var(--control-height);
+  width: auto;
   height: var(--control-height);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) ease;
 }
-/* 「⋯」 (更多表格操作): quiet, but as tall as the other tools. */
-.ui-dt-actions > .ui-dt-menubtn {
-  width: var(--control-height);
-  height: var(--control-height);
+.ui-dt-tool:is(:hover, .is-open, [data-popup-open]),
+.ui-iconbtn.is-quiet.ui-dt-tool:hover {
+  background: var(--surface-sub);
+  color: var(--ink);
 }
-/* Filters applied: the button says so in accent, besides its count. */
-.ui-dt-filterbtn.is-active {
+.ui-dt-tool.is-active,
+.ui-dt-tool.is-active:is(:hover, .is-open) {
+  background: var(--accent-soft);
   color: var(--accent-text);
-  border-color: var(--accent);
 }
-/* 「已複製」 under the 「⋯」 button for 2 s after copying (the menu has closed). */
+.ui-dt-tool > .ui-pop-count {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--text-compact);
+  font-weight: 600;
+}
+/* 「已複製」 under the tools for 2 s after copying (the menu has closed). */
 .ui-dt-copied {
   position: absolute;
   top: calc(100% + 8px);
@@ -139,15 +163,10 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 4px;
 }
 .ui-dt-actions > * {
   flex: none;
-}
-.ui-dt-actions > .ui-dt-sortbtn {
-  flex: 0 1 auto;
-  min-width: 96px;
-  max-width: 280px;
 }
 /* No search field: the caption on the left of the buttons; they move under it, right-aligned, when the caption would
    get narrower than about 12 characters. */
@@ -161,11 +180,6 @@
 .ui-dt-tools > .ui-dt-caption + .ui-dt-actions {
   flex: none;
   margin-left: auto;
-}
-.ui-dt-sortbtn-short {
-  display: none;
-  align-items: center;
-  gap: 6px;
 }
 /* By the table's own width (a table beside a panel is narrow on a wide screen). Under 760 px: the search field on a row
    of its own, the buttons on the next. */
@@ -185,20 +199,8 @@
     margin-left: auto;
   }
 }
-/* Under 480 px: the search field and the buttons back on one row, the field taking the room left. 「排序」 and the
-   number of levels instead of the whole sort; 「篩選」「排序」 keep only their icons and counts, the words stay in the
-   accessible names. */
+/* Under 480 px: the search field and the tools back on one row, the field taking the room left. */
 @container ui-dt (max-width: 479px) {
-  .ui-dt-sortbtn-text {
-    display: none;
-  }
-  .ui-dt-sortbtn-short {
-    display: inline-flex;
-  }
-  .ui-dt-actions > .ui-dt-sortbtn {
-    min-width: 0;
-  }
-  /* One row: the search field takes the room left, the buttons keep to their icons. */
   .ui-dt-tools {
     flex-wrap: nowrap;
   }
@@ -208,17 +210,6 @@
   }
   .ui-dt-tools > .ui-dt-search + .ui-dt-actions {
     flex-wrap: nowrap;
-  }
-  .ui-dt-actions .ui-dt-btntext {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .ui-dt-actions :is(.ui-dt-filterbtn, .ui-dt-sortbtn) {
-    padding-inline: 10px;
   }
   .ui-dt-actions {
     flex-wrap: wrap;
@@ -281,15 +272,9 @@
 /* Phones, also for tools that moved into a Card title row (outside the table, so not reached by the container). The
    buttons are as tall as the 48 px search field beside them. */
 @media (max-width: 599px) {
-  .ui-dt-sortbtn-text {
-    display: none;
-  }
-  .ui-dt-tools:has(> .ui-dt-search) > .ui-dt-actions > :is(.ui-dt-filterbtn, .ui-dt-sortbtn),
+  .ui-dt-tools:has(> .ui-dt-search) > .ui-dt-actions > .ui-dt-tool,
   .ui-dt-tools:has(> .ui-dt-search) > .ui-dt-actions > .ui-dt-primary > * {
     height: var(--touch-target);
-  }
-  .ui-dt-sortbtn-short {
-    display: inline-flex;
   }
 }
 .ui-card-head > .ui-dt-tools.is-inhead {
@@ -923,6 +908,7 @@
    group's free room and leave the other buttons in the middle. */
 .ui-dt-primary {
   flex: none;
+  margin-left: 4px;
   display: flex;
   align-items: center;
 }
@@ -1322,7 +1308,7 @@
   font-weight: 400;
 }
 .ui-dt-result {
-  margin-left: auto;
+  margin-right: 4px;
   font-size: var(--text-small);
   color: var(--ink-muted);
   white-space: nowrap;
@@ -1345,14 +1331,6 @@
 }
 .ui-dt-sortpop {
   width: 480px;
-}
-/* S2C: the 「排序」 button writes the current sort (「排序：程式 ↑、ΔT ↓」, cut with … when long); on phones 「排序」 and
-   the number of levels. */
-.ui-dt-sortbtn-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .ui-dt-sortlist {
   list-style: none;
@@ -1790,6 +1768,7 @@
 /* holdOrder: 「重新排序」 with a dot while the order shown is not the sorted one; a value that changed flashes. */
 .ui-dt-resort {
   position: relative;
+  margin-right: 4px;
 }
 .ui-dt-dot {
   position: absolute;

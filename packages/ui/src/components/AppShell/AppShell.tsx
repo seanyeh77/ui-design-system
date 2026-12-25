@@ -44,7 +44,7 @@ export interface AppShellProps {
   /** Labels under the phone tab bar's icons (MobileTabBar labels). Default true. */
   tabLabels?: boolean;
   /** Desktop: whether the sidebar starts expanded (208 px beside the content) until the reader uses the button at
-   *  its bottom left; their choice is kept in the browser. Default false: a 72 px strip of icons that opens to 208 px
+   *  its bottom left; their choice is kept in the browser. Default false: a 63 px strip of icons that opens to 208 px
    *  over the content while the pointer or the keyboard focus is on it. */
   defaultExpanded?: boolean;
   /** Extra class on the root element. */
@@ -52,6 +52,7 @@ export interface AppShellProps {
 }
 
 const EXPANDED_KEY = 'ui-nav-expanded';
+const CLOSED_KEY = 'ui-nav-closed';
 // Kept from the pin button: read once, for someone who has not used the one button yet.
 const COLLAPSE_KEY = 'ui-nav-collapsed';
 const PIN_KEY = 'ui-nav-pinned';
@@ -63,7 +64,7 @@ const CLOSE_DELAY = 300;
 export { focusMain };
 const MORE = '\u0000more';
 
-/** The dashboard frame: sidebar (240 px, 72 px collapsed) above 1024 px, a drawer from the top bar's menu button from
+/** The dashboard frame: sidebar (208 px, 63 px collapsed) above 1024 px, a drawer from the top bar's menu button from
  *  600 to 1024 px, and bottom tabs on phones.
  *  The top bar hides while scrolling down and returns when scrolling up. */
 export function AppShell({
@@ -90,7 +91,7 @@ export function AppShell({
   const [storedExpanded, setStoredExpanded] = useStored<string | null>(EXPANDED_KEY, asText, null);
   const [storedCollapsed] = useStored<string | null>(COLLAPSE_KEY, asText, null);
   const [storedPin] = useStored<string | null>(PIN_KEY, asText, null);
-  // Expanded: the sidebar sits beside the content (208 px). Collapsed: a 72 px strip of icons that opens over the
+  // Expanded: the sidebar sits beside the content (208 px). Collapsed: a 63 px strip of icons that opens over the
   // content. Before the one button: pinned and open counts as expanded; unpinned, or pinned and collapsed, as collapsed.
   const fromPin = storedPin === '0' ? false : storedPin === '1' || storedCollapsed != null ? storedCollapsed !== '1' : null;
   const expanded = storedExpanded != null ? storedExpanded === '1' : (fromPin ?? defaultExpanded ?? false);
@@ -116,26 +117,13 @@ export function AppShell({
     },
     [],
   );
-  // The button keeps its focus across the switch (the sidebar moves in or out of the strip).
-  const refocus = React.useRef(false);
-  const moving = React.useRef(false);
-  const shellRef = React.useRef<HTMLDivElement>(null);
   const setExpanded = (next: boolean) => {
     clearTimeout(openTimer.current);
     clearTimeout(closeTimer.current);
-    refocus.current = document.activeElement?.closest('.ui-nav-foot') != null;
     quiet.current = !next;
     setStoredExpanded(next ? '1' : '0');
     setOpen(false);
   };
-  React.useEffect(() => {
-    if (!refocus.current) return;
-    refocus.current = false;
-    // Moved there, not Tabbed in: the strip stays shut (it opens when the focus moves on or the pointer rests on it).
-    moving.current = true;
-    shellRef.current?.querySelector<HTMLElement>('.ui-nav-foot .ui-nav-collapse')?.focus();
-    moving.current = false;
-  }, [expanded]);
   const top = nav.flatMap((s) => s.items);
   const parentOf = (id: string) => top.find((it) => it.children?.some((c) => c.id === id));
   // Phones: top-level items with an icon become tabs (a group opens its first page).
@@ -183,7 +171,7 @@ export function AppShell({
   // whenever it holds something (actions, search, tags, the tablet's menu button).
   const bare = !title && !tags && !actions && !onSearch && !tablet;
   return (
-    <div ref={shellRef} className={cx('ui-shell', phone && 'is-phone', bare && 'is-bare', className)}>
+    <div className={cx('ui-shell', phone && 'is-phone', bare && 'is-bare', className)}>
       {/* First stop for the keyboard: skips the navigation. */}
       <a
         className="ui-skip"
@@ -195,21 +183,20 @@ export function AppShell({
       >
         {tr('跳到主要內容')}
       </a>
-      {phone || tablet ? null : expanded ? (
-        <SideNav sections={nav} value={value} onChange={onNavigate} brand={brand} account={account} onCollapsedChange={(c) => setExpanded(!c)} />
-      ) : (
-        // Collapsed: the strip keeps its 72 px in the layout; the sidebar inside opens over the content and closes
-        // again when the pointer and the focus have left it, after a page is chosen, or on Esc.
+      {phone || tablet ? null : (
+        // One sidebar in every state, so its width and its lists move from one to the next. Collapsed, the strip keeps
+        // its 63 px in the layout; the sidebar inside opens over the content and closes again when the pointer and the
+        // focus have left it, after a page is chosen, or on Esc. Expanded, the strip is as wide as the sidebar.
         <div
-          className={cx('ui-shell-rail', open && 'is-open')}
-          onPointerEnter={(e) => e.pointerType === 'mouse' && later(true)}
+          className={cx('ui-shell-rail', expanded ? 'is-expanded' : open && 'is-open')}
+          onPointerEnter={(e) => e.pointerType === 'mouse' && !expanded && later(true)}
           onPointerLeave={(e) => {
             if (e.pointerType !== 'mouse') return;
             quiet.current = false;
             later(false);
           }}
           onFocus={(e) => {
-            if (moving.current || !(e.target as Element).matches(':focus-visible')) return;
+            if (expanded || !(e.target as Element).matches(':focus-visible')) return;
             clearTimeout(closeTimer.current);
             setOpen(true);
           }}
@@ -235,8 +222,9 @@ export function AppShell({
             }}
             brand={brand}
             account={account}
-            collapsed={!open}
-            overlay
+            collapsed={!expanded && !open}
+            overlay={!expanded}
+            storageKey={CLOSED_KEY}
             onCollapsedChange={(c) => setExpanded(!c)}
           />
         </div>
@@ -264,6 +252,7 @@ export function AppShell({
               sections={nav}
               value={value}
               account={account}
+              storageKey={CLOSED_KEY}
               onChange={(id) => {
                 setMoreOpen(false);
                 onNavigate(id);

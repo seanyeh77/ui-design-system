@@ -65,7 +65,7 @@ const openColumns = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 const headCell = (label: string) => screen.getByRole('columnheader', { name: new RegExp('^' + label) });
 
-test('toolbar: the search field, 「篩選」, 「排序」 and 「⋯」 are all 40 px tall on one row; the search icon is 20 px', async () => {
+test('toolbar: the search field, 「篩選」, 「排序」 and the settings are all 40 px tall on one row; the search icon is 20 px', async () => {
   await page.viewport(1280, 900);
   const { container } = render(<div style={{ width: 1000 }}>{jobs()}</div>);
   const tools = container.querySelector('.ui-dt-tools') as HTMLElement;
@@ -80,7 +80,7 @@ test('toolbar: the search field, 「篩選」, 「排序」 and 「⋯」 are al
   const search = tools.querySelector('.ui-dt-search') as HTMLElement;
   expect(search.getBoundingClientRect().width).toBe(320);
   expect((tools.querySelector('.ui-searchfield-icon') as Element).getBoundingClientRect().width).toBe(20);
-  // Copy, zoom and 「欄位」 are in 「⋯」, not on the row.
+  // Copy and 「欄位」 are in the settings menu, not on the row.
   expect(screen.queryByRole('button', { name: '複製成 Markdown' })).toBeNull();
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: '更多表格操作' }));
@@ -89,7 +89,7 @@ test('toolbar: the search field, 「篩選」, 「排序」 and 「⋯」 are al
     within(menu)
       .getAllByRole('menuitem')
       .map((m) => m.textContent),
-  ).toEqual(['欄位', '複製成 Markdown', '放大表格']);
+  ).toEqual(['欄位', '複製成 Markdown']);
   await user.keyboard('{Escape}');
 });
 
@@ -130,7 +130,7 @@ test('filters: the button turns accent with a count, chips under the toolbar rem
   const btn = container.querySelector('.ui-dt-filterbtn') as HTMLElement;
   expect(btn.classList.contains('is-active')).toBe(true);
   expect(getComputedStyle(btn).color).toBe(tokenColor('accent-text'));
-  expect(getComputedStyle(btn).borderTopColor).toBe(tokenColor('accent'));
+  expect(btn.textContent).toBe('1'); // one filter in use, with two values
   const chips = () => [...container.querySelectorAll('.ui-dt-chip')].map((c) => c.textContent);
   expect(chips()).toEqual(['來源：上傳', '來源：YouTube']);
   const user = userEvent.setup();

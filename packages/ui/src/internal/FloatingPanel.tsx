@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Popover } from '@base-ui/react/popover';
+import { Tooltip } from '../components/Tooltip/Tooltip';
 import { baseReason, type OpenChangeReason } from './open';
 
 export interface FloatingPanelProps {
@@ -8,6 +9,8 @@ export interface FloatingPanelProps {
   /** The element that opens the panel; it must accept a ref (a native element or a component that passes ref on). Leave
    *  it out for a panel opened only from code (a key): it stands at `anchor`. */
   trigger?: React.ReactElement;
+  /** What an icon-only trigger does, in a Tooltip (its accessible name is its own aria-label). */
+  tooltip?: string;
   side?: 'top' | 'bottom';
   align?: 'start' | 'center' | 'end';
   sideOffset?: number;
@@ -37,6 +40,7 @@ export function FloatingPanel({
   open,
   onOpenChange,
   trigger,
+  tooltip,
   side = 'bottom',
   align = 'start',
   sideOffset = 6,
@@ -52,11 +56,18 @@ export function FloatingPanel({
 }: FloatingPanelProps) {
   const within = boundary?.current ?? undefined;
   const popup = React.useRef<HTMLDivElement>(null);
+  const button = trigger ? <Popover.Trigger render={trigger} openOnHover={openOnHover} delay={delay} closeDelay={150} /> : null;
   const initialFocus =
     focusOnOpen === false ? false : typeof focusOnOpen === 'string' ? () => popup.current?.querySelector<HTMLElement>(focusOnOpen) ?? true : undefined;
   return (
     <Popover.Root open={open} onOpenChange={(next, details) => onOpenChange(next, baseReason(details?.reason))}>
-      {trigger ? <Popover.Trigger render={trigger} openOnHover={openOnHover} delay={delay} closeDelay={150} /> : null}
+      {button && tooltip ? (
+        <Tooltip label={tooltip} describe={false} disabled={open}>
+          {button}
+        </Tooltip>
+      ) : (
+        button
+      )}
       <Popover.Portal>
         {/* Fixed, and no taller than the room left (floating.css): a tall panel scrolls inside itself instead of making the
             document taller than the window (AppShell scrolls its own main area). */}

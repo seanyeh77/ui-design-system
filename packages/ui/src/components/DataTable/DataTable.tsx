@@ -52,6 +52,7 @@ const parseObject = (raw: string) => {
   return v;
 };
 const parseToggled = (raw: string) => parseObject(raw) as Record<string, boolean>;
+const parseFolded = (raw: string) => raw === '1';
 const parseWidths = (raw: string) => parseObject(raw) as Record<string, number>;
 
 /** The table for records: sort, search, filters, page numbers, selection with a bulk bar, row actions. Cards (one per
@@ -108,6 +109,8 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
   const compact = p.cards === false && boxW > 0 && boxW < COMPACT_BELOW;
   // A2: widths readers dragged (px per column key); null = width and grow decide. Remembered under storageKey.
   const [widths, setWidths] = useStored<Record<string, number> | null>(storageKey ? 'ui-dt-width:' + storageKey : undefined, parseWidths, null);
+  // The toolbar's icons not in use are put away (「»」): the reader's own choice, remembered like the widths.
+  const [folded, setFolded] = useStored<boolean>(storageKey ? 'ui-dt-tools:' + storageKey : undefined, parseFolded, false, (v) => (v ? '1' : null));
   const [dragging, setDragging] = React.useState(false);
   // In the 「放大表格」 dialog: open, and the widths dragged there (not kept; the page's widths stay).
   const [zoomed, setZoomed] = React.useState(false);
@@ -182,7 +185,7 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
     narrow,
     resetKey,
     resetting,
-    contentKey: `${visIds.join('\u0001')}|${shownCols.map((c) => c.key).join(',')}|${list.length}|${conditions.q}|${!!p.totals}`,
+    contentKey: `${visIds.join('\u0001')}|${shownCols.map((c) => c.key).join(',')}|${list.length}|${conditions.q}|${!!p.totals}|${folded}`,
     rows,
     widths,
     dragging,
@@ -278,8 +281,10 @@ export function DataTable<R extends Row = Record<string, unknown>>(p: DataTableP
               }
             : undefined,
         onCopy: p.copy !== false ? copy : undefined,
-        onZoom: p.zoom !== false && place !== 'zoom' ? () => setZoomed(true) : undefined,
       }}
+      onZoom={p.zoom !== false && place !== 'zoom' ? () => setZoomed(true) : undefined}
+      folded={folded}
+      onFold={setFolded}
       copied={copied}
     />
   );

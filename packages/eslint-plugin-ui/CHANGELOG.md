@@ -1,5 +1,9 @@
 # @seanyeh77/eslint-plugin-ui
 
+## 0.102.0
+
+No changes in this release.
+
 ## 0.101.1
 
 No changes in this release.

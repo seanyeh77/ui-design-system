@@ -109,3 +109,9 @@ export function useStored<T>(
 
 /** parse for a stored text kept as it is. */
 export const asText = (raw: string): string => raw;
+
+/** A stored list of ids; anything else reads as none. */
+export const asIds = (raw: string): string[] => {
+  const v: unknown = JSON.parse(raw);
+  return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+};

@@ -10,12 +10,15 @@ import phArrowUUpLeft from './ph/arrow-u-up-left';
 import phArrowUUpRight from './ph/arrow-u-up-right';
 import phArrowUp from './ph/arrow-up';
 import phArrowsClockwise from './ph/arrows-clockwise';
+import phArrowsDownUp from './ph/arrows-down-up';
 import phArrowsInLineVertical from './ph/arrows-in-line-vertical';
 import phArrowsOutLineVertical from './ph/arrows-out-line-vertical';
 import phCornersOut from './ph/corners-out';
 import phBell from './ph/bell';
 import phCalendarBlank from './ph/calendar-blank';
 import phCaretDown from './ph/caret-down';
+import phCaretDoubleLeft from './ph/caret-double-left';
+import phCaretDoubleRight from './ph/caret-double-right';
 import phCaretLeft from './ph/caret-left';
 import phCaretRight from './ph/caret-right';
 import phCaretUp from './ph/caret-up';
@@ -127,12 +130,15 @@ export const ALL: readonly IconGlyph[] = [
   phArrowUUpRight,
   phArrowUp,
   phArrowsClockwise,
+  phArrowsDownUp,
   phArrowsInLineVertical,
   phArrowsOutLineVertical,
   phCornersOut,
   phBell,
   phCalendarBlank,
   phCaretDown,
+  phCaretDoubleLeft,
+  phCaretDoubleRight,
   phCaretLeft,
   phCaretRight,
   phCaretUp,

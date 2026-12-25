@@ -103,11 +103,17 @@ a.ui-wb-brand:focus-visible,
     outline-color: Highlight;
   }
   /* Selection marks drawn as a filled shape. */
-  .ui-nav-bar,
   .ui-settings-cat.is-on::before,
   .ui-radio-dot {
     forced-color-adjust: none;
     background: Highlight;
+  }
+  /* The current page: its ground is the only mark. */
+  .ui-nav-item.is-selected,
+  .ui-nav-item.is-selected .ui-nav-icon {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
   /* Status dots drawn as a background (unread, needs attention). */
   .ui-noti-dot,

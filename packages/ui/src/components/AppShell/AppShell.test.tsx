@@ -136,7 +136,7 @@ test('the skip link has no shadow off screen, so nothing darkens the corner; Tab
   expect(getComputedStyle(skip).boxShadow).not.toBe('none');
 });
 
-// Desktop sidebar: collapsed by default, a 72 px strip of icons that opens over the content.
+// Desktop sidebar: collapsed by default, a 63 px strip of icons that opens over the content.
 const shell = (extra: Record<string, unknown> = {}, onNavigate = vi.fn()) => (
   <AppShell nav={nav} value="home" onNavigate={onNavigate} brand="專案中心" title="總覽" {...extra}>
     <p>內容</p>
@@ -146,18 +146,19 @@ const resetStore = () => {
   localStorage.removeItem('ui-nav-expanded');
   localStorage.removeItem('ui-nav-pinned');
   localStorage.removeItem('ui-nav-collapsed');
+  localStorage.removeItem('ui-nav-closed');
 };
 const sideWidth = (c: HTMLElement) => (c.querySelector('.ui-sidenav') as HTMLElement).getBoundingClientRect().width;
 const mainLeft = (c: HTMLElement) => (c.querySelector('.ui-shell-body') as HTMLElement).getBoundingClientRect().left;
 
-test('sidebar collapsed by default: a 72 px strip that opens over the content when the pointer rests on it', async () => {
+test('sidebar collapsed by default: a 63 px strip that opens over the content when the pointer rests on it', async () => {
   resetStore();
   await page.viewport(1280, 900);
   const { container } = render(shell());
   const rail = container.querySelector('.ui-shell-rail') as HTMLElement;
   expect(rail).toBeTruthy();
-  await waitFor(() => expect(sideWidth(container)).toBe(72));
-  expect(mainLeft(container)).toBe(72);
+  await waitFor(() => expect(sideWidth(container)).toBe(63));
+  expect(mainLeft(container)).toBe(63);
   // One button, no pin.
   expect(container.querySelectorAll('.ui-nav-collapse')).toHaveLength(1);
   expect(screen.getByRole('button', { name: '展開側邊欄' })).toBeTruthy();
@@ -167,9 +168,9 @@ test('sidebar collapsed by default: a 72 px strip that opens over the content wh
   // Open over the content, the button still expands it (it does not say collapse).
   expect(screen.queryByRole('button', { name: '收合側邊欄' })).toBeNull();
   // over the content: the content does not move
-  expect(mainLeft(container)).toBe(72);
+  expect(mainLeft(container)).toBe(63);
   await user.unhover(rail);
-  await waitFor(() => expect(sideWidth(container)).toBe(72));
+  await waitFor(() => expect(sideWidth(container)).toBe(63));
 });
 
 test('sidebar collapsed: the keyboard opens it, Esc closes it, and choosing a page closes it', async () => {
@@ -188,7 +189,7 @@ test('sidebar collapsed: the keyboard opens it, Esc closes it, and choosing a pa
   expect(document.activeElement).toBe(focused);
   await user.hover(rail);
   await waitFor(() => expect(rail.classList.contains('is-open')).toBe(true));
-  await user.click(screen.getByRole('button', { name: '帳務' }));
+  await user.click(await screen.findByRole('button', { name: '帳務' }));
   expect(onNavigate).toHaveBeenCalledWith('billing');
   expect(rail.classList.contains('is-open')).toBe(false);
 });
@@ -197,26 +198,28 @@ test('one button: expanded the sidebar sits beside the content; collapsing goes 
   resetStore();
   await page.viewport(1280, 900);
   const first = render(shell());
+  const side = first.container.querySelector('.ui-sidenav');
   await user.click(screen.getByRole('button', { name: '展開側邊欄' }));
-  expect(first.container.querySelector('.ui-shell-rail')).toBeNull();
+  // The same sidebar stays: its width moves, and the content moves over with it.
+  expect(first.container.querySelector('.ui-sidenav')).toBe(side);
+  expect(first.container.querySelector('.ui-shell-rail.is-expanded')).toBeTruthy();
   await waitFor(() => expect(sideWidth(first.container)).toBe(208));
-  expect(mainLeft(first.container)).toBe(208);
+  await waitFor(() => expect(mainLeft(first.container)).toBe(208));
   const collapse = screen.getByRole('button', { name: '收合側邊欄' });
   // The button keeps the focus across the switch.
   expect(document.activeElement).toBe(collapse);
   expect(localStorage.getItem('ui-nav-expanded')).toBe('1');
   first.unmount();
   const again = render(shell());
-  expect(again.container.querySelector('.ui-shell-rail')).toBeNull();
+  expect(again.container.querySelector('.ui-shell-rail.is-expanded')).toBeTruthy();
   await waitFor(() => expect(sideWidth(again.container)).toBe(208));
   await user.click(screen.getByRole('button', { name: '收合側邊欄' }));
   const rail = again.container.querySelector('.ui-shell-rail') as HTMLElement;
-  expect(rail).toBeTruthy();
+  expect(rail.classList.contains('is-expanded')).toBe(false);
   expect(document.activeElement).toBe(screen.getByRole('button', { name: '展開側邊欄' }));
   expect(localStorage.getItem('ui-nav-expanded')).toBe('0');
   // The pointer is still on it: the strip stays shut until the pointer leaves and comes back.
-  await user.hover(rail);
-  await new Promise((r) => setTimeout(r, 250));
+  await new Promise((r) => setTimeout(r, 500));
   expect(rail.classList.contains('is-open')).toBe(false);
   await user.unhover(rail);
   await user.hover(rail);
@@ -239,8 +242,8 @@ test('stored pin choices map onto the one button; defaultExpanded starts expande
     resetStore();
     for (const [k, v] of Object.entries(stored)) localStorage.setItem(k, v);
     const r = render(shell(props));
-    await waitFor(() => expect(sideWidth(r.container)).toBe(expanded ? 208 : 72));
-    expect(!!r.container.querySelector('.ui-shell-rail')).toBe(!expanded);
+    await waitFor(() => expect(sideWidth(r.container)).toBe(expanded ? 208 : 63));
+    expect(!!r.container.querySelector('.ui-shell-rail.is-expanded')).toBe(expanded);
     r.unmount();
   }
   resetStore();
@@ -252,7 +255,7 @@ test('brand { mark, name, href }: collapsed the mark alone, a link named by the 
   const mark = <span className="test-mark" style={{ display: 'block', width: 16, height: 16, background: 'var(--accent)' }} />;
   const { container } = render(shell({ brand: { mark, name: 'codemap', href: '#home' } }));
   const rail = container.querySelector('.ui-shell-rail') as HTMLElement;
-  await waitFor(() => expect(sideWidth(container)).toBe(72));
+  await waitFor(() => expect(sideWidth(container)).toBe(63));
   const link = screen.getByRole('link', { name: 'codemap' });
   const name = container.querySelector('.ui-nav-brand-name') as HTMLElement;
   expect(getComputedStyle(name).opacity).toBe('0');
@@ -277,7 +280,7 @@ test('brand as text: collapsed its first character in an accent square, named by
   resetStore();
   await page.viewport(1280, 900);
   const { container } = render(shell());
-  await waitFor(() => expect(sideWidth(container)).toBe(72));
+  await waitFor(() => expect(sideWidth(container)).toBe(63));
   expect(container.querySelector('.ui-nav-monogram')?.textContent).toBe('專');
   expect(screen.getByRole('img', { name: '專案中心' })).toBeTruthy();
 });

@@ -77,7 +77,7 @@ export function useSlashHint(rootRef: React.RefObject<HTMLElement | null>, enabl
 }
 export type SlashHint = ReturnType<typeof useSlashHint>;
 
-// 「複製成 Markdown」 from the 「⋯」 menu: the menu closes, so a small 「已複製」 shows under it for 2 s and is announced.
+// 「複製成 Markdown」 from the settings menu: the menu closes, so a small 「已複製」 shows under it for 2 s and is announced.
 export function useCopyTable(text: () => string, onError: (() => void) | undefined) {
   const [copied, setCopied] = React.useState(false);
   const copiedTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);

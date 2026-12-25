@@ -765,7 +765,7 @@ test('DataTable zoom: the same table, search and sort in a dialog; a link click 
   let opened = '';
   const cols = fnCols.map((c) => (c.key === 'loc' ? { ...c, render: (r: Fn) => <InlineCode onClick={() => (opened = r.loc)}>{r.loc}</InlineCode> } : c));
   render(<DataTable columns={cols} rows={fnRows} label="受影響的函式" urlSync={false} />);
-  await moreItem(user, '放大表格');
+  await user.click(screen.getByRole('button', { name: '放大表格' }));
   const dialog = await screen.findByRole('dialog', { name: '受影響的函式' });
   expect(dialog.getBoundingClientRect().width).toBeGreaterThan(1000);
   const box = dialog.querySelector('input[type="search"]') as HTMLInputElement;
@@ -871,7 +871,8 @@ test('multi-column sort: a click sorts by one column, Shift + click adds the nex
   expect(heads.map((h) => h.getAttribute('aria-sort'))).toEqual(['ascending', 'none', 'none']);
   expect(screen.getByRole('button', { name: 'ΔT，第 2 排序，由大到小' })).toBeTruthy();
   expect(location.search).toBe('?sort=prog%2C-dt');
-  expect(screen.getByRole('button', { name: '排序：程式 由小到大、ΔT 由大到小' }).textContent).toContain('排序：程式 由小到大、ΔT 由大到小');
+  // The icon says how many levels; its name says which.
+  expect(screen.getByRole('button', { name: '排序：程式 由小到大、ΔT 由大到小' }).textContent).toBe('2');
   // Shift + Enter on a focused heading adds a level from the keyboard too
   screen.getByRole('button', { name: '函式' }).focus();
   await user.keyboard('{Shift>}{Enter}{/Shift}');
@@ -946,12 +947,12 @@ test('multi-column sort: read from the URL with urlKey; maxSort limits the level
   history.replaceState(null, '', location.pathname);
 });
 
-test('multi-column sort on phones: the button says 「排序」 and the number of levels', async () => {
+test('multi-column sort on phones: the icon says the number of levels', async () => {
   history.replaceState(null, '', location.pathname);
   await page.viewport(390, 800);
   render(<DataTable label="耗時" rows={PROCS} columns={PROC_COLS} defaultSort={[{ key: 'prog' }, { key: 'dt' }]} />);
   const btn = screen.getByRole('button', { name: '排序：程式 由小到大、ΔT 由大到小' });
-  expect(btn.innerText.replace(/\s/g, '')).toBe('排序2');
+  expect(btn.innerText.replace(/\s/g, '')).toBe('2');
   await page.viewport(1280, 900);
 });
 
@@ -964,7 +965,7 @@ const leaves = (t: Element) =>
   [...t.querySelectorAll(':scope > .ui-dt-search, :scope > .ui-dt-caption, .ui-dt-actions > *')].filter((e) => e.getBoundingClientRect().width > 0);
 const rowsOf = (els: Element[]) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))).size;
 
-test('toolbar: one row with 「⋯」 at its end when the table is 760 px or wider', async () => {
+test('toolbar: one row with the settings at its end when the table is 760 px or wider', async () => {
   await page.viewport(1280, 900);
   const { container } = render(<div style={{ width: 900 }}>{toolbarTable()}</div>);
   const tools = container.querySelector('.ui-dt-tools') as HTMLElement;

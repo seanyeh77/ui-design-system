@@ -6,14 +6,19 @@
   background: var(--bg);
   color: var(--ink);
 }
-/* Not pinned: the strip keeps 72 px in the layout; the sidebar in it opens to 240 px over the content (above the top
+/* Collapsed: the strip keeps 63 px in the layout; the sidebar in it opens to 208 px over the content (above the top
    bar, below popovers and dialogs) with the overlay shadow, and back to the strip when it closes. The collapsed
-   name tooltips are not needed there: resting on the strip opens the names. */
+   name tooltips are not needed there: resting on the strip opens the names. Expanded: the strip is as wide as the sidebar, and the page
+   beside it moves over with it. */
 .ui-shell-rail {
   position: relative;
   z-index: var(--z-rail);
   flex: 0 0 var(--sidebar-collapsed);
   height: 100%;
+  transition: flex-basis var(--dur-toggle) var(--ease-glide);
+}
+.ui-shell-rail.is-expanded {
+  flex-basis: var(--sidebar-width);
 }
 .ui-shell-body {
   position: relative;
@@ -82,7 +87,8 @@
   padding-top: var(--space-4);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ui-shell-top {
+  .ui-shell-top,
+  .ui-shell-rail {
     transition: none;
   }
 }

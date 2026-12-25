@@ -1,5 +1,17 @@
 # @seanyeh77/ui
 
+## 0.102.0
+
+### Minor Changes
+
+- DataTable 的工具列改成一排靠右的圖示：篩選、排序、放大和設定只有圖示（滑過顯示名稱），只有 `action` 寫字；使用中的篩選和排序變成主色並寫數量。新的「»」收起沒在用的工具，有 `storageKey` 時記住。放大表格移出選單，「⋯」換成設定圖示，裡面是欄位和複製成 Markdown。不用改 props；測試裡用「放大表格」選單項目的改成按鈕。
+  圖示新增 `arrows-down-up`、`caret-double-left`、`caret-double-right`。
+- SideNav 和 AppShell 的側邊欄換了樣子：選中的頁面是灰底，沒有強調色指示條；子頁面排在一條直線旁，箭頭在父項目右邊。側邊欄收合時，打開的子清單用動畫一起收起，再展開時原本打開的一起打開；AppShell 把收起了哪些記在瀏覽器（SideNav 單獨使用時給 `storageKey`）。按「展開側邊欄」「收合側邊欄」時寬度是動畫，不再直接跳。CSS class `ui-nav-bar` 沒有了；大於 1024 px 時側邊欄一直在 `.ui-shell-rail` 裡，固定在旁邊時多一個 `is-expanded`。收合寬度（token `sidebar-collapsed`）從 72 px 改成 63 px，圖示左右的空白一樣寬。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.102.0
+
 ## 0.101.1
 
 ### Patch Changes
