@@ -19,6 +19,7 @@ h(UI.ConsoleLayout, {
 
 - 頂列的字都是 16 px、同一個顏色：`status` 傳一般文字（例如「AI 最佳化中」），不要用 Badge 或狀態色。
 - `kpis` 放 `KpiCard size="compact"`。
+- 數字會一直變的畫面（即時、回放）加 `fixedTop`：頂列每一欄固定寬，不會左右跳。
 - 卡片由頁面自己放（Card）；主視覺裡的 ZoneMap 或 FloorPlan 加 `fill` 撐滿卡片。
 - 側欄的卡片保留自己的高度：不要給它們 `flex: 1` 或 `min-height: 0`，放不下時側欄自己捲動。
 - 版面寬度小於 1100 px（`stackedBelow`）時排成一欄可以捲動的長頁；`mode` 可以固定成 `'console'` 或 `'stacked'`。
@@ -28,6 +29,8 @@ h(UI.ConsoleLayout, {
 
 - 頂列：左邊 `title`（整頁唯一的標題）和 `tags`（例如 `Tag icon="info"`「示範資料」）；右邊依序是 `status`、`kpis`、`clock`、全螢幕按鈕。放不下時右邊整組換到第二行，KPI 再放不下時自己換行；頂列不會比版面寬，主視覺讓出高度。
 - `kpis` 放 `KpiCard size="compact"`，在頂列裡去掉卡片底色和陰影，中間用 1 px 線分開。
+- `fixedTop`：頂列維持一行，KPI 每格 160 px、`clock` 112 px（`fixedTop={{ kpi: 180, clock: 96 }}` 可以改），`clock` 和全螢幕按鈕固定在最右邊。`status` 靠在 KPI 左邊，變長時只佔標題那一側。KPI 的標籤和目標、標題、`status` 太長時用「…」截斷；標題和 KPI 滑過、鍵盤移到或點一下看全文。畫面放不下所有 KPI 時每格一起變窄。排成一欄時沒有作用。
+- 標題比整行還長時一律用「…」截斷。
 - `main`：主視覺，例如裝 ZoneMap 的 Card；填滿左邊的格子，放不下時在卡片裡捲動。卡片裡是由上而下排的欄，ZoneMap 加 `fill` 就會撐滿卡片剩下的高度。
 - `side`：側欄的卡片，由上到下，例如 TimeControl、EventTimeline。側欄 400 px（版面寬度小於 1280 px 時 360 px），放不下時側欄自己捲動。
 - `bottom`：主視覺下方一列，高度跟著內容，例如裝 LineChart 的 Card；主視覺拿剩下的高度。沒有 `bottom` 時沒有這一列，主視覺一直到底，和側欄對齊。

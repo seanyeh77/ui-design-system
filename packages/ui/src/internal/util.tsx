@@ -137,6 +137,18 @@ export function useFontLoads(): number {
   return React.useSyncExternalStore(subFonts, getFonts, serverZero);
 }
 
+/** Whether one-line text is cut off with 「…」 (its box needs overflow: hidden). `text`: what it says now. */
+export function useCut(ref: React.RefObject<HTMLElement | null>, text: string | undefined): boolean {
+  const [cut, setCut] = React.useState(false);
+  const fonts = useFontLoads();
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return setCut(false);
+    return watchSize(el, () => setCut(el.scrollWidth > el.clientWidth));
+  }, [ref, text, fonts]);
+  return cut;
+}
+
 /** True under 600 px, the same width where cards stack. */
 export function useNarrow(): boolean {
   return useMedia('(max-width: 599px)');

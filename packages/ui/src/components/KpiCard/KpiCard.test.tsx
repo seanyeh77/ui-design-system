@@ -106,13 +106,13 @@ test('hero: a 49 px number, spark as an 80 px area chart across the card with an
   expect(container.querySelector('.ui-kpi-area')).toBeNull();
 });
 
-test('hero: the number shrinks in a narrow card, down to 28 px', () => {
+test('hero: the number shrinks in a narrow card, down to 14 px', () => {
   const { container } = render(
     <div style={{ width: 140 }}>
       <KpiCard size="hero" label="營收" value={128456789012} format="money" compact={false} />
     </div>,
   );
-  expect(getComputedStyle(container.querySelector('.ui-kpi-value') as HTMLElement).fontSize).toBe('28px');
+  expect(getComputedStyle(container.querySelector('.ui-kpi-value') as HTMLElement).fontSize).toBe('14px');
 });
 
 test('hero: two columns of a wide Grid; its own row when the Grid is narrower than 760 px', async () => {
@@ -365,4 +365,24 @@ test('a tap on a cut-off label shows the whole name, a tap elsewhere closes it',
   await expect.poll(() => document.querySelector('.ui-tooltip')?.textContent).toBe(label);
   tap(document.body);
   await expect.poll(() => document.querySelector('.ui-tooltip')).toBeNull();
+});
+
+test('a figure too long for a narrow card gets smaller, then 「…」 with the whole figure in a Tooltip, never cut in half', async () => {
+  const value = (width: number) => {
+    const { container } = render(
+      <div style={{ width }}>
+        <KpiCard label="營收" value={12840000} format="money" sign="market" />
+      </div>,
+    );
+    return container.querySelector('.ui-kpi-value') as HTMLElement;
+  };
+  const small = value(150);
+  expect(parseFloat(getComputedStyle(small).fontSize)).toBeLessThan(20);
+  expect(small.classList.contains('is-cut')).toBe(false);
+  expect(small.scrollWidth).toBeLessThanOrEqual(small.clientWidth);
+  const none = value(90);
+  expect(none.classList.contains('is-cut')).toBe(true);
+  expect(getComputedStyle(none.querySelector('.ui-kpi-num') as Element).visibility).toBe('hidden');
+  none.dispatchEvent(new PointerEvent('click', { bubbles: true, pointerType: 'touch' }));
+  await expect.poll(() => document.querySelector('.ui-tooltip')?.textContent?.replace(/\s/g, ' ')).toBe('+NT$ 1,284 萬');
 });

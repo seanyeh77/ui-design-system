@@ -2,7 +2,7 @@ import * as React from 'react';
 import { format } from '../format';
 import { tr } from '../i18n';
 import { announce } from '../announce';
-import { cssZoom, cx, reduced, resizeObserver, useMedia, watchSize } from './util';
+import { cssZoom, cx, reduced, resizeObserver, useFontLoads, useMedia, watchSize } from './util';
 import type { KpiCardProps } from '../components/KpiCard/KpiCard';
 
 /** 0 → 1 with an ease-out over ms, once, when it appears: a later value is shown at once, so a live figure does not
@@ -61,27 +61,37 @@ export function kpiText(v: number, p: Pick<KpiCardProps, 'format' | 'currency' |
   return big ? format.compact(v, p.value) : format.number(v, dec);
 }
 
-/** Shrinks the KPI number (31 px down to 20 px, or to min) when the final value is wider than the card. */
-export function useFitText(ref: React.RefObject<HTMLElement | null>, deps: React.DependencyList, min = 20): void {
+/** The smallest a KPI figure gets, the size of the label over it. */
+const KPI_MIN = 14;
+
+/** Shrinks the KPI number (31 px down to 14 px) when the final value is wider than the card. True when it does not fit
+ *  even then: the card shows 「…」 in its place, as a number with its end cut off reads as another number. */
+export function useFitText(ref: React.RefObject<HTMLElement | null>, deps: React.DependencyList): boolean {
+  const [cut, setCut] = React.useState(false);
+  const fonts = useFontLoads();
   React.useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const fit = () => {
+    return watchSize((el.parentNode as HTMLElement | null) ?? el, () => {
       el.style.fontSize = '';
       const base = parseFloat(getComputedStyle(el).fontSize) || 31;
       const sizer = el.querySelector<HTMLElement>('.ui-kpi-sizer');
       const unit = el.querySelector<HTMLElement>('.ui-kpi-unit');
-      const need = (sizer ? sizer.scrollWidth : 0) + (unit ? unit.offsetWidth + 4 : 0);
+      const need = () => (sizer ? sizer.scrollWidth : 0) + (unit ? unit.offsetWidth + 4 : 0);
       const have = el.clientWidth;
-      const next = need > have && have > 0 ? Math.max(min, Math.floor((base * have) / need)) : null;
-      el.style.fontSize = next ? next + 'px' : '';
-    };
-    fit();
-    const ro = resizeObserver(fit);
-    ro?.observe((el.parentNode as Element | null) || el);
-    return () => ro?.disconnect();
+      if (have <= 0) return;
+      let over = need() > have;
+      if (over) {
+        // The 4 px margins and the rounding do not shrink with the text: measured again, a px smaller at a time.
+        let size = Math.max(KPI_MIN, Math.floor((base * have) / need()));
+        el.style.fontSize = size + 'px';
+        while ((over = need() > have) && size > KPI_MIN) el.style.fontSize = --size + 'px';
+      }
+      setCut(over);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller lists what changes the text
-  }, deps);
+  }, [...deps, fonts]);
+  return cut;
 }
 
 /** Whether the KPI number, at its smallest (min px), is wider than half of the Grid the card is in: on phones two cards

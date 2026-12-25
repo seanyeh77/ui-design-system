@@ -93,6 +93,20 @@
   margin-right: 4px;
   font-size: 0.5em;
 }
+/* Too long for the card even at 14 px: 「…」 in its place (the whole figure in a Tooltip), never a number cut in half. */
+.ui-kpi-value.is-cut {
+  position: relative;
+  text-overflow: clip;
+}
+.ui-kpi-value.is-cut > [aria-hidden] {
+  visibility: hidden;
+}
+.ui-kpi-value.is-cut::before {
+  content: '…';
+  position: absolute;
+  inset: 0;
+  line-height: calc(var(--text-h2) * 1.15);
+}
 /* No value: 「-」 as in a table's empty cell. */
 .ui-kpi-value.is-missing {
   color: var(--ink-muted);
@@ -213,7 +227,7 @@
    as its content. */
 .ui-console-kpis > .ui-kpi {
   flex: 1 1 0;
-  /* At least as wide as its content; the row wraps (the top bar's next line) when they do not all fit. */
+  /* At least as wide as its content (not with fixedTop, ConsoleLayout.css); the row wraps (the top bar's next line) when they do not all fit. */
   min-width: max-content;
   padding: 6px var(--space-4);
   border-radius: 0;

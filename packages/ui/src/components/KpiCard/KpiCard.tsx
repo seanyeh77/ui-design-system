@@ -3,7 +3,7 @@ import { format, MINUS } from '../../format';
 import { devWarn } from '../../internal/dev';
 import { I18N, tr } from '../../i18n';
 import { kpiText, smoothPath, useCountUp, useFitText, useWiderThanHalf, type Point } from '../../internal/chart';
-import { cx, digits, useFontLoads, watchSize } from '../../internal/util';
+import { cx, digits, useCut } from '../../internal/util';
 import { codeText } from '../InlineCode/InlineCode';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { Icon } from '../../icons/Icon';
@@ -80,17 +80,6 @@ function sansCjk(text: string): React.ReactNode[] {
   );
 }
 
-/** Whether the one-line label is cut off with 「…」. */
-function useCut(ref: React.RefObject<HTMLElement | null>, text: string): boolean {
-  const [cut, setCut] = React.useState(false);
-  const fonts = useFontLoads();
-  React.useLayoutEffect(() => {
-    const el = ref.current;
-    return el ? watchSize(el, () => setCut(el.scrollWidth > el.clientWidth)) : undefined;
-  }, [ref, text, fonts]);
-  return cut;
-}
-
 /** One figure with its change and a sparkline. It is a card: put several in a grid, not inside another Card. */
 export function KpiCard(props: KpiCardProps) {
   const {
@@ -139,9 +128,8 @@ export function KpiCard(props: KpiCardProps) {
   const nameRef = React.useRef<HTMLSpanElement>(null);
   const cut = useCut(nameRef, label);
   const valRef = React.useRef<HTMLDivElement>(null);
-  // The hero number shrinks to 28 px at the least: below that it is no bigger than a normal KPI's.
   const shown = [value, props.format, unit, decimals, props.compact, props.currency, I18N.locale, size, sign];
-  useFitText(valRef, shown, hero ? 28 : 20);
+  const cutFigure = useFitText(valRef, shown);
   // A hero has a row of its own anyway.
   const wide = useWiderThanHalf(valRef, shown) && !hero;
   // No figure, no change of it either.
@@ -172,6 +160,13 @@ export function KpiCard(props: KpiCardProps) {
     sparkD = smoothPath(spark.map((v, i): Point => [(i * 160) / (spark.length - 1), 32 - ((v - mn) / (mx - mn || 1)) * 28]));
   }
   const showUnit = !missing && unit && props.format !== 'money';
+  const wholeFigure = signed(figure) + (showUnit ? ' ' + unit : '');
+  const bad = verdict && verdict.tone !== 'success' ? verdict : null;
+  const under = (bad ? (target ? tr('{v}（{t}）', { v: bad.text, t: target }) : bad.text) : target)?.replaceAll('`', '');
+  const underRef = React.useRef<HTMLDivElement>(null);
+  const cutUnder = useCut(underRef, under);
+  // With onClick the button over the card takes the pointer: its Tooltip has everything that is cut off.
+  const cutTexts = [cut && label, cutFigure && wholeFigure, cutUnder && under].filter(Boolean).join(tr('，'));
   return (
     <section className={cx('ui-kpi', compact && 'is-compact', hero && 'is-hero', wide && 'is-wide', onClick && 'is-action', className)}>
       <div className="ui-kpi-label">
@@ -183,20 +178,26 @@ export function KpiCard(props: KpiCardProps) {
         </Tooltip>
         {onClick ? <Icon name="caret-right" size={14} className="ui-kpi-go" /> : null}
       </div>
-      <div ref={valRef} className={cx('ui-kpi-value', missing && 'is-missing', !missing && dir && `is-${sign}-${dir}`)}>
-        {/* The final figure for screen readers, as text (an aria-label on a div without a role is not read); the
+      <Tooltip label={wholeFigure} wrap describe={false} tap disabled={!cutFigure || !!onClick}>
+        <div
+          ref={valRef}
+          className={cx('ui-kpi-value', missing && 'is-missing', cutFigure && 'is-cut', !missing && dir && `is-${sign}-${dir}`)}
+          tabIndex={cutFigure && !onClick ? 0 : undefined}
+        >
+          {/* The final figure for screen readers, as text (an aria-label on a div without a role is not read); the
             counting figure is hidden from them. */}
-        <span className="ui-visually-hidden">{missing ? tr('無資料') : spoken + (showUnit ? ' ' + unit : '')}</span>
-        <span className="ui-kpi-num" aria-hidden="true">
-          <span className="ui-kpi-sizer">{drawn(figure)}</span>
-          <span className="ui-kpi-live">{drawn(figure * t)}</span>
-        </span>
-        {showUnit ? (
-          <span className="ui-kpi-unit" aria-hidden="true">
-            {unit}
+          <span className="ui-visually-hidden">{missing ? tr('無資料') : spoken + (showUnit ? ' ' + unit : '')}</span>
+          <span className="ui-kpi-num" aria-hidden="true">
+            <span className="ui-kpi-sizer">{drawn(figure)}</span>
+            <span className="ui-kpi-live">{drawn(figure * t)}</span>
           </span>
-        ) : null}
-      </div>
+          {showUnit ? (
+            <span className="ui-kpi-unit" aria-hidden="true">
+              {unit}
+            </span>
+          ) : null}
+        </div>
+      </Tooltip>
       {sparkD ? (
         <svg className="ui-kpi-spark" width="100%" height={36} viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true">
           <path d={sparkD} fill="none" stroke="var(--chart-1)" strokeWidth={2} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
@@ -223,16 +224,13 @@ export function KpiCard(props: KpiCardProps) {
         </div>
       ) : null}
       {verdict || target ? (
-        verdict && verdict.tone !== 'success' ? (
-          <div className={'ui-kpi-target ui-kpi-verdict is-' + verdict.tone}>
-            {codeText(target ? tr('{v}（{t}）', { v: verdict.text, t: target }) : verdict.text)}
+        // One line, cut with 「…」, in a ConsoleLayout with fixedTop; elsewhere it wraps.
+        <Tooltip label={under ?? ''} wrap describe={false} tap disabled={!cutUnder || !!onClick}>
+          <div ref={underRef} className={cx('ui-kpi-target', bad && 'ui-kpi-verdict is-' + bad.tone)} tabIndex={cutUnder && !onClick ? 0 : undefined}>
+            {verdict && !bad ? <span className="ui-visually-hidden">{codeText(verdict.text + tr('，'))}</span> : null}
+            {codeText(bad ? (target ? tr('{v}（{t}）', { v: bad.text, t: target }) : bad.text) : target)}
           </div>
-        ) : (
-          <div className="ui-kpi-target">
-            {verdict ? <span className="ui-visually-hidden">{codeText(verdict.text + tr('，'))}</span> : null}
-            {codeText(target)}
-          </div>
-        )
+        </Tooltip>
       ) : null}
       {area ? (
         <div className="ui-kpi-area" aria-hidden="true">
@@ -246,7 +244,7 @@ export function KpiCard(props: KpiCardProps) {
       ) : null}
       {/* Over the card rather than around it: the figure and its change stay readable text, not the button's name. */}
       {onClick ? (
-        <Tooltip label={label} wrap describe={false} disabled={!cut}>
+        <Tooltip label={cutTexts} wrap describe={false} disabled={!cutTexts}>
           <button type="button" className="ui-kpi-open" aria-label={actionLabel ?? tr('查看{name}的詳細資料', { name: label })} onClick={onClick} />
         </Tooltip>
       ) : null}

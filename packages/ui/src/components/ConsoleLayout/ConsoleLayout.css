@@ -64,6 +64,10 @@
   line-height: inherit;
   font-weight: 700;
   white-space: nowrap;
+  /* Longer than the whole line: cut, the whole name in a Tooltip. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ui-console-status,
 .ui-console-clock {
@@ -74,6 +78,51 @@
   flex-wrap: wrap;
   align-items: stretch;
   max-width: 100%;
+}
+/* fixedTop: one line. The title's side takes what is left; each KPI and the clock have a width of their own. */
+.ui-console-top.is-fixed {
+  flex-wrap: nowrap;
+}
+.ui-console-top.is-fixed > .ui-console-start {
+  flex: 1 1 0;
+  min-width: 240px;
+}
+.ui-console-top.is-fixed > .ui-console-start > :not(.ui-console-title) {
+  flex: none;
+}
+.ui-console-top.is-fixed .ui-console-status {
+  margin-left: auto;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-console-top.is-fixed > .ui-console-end {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+}
+.ui-console-top.is-fixed .ui-console-end > :not(.ui-console-kpis) {
+  flex: none;
+}
+.ui-console-top.is-fixed .ui-console-kpis {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.ui-console-top.is-fixed .ui-console-kpis > * {
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  width: var(--console-kpi);
+  min-width: 0;
+}
+.ui-console-top.is-fixed .ui-kpi-target {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-console-top.is-fixed .ui-console-clock {
+  width: var(--console-clock);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ui-console-content {
   display: contents;

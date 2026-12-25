@@ -269,3 +269,79 @@ test('without a bottom row the main view reaches the bottom, level with the side
   const frame = document.querySelector('.ui-console-frame') as HTMLElement;
   expect(Math.round(frame.getBoundingClientRect().bottom - mainCard.getBoundingClientRect().bottom)).toBe(12);
 });
+
+function Bar({ title = '設施監控', n = 3, big = false, replay = false }: { title?: string; n?: number; big?: boolean; replay?: boolean }) {
+  return (
+    <div style={{ height: 800 }}>
+      <style>{'.test-console{height:100%}'}</style>
+      <ConsoleLayout
+        className="test-console"
+        fixedTop
+        title={title}
+        tags={<Tag icon="info">示範資料</Tag>}
+        status={replay ? '回放中，控制暫停' : 'AI 最佳化中'}
+        kpis={Array.from({ length: n }, (_, i) => (
+          <KpiCard
+            key={i}
+            size="compact"
+            label="預測誤差"
+            value={big ? 1234.5 : 0.4}
+            decimals={1}
+            unit="°C"
+            target="目標 0.5 °C 以下"
+            verdict={big ? { tone: 'danger', text: '偏差變大，需要校正' } : undefined}
+          />
+        ))}
+        clock={replay ? '16:24 回放中' : '即時'}
+        main={<div>主視覺</div>}
+      />
+    </div>
+  );
+}
+
+test('fixedTop: nothing in the top bar moves when the figures, the state and the clock change', async () => {
+  await page.viewport(1440, 900);
+  const { container, rerender } = render(<Bar />);
+  const boxes = () =>
+    ['.ui-kpi', '.ui-console-clock', '.ui-console-end .ui-iconbtn', '.ui-console-top'].flatMap((q) =>
+      [...container.querySelectorAll(q)].map((e) => {
+        const r = e.getBoundingClientRect();
+        return [r.left, r.width, r.height].map(Math.round).join(' ');
+      }),
+    );
+  await expect.poll(() => container.querySelector('.ui-console-top')?.classList.contains('is-fixed')).toBe(true);
+  const before = boxes();
+  expect(container.querySelector('.ui-kpi')?.getBoundingClientRect().width).toBeCloseTo(160, 0);
+  rerender(<Bar big replay />);
+  expect(boxes()).toEqual(before);
+  await page.viewport(1280, 800);
+});
+
+test('fixedTop: a long title is cut and the bar stays on one line inside the layout, also with more KPIs than fit', async () => {
+  for (const w of [1100, 1280, 1920]) {
+    await page.viewport(w, 800);
+    const { container, unmount } = render(<Bar title={'北區第三資料中心與測試機房的即時設施監控畫面'.repeat(3)} n={6} />);
+    const top = container.querySelector('.ui-console-top') as HTMLElement;
+    await expect.poll(() => top.querySelector('h1')?.getAttribute('tabindex')).toBe('0');
+    const box = top.getBoundingClientRect();
+    expect(top.scrollWidth).toBeLessThanOrEqual(top.clientWidth);
+    for (const e of top.querySelectorAll('.ui-kpi, .ui-console-clock, .ui-iconbtn')) {
+      const r = e.getBoundingClientRect();
+      expect(r.right).toBeLessThanOrEqual(box.right);
+      expect(r.top).toBeGreaterThanOrEqual(box.top - 1);
+      expect(r.bottom).toBeLessThanOrEqual(box.bottom + 1);
+    }
+    expect((top.querySelector('h1') as HTMLElement).clientWidth).toBeGreaterThan(30);
+    unmount();
+  }
+  await page.viewport(1280, 800);
+});
+
+test('a title longer than a phone is cut, not wider than the page', async () => {
+  await page.viewport(390, 844);
+  const { container } = render(<Bar title={'北區第三資料中心與測試機房的即時設施監控畫面'.repeat(2)} />);
+  await expect.poll(() => container.querySelector('.is-stacked')).not.toBeNull();
+  const top = container.querySelector('.ui-console-top') as HTMLElement;
+  expect(top.scrollWidth).toBeLessThanOrEqual(top.clientWidth);
+  await page.viewport(1280, 800);
+});

@@ -1,5 +1,16 @@
 # @seanyeh77/ui
 
+## 0.101.0
+
+### Minor Changes
+
+- ConsoleLayout 新增 `fixedTop`：頂列的 KPI 和時間固定欄寬，數字變動或回放時不會左右跳；太長的標題、標籤和目標用「…」截斷，右側按鈕一定留在最右邊。標題比整行還長時一律截斷。
+  KpiCard：卡片很窄時數字最小縮到 14 px，再放不下時整個寫成「…」並用 Tooltip 顯示完整數字，不再切掉一截。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.101.0
+
 ## 0.100.1
 
 ### Patch Changes

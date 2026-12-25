@@ -1,7 +1,8 @@
 import * as React from 'react';
+import { Tooltip } from '../Tooltip/Tooltip';
 import { IconButton } from '../IconButton/IconButton';
 import { devWarn } from '../../internal/dev';
-import { cx, watchSize } from '../../internal/util';
+import { cx, useCut, watchSize } from '../../internal/util';
 import { tr } from '../../i18n';
 import { includeIcons } from '../../icons/store';
 import phCornersIn from '../../icons/ph/corners-in';
@@ -33,6 +34,11 @@ export interface ConsoleLayoutProps {
   kpis?: React.ReactNode;
   /** Right side, after the KPIs: the time and whether it is live, 「16:24 即時」. */
   clock?: React.ReactNode;
+  /** Columns of a fixed width in the top bar, so it does not move while its figures and words change (a replay). It
+   *  stays on one line with the clock and the full-screen button at the right end; what is too long is cut with 「…」.
+   *  `true`: 160 px for each KPI, 112 px for the clock; `{ kpi: 180, clock: 96 }` sets them. KPIs get narrower only when
+   *  the screen has no room for all. No effect when stacked. Default false: as wide as the content. */
+  fixedTop?: boolean | { kpi?: number; clock?: number };
   /** A 「全螢幕」 button at the right end (Fullscreen API). Default true; hidden where the browser has no full screen. */
   fullscreen?: boolean;
   /** The main view, left of the side panel; it fills its cell (pass one Card, e.g. with a ZoneMap). */
@@ -80,6 +86,7 @@ export function ConsoleLayout({
   status,
   kpis,
   clock,
+  fixedTop = false,
   fullscreen = true,
   main,
   side,
@@ -128,14 +135,28 @@ export function ConsoleLayout({
   const frameStyle: React.CSSProperties | undefined =
     size && !stacked && zoom !== 1 ? ({ zoom, width: size.w / zoom, height: size.h / zoom } as React.CSSProperties) : undefined;
 
+  const titleRef = React.useRef<HTMLHeadingElement>(null);
+  const cutTitle = useCut(titleRef, title);
+  const fixed = !!fixedTop && !stacked;
+  const widths = typeof fixedTop === 'object' ? fixedTop : {};
+  const statusText = status != null ? <span className="ui-console-status">{status}</span> : null;
   const top = (
-    <header className="ui-console-top">
+    <header
+      className={cx('ui-console-top', fixed && 'is-fixed')}
+      style={fixed ? ({ '--console-kpi': `${widths.kpi ?? 160}px`, '--console-clock': `${widths.clock ?? 112}px` } as React.CSSProperties) : undefined}
+    >
       <div className="ui-console-start">
-        <h1 className="ui-console-title">{title}</h1>
+        <Tooltip label={title} wrap side="bottom" describe={false} tap disabled={!cutTitle}>
+          <h1 ref={titleRef} className="ui-console-title" tabIndex={cutTitle ? 0 : undefined}>
+            {title}
+          </h1>
+        </Tooltip>
         {tags}
+        {/* Fixed: on the left of the KPIs' columns, so a longer state takes room from the title and moves nothing. */}
+        {fixed ? statusText : null}
       </div>
       <div className="ui-console-end">
-        {status != null ? <span className="ui-console-status">{status}</span> : null}
+        {fixed ? null : statusText}
         {kpis != null ? <div className="ui-console-kpis">{kpis}</div> : null}
         {clock != null ? <span className="ui-console-clock">{clock}</span> : null}
         {fullscreen && canFull && !phone ? (
