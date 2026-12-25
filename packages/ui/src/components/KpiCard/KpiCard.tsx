@@ -3,8 +3,9 @@ import { format, MINUS } from '../../format';
 import { devWarn } from '../../internal/dev';
 import { I18N, tr } from '../../i18n';
 import { kpiText, smoothPath, useCountUp, useFitText, useWiderThanHalf, type Point } from '../../internal/chart';
-import { cx, digits } from '../../internal/util';
+import { cx, digits, useFontLoads, watchSize } from '../../internal/util';
 import { codeText } from '../InlineCode/InlineCode';
+import { Tooltip } from '../Tooltip/Tooltip';
 import { Icon } from '../../icons/Icon';
 import { includeIcons } from '../../icons/store';
 import phCaretRight from '../../icons/ph/caret-right';
@@ -79,6 +80,17 @@ function sansCjk(text: string): React.ReactNode[] {
   );
 }
 
+/** Whether the one-line label is cut off with 「…」. */
+function useCut(ref: React.RefObject<HTMLElement | null>, text: string): boolean {
+  const [cut, setCut] = React.useState(false);
+  const fonts = useFontLoads();
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    return el ? watchSize(el, () => setCut(el.scrollWidth > el.clientWidth)) : undefined;
+  }, [ref, text, fonts]);
+  return cut;
+}
+
 /** One figure with its change and a sparkline. It is a card: put several in a grid, not inside another Card. */
 export function KpiCard(props: KpiCardProps) {
   const {
@@ -124,6 +136,8 @@ export function KpiCard(props: KpiCardProps) {
   // Read as the word and the figure once (「上漲 NT$ 41,000」), as Change is.
   const marketWord = (d: 'up' | 'down' | null) => (d === 'up' ? tr('上漲') : d ? tr('下跌') : tr('持平'));
   const spoken = sign === 'market' ? marketWord(dir) + ' ' + text(Math.abs(figure)) : signed(figure);
+  const nameRef = React.useRef<HTMLSpanElement>(null);
+  const cut = useCut(nameRef, label);
   const valRef = React.useRef<HTMLDivElement>(null);
   // The hero number shrinks to 28 px at the least: below that it is no bigger than a normal KPI's.
   const shown = [value, props.format, unit, decimals, props.compact, props.currency, I18N.locale, size, sign];
@@ -161,7 +175,12 @@ export function KpiCard(props: KpiCardProps) {
   return (
     <section className={cx('ui-kpi', compact && 'is-compact', hero && 'is-hero', wide && 'is-wide', onClick && 'is-action', className)}>
       <div className="ui-kpi-label">
-        {label}
+        {/* Cut off: the whole name in a Tooltip, on the button over the card when there is one (it takes the pointer). */}
+        <Tooltip label={label} wrap describe={false} tap disabled={!cut || !!onClick}>
+          <span ref={nameRef} className="ui-kpi-name" tabIndex={cut && !onClick ? 0 : undefined}>
+            {label}
+          </span>
+        </Tooltip>
         {onClick ? <Icon name="caret-right" size={14} className="ui-kpi-go" /> : null}
       </div>
       <div ref={valRef} className={cx('ui-kpi-value', missing && 'is-missing', !missing && dir && `is-${sign}-${dir}`)}>
@@ -227,7 +246,9 @@ export function KpiCard(props: KpiCardProps) {
       ) : null}
       {/* Over the card rather than around it: the figure and its change stay readable text, not the button's name. */}
       {onClick ? (
-        <button type="button" className="ui-kpi-open" aria-label={actionLabel ?? tr('查看{name}的詳細資料', { name: label })} onClick={onClick} />
+        <Tooltip label={label} wrap describe={false} disabled={!cut}>
+          <button type="button" className="ui-kpi-open" aria-label={actionLabel ?? tr('查看{name}的詳細資料', { name: label })} onClick={onClick} />
+        </Tooltip>
       ) : null}
     </section>
   );

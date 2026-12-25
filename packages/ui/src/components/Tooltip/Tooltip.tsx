@@ -12,6 +12,8 @@ export interface TooltipProps {
   describe?: boolean;
   /** Long text (a cut-off table cell): wraps at 360 px in regular weight instead of one bold line. */
   wrap?: boolean;
+  /** A tap on a touch screen shows it too: for cut-off text that does nothing itself, never for a button or a link. Default false. */
+  tap?: boolean;
   /** Turns it off without unmounting the trigger, e.g. while a cell's text still fits. */
   disabled?: boolean;
 }
@@ -20,11 +22,15 @@ export interface TooltipProps {
 const openNow = new Set<() => void>();
 
 /** Dark label above the element (below when there is no room), with an arrow. Appears at once on hover and focus. */
-export function Tooltip({ label, side = 'top', describe = true, wrap = false, disabled = false, children }: TooltipProps) {
+export function Tooltip({ label, side = 'top', describe = true, wrap = false, tap = false, disabled = false, children }: TooltipProps) {
   // Base UI tooltips are visual only; a hidden copy gives screen readers the description.
   const id = React.useId();
   const [open, setOpen] = React.useState(false);
-  const close = React.useCallback(() => setOpen(false), []);
+  const tapped = React.useRef(false);
+  const close = React.useCallback(() => {
+    tapped.current = false;
+    setOpen(false);
+  }, []);
   const shown = open && !disabled;
   // A tap elsewhere or any scroll closes it: on a touch screen the trigger keeps focus after a tap, so focus alone
   // would leave the Tooltip over the next row.
@@ -49,9 +55,28 @@ export function Tooltip({ label, side = 'top', describe = true, wrap = false, di
       openNow.delete(close);
     };
   }, [shown, close]);
+  // Base UI opens on hover (a mouse only) and keyboard focus. On click, after its own close on pointerdown. The browser
+  // sends mouse events after a tap too: the mouseleave among them must not close what the tap opened.
+  const onTap = (e: React.MouseEvent) => {
+    if ((e.nativeEvent as PointerEvent).pointerType !== 'touch') return;
+    tapped.current = true;
+    setOpen(true);
+  };
+  const onOpenChange = (next: boolean, details: Base.Root.ChangeEventDetails) => {
+    if (!next && tapped.current && details.reason === 'trigger-hover') return;
+    tapped.current = false;
+    setOpen(next);
+  };
   return (
-    <Base.Root disabled={disabled} open={shown} onOpenChange={setOpen}>
-      <Base.Trigger delay={0} render={children} aria-describedby={describe && !disabled ? id : undefined} onBlur={close} data-ui-tip={id} />
+    <Base.Root disabled={disabled} open={shown} onOpenChange={onOpenChange}>
+      <Base.Trigger
+        delay={0}
+        render={children}
+        aria-describedby={describe && !disabled ? id : undefined}
+        onBlur={close}
+        onClick={tap ? onTap : undefined}
+        data-ui-tip={id}
+      />
       {describe && !disabled ? (
         <span id={id} hidden>
           {label}

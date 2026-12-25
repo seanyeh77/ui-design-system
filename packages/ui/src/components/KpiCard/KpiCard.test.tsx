@@ -269,3 +269,100 @@ test('sign="money": + or − in the income or expense color, no arrow; no value 
   expect(getComputedStyle(out).color).toBe(getComputedStyle(container.querySelector('#out') as Element).color);
   expect(none.querySelector('.ui-kpi-sizer')?.textContent).toBe('-');
 });
+
+test('a label too long for the card: one line with 「…」, the figures level, the arrow whole; the full name on hover', async () => {
+  const long = '預測誤差（IT 機房）';
+  const { container } = render(
+    <div style={{ display: 'grid', gridTemplateColumns: '125px 125px 125px 400px', gap: 8, alignItems: 'start' }}>
+      <KpiCard size="compact" label="溫度" value={24} onClick={() => {}} />
+      <KpiCard size="compact" label={long} value={0.4} decimals={1} onClick={() => {}} />
+      <KpiCard size="compact" label={long} value={0.4} decimals={1} />
+      <KpiCard size="compact" label={long} value={0.4} decimals={1} onClick={() => {}} />
+    </div>,
+  );
+  const cards = [...container.querySelectorAll<HTMLElement>('.ui-kpi')];
+  const name = (i: number) => cards[i].querySelector('.ui-kpi-name') as HTMLElement;
+  const tops = cards.map((c) => (c.querySelector('.ui-kpi-value') as HTMLElement).getBoundingClientRect().top);
+  expect(new Set(tops.map(Math.round)).size).toBe(1);
+  expect(cards.map((_, i) => name(i).scrollWidth > name(i).clientWidth)).toEqual([false, true, true, false]);
+  // The whole text stays in the page for screen readers.
+  expect(name(1).textContent).toBe(long);
+  const go = (cards[1].querySelector('.ui-kpi-go') as SVGElement).getBoundingClientRect();
+  expect(go.width).toBe(14);
+  expect(go.right).toBeLessThanOrEqual(cards[1].getBoundingClientRect().right - 14 + 0.5);
+  const tip = () => document.querySelector('.ui-tooltip')?.textContent ?? null;
+  // Over the card's button, and on a label that has no button (Tab reaches it).
+  await userEvent.hover(cards[1].querySelector('button') as Element);
+  await expect.poll(tip).toBe(long);
+  await userEvent.unhover(cards[1].querySelector('button') as Element);
+  await expect.poll(tip).toBeNull();
+  (cards[1].querySelector('button') as HTMLElement).focus();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(name(2));
+  await expect.poll(tip).toBe(long);
+  name(2).blur();
+  await expect.poll(tip).toBeNull();
+  // One that fits has neither.
+  await userEvent.hover(cards[3].querySelector('button') as Element);
+  await new Promise((r) => setTimeout(r, 200));
+  expect(tip()).toBeNull();
+  expect(name(3).tabIndex).toBe(-1);
+});
+
+test('in the top bar of ConsoleLayout a KPI is at least as wide as its whole label', () => {
+  const { container } = render(
+    <div className="ui-console-kpis" style={{ display: 'flex', width: 200 }}>
+      <KpiCard size="compact" label="預測誤差（IT 機房）" value={0.4} decimals={1} onClick={() => {}} />
+      <KpiCard size="compact" label="溫度" value={24} />
+    </div>,
+  );
+  const name = container.querySelector('.ui-kpi-name') as HTMLElement;
+  expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+});
+
+test('a figure made smaller to fit keeps the baseline and the height of its line, so a row stays level', () => {
+  const { container } = render(
+    <div style={{ display: 'grid', gridTemplateColumns: '170px 170px', gap: 8 }}>
+      <KpiCard label="營收" value={1284000} format="money" delta={3} />
+      <KpiCard label="回應時間" value={318} unit="ms" delta={3} />
+    </div>,
+  );
+  const [a, b] = [...container.querySelectorAll<HTMLElement>('.ui-kpi-value')];
+  expect(parseFloat(getComputedStyle(a).fontSize)).toBeLessThan(parseFloat(getComputedStyle(b).fontSize));
+  // An empty inline-block stands on the baseline of the text it is put in.
+  const baseline = (el: Element | null) => {
+    const mark = document.createElement('i');
+    mark.style.display = 'inline-block';
+    el?.append(mark);
+    const y = mark.getBoundingClientRect().bottom;
+    mark.remove();
+    return y;
+  };
+  const base = baseline(b.querySelector('.ui-kpi-sizer'));
+  expect(baseline(a.querySelector('.ui-kpi-sizer'))).toBeCloseTo(base, 0);
+  expect(baseline(a.querySelector('.ui-kpi-sizer .ui-kpi-cjk'))).toBeCloseTo(base, 0);
+  expect(baseline(b.querySelector('.ui-kpi-unit'))).toBeCloseTo(base, 0);
+  const [x, y] = [...container.querySelectorAll('.ui-kpi-delta')].map((e) => e.getBoundingClientRect().top);
+  expect(x).toBeCloseTo(y, 0);
+});
+
+test('a tap on a cut-off label shows the whole name, a tap elsewhere closes it', async () => {
+  const label = '過去七天的錯誤率（正式環境）';
+  const { container } = render(
+    <div style={{ width: 150 }}>
+      <KpiCard label={label} value={0.4} unit="%" />
+    </div>,
+  );
+  const name = container.querySelector('.ui-kpi-name');
+  await expect.poll(() => name?.getAttribute('tabindex')).toBe('0');
+  const tap = (el: Element | null) => {
+    for (const type of ['pointerdown', 'pointerup', 'click']) el?.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch' }));
+  };
+  tap(name);
+  // The browser's own mouse events after a tap.
+  name?.dispatchEvent(new MouseEvent('mouseleave'));
+  await new Promise((r) => setTimeout(r, 300));
+  await expect.poll(() => document.querySelector('.ui-tooltip')?.textContent).toBe(label);
+  tap(document.body);
+  await expect.poll(() => document.querySelector('.ui-tooltip')).toBeNull();
+});
