@@ -51,3 +51,21 @@ test('a font blocked by CORS on a file:// page is recognized; the same error on 
   assert.equal(isFileFontCors('http://localhost:5173/', cors, 'http://localhost:5173/'), false);
   assert.equal(isFileFontCors('file:///tmp/p.html', 'TypeError: x is undefined', ''), false);
 });
+
+test('the pointer waits in the bottom right corner: what is in the top left corner is not hovered', async () => {
+  const { chromium } = await import('playwright');
+  const { parkPointer } = await import('./shots.ts');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await page.setContent(`<!doctype html><body style="margin:0"><nav style="width:63px;height:900px"
+      onpointerenter="this.dataset.over='yes'" onpointerleave="this.dataset.over='no'"></nav>`);
+    const over = () => page.locator('nav').getAttribute('data-over');
+    await page.mouse.move(5, 5);
+    assert.equal(await over(), 'yes');
+    await parkPointer(page);
+    assert.equal(await over(), 'no');
+  } finally {
+    await browser.close();
+  }
+});

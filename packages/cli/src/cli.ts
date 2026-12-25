@@ -29,6 +29,7 @@ import {
   launchChromium,
   shotName,
   cleanName,
+  parkPointer,
   waitForAnimations,
   summaryMarkdown,
   writeShots,
@@ -529,6 +530,7 @@ async function check(targets: string[], opts: CheckOptions) {
             throw new Unreachable(String(e).split('\n')[0]);
           });
           if (resp && !resp.ok()) throw new Unreachable(`HTTP ${resp.status()}`);
+          await parkPointer(page);
           // A redirect after load (an auth guard, a meta refresh) replaces the document: wait and measure the page it lands on.
           const run = async <T>(evaluate: () => Promise<T>): Promise<T> => {
             for (let tries = 0; ; tries++) {
@@ -668,6 +670,7 @@ async function check(targets: string[], opts: CheckOptions) {
         const page = await ctx.newPage();
         const load = async () => {
           await page.goto(url, { waitUntil: 'load' });
+          await parkPointer(page);
           await page.waitForTimeout(opts.wait);
           await waitForAnimations(page).catch(() => undefined);
         };

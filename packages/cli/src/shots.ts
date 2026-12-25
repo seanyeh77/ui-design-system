@@ -168,6 +168,16 @@ export async function growToScrollContainer(
 }
 
 /**
+ * Moves the pointer to the bottom right corner, once the page has loaded (loading puts it back at 0,0). Left at 0,0 it
+ * is on top of what sits in the top left corner: a collapsed sidebar opened over the content, and closed again in the
+ * middle of the check once the first click took the pointer away.
+ */
+export async function parkPointer(page: Page): Promise<void> {
+  const size = page.viewportSize();
+  if (size) await page.mouse.move(size.width - 1, size.height - 1);
+}
+
+/**
  * Waits until the page's animations and transitions have finished, up to `cap` ms. Endless ones (a spinner, a
  * skeleton's shimmer) and paused ones are not waited for. Animations that start while waiting are waited for too.
  * For ui check, on the real clock (ui shots stops animations instead).
