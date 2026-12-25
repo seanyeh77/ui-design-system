@@ -358,7 +358,7 @@
   display: grid;
   align-items: center;
   min-height: 48px;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line);
   background: var(--dt-row-bg);
 }
 .ui-dt-body .ui-dt-row.is-even {
@@ -504,12 +504,7 @@
   align-self: stretch;
   display: flex;
   align-items: center;
-  border-right: 1px solid var(--line);
   overflow: hidden;
-}
-.ui-dt-cell:last-child,
-.ui-dt-cell.is-lastcol {
-  border-right: 0;
 }
 /* mono: IDs, codes and paths in Geist Mono with figures of one width, the row link too. */
 .ui-dt-cell.is-mono {
@@ -548,8 +543,6 @@
   z-index: var(--z-sticky);
   min-height: 44px;
   background: var(--surface-sub);
-  /* Its own level: a stronger line under the headings than between rows. */
-  border-bottom-color: var(--line-strong);
   font-size: var(--text-compact);
   font-weight: 700;
   color: var(--ink);
@@ -1013,7 +1006,7 @@
   box-shadow: none;
   border-radius: 0;
 }
-/* A Card that is a block of a Page or a Grid has no frame at any width (styles/base.css): it is no box, so the cards
+/* In a padded Card that is a block of a Page or a Grid the cards
    keep a box of their own, the table's (1 px line, radius-md), without the floating shadow. Not in a Card beside KPI
    cards (framed) or a padless Card (the table reaches its edges). */
 :is(.ui-page, .ui-grid)
@@ -1619,6 +1612,13 @@
 }
 .ui-card.is-flush > .ui-dt:first-child {
   padding-top: var(--space-4);
+}
+/* Nothing above the table: its headings are the top of the block's frame. */
+.ui-card.is-flush > .ui-dt:first-child:not(:has(> :not(.ui-dt-probe, .ui-visually-hidden) ~ .ui-dt-scroller)) {
+  padding-top: 0;
+}
+.ui-card.is-flush > .ui-dt:first-child:not(:has(> :not(.ui-dt-probe, .ui-visually-hidden) ~ .ui-dt-scroller)) > .ui-dt-scroller > .ui-dt-scroll {
+  border-top: 0;
 }
 /* The tools, conditions, tabs and the line of columns: 16 px inside a framed Card, on the table's own edges in a Card
    without a frame (--flush-inset, Card.css). The bulk bar has a ground: that reaches the edges, its content does not. */

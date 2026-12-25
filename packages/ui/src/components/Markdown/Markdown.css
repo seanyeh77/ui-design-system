@@ -7,6 +7,18 @@
      letter and squash identifiers such as VirtualRouter._probe_neighbor into a letter per line. */
   overflow-wrap: break-word;
 }
+/* A page's block of text: its text is a step quieter and its headings are smaller than the Card's own title, so the
+   title is found first. */
+:is(.ui-page, .ui-grid) > .ui-card > .ui-md {
+  color: var(--ink-muted);
+}
+:is(.ui-page, .ui-grid) > .ui-card > .ui-md :is(.ui-md-h, strong, th, code) {
+  color: var(--ink);
+}
+:is(.ui-page, .ui-grid) > .ui-card:has(> .ui-card-head > .ui-card-title) > .ui-md .ui-md-h {
+  font-size: var(--text-body);
+  line-height: 24px;
+}
 .ui-md.is-small {
   font-size: var(--text-small);
   line-height: 20px;

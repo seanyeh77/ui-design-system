@@ -59,6 +59,25 @@
   /* Always at the right end, with or without a title beside them. */
   margin-left: auto;
 }
+/* footer: at the bottom of the card, so a row of cards has its buttons on one line. */
+.ui-card.has-foot {
+  display: flex;
+  flex-direction: column;
+}
+.ui-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--text-compact);
+}
+.ui-card.is-flush > .ui-card-foot {
+  padding: var(--space-3) var(--flush-inset);
+}
 :is(.ui-card, .ui-tree, .ui-settings-section, .ui-dialog, .ui-drawer) :is(.ui-tree, .ui-kpi, .ui-settings-section, .ui-danger, .ui-alert) {
   box-shadow: none;
 }

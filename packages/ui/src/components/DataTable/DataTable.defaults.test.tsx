@@ -311,11 +311,11 @@ test.each(['light', 'dark'] as const)('%s: accent-text of every preset accent re
   expect(fails).toEqual([]);
 });
 
-test('row states: selected has accent-soft and a 3 px bar, a keyboard row a 2 px bar; the header has a strong line under it', async () => {
+test('row states: selected has accent-soft and a 3 px bar, a keyboard row a 2 px bar; the header has a ground of its own', async () => {
   await page.viewport(1280, 900);
   const { container } = render(jobs({ bulkActions: () => null }));
   const head = container.querySelector('.ui-dt-head') as HTMLElement;
-  expect(getComputedStyle(head).borderBottomColor).toBe(tokenColor('line-strong'));
+  expect(getComputedStyle(head).borderBottomColor).toBe(tokenColor('line'));
   expect(getComputedStyle(head).backgroundColor).toBe(tokenColor('surface-sub'));
   const user = userEvent.setup();
   await user.click(screen.getAllByRole('checkbox', { name: '選取第 1 筆' })[0]);

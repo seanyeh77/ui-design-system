@@ -395,3 +395,19 @@ test('content share: a phone page of padded cards is under 50 %, dense sections 
   assert.equal((await run(shell('<section style="padding:40px">一張卡片</section>'), 390)).contentShare, null);
   assert.equal((await run(airy.replace('ui-shell', 'demo'), 390)).contentShare, null);
 });
+
+test('a row of cards that end with buttons at different heights fails; level buttons, and one button inside a list, pass', async (t) => {
+  if (skip) return t.skip(skip);
+  const row = (texts: number[], foot = false) =>
+    `<div class="ui-grid is-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">${texts
+      .map(
+        (h) =>
+          `<section class="ui-card" style="display:flex;flex-direction:column"><div style="height:${h}px">x</div><div style="${foot ? 'margin-top:auto' : ''}"><button class="ui-btn" style="height:48px">查看課程</button></div></section>`,
+      )
+      .join('')}</div>`;
+  const off = await run(row([58, 29, 29]));
+  assert.equal(off.cardButtons.length, 1);
+  assert.match(off.cardButtons[0], /29 px apart/);
+  assert.deepEqual((await run(row([58, 29, 29], true))).cardButtons, []);
+  assert.deepEqual((await run(row([58, 29, 29]).replaceAll('<button', '<ul><li><button').replaceAll('</button>', '</button></li></ul>'))).cardButtons, []);
+});

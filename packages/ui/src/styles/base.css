@@ -134,16 +134,16 @@ html.ui-theme-fade * {
 }
 
 /* Density (setDensity, data-density on <html>): one 4 px unit, so the padding in a block, the distance between blocks and
-   a title's distance to its content change together. Between blocks is never more than the padding in a block. The
+   a title's distance to its content change together. The
    standard values are the tokens; phones keep 8 px between blocks (sections, see Grid.css) at every density. */
 :root[data-density='comfortable'] {
   --card-padding: 24px;
-  --block-gap: 24px;
+  --block-gap: 32px;
   --title-gap: 12px;
 }
 :root[data-density='compact'] {
   --card-padding: 12px;
-  --block-gap: 8px;
+  --block-gap: 16px;
   --title-gap: 4px;
 }
 @media (max-width: 599px) {
@@ -155,18 +155,60 @@ html.ui-theme-fade * {
 /* Blocks of a page (Card, KpiCard, SettingsSection, Alert, DangerZone placed in a Page, a Grid or the settings content; not cards inside
    components, dialogs or ConsoleLayout). Each kind of block has one ground at every width, so nothing changes colour
    when the window crosses 600 px. */
-/* A Card in a Page or a Grid: no frame at every width, on the page ground, grouped by its title, the space between
-   blocks and a line above it. KPI cards stay cards. */
+/* A Card in a Page or a Grid stands on the page ground at every width. Phones: no frame, grouped by its title and the
+   space between blocks, with a line only between two of them (never above the first, nor under a field or a row of KPI
+   cards). From 600 px: a frame of its own (below). KPI cards stay cards. */
 :is(.ui-page, .ui-grid) > .ui-card {
   --flush-inset: 0px;
   padding-inline: 0;
-  border-top: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
 :is(.ui-page, .ui-grid) > .ui-card.is-flush > .ui-card-head {
   padding-inline: 0;
+}
+@media (max-width: 599px) {
+  :is(.ui-page, .ui-grid) > :is(.ui-card, .ui-page, .ui-grid:not(:has(> .ui-kpi))) + .ui-card,
+  :is(.ui-page, .ui-grid) > :is(.ui-card, .ui-page, .ui-grid:not(:has(> .ui-kpi))) + :is(.ui-page, .ui-grid) > .ui-card:first-child,
+  .ui-page > :is(.ui-card, .ui-page, .ui-grid:not(:has(> .ui-kpi))) + .ui-grid > .ui-page:first-child > .ui-card:first-child {
+    border-top: 1px solid var(--line);
+  }
+}
+/* From 600 px each block has a frame: one line all round, no shadow. The narrow column beside a main one (Grid is-aside-n:
+   at most half as wide) has no frames, so the main column leads: only a line between two blocks, never above the first,
+   with the block distance on both sides of it. */
+@media (min-width: 600px) {
+  :is(.ui-page, .ui-grid) > .ui-card {
+    --flush-inset: var(--space-4);
+    padding-inline: var(--card-padding);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  :is(.ui-page, .ui-grid) > .ui-card.is-flush {
+    padding-inline: 0;
+  }
+  :is(.ui-page, .ui-grid) > .ui-card.is-flush > .ui-card-head {
+    padding-inline: var(--card-padding);
+  }
+  .ui-grid.is-aside-1:not(:has(> .ui-kpi, > .ui-page > .ui-kpi)) > .ui-card:nth-child(odd),
+  .ui-grid.is-aside-1:not(:has(> .ui-kpi, > .ui-page > .ui-kpi)) > .ui-page:nth-child(odd) > .ui-card,
+  .ui-grid.is-aside-2:not(:has(> .ui-kpi, > .ui-page > .ui-kpi)) > .ui-card:nth-child(even),
+  .ui-grid.is-aside-2:not(:has(> .ui-kpi, > .ui-page > .ui-kpi)) > .ui-page:nth-child(even) > .ui-card {
+    --flush-inset: 0px;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .ui-grid.is-aside-1:not(:has(> .ui-kpi, > .ui-page > .ui-kpi)) > .ui-page:nth-child(odd) > .ui-card:not(:first-child),
+  .ui-grid.is-aside-2:not(:has(> .ui-kpi, > .ui-page > .ui-kpi)) > .ui-page:nth-child(even) > .ui-card:not(:first-child) {
+    padding-top: var(--block-gap);
+    border-top: 1px solid var(--line);
+  }
+  .ui-grid.is-aside-1:not(:has(> .ui-kpi, > .ui-page > .ui-kpi)) > :is(.ui-card, .ui-page):nth-child(odd) .ui-card-head,
+  .ui-grid.is-aside-2:not(:has(> .ui-kpi, > .ui-page > .ui-kpi)) > :is(.ui-card, .ui-page):nth-child(even) .ui-card-head {
+    padding: 0;
+  }
 }
 /* A Grid that holds KPI cards (in a cell, or in a column's Page) keeps its Cards framed too: one row, one look. */
 :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card) {
@@ -196,9 +238,9 @@ html.ui-theme-fade * {
     border-radius: 0;
     box-shadow: none;
   }
-  /* Dark: the surface is the page's black, so each section has a line above it, as a Card has. */
-  [data-theme='dark'] :is(.ui-page, .ui-grid, .ui-settings-content) > :is(.ui-kpi, .ui-settings-section, .ui-alert, .ui-danger),
-  [data-theme='dark'] .ui-settings-content > .ui-card,
+  /* Dark: the surface is the page's black, so a line parts a section from the block before it. */
+  [data-theme='dark'] :is(.ui-page, .ui-grid, .ui-settings-content) > :is(.ui-kpi, .ui-settings-section, .ui-alert, .ui-danger):not(:first-child),
+  [data-theme='dark'] .ui-settings-content > .ui-card:not(:first-child),
   [data-theme='dark'] :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card) {
     box-shadow: 0 -1px 0 var(--line);
   }
@@ -213,8 +255,7 @@ html.ui-theme-fade * {
 }
 
 /* Phones: a Card without a frame has half the padding above and below (8 px at the standard density), so more of the page
-   is on the first screen; the line above it stays. The page's first block has neither line nor padding: only the top bar
-   is above it. */
+   is on the first screen. The page's first block has no padding: only the top bar is above it. */
 @media (max-width: 599px) {
   :is(.ui-page, .ui-grid)
     > .ui-card:not(.is-flush, :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *)) {
@@ -224,13 +265,6 @@ html.ui-theme-fade * {
     > .ui-card.is-flush:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
     > :is(.ui-card-head, .ui-dt:first-child) {
     padding-top: calc(var(--card-padding) / 2);
-  }
-  :is(
-    .ui-page:first-child:not(.ui-grid > *) > .ui-card:first-child,
-    .ui-page:first-child:not(.ui-grid > *) > .ui-grid:first-child > .ui-card:first-child,
-    .ui-page:first-child:not(.ui-grid > *) > .ui-grid:first-child > .ui-page:first-child > .ui-card:first-child
-  ):not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *)) {
-    border-top: 0;
   }
   :is(
     .ui-page:first-child:not(.ui-grid > *) > .ui-card:first-child,

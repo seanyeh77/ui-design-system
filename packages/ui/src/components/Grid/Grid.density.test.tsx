@@ -2,7 +2,7 @@ import type * as React from 'react';
 import { afterEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from '@testing-library/react';
-import { Alert, Card, DangerZone, DataTable, Grid, KpiCard, Page, setDensity, storedDensity, themeScript } from '../../index';
+import { Alert, Card, DangerZone, DataTable, Grid, KpiCard, Page, SearchField, setDensity, storedDensity, themeScript } from '../../index';
 
 afterEach(() => {
   localStorage.removeItem('ui-density');
@@ -13,26 +13,29 @@ afterEach(() => {
 const px = (el: Element, prop: string) => parseFloat(getComputedStyle(el).getPropertyValue(prop));
 
 test.each([
-  ['comfortable', 24, 24, 12],
-  ['standard', 16, 16, 8],
-  ['compact', 12, 8, 4],
-] as const)('%s: card padding %i, between blocks %i, title to content %i; between blocks never more than the padding', async (d, pad, gap, title) => {
-  await page.viewport(1280, 800);
-  setDensity(d);
-  const { container } = render(
-    <Page>
-      <KpiCard label="淨資產" value={1245789} />
-      <KpiCard label="本月支出" value={48200} />
-    </Page>,
-  );
-  const kpi = container.querySelector('.ui-kpi') as HTMLElement;
-  expect(px(kpi, 'padding-top')).toBe(pad);
-  const [a, b] = [...container.querySelectorAll('.ui-kpi')].map((e) => e.getBoundingClientRect());
-  expect(Math.round(b.top - a.bottom)).toBe(gap);
-  expect(gap).toBeLessThanOrEqual(pad);
-  expect(px(document.documentElement, '--title-gap')).toBe(title);
-  expect(localStorage.getItem('ui-density')).toBe(d);
-});
+  ['comfortable', 24, 32, 12],
+  ['standard', 16, 24, 8],
+  ['compact', 12, 16, 4],
+] as const)(
+  '%s: card padding %i, between blocks %i, title to content %i; a title is nearer to its content than to the next block',
+  async (d, pad, gap, title) => {
+    await page.viewport(1280, 800);
+    setDensity(d);
+    const { container } = render(
+      <Page>
+        <KpiCard label="淨資產" value={1245789} />
+        <KpiCard label="本月支出" value={48200} />
+      </Page>,
+    );
+    const kpi = container.querySelector('.ui-kpi') as HTMLElement;
+    expect(px(kpi, 'padding-top')).toBe(pad);
+    const [a, b] = [...container.querySelectorAll('.ui-kpi')].map((e) => e.getBoundingClientRect());
+    expect(Math.round(b.top - a.bottom)).toBe(gap);
+    expect(title).toBeLessThan(gap);
+    expect(px(document.documentElement, '--title-gap')).toBe(title);
+    expect(localStorage.getItem('ui-density')).toBe(d);
+  },
+);
 
 test("'auto' follows the pointer (compact with a mouse) and is not stored; themeScript applies the stored density before paint", () => {
   setDensity('compact');
@@ -64,7 +67,7 @@ test('phones: KPI cards are edge-to-edge sections (no radius or shadow) with an 
   await page.viewport(1280, 800);
 });
 
-test('a Card in a Page has one ground at every width: no frame, the page ground, a line above, inside the side padding', async () => {
+test('a Card in a Page has one ground at every width, the page ground: on phones a line above it, from 600 px a frame of one line', async () => {
   const look = () => {
     const { container, unmount } = render(
       <div style={{ '--page-gutter': '16px', padding: '0 16px' } as React.CSSProperties}>
@@ -86,10 +89,11 @@ test('a Card in a Page has one ground at every width: no frame, the page ground,
   await page.viewport(1280, 800);
   const desk = look();
   expect(phone).toEqual({ bg: 'rgba(0, 0, 0, 0)', shadow: 'none', line: '1px', inset: 16 });
-  expect(desk).toEqual(phone);
+  expect(desk).toMatchObject({ bg: 'rgba(0, 0, 0, 0)', line: '0px', inset: 16 });
+  expect(desk.shadow).toMatch(/0px 0px 0px 1px$/);
 });
 
-test('a DataTable in card layout (600 px and up) inside a frameless page Card keeps a box of its own: the table line and radius, no shadow', async () => {
+test('a DataTable in card layout (600 px and up) inside a padded page Card keeps a box of its own: the table line and radius, no shadow', async () => {
   await page.viewport(700, 844);
   const { container } = render(
     <Page>
@@ -110,7 +114,7 @@ test('a DataTable in card layout (600 px and up) inside a frameless page Card ke
   });
 });
 
-test('desktop: KPI cards stay cards; other page blocks lose their frame and get a line above; cards inside components keep theirs', async () => {
+test('desktop: KPI cards stay cards; other page blocks have a frame of one line, no floating shadow; cards inside components keep theirs', async () => {
   await page.viewport(1280, 800);
   const { container } = render(
     <Page>
@@ -125,9 +129,10 @@ test('desktop: KPI cards stay cards; other page blocks lose their frame and get 
   );
   expect(getComputedStyle(container.querySelector('.ui-kpi') as Element).boxShadow).not.toBe('none');
   const card = container.querySelector('.ui-card') as HTMLElement;
-  expect(getComputedStyle(card).boxShadow).toBe('none');
+  expect(getComputedStyle(card).boxShadow).toMatch(/0px 0px 0px 1px$/);
   expect(getComputedStyle(card).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-  expect(getComputedStyle(card).borderTopWidth).toBe('1px');
+  expect(getComputedStyle(card).borderTopWidth).toBe('0px');
+  expect(px(card, 'border-top-left-radius')).toBeGreaterThan(0);
   const loose = render(<Card title="對話框裡">x</Card>).container.querySelector('.ui-card') as HTMLElement;
   expect(getComputedStyle(loose).boxShadow).not.toBe('none');
 });
@@ -168,9 +173,9 @@ test('desktop: a Card in the same Grid as KPI cards keeps its frame, so a row ha
     </Page>,
   );
   const [inRow, alone] = [...container.querySelectorAll<HTMLElement>('.ui-card')];
-  expect(getComputedStyle(inRow).boxShadow).not.toBe('none');
+  expect(getComputedStyle(inRow).boxShadow).toBe(getComputedStyle(container.querySelector('.ui-kpi') as Element).boxShadow);
   expect(getComputedStyle(inRow).borderTopWidth).toBe('0px');
-  expect(getComputedStyle(alone).boxShadow).toBe('none');
+  expect(getComputedStyle(alone).boxShadow).toMatch(/0px 0px 0px 1px$/);
 });
 
 test.each(['compact', 'standard', 'comfortable'] as const)('%s: Grid columns are at least 24 px apart, rows keep block-gap', async (d) => {
@@ -316,7 +321,17 @@ test('phones: a frameless Card has half the padding above and below; the first b
         </Grid>
       </Page>
     ),
-    // Something above the Page, or a KPI card first: the line parts them.
+    // Something above the Page that is not a block: no line under it.
+    list: (
+      <Page>
+        <SearchField value="" onChange={() => {}} />
+        <Grid columns={3}>
+          {card('一')}
+          {card('二')}
+          {card('三')}
+        </Grid>
+      </Page>
+    ),
     after: (
       <>
         <p>前面</p>
@@ -343,12 +358,86 @@ test('phones: a frameless Card has half the padding above and below; the first b
     [1, 8],
     [1, 8],
   ]);
-  expect(read('after')).toEqual([[1, 8]]);
+  expect(read('after')).toEqual([[0, 8]]);
+  // A search field over a grid of cards: a line only between two cards.
+  expect(read('list')).toEqual([
+    [0, 8],
+    [1, 8],
+    [1, 8],
+  ]);
   await page.viewport(1280, 800);
   expect(read('first')).toEqual([
-    [1, 16],
-    [1, 16],
-    [1, 16],
+    [0, 16],
+    [0, 16],
+    [0, 16],
   ]);
   delete document.documentElement.dataset.density;
+});
+
+test.each([
+  [[2, 1], 1],
+  [[1, 2], 0],
+  [[3, 2], null],
+] as const)(
+  'Grid %j: only a column at most half as wide has Cards without a frame, a line between two, the block distance on both sides of it',
+  async (columns, aside) => {
+    await page.viewport(1280, 800);
+    const column = (k: string) => (
+      <Page key={k}>
+        <Card title={k + '一'}>x</Card>
+        <Card title={k + '二'}>x</Card>
+      </Page>
+    );
+    const { container } = render(<Grid columns={columns}>{[column('左'), column('右')]}</Grid>);
+    const gap = px(document.documentElement, '--block-gap');
+    [...container.querySelectorAll('.ui-grid > .ui-page')].forEach((col, i) => {
+      const [a, b] = [...col.querySelectorAll('.ui-card')];
+      const s = [a, b].map((e) => getComputedStyle(e));
+      if (i !== aside) return s.forEach((x) => expect([x.borderTopWidth, x.boxShadow === 'none']).toEqual(['0px', false]));
+      expect(s.map((x) => [x.borderTopWidth, x.boxShadow, x.paddingLeft])).toEqual([
+        ['0px', 'none', '0px'],
+        ['1px', 'none', '0px'],
+      ]);
+      expect(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom).toBe(gap);
+      expect(px(b, 'padding-top')).toBe(gap);
+    });
+  },
+);
+
+test('a table that is a whole block: its headings are the top of the frame; no lines between the columns', async () => {
+  await page.viewport(1280, 800);
+  const { container } = render(
+    <Page>
+      <Card padding={false}>
+        <DataTable
+          label="關卡"
+          rows={[{ id: 1, name: '一', n: 2 }]}
+          columns={[
+            { key: 'name', label: '名稱' },
+            { key: 'n', label: '數量' },
+          ]}
+          search={false}
+          toolbar={false}
+        />
+      </Card>
+    </Page>,
+  );
+  const card = container.querySelector('.ui-card') as Element;
+  expect((container.querySelector('.ui-dt-head') as Element).getBoundingClientRect().top).toBe(card.getBoundingClientRect().top);
+  for (const cell of container.querySelectorAll('.ui-dt-cell')) expect(getComputedStyle(cell).borderRightWidth).toBe('0px');
+});
+
+test('Card footer: in a row of cards the facts and buttons are level, at the bottom, whatever the length of the text', async () => {
+  await page.viewport(1280, 800);
+  const { container } = render(
+    <Grid columns={3}>
+      {['短。', '從執行第一個容器開始，學會部署自己的服務，最後寫一份部署報告，由管理者批改後給意見。'.repeat(2), '中等長度的說明。'].map((t) => (
+        <Card key={t} title="課程" footer={<button type="button">查看課程</button>}>
+          {t}
+        </Card>
+      ))}
+    </Grid>,
+  );
+  const tops = [...container.querySelectorAll('.ui-card-foot button')].map((e) => Math.round(e.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
 });

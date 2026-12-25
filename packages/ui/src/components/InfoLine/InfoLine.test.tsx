@@ -56,3 +56,15 @@ test('DataTable phoneSecondary: a line under the cell on phone cards only; deskt
   expect(line.querySelector('.ui-sepdot')).not.toBeNull();
   await page.viewport(1280, 800);
 });
+
+test('the same room on both sides of the dot', async () => {
+  await page.viewport(1280, 800);
+  const { container } = render(
+    <div style={{ fontSize: 16 }}>
+      <InfoLine items={[<b key="a">5 關</b>, <b key="b">約 6 小時</b>]} />
+    </div>,
+  );
+  const [a, b] = [...container.querySelectorAll('b')].map((x) => x.getBoundingClientRect());
+  const dot = (container.querySelector('.ui-sepdot') as HTMLElement).getBoundingClientRect();
+  expect(Math.abs(dot.left - a.right - (b.left - dot.right))).toBeLessThanOrEqual(1);
+});

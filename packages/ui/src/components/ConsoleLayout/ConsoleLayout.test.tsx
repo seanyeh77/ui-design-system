@@ -345,3 +345,18 @@ test('a title longer than a phone is cut, not wider than the page', async () => 
   expect(top.scrollWidth).toBeLessThanOrEqual(top.clientWidth);
   await page.viewport(1280, 800);
 });
+
+test('a very long status wraps inside the top bar, side by side and stacked', async () => {
+  const text = '冷卻水塔 2 號風扇轉速低於設定值，已自動切換備援風扇，請於今天 18:00 前到場確認並回報處理結果給值班人員與設備廠商';
+  for (const width of [1280, 700, 390]) {
+    await page.viewport(width, 800);
+    const { container, unmount } = render(<ConsoleLayout title="機房" status={text} main={<div />} side={<div />} />);
+    const bar = (container.querySelector('.ui-console-top') as HTMLElement).getBoundingClientRect();
+    const box = (container.querySelector('.ui-console-status') as HTMLElement).getBoundingClientRect();
+    expect(box.left, `${width}`).toBeGreaterThanOrEqual(bar.left);
+    expect(box.right, `${width}`).toBeLessThanOrEqual(bar.right);
+    expect(box.bottom, `${width}`).toBeLessThanOrEqual(bar.bottom + 1);
+    unmount();
+  }
+  await page.viewport(1280, 800);
+});

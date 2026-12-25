@@ -30,12 +30,14 @@ const box = (root: Element, q: string) => {
 };
 const near = (a: number, b: number, what: string) => expect(Math.abs(a - b), what).toBeLessThanOrEqual(1);
 
-test('in a Card without a frame the tools, tabs, conditions and page numbers are on the edges of the table', async () => {
+test('the tools, tabs, conditions and page numbers: on the edges of the table on phones, 16 px inside the frame from 600 px', async () => {
   for (const width of [390, 960, 1280, 1920]) {
     await page.viewport(width, 800);
     for (const summary of [false, true]) {
       const { container, unmount } = render(<Page>{table(24, summary)}</Page>);
-      const edge = box(container, '.ui-dt-scroll');
+      const outer = box(container, '.ui-dt-scroll');
+      const inset = width < 600 ? 0 : 16;
+      const edge = { left: outer.left + inset, right: outer.right - inset };
       const at = `${width} px${summary ? ', summary' : ''}`;
       for (const q of ['.ui-dt-tools > :first-child', '.ui-dt-foot']) near(box(container, q).left, edge.left, `${q} at ${at}`);
       near(box(container, '.ui-dt-primary').right, edge.right, `action at ${at}`);
@@ -73,11 +75,11 @@ test('a framed Card keeps 16 px beside the tools; the bulk bar keeps its padding
   const edge = box(bare, '.ui-dt-scroll');
   near(box(bare, '.ui-dt-bulk').left, edge.left, 'bulk bar');
   near(box(bare, '.ui-dt-bulk-lead').left, edge.left + 16, 'bulk count');
-  // A condition applied: its chips start at the table's edge too.
+  // A condition applied: its chips start with the tools.
   fireEvent.click(bare.querySelector('.ui-dt-filterbtn') as Element);
   fireEvent.click(await screen.findByRole('checkbox', { name: /open/ }));
   await expect.poll(() => bare.querySelector('.ui-dt-chip')).not.toBeNull();
-  near(box(bare, '.ui-dt-chip').left, box(bare, '.ui-dt-scroll').left, 'chip');
+  near(box(bare, '.ui-dt-chip').left, box(bare, '.ui-dt-scroll').left + 16, 'chip');
 });
 
 test('fold: the tools not in use are put away, one in use, the settings and the action stay; remembered under storageKey', async () => {

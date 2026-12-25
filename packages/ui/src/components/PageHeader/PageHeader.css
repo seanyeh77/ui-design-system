@@ -23,6 +23,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+@media (min-width: 600px) {
+  .ui-pagehead-title {
+    font-size: var(--text-h2);
+  }
+}
 /* The status and the facts on one line, one size: the Badge takes the size of the text beside it. */
 .ui-pagehead-meta {
   display: flex;

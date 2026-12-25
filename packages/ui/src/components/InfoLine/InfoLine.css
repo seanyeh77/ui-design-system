@@ -8,3 +8,8 @@
 .ui-infoline-sep {
   color: var(--ink-muted);
 }
+/* The plain space after the dot (where the line may break) is about 0.28 em: the margin gives only the rest, so the
+   room on both sides of the dot is the same 0.45 em. */
+.ui-infoline-sep .ui-sepdot {
+  margin-right: 0.17em;
+}

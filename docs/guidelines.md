@@ -15,9 +15,9 @@
 ## 外觀
 
 - 淺色是暖灰中性色，深色是純黑底（`#000000`）配中性灰，卡片和浮層靠 1 px 框線分開；主題有自動（跟隨系統）、淺色、深色。強調色預設 `#2457d6`，使用者可以自訂；中量使用：主要按鈕、連結、圖示、標籤與選取狀態。
-- 頁面的區塊：Page、Grid 裡的 `Card` 在每個寬度都沒有框、在頁面底色上，用標題、區塊間距和上方一條線分組（手機上下內距減半，頁面第一個區塊上方沒有線）；KPI 是卡片（陰影），手機（600 px 以下）在 Grid 裡兩張一排；Alert、DangerZone、SettingsSection 在手機改成貼齊螢幕左右的區段，中間 8 px 的頁面底色。同一種區塊在每個寬度底色相同。卡片裡不放卡片：區塊裡再分區用 `surface-sub` 底色或分隔線。手機的第一屏至少一半是內容（`ui check` 在 390 px 量 AppShell、ConsoleLayout 的頁面，外距、內距和間距算空白）：最重要的內容放最上面。
+- 頁面的區塊：Page、Grid 裡的 `Card` 在每個寬度都在頁面底色上。600 px 以上有一圈 1 px `line` 圓角框、沒有陰影；`columns={[2, 1]}` 的窄欄沒有框。手機沒有框，上下內距減半。線只用在兩個同類區塊之間：第一塊上方、搜尋框和 KPI 下面都不加線，自己也不要加。KPI 是卡片（陰影），手機（600 px 以下）在 Grid 裡兩張一排；Alert、DangerZone、SettingsSection 在手機改成貼齊螢幕左右的區段，中間 8 px 的頁面底色。同一種區塊在每個寬度底色相同。卡片裡不放卡片：區塊裡再分區用 `surface-sub` 底色或分隔線。手機的第一屏至少一半是內容（`ui check` 在 390 px 量 AppShell、ConsoleLayout 的頁面，外距、內距和間距算空白）：最重要的內容放最上面。
 - 自己的 CSS 只用 token（`var(--surface)`、`var(--space-4)`；Tailwind 用 `bg-surface`、`text-ink-muted`），不用 Tailwind 內建的顏色、圓角和陰影。強調色的文字讀 `accent-text`，不讀 `accent`。
-- 密度（`setDensity`，見 [theme.md](theme.md)）：區塊內距 `card-padding`、區塊間距 `block-gap`、標題到內容 `title-gap` 一起變；標準 16／16／8 px，緊湊 12／8／4，寬鬆 24／24／12，手機區塊間距一律 8 px；區塊間距不大於內距。`Grid` 左右兩欄之間至少 24 px，不跟著密度縮小。預設依裝置：觸控標準、滑鼠緊湊。圓角 `radius-xs` 4 px 到 `radius-lg` 12 px（數值見 [theme.md](theme.md)）。
+- 密度（`setDensity`，見 [theme.md](theme.md)）：區塊內距 `card-padding`、區塊間距 `block-gap`、標題到內容 `title-gap` 一起變；標準 16／24／8 px，緊湊 12／16／4，寬鬆 24／32／12，手機區塊間距一律 8 px。`Grid` 左右兩欄之間至少 24 px，不跟著密度縮小。預設依裝置：觸控標準、滑鼠緊湊。圓角 `radius-xs` 4 px 到 `radius-lg` 12 px（數值見 [theme.md](theme.md)）。
 
 ## 字體與圖示
 
@@ -38,7 +38,7 @@
 ## 版面
 
 - Dashboard 類用 `AppShell`；監控畫面用 `ConsoleLayout`；程式碼工具用 `Workbench`；展示類（產品介紹、說明網站）只用頂部導覽，見 [layout.md](layout.md)。
-- 內容滿版，`Page` 上下排區塊，`Grid` 排卡片；多張卡片上下排一律用 Page（Grid 的一欄放一個 Page），不自己包 `div` 加 `gap` 或 `margin`，區塊之間才都是 `block-gap`；主卡旁邊一疊小卡用 `Grid columns={[2, 1]} align="stretch"`，小卡平分高度、兩欄底部對齊。`Grid` 排卡片：等寬 `columns={3}`，不等寬給比例 `columns={[2, 1]}`（主要內容加側欄）。每個區塊一張 `Card`。
+- 內容滿版，`Page` 上下排區塊，`Grid` 排卡片；多張卡片上下排一律用 Page（Grid 的一欄放一個 Page），不自己包 `div` 加 `gap` 或 `margin`，區塊之間才都是 `block-gap`；同一排卡片的按鈕和資訊放 Card 的 `footer`（固定在卡片底部），高度才會一致；主卡旁邊一疊小卡用 `Grid columns={[2, 1]} align="stretch"`，小卡平分高度、兩欄底部對齊。`Grid` 排卡片：等寬 `columns={3}`，不等寬給比例 `columns={[2, 1]}`（主要內容加側欄）。每個區塊一張 `Card`。
 - 頁面標題只出現一次：清單頁、Dashboard、設定頁寫在頂部列（AppShell `title`）；詳細頁是那筆資料的名稱，寫在 `PageHeader`，AppShell 不給 `title`。麵包屑放在內容最上方（`Breadcrumb`），不放頂部列。
 - 斷點：手機小於 600 px、平板 600 到 959 px、桌面 960 px 以上（大螢幕 1280 px 以上）。AppShell 的導覽另以 1024 px 為界：600 到 1024 px（含 1024 px）改成導覽抽屜，大於 1024 px 有側邊欄，小於 600 px 改成底部分頁列。手機上長文字靠左。
 

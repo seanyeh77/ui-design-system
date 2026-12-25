@@ -32,6 +32,12 @@ function gaps(): number[] {
     const below = blocks
       .filter((b) => b.top >= a.bottom - 1 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > Math.min(a.width, b.width) / 2)
       .sort((x, y) => x.top - y.top)[0];
+    // Under two columns of different lengths, only the longer one is next to the block below.
+    if (
+      below &&
+      blocks.some((c) => c !== a && c.bottom > a.bottom + 1 && c.bottom <= below.top + 1 && Math.min(c.right, below.right) > Math.max(c.left, below.left))
+    )
+      continue;
     if (below) out.push(Math.round(below.top - a.bottom));
   }
   return out;
@@ -43,7 +49,7 @@ test.each([390, 412, 1280])('%i px: every vertical gap between neighbouring bloc
   const g = gaps();
   expect(g.length).toBeGreaterThan(5);
   expect([...new Set(g)], `gaps ${g.join(', ')}`).toHaveLength(1);
-  expect(g[0]).toBe(w < 600 ? 8 : 16);
+  expect(g[0]).toBe(w < 600 ? 8 : 24);
   unmount();
   await page.viewport(1280, 800);
 });
@@ -68,6 +74,6 @@ test('a stretched Grid: a Page beside a tall card fills its column, so the next 
     </Page>,
   );
   const g = gaps();
-  expect([...new Set(g)], `gaps ${g.join(', ')}`).toEqual([16]);
+  expect([...new Set(g)], `gaps ${g.join(', ')}`).toEqual([24]);
   unmount();
 });

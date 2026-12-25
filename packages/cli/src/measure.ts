@@ -32,6 +32,8 @@ export interface Findings {
   /** Vertical gaps between neighbouring blocks (cards, KPIs, alerts, settings sections) in one column, when a page has
    *  more than one: each distinct gap in px with how often it occurs and one example. Empty when they are all equal. */
   blockGaps: string[];
+  /** Buttons that end the cards of one row at different heights. */
+  cardButtons: string[];
   /** Characters a word, a figure, ASCII punctuation or an icon can stand in for (guidelines: no special characters):
    *  ⚠ ▲ ▼ → ≤ × ± ・ · — – … § ✓ and emoji, in shown text and in names (aria-label, title). */
   special: string[];
@@ -62,6 +64,7 @@ export function measure(): Findings {
     centered: [],
     docScroll: '',
     blockGaps: [],
+    cardButtons: [],
     special: [],
     contentShare: null,
   };
@@ -616,6 +619,14 @@ export function measure(): Findings {
         )
         .sort((x, y) => x.r.top - y.r.top)[0];
       if (!below) continue;
+      // Under two columns of different lengths only the longer one is next to the block below.
+      if (
+        rects.some(
+          (c) =>
+            c !== a && c.r.bottom > a.r.bottom + 1 && c.r.bottom <= below.r.top + 1 && Math.min(c.r.right, below.r.right) > Math.max(c.r.left, below.r.left),
+        )
+      )
+        continue;
       const gap = Math.round(below.r.top - a.r.bottom);
       if (gap < 1 || gap >= 96) continue;
       const x = (Math.max(a.r.left, below.r.left) + Math.min(a.r.right, below.r.right)) / 2;
@@ -626,6 +637,26 @@ export function measure(): Findings {
       else seen.set(gap, { n: 1, ex: `${describe(a.el)} → ${describe(below.el)}` });
     }
     if (seen.size > 1) out.blockGaps = [...seen].sort((x, y) => y[1].n - x[1].n).map(([gap, v]) => `${gap} px ×${v.n} (${v.ex})`);
+  }
+  // 9. A row of cards that each end with a button: the buttons are level.
+  for (const grid of document.querySelectorAll<HTMLElement>('.ui-grid:not(.is-ratio)')) {
+    const rows = new Map<number, { card: HTMLElement; top: number }[]>();
+    for (const card of grid.querySelectorAll<HTMLElement>(':scope > .ui-card')) {
+      if (!visible(card)) continue;
+      const end = card.lastElementChild;
+      const btn = end && !end.matches('.ui-card-head') ? (end.matches('.ui-btn') ? end : [...end.querySelectorAll('.ui-btn')].pop()) : null;
+      // Only a button that is the end of the card, not one inside a form, a table or a list.
+      if (!btn || btn.closest('form, table, ul, ol, .ui-dt, .ui-tree, .ui-alert, .ui-empty')) continue;
+      const c = card.getBoundingClientRect();
+      const row = rows.get(Math.round(c.top)) ?? [];
+      row.push({ card, top: btn.getBoundingClientRect().top });
+      rows.set(Math.round(c.top), row);
+    }
+    for (const row of rows.values()) {
+      const tops = row.map((x) => x.top);
+      const off = Math.round(Math.max(...tops) - Math.min(...tops));
+      if (off > 2) out.cardButtons.push(`${row.length} cards from ${describe(row[0].card)}, ${off} px apart`);
+    }
   }
   // Special characters: in text that shows and in names, not in code (a path or a snippet is the data itself).
   {

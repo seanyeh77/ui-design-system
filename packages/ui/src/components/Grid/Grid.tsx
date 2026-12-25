@@ -7,7 +7,8 @@ export type GridRatio = readonly [number, number] | readonly [number, number, nu
 
 export interface GridProps {
   /** Equal columns from 1280 px (960–1279 px: 4 becomes 2, 6 becomes 3; 600–959 px: 2; under 600 px: 1), or a ratio
-   *  such as [2, 1] for a main column and an aside (one column under 960 px). Default 3. */
+   *  such as [2, 1] for a main column and an aside (one column under 960 px): the Cards of a column at most half as
+   *  wide as the other have no frame, only a line between them. Default 3. */
   columns?: 1 | 2 | 3 | 4 | 6 | GridRatio;
   /** The cards, one per cell. Several cards in one column: wrap them in a Page, which then stacks them 24 px apart. */
   children: React.ReactNode;
@@ -29,9 +30,12 @@ export function Grid({ columns = 3, align, children, className }: GridProps) {
       'Grid',
       `columns=[${ratio.join(', ')}] has a part that is not a positive number. Give each column's share, e.g. [2, 1].`,
     );
+    // The narrow one of two columns, at most half as wide: its Cards have no frame (styles/base.css).
+    const [a, b] = ratio;
+    const aside = ratio.length !== 2 ? null : a >= 2 * b ? 'is-aside-2' : b >= 2 * a ? 'is-aside-1' : null;
     const template = ratio.map((n) => `minmax(0, ${n > 0 ? n : 1}fr)`).join(' ');
     return (
-      <div className={cx('ui-grid', 'is-ratio', alignCls, className)} style={{ '--grid-ratio': template } as React.CSSProperties}>
+      <div className={cx('ui-grid', 'is-ratio', aside, alignCls, className)} style={{ '--grid-ratio': template } as React.CSSProperties}>
         {children}
       </div>
     );

@@ -1,5 +1,21 @@
 # @seanyeh77/ui
 
+## 0.103.0
+
+### Minor Changes
+
+- 頁面少了很多橫線，標題比較容易找到。Page、Grid 裡的 Card 在 600 px 以上有一圈圓角框，上方不再有線；`columns={[2, 1]}` 的窄欄沒有框，只在兩塊之間有線。手機上線也只留在兩塊之間。區塊間距加大（標準 24 px、緊湊 16 px、寬鬆 32 px，手機 8 px 不變）；PageHeader 標題加大到 31 px；Card 裡的 Markdown 內文是灰字；DataTable 沒有直線，Card 裡沒有標題和工具列時表頭是框的最上緣。
+  
+  Card 新增 `footer`：固定在卡片底部，一排卡片的資訊和按鈕會在同一高度。`ui check` 會擋同一排卡片裡高度不一的按鈕；把按鈕移到 `footer` 即可。
+  
+  ConsoleLayout：很長的 `status` 在頂列裡換行，不再超出。
+  
+  InfoLine：圓點左右的間距相同。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.103.0
+
 ## 0.102.0
 
 ### Minor Changes

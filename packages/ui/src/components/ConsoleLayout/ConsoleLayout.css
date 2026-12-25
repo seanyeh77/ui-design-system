@@ -69,9 +69,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ui-console-status,
 .ui-console-clock {
   white-space: nowrap;
+}
+/* Longer than its line: it wraps, inside the bar. */
+.ui-console-status {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .ui-console-kpis {
   display: flex;
@@ -91,6 +96,7 @@
   flex: none;
 }
 .ui-console-top.is-fixed .ui-console-status {
+  white-space: nowrap;
   margin-left: auto;
   max-width: 50%;
   overflow: hidden;
