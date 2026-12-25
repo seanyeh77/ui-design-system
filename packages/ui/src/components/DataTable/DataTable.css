@@ -912,16 +912,17 @@
   cursor: default;
 }
 
-/* The summary tabs and the page's primary action (action) on one row, the action at its right end. */
+/* The summary tabs on a row of their own (the tools are in the Card's title row, or there are none). */
 .ui-dt-top {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
 }
+/* The page's primary action (action): last in the group of buttons at the right end. No auto margin: it would take the
+   group's free room and leave the other buttons in the middle. */
 .ui-dt-primary {
   flex: none;
-  margin-left: auto;
   display: flex;
   align-items: center;
 }
@@ -1641,12 +1642,17 @@
 .ui-card.is-flush > .ui-dt:first-child {
   padding-top: var(--space-4);
 }
+/* The tools, conditions, tabs and the line of columns: 16 px inside a framed Card, on the table's own edges in a Card
+   without a frame (--flush-inset, Card.css). The bulk bar has a ground: that reaches the edges, its content does not. */
 .ui-card.is-flush > .ui-dt > :not(.ui-dt-scroller) {
+  padding-inline: var(--flush-inset);
+}
+.ui-card.is-flush > .ui-dt > .ui-dt-bulk {
   padding-inline: var(--space-4);
 }
 /* A margin here: the page numbers that fit are counted from this row's own width (Pages.tsx). */
 .ui-card.is-flush > .ui-dt > .ui-dt-foot {
-  margin-inline: var(--space-4);
+  margin-inline: var(--flush-inset);
   padding-inline: 0;
 }
 /* Nothing under the table (no page numbers, no line of columns): the last row ends at the card's edge, without an empty
@@ -1661,8 +1667,8 @@
   border-inline: 0;
   border-radius: 0;
 }
-/* In a padless Card the first column's text starts at the Card's content edge (the Card padding, 16 px), the same
-   left edge as the toolbar above and the KPI cards and Cards around it. */
+/* In a padless Card the first column's text starts 16 px from the table's edge: in a framed Card the same left edge as
+   the toolbar above and the KPI cards and Cards around it. */
 /* Table rows, not cards. */
 .ui-card.is-flush > .ui-dt:not(.is-cards) .ui-dt-row > .ui-dt-cell:first-child:not(.ui-dt-sel, .ui-dt-exp) {
   padding-left: var(--space-4);

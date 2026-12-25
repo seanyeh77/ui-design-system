@@ -5,6 +5,8 @@
 
 /* Card, and no card inside a card: card-styled components inside a Card (or inside another card-styled component) lose their shadow */
 .ui-card {
+  /* padding: false: the room beside a DataTable's tools and page numbers. 0 where the Card has no frame (base.css). */
+  --flush-inset: var(--space-4);
   box-sizing: border-box;
   min-width: 0;
   padding: var(--card-padding);

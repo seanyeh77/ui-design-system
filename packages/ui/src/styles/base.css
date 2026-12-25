@@ -158,6 +158,7 @@ html.ui-theme-fade * {
 /* A Card in a Page or a Grid: no frame at every width, on the page ground, grouped by its title, the space between
    blocks and a line above it. KPI cards stay cards. */
 :is(.ui-page, .ui-grid) > .ui-card {
+  --flush-inset: 0px;
   padding-inline: 0;
   border-top: 1px solid var(--line);
   border-radius: 0;
@@ -169,6 +170,7 @@ html.ui-theme-fade * {
 }
 /* A Grid that holds KPI cards (in a cell, or in a column's Page) keeps its Cards framed too: one row, one look. */
 :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card) {
+  --flush-inset: var(--space-4);
   padding-inline: var(--card-padding);
   border-top: 0;
   border-radius: var(--radius-lg);
