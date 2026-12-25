@@ -17,6 +17,9 @@ export interface SignupCardProps {
   description?: React.ReactNode;
   /** Other ways to sign up, under the form after 「或」: [{ id: 'google', onClick }, { id: 'keycloak', label: '使用 Keycloak 登入', href }]. */
   providers?: AuthProvider[];
+  /** What the name and email start with, e.g. when the reader comes back from 「請查看信箱」 to correct the address. Never
+   *  the password. */
+  defaultValue?: { name?: string; email?: string };
   /** Under the name: who sees it (「會顯示在成員清單」). */
   nameHint?: string;
   /** The shortest password, in characters. Default 8. */
@@ -40,8 +43,8 @@ export interface SignupCardProps {
  *  ways to sign up (Google). The same card as LoginCard. */
 export function SignupCard(p: SignupCardProps) {
   const id = React.useId();
-  const [name, setName] = React.useState('');
-  const [mail, setMail] = React.useState('');
+  const [name, setName] = React.useState(p.defaultValue?.name ?? '');
+  const [mail, setMail] = React.useState(p.defaultValue?.email ?? '');
   const [pass, setPass] = React.useState('');
   const [tried, setTried] = React.useState(false);
   const min = p.minPassword ?? 8;

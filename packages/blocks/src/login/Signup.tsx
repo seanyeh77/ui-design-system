@@ -18,6 +18,8 @@ export function Signup({ brand, signUp, resend, loginHref, providers, descriptio
   const [error, setError] = React.useState<SignupCardProps['error']>(null);
   const [loading, setLoading] = React.useState(false);
   const [sentTo, setSentTo] = React.useState<string | null>(null);
+  // Kept for 「修改 Email」: the form comes back filled, without the password.
+  const [filled, setFilled] = React.useState<{ name: string; email: string }>();
   if (sentTo)
     return (
       <CheckMail
@@ -32,6 +34,7 @@ export function Signup({ brand, signUp, resend, loginHref, providers, descriptio
     <SignupCard
       brand={brand}
       description={description}
+      defaultValue={filled}
       providers={providers}
       links={[{ label: '已有帳號，前往登入', href: loginHref }]}
       loading={loading}
@@ -41,7 +44,10 @@ export function Signup({ brand, signUp, resend, loginHref, providers, descriptio
         try {
           const bad = await signUp(v);
           setError(bad);
-          if (!bad) setSentTo(v.email);
+          if (!bad) {
+            setFilled({ name: v.name, email: v.email });
+            setSentTo(v.email);
+          }
         } catch {
           setError({ password: '無法連線，請確認網路後再試一次。' });
         } finally {

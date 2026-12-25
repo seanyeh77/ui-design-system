@@ -41,3 +41,15 @@ test('SignupCard: an error from the server shows under its field and takes focus
   expect(described(mail)).toBe('這個 Email 已經註冊，請直接登入。');
   expect(document.activeElement).toBe(mail);
 });
+
+test('SignupCard defaultValue: the name and email come back filled, the password does not', async () => {
+  const onSubmit = vi.fn();
+  render(<SignupCard onSubmit={onSubmit} defaultValue={{ name: '小明', email: 'ming@example.con' }} />);
+  const mail = screen.getByLabelText('Email') as HTMLInputElement;
+  expect([(screen.getByLabelText('名稱') as HTMLInputElement).value, mail.value]).toEqual(['小明', 'ming@example.con']);
+  expect((screen.getByLabelText('密碼') as HTMLInputElement).value).toBe('');
+  const user = userEvent.setup();
+  await user.type(mail, '{Backspace}m');
+  await user.type(screen.getByLabelText('密碼'), 'long-enough{Enter}');
+  expect(onSubmit).toHaveBeenCalledWith({ name: '小明', email: 'ming@example.com', password: 'long-enough' });
+});

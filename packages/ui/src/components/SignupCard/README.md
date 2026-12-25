@@ -19,6 +19,7 @@
 - 空的欄位、不完整的 Email、太短的密碼由卡片自己檢查，通過才呼叫 `onSubmit`；伺服器回來的錯誤用 `error`，寫原因和修正方式。
 - 密碼規則一開始就看得到：預設「至少 8 個字元」，長度用 `minPassword` 改；還有其他規則時寫進 `passwordHint`，由伺服器檢查後放進 `error.password`。
 - `providers`（Google、Keycloak 等）和 `links` 的寫法和位置同 LoginCard。
+- 從「請查看信箱」回來修改 Email 時，用 `defaultValue={{ name, email }}` 帶回填過的內容；密碼要重新輸入。
 - 名稱會給別人看時，用 `nameHint` 寫清楚誰看得到。
 
 ## 細節
