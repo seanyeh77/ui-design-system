@@ -59,7 +59,7 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-h2);
-  /* Less than the ::before under it, which sets the height, also in a taller fallback font. */
+  /* Less than the ::after under it, which sets the height, also in a taller fallback font. */
   line-height: 0.8;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -67,8 +67,9 @@
   color: var(--ink);
 }
 /* The height of the line and where its baseline is, of the full size: a long figure made smaller to fit (an inline
-   font-size) stands on the same baseline as the others of its row, and what is under it stays level. */
-.ui-kpi-value::before {
+   font-size) stands on the same baseline as the others of its row, and what is under it stays level.
+   Not ::before: only the first box of a line is never replaced by 「…」, and that has to be the figure. */
+.ui-kpi-value::after {
   content: '';
   display: inline-block;
   height: calc(var(--text-h2) * 1.15);
@@ -190,7 +191,7 @@
 .ui-kpi.is-compact .ui-kpi-value {
   font-size: 22px; /* token-exempt: KpiCard compact number, one use */
 }
-.ui-kpi.is-compact .ui-kpi-value::before {
+.ui-kpi.is-compact .ui-kpi-value::after {
   height: 30px;
   vertical-align: -7px;
 }
@@ -245,7 +246,7 @@
 .ui-kpi.is-hero .ui-kpi-value {
   font-size: var(--text-display);
 }
-.ui-kpi.is-hero .ui-kpi-value::before {
+.ui-kpi.is-hero .ui-kpi-value::after {
   height: calc(var(--text-display) * 1.1);
   vertical-align: calc(var(--text-display) * -0.2018);
 }
