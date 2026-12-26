@@ -165,9 +165,6 @@ html.ui-theme-fade * {
   background: transparent;
   box-shadow: none;
 }
-:is(.ui-page, .ui-grid) > .ui-card.is-flush > .ui-card-head {
-  padding-inline: 0;
-}
 @media (max-width: 599px) {
   :is(.ui-page, .ui-grid) > :is(.ui-card, .ui-page, .ui-grid:not(:has(> .ui-kpi))) + .ui-card,
   :is(.ui-page, .ui-grid) > :is(.ui-card, .ui-page, .ui-grid:not(:has(> .ui-kpi))) + :is(.ui-page, .ui-grid) > .ui-card:first-child,
@@ -187,9 +184,6 @@ html.ui-theme-fade * {
   }
   :is(.ui-page, .ui-grid) > .ui-card.is-flush {
     padding-inline: 0;
-  }
-  :is(.ui-page, .ui-grid) > .ui-card.is-flush > .ui-card-head {
-    padding-inline: var(--card-padding);
   }
   .ui-grid.is-aside-1:not(:has(> .ui-kpi, > .ui-page > .ui-kpi)) > .ui-card:nth-child(odd),
   .ui-grid.is-aside-1:not(:has(> .ui-kpi, > .ui-page > .ui-kpi)) > .ui-page:nth-child(odd) > .ui-card,
@@ -222,9 +216,6 @@ html.ui-theme-fade * {
 :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card).is-flush {
   padding-inline: 0;
 }
-:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card).is-flush > .ui-card-head {
-  padding-inline: var(--card-padding);
-}
 /* Phones: the blocks that are framed cards on desktop (KpiCard, SettingsSection, Alert, DangerZone, a settings Card, a
    Card beside KPI cards) are sections instead of floating cards: edge to edge (past the page's side padding,
    --page-gutter, set by AppShell), no radius or shadow, still on surface; the 8 px block-gap shows the page ground
@@ -247,10 +238,6 @@ html.ui-theme-fade * {
   .ui-settings-content > .ui-card.is-flush,
   :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card).is-flush {
     padding-inline: 0;
-  }
-  .ui-settings-content > .ui-card.is-flush > .ui-card-head,
-  :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card).is-flush > .ui-card-head {
-    padding-inline: max(var(--card-padding), var(--page-gutter, 0px));
   }
 }
 

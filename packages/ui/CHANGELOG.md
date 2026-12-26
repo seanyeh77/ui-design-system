@@ -1,5 +1,21 @@
 # @seanyeh77/ui
 
+## 0.113.0
+
+### Minor Changes
+
+- PasskeyLogin 等待 passkey 時可以改用登入碼；沒有內距的 Card 對齊標題、分頁和表格。
+  
+  - PasskeyLogin：
+    - `loading` 只讓送出的那個按鈕轉圈。passkey 一直沒有回應時，仍然可以切到登入碼並送出。`onCode` 裡先取消還在等待的 passkey（`navigator.credentials.get({ signal })`）。
+    - `error.passkey` 除了一句話，也接受 `{ tone, title, text }`：`{ tone: 'warning', title: '請重新登入', text: '登入已過期。' }`。
+  - `padding={false}` 的 Card：標題、`Tabs` 的字、表格的工具列和第一欄在每種密度都離卡片邊緣 16 px；`Tabs` 和下面的工具列相隔 16 px。自己加的內距可以刪掉。
+  - `ui check` 的手機第一個畫面內容比例：TreeList 的每一列和按鈕一樣算整塊，一列一個名稱的樹不再被判成內容不足；選單或對話框開著時不檢查這一項。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.113.0
+
 ## 0.112.0
 
 ### Minor Changes

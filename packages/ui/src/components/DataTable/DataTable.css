@@ -1605,14 +1605,17 @@
 .ui-card.is-flush > .ui-dt {
   padding-bottom: var(--space-4);
 }
-.ui-card.is-flush > .ui-dt:first-child {
+.ui-card.is-flush > .ui-dt:is(:first-child, .ui-tabs + *) {
   padding-top: var(--space-4);
 }
-/* Nothing above the table: its headings are the top of the block's frame. */
-.ui-card.is-flush > .ui-dt:first-child:not(:has(> :not(.ui-dt-probe, .ui-visually-hidden) ~ .ui-dt-scroller)) {
+/* Nothing above the table: its headings are the top of the block's frame, or stand on the baseline of the tabs. */
+.ui-card.is-flush > .ui-dt:is(:first-child, .ui-tabs + *):not(:has(> :not(.ui-dt-probe, .ui-visually-hidden) ~ .ui-dt-scroller)) {
   padding-top: 0;
 }
-.ui-card.is-flush > .ui-dt:first-child:not(:has(> :not(.ui-dt-probe, .ui-visually-hidden) ~ .ui-dt-scroller)) > .ui-dt-scroller > .ui-dt-scroll {
+.ui-card.is-flush
+  > .ui-dt:is(:first-child, .ui-tabs + *):not(:has(> :not(.ui-dt-probe, .ui-visually-hidden) ~ .ui-dt-scroller))
+  > .ui-dt-scroller
+  > .ui-dt-scroll {
   border-top: 0;
 }
 /* The tools, conditions, tabs and the line of columns: 16 px inside a framed Card, on the table's own edges in a Card

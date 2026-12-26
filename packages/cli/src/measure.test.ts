@@ -407,6 +407,12 @@ test('content share: a phone page of padded cards is under 50 %, dense sections 
   assert.ok(tight && tight.pct >= 60, `rows of parts: ${JSON.stringify(tight)}`);
   const loose = (await run(list(32), 390)).contentShare;
   assert.ok(loose && loose.pct < 50, `rows with 32 px above and below: ${JSON.stringify(loose)}`);
+  // A tree row with one short name is a control as tall as a touch target: it counts whole.
+  const tree = shell(
+    `<div role="tree">${Array.from({ length: 24 }, (_, i) => `<div role="treeitem" style="padding:12px 0"><div style="display:flex"><div style="line-height:24px">分類 ${i}</div></div></div>`).join('')}</div>`,
+  );
+  const names = (await run(tree, 390)).contentShare;
+  assert.ok(names && names.pct >= 50, `tree of names: ${JSON.stringify(names)}`);
   // A page whose content stops early, and a component outside a page frame, are not judged.
   assert.equal((await run(shell('<section style="padding:40px">一張卡片</section>'), 390)).contentShare, null);
   assert.equal((await run(airy.replace('ui-shell', 'demo'), 390)).contentShare, null);

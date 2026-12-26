@@ -752,7 +752,10 @@ export function measure(): Findings {
     }
     const things =
       'img, svg, canvas, video, input, select, textarea, button, [role=button], [role=switch], [role=checkbox], [role=radio], [role=slider], [role=tab], [role=img], [role=progressbar], [role=meter]';
-    for (const el of document.body.querySelectorAll(things)) {
+    // A tree row is one control, pressed anywhere along it, and at least 48 px tall on a phone: it counts whole, as a button
+    // does. An item that holds its children too (nested markup) is not a row.
+    const treeRow = '[role=treeitem]:not(:has([role=treeitem], [role=group]))';
+    for (const el of document.body.querySelectorAll(`${things}, ${treeRow}`)) {
       if (el.parentElement?.closest('svg, button, [role=button], [role=img]') || !visible(el)) continue;
       const r = el.getBoundingClientRect();
       if (r.width > 1 && r.height > 1) rects.push(r);

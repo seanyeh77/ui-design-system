@@ -874,3 +874,14 @@ SeanYeh 問（原話）：「你覺得輸入匡什麼時候要用橫的，什麼
 
 - `FormRow` 在表單寬 480 px 以上時橫排。
 - 按鈕由 FormGrid 新的 `actions` 排，和欄位右邊切齊。
+
+## 2026-12-27 Kura 升到 0.112.0 後的缺口
+
+Kura 升級後回報五件：等待 passkey 時不能送出登入碼、PasskeyLogin 的錯誤只能放一句紅色的話、`padding={false}` 的 Card 裡分頁和標題沒有對齊表格、`ui check` 把只有名稱的樹和開著選單的頁面判成內容不到 50 %。照常設授權做，沒有另外問 SeanYeh。
+
+### AI 定的細節（待確認）
+
+- PasskeyLogin 不加 `onViewChange`，也不把 `loading` 分成兩個：元件記得是哪個按鈕送出的，只有那個按鈕轉圈。
+- `error.passkey` 可以給 `{ tone, title, text }`，`tone` 只有 `danger`（預設）和 `warning`。
+- `padding={false}` 的 Card 裡標題固定離邊緣 16 px，不跟著密度；`Tabs` 的字對齊標題，基準線仍到卡片兩邊；`Tabs` 和表格的工具列相隔 16 px。
+- `ui check` 的內容比例：樹的每一列整列可按，和按鈕一樣算整塊（只算字的話，一列一個名稱、列高 48 px 的樹最多約 46 %，不可能通過）；選單、對話框開著時不檢查。50 % 的門檻不變。

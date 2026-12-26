@@ -60,6 +60,12 @@
   font-weight: 700;
 }
 
+/* In a Card without padding the first name starts where the title and the table's text do; the baseline still reaches the
+   card's edges. */
+.ui-card.is-flush > .ui-tabs {
+  padding-inline: max(0px, calc(var(--flush-inset) - var(--space-3)));
+}
+
 /* Forced colors drop backgrounds and box shadows: the underline is drawn in Highlight and the baseline is a border. */
 @media (forced-colors: active) {
   .ui-tabs {

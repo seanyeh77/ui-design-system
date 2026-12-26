@@ -48,7 +48,7 @@ const HELP_CHECK = `ui check <file or URL>... | --dir DIR [path]... [--shots DIR
   controls of different heights in one toolbar row or one form row (a FormGrid row, fields side by side), paragraphs
   of two or more lines centered at 390 px (EmptyState and ErrorPage excepted), a first screen at 390 px that is
   less than 50 % content (an AppShell or ConsoleLayout page whose content fills that screen; margins, padding and
-  gaps are the rest), a document that scrolls around AppShell, a status badge with a shadow in a table or card, page CSS outside a cascade layer on element selectors (a
+  gaps are the rest; not measured while a menu or dialog is open), a document that scrolls around AppShell, a status badge with a shadow in a table or card, page CSS outside a cascade layer on element selectors (a
   reset, normalize or starter CSS: button, *, h1) that overrides a component, and the axe-core rules of WCAG 2.0, 2.1
   and 2.2 A and AA.
   Each measurement waits until the page's animations and transitions end (up to 1.5 s), so a fade is not measured
@@ -605,6 +605,8 @@ async function check(targets: string[], opts: CheckOptions) {
               await page.waitForTimeout(150);
               await run(() => waitForAnimations(page));
               const after = await run(() => page.evaluate(measure));
+              // An open menu or dialog covers the page: the first screen was measured without it.
+              if (trigger) after.contentShare = null;
               const found = problemsOf(newOnly(after), phone, opts.strict);
               if (errors.length > before) found.unshift('console errors: ' + errors.slice(before, before + 5).join(' | '));
               if (opts.axe) {

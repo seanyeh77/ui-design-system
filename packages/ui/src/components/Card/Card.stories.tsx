@@ -36,3 +36,30 @@ export const RowOfLinks = {
     </UI.Page>
   ),
 };
+
+/** Tabs over a table in a card without padding: the title, the tab names and the table's text share one left edge. */
+export const TabsOverTable = {
+  render: () => (
+    <UI.Page>
+      <UI.Card title="流程" padding={false}>
+        <UI.Tabs
+          label="流程"
+          value="runs"
+          items={[
+            { id: 'runs', label: '執行紀錄' },
+            { id: 'files', label: '檔案' },
+          ]}
+        />
+        <UI.DataTable
+          label="執行紀錄"
+          urlSync={false}
+          columns={[
+            { key: 'name', label: '課程' },
+            { key: 'facts', label: '內容' },
+          ]}
+          rows={COURSES.map((c) => ({ id: c.name, name: c.name, facts: c.facts.join('，') }))}
+        />
+      </UI.Card>
+    </UI.Page>
+  ),
+};

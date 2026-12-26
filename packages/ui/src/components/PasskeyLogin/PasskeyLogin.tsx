@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { tr } from '../../i18n';
-import { Alert } from '../Alert/Alert';
+import { Alert, type AlertProps } from '../Alert/Alert';
 import { AuthLayout } from '../AuthLayout/AuthLayout';
 import { Button } from '../Button/Button';
 import { TextField } from '../TextField/TextField';
@@ -9,6 +9,16 @@ import { includeIcons } from '../../icons/store';
 import phKey from '../../icons/ph/key';
 
 includeIcons(phKey);
+
+/** A message over the passkey button with a title or a tone: { tone: 'warning', title: '請重新登入', text: '…' }. */
+export interface PasskeyLoginMessage {
+  /** 'danger' (default): the attempt failed. 'warning': nothing failed, the person has to do something. */
+  tone?: Extract<AlertProps['tone'], 'warning' | 'danger'>;
+  /** One short line, bold. */
+  title?: string;
+  /** The cause and the fix; `backticks` are code. */
+  text: string;
+}
 
 export interface PasskeyLoginProps {
   /** The product's mark (an <svg> or <img>, 32 px tall) beside the brand name. */
@@ -34,10 +44,11 @@ export interface PasskeyLoginProps {
   codeFormat?: 'digits' | 'alphanumeric';
   /** One sentence over the code field on where to find the code: 「在已登入的裝置上查看登入碼。」; `backticks` are code. */
   codeDescription?: React.ReactNode;
-  /** Errors from your check, the cause and the fix; `backticks` are code. passkey: over the passkey button. code: under
-   *  the code field, which takes focus. */
-  error?: { passkey?: string; code?: string } | null;
-  /** The check is running: the button of the view on screen shows a spinner and ignores presses, keeping focus. */
+  /** Errors from your check, the cause and the fix; `backticks` are code. passkey: over the passkey button, a sentence or
+   *  { tone, title, text }. code: beside the label of the code field, which takes focus. */
+  error?: { passkey?: string | PasskeyLoginMessage; code?: string } | null;
+  /** The check is running: the button that started it (before any press, the one on screen) shows a spinner and ignores
+   *  presses, keeping focus. The other view still works: a passkey that never answers does not block the code. */
   loading?: boolean;
   /** Under the buttons, not in the code view: a minor action (<Button variant="quiet">稍後</Button>), what to do without
    *  the passkey. */
@@ -54,12 +65,16 @@ export function PasskeyLogin(p: PasskeyLoginProps) {
   const [byCode, setByCode] = React.useState(false);
   const [code, setCode] = React.useState('');
   const [bad, setBad] = React.useState(false);
+  // Which view the running check belongs to: the last one sent.
+  const [sentBy, setSentBy] = React.useState<'passkey' | 'code'>();
   // The error on screen when 「返回」 was pressed: about a code that is gone, so not shown again.
   const [old, setOld] = React.useState<string>();
   const sent = p.error?.code === old ? undefined : p.error?.code;
   const field = React.useRef<HTMLInputElement>(null);
   const codeButton = React.useRef<HTMLButtonElement>(null);
   const view = byCode && !!p.onCode;
+  const busy = !!p.loading && (sentBy ?? (view ? 'code' : 'passkey')) === (view ? 'code' : 'passkey');
+  const passkeyError = typeof p.error?.passkey === 'string' ? { text: p.error.passkey } : p.error?.passkey;
   const digits = p.codeFormat !== 'alphanumeric';
   const valid = new RegExp(`^${digits ? '\\d' : '[A-Za-z0-9]'}{${n}}$`).test(code);
   const wrong = digits
@@ -94,7 +109,10 @@ export function PasskeyLogin(p: PasskeyLoginProps) {
               setBad(!valid);
               setOld(undefined);
               if (!valid) field.current?.focus();
-              else if (!p.loading) p.onCode?.(code);
+              else if (!busy) {
+                setSentBy('code');
+                p.onCode?.(code);
+              }
             }}
           >
             <TextField
@@ -112,7 +130,7 @@ export function PasskeyLogin(p: PasskeyLoginProps) {
               autoComplete="one-time-code"
               error={err}
             />
-            <Button variant="primary" type="submit" loading={p.loading} className="ui-auth-btn">
+            <Button variant="primary" type="submit" loading={busy} className="ui-auth-btn">
               {action}
             </Button>
             <Button
@@ -134,8 +152,21 @@ export function PasskeyLogin(p: PasskeyLoginProps) {
   }
   return (
     <AuthLayout logo={p.logo} brand={p.brand} title={p.title || action} description={p.description} className={p.className}>
-      {p.error?.passkey ? <Alert tone="danger">{p.error.passkey}</Alert> : null}
-      <Button variant="primary" icon="key" loading={p.loading} className="ui-auth-btn" onClick={p.onPasskey}>
+      {passkeyError?.text ? (
+        <Alert tone={passkeyError.tone ?? 'danger'} title={passkeyError.title}>
+          {passkeyError.text}
+        </Alert>
+      ) : null}
+      <Button
+        variant="primary"
+        icon="key"
+        loading={busy}
+        className="ui-auth-btn"
+        onClick={() => {
+          setSentBy('passkey');
+          p.onPasskey();
+        }}
+      >
         {tr('用 passkey {action}', { action })}
       </Button>
       {p.onCode ? (

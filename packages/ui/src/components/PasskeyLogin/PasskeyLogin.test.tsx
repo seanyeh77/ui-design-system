@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -97,4 +98,43 @@ test('PasskeyLogin: title, a description with an element, and children under the
   expect(button('使用登入碼').compareDocumentPosition(button('稍後')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   await userEvent.setup().click(button('使用登入碼'));
   expect(screen.queryByRole('button', { name: '稍後' })).toBeNull();
+});
+
+test('PasskeyLogin: a passkey that never answers keeps its own button busy, not the code view', async () => {
+  const onPasskey = vi.fn();
+  const onCode = vi.fn();
+  function App() {
+    const [busy, setBusy] = React.useState(false);
+    return (
+      <PasskeyLogin
+        loading={busy}
+        onPasskey={() => {
+          setBusy(true);
+          onPasskey();
+        }}
+        onCode={(code) => {
+          setBusy(true);
+          onCode(code);
+        }}
+      />
+    );
+  }
+  render(<App />);
+  const user = userEvent.setup();
+  await user.click(button('用 passkey 登入'));
+  await user.click(button('用 passkey 登入'));
+  expect(onPasskey).toHaveBeenCalledTimes(1);
+  await user.click(button('使用登入碼'));
+  await user.type(screen.getByLabelText('登入碼'), '123456{Enter}');
+  expect(onCode).toHaveBeenCalledTimes(1);
+  // The code is on its way now: a second Enter does not send it again.
+  await user.keyboard('{Enter}');
+  expect(onCode).toHaveBeenCalledTimes(1);
+});
+
+test('PasskeyLogin: error.passkey with a tone and a title', () => {
+  render(<PasskeyLogin onPasskey={() => {}} error={{ passkey: { tone: 'warning', title: '請重新登入', text: '登入已過期。' } }} />);
+  const alert = screen.getByRole('status');
+  expect(alert.className).toContain('ui-alert-warning');
+  expect(alert.textContent).toBe('請重新登入登入已過期。');
 });

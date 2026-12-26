@@ -32,3 +32,8 @@ export const Vault = {
 
 /** No onCode: the passkey button alone. */
 export const PasskeyOnly = { render: () => <Demo onCode={undefined} /> };
+
+/** Nothing failed, but the person has to sign in again: error.passkey with a tone and a title. */
+export const SignInAgain = {
+  render: () => <Demo error={{ passkey: { tone: 'warning', title: '請重新登入', text: '登入已過期，請用 passkey 再登入一次。' } }} />,
+};

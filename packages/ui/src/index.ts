@@ -132,7 +132,7 @@ export type { LoadingBarProps } from './components/LoadingBar/LoadingBar';
 export { AuthLayout } from './components/AuthLayout/AuthLayout';
 export type { AuthLayoutProps, AuthLink } from './components/AuthLayout/AuthLayout';
 export { PasskeyLogin } from './components/PasskeyLogin/PasskeyLogin';
-export type { PasskeyLoginProps } from './components/PasskeyLogin/PasskeyLogin';
+export type { PasskeyLoginMessage, PasskeyLoginProps } from './components/PasskeyLogin/PasskeyLogin';
 export { LoginCard } from './components/LoginCard/LoginCard';
 export type { LoginCardProps } from './components/LoginCard/LoginCard';
 export { SignupCard } from './components/SignupCard/SignupCard';

@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { Button, Card, DataTable, Grid, InfoLine } from '../../index';
+import { Button, Card, DataTable, Grid, InfoLine, Page, Tabs } from '../../index';
 
 test('padding: false keeps 16 px around the title and the DataTable tools; the table reaches the card edges', () => {
   const { container } = render(
@@ -161,4 +161,44 @@ test('footer: the facts are level in a row where only one card has a small butto
   );
   const [a, b] = [...container.querySelectorAll('.ui-infoline')].map((el) => el.getBoundingClientRect().top);
   expect(Math.abs(a - b)).toBeLessThanOrEqual(1);
+});
+
+test('padding: false: the title, the tabs, the tools and the first column start at one place at every density', () => {
+  const { container } = render(
+    <div style={{ width: 900 }}>
+      <Page>
+        <Card title="流程" padding={false}>
+          <Tabs
+            value="a"
+            items={[
+              { id: 'a', label: '總覽' },
+              { id: 'b', label: '檔案' },
+            ]}
+          />
+          <DataTable label="流程" rows={[{ id: 1, name: 'ib_write_bw' }]} columns={[{ key: 'name', label: '程式' }]} />
+        </Card>
+      </Page>
+    </div>,
+  );
+  const box = (sel: string) => (container.querySelector(sel) as HTMLElement).getBoundingClientRect();
+  const textLeft = (sel: string) => {
+    const range = document.createRange();
+    range.selectNodeContents(container.querySelector(sel) as HTMLElement);
+    return range.getBoundingClientRect().left;
+  };
+  const root = document.documentElement;
+  const before = root.getAttribute('data-density');
+  try {
+    for (const density of ['compact', 'standard', 'comfortable']) {
+      root.setAttribute('data-density', density);
+      const left = box('.ui-card').left;
+      expect([textLeft('.ui-card-title'), textLeft('.ui-tab'), box('.ui-dt-tools > *').left].map((x) => Math.round(x - left))).toEqual([16, 16, 16]);
+      // The baseline reaches both edges, and the tools do not touch it.
+      expect(box('.ui-tabs').width).toBe(box('.ui-card').width);
+      expect(box('.ui-dt-tools').top - box('.ui-tabs').bottom).toBe(16);
+    }
+  } finally {
+    if (before) root.setAttribute('data-density', before);
+    else root.removeAttribute('data-density');
+  }
 });
