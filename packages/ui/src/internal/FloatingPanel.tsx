@@ -32,6 +32,8 @@ export interface FloatingPanelProps {
   /** Move focus into the panel when it opens: true (the first focusable element), false, or a CSS selector of the
    *  element to focus inside the panel (the first focusable element when none matches). Default true. */
   focusOnOpen?: boolean | string;
+  /** false: closing leaves the focus alone, for a panel whose choice moves it elsewhere. Default true (the trigger). */
+  returnFocus?: boolean | (() => boolean);
   children: React.ReactNode;
 }
 
@@ -51,6 +53,7 @@ export function FloatingPanel({
   delay = 0,
   id,
   focusOnOpen = true,
+  returnFocus = true,
   children,
   ...aria
 }: FloatingPanelProps) {
@@ -83,7 +86,14 @@ export function FloatingPanel({
           // Inside a boundary: slid sideways until it fits, rather than swapping its alignment.
           collisionAvoidance={within ? { side: 'flip', align: 'shift' } : undefined}
         >
-          <Popover.Popup ref={popup} id={id} className={className} aria-label={aria['aria-label']} initialFocus={initialFocus}>
+          <Popover.Popup
+            ref={popup}
+            id={id}
+            className={className}
+            aria-label={aria['aria-label']}
+            initialFocus={initialFocus}
+            finalFocus={typeof returnFocus === 'function' ? () => returnFocus() : returnFocus ? undefined : false}
+          >
             {children}
           </Popover.Popup>
         </Popover.Positioner>

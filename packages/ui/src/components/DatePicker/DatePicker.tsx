@@ -3,7 +3,7 @@ import { fmtDate, isoDay, parseDate, sameDay, today } from '../../format';
 import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { cx } from '../../internal/util';
-import { FieldErrorIcon, FieldLabel, FieldMessage, type FieldProps } from '../../internal/Field';
+import { FieldErrorIcon, FieldHead, FieldLabel, type FieldProps, useFieldText } from '../../internal/Field';
 import { FloatingPanel } from '../../internal/FloatingPanel';
 import { Calendar } from '../Calendar/Calendar';
 import { includeIcons } from '../../icons/store';
@@ -21,8 +21,8 @@ export interface DatePickerProps extends FieldProps {
   onChange: (value: Date | null) => void;
   /** Default 「可以直接輸入，例如 2026/11/14」; `backticks` are code. */
   hint?: string;
-  /** An error from your own check (「請選擇開始日期」): the cause and the fix. Red border, the warning icon and this line
-   *  under the field, announced when it appears. A date typed in the wrong format gets its own error. `backticks` are code. */
+  /** An error from your own check (「請選擇開始日期」): what is wrong. Red border, the warning icon and this line
+   *  beside the label, announced when it appears. A date typed in the wrong format gets its own error. `backticks` are code. */
   error?: string;
   /** Extra class on the root element. */
   className?: string;
@@ -40,7 +40,7 @@ export function DatePicker({ label, hideLabel, value, onChange, hint, required, 
   const [left, setLeft] = React.useState(false);
   const bad = wrong && left;
   const errText = bad ? tr('日期格式不正確，請寫成 2026/11/14') : error;
-  const msgId = id + '-msg';
+  const text = useFieldText(id, { error: errText, hint: hint || tr('可以直接輸入，例如 2026/11/14'), hideLabel });
   const commit = (d: Date | null) => {
     setTyped(null);
     setLeft(false);
@@ -49,9 +49,11 @@ export function DatePicker({ label, hideLabel, value, onChange, hint, required, 
   };
   return (
     <div className={cx('ui-field', errText && 'has-error', disabled && 'is-disabled', className)}>
-      <FieldLabel htmlFor={id} required={required} hidden={hideLabel}>
-        {label}
-      </FieldLabel>
+      <FieldHead error={text.error}>
+        <FieldLabel htmlFor={id} required={required} hidden={hideLabel}>
+          {label}
+        </FieldLabel>
+      </FieldHead>
       <div ref={field} className={cx('ui-datefield', errText && 'is-invalid')}>
         {name ? <input type="hidden" name={name} value={value ? isoDay(value) : ''} /> : null}
         <input
@@ -63,7 +65,7 @@ export function DatePicker({ label, hideLabel, value, onChange, hint, required, 
           // The label's red asterisk is hidden from screen readers; they hear 「必填」 from this.
           aria-required={required || undefined}
           aria-invalid={errText ? true : undefined}
-          aria-describedby={msgId}
+          aria-describedby={text.ids}
           onChange={(e) => {
             const t = e.target.value;
             setTyped(t);
@@ -99,7 +101,7 @@ export function DatePicker({ label, hideLabel, value, onChange, hint, required, 
           </div>
         </FloatingPanel>
       </div>
-      <FieldMessage id={msgId} error={errText} hint={hint || tr('可以直接輸入，例如 2026/11/14')} />
+      {text.message}
     </div>
   );
 }

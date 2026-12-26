@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { CHECK, Icon } from '../icons/Icon';
-import { cx } from './util';
+import { tr } from '../i18n';
+import { FloatingPanel } from './FloatingPanel';
+import { cx, useCut } from './util';
 import { includeIcons } from '../icons/store';
 import phWarningCircle from '../icons/ph/warning-circle';
 import { codeText } from '../components/InlineCode/InlineCode';
@@ -15,8 +17,10 @@ export interface FieldProps {
   hideLabel?: boolean;
   /** One short line under the field; `backticks` are code. */
   hint?: string;
-  /** The cause and the fix: 「日期格式不正確，請寫成 2026/11/14」. Red border, a warning icon and this line in place of
-   *  the hint. Set it when the field is left or the form is sent (useFormErrors does both). `backticks` are code. */
+  /** What is wrong, in about 12 characters: 「已經有人使用」; how to fill it in is the `hint`, which stays. Red border, a
+   *  warning icon and this line beside the label; one line, cut with 「…」, and a press shows all of it. With hideLabel it
+   *  takes the hint's place under the field. Set it when the field is left or the form is sent (useFormErrors does
+   *  both). `backticks` are code. */
   error?: string;
   /** Red asterisk after the label; screen readers hear 「必填」. */
   required?: boolean;
@@ -102,19 +106,78 @@ export function FieldErrorIcon({ inline }: { inline?: boolean }) {
  *  error through aria-describedby (several alerts at once would interrupt each other). */
 export const QuietErrors = React.createContext(false);
 
-/** The line under a field: the error (cause and fix) when there is one, otherwise the hint. The error is inserted only
- *  while there is one, keyed by its text: a new error is a new alert node, announced once; the hint never announces. */
+/** One error node, keyed by its text: a new error is a new alert node, announced once. */
+function errorNode(id: string, error: string, className?: string, quiet?: boolean, ref?: React.Ref<HTMLDivElement>) {
+  return (
+    <div key={error} ref={ref} id={id} className={cx('ui-field-error', className)} role={quiet ? undefined : 'alert'}>
+      {codeText(error)}
+    </div>
+  );
+}
+
+/** The line under a field without a label row of its own: the error (cause and fix) when there is one, otherwise the
+ *  hint. The hint never announces. */
 export function FieldMessage({ id, error, hint, className }: { id: string; error?: string; hint?: React.ReactNode; className?: string }) {
   const quiet = React.useContext(QuietErrors);
-  if (error)
-    return (
-      <div key={error} id={id} className={cx('ui-field-error', className)} role={quiet ? undefined : 'alert'}>
-        {codeText(error)}
-      </div>
-    );
+  if (error) return errorNode(id, error, className, quiet);
   return hint ? (
     <div id={id} className={cx('ui-field-hint', className)}>
       {codeText(hint)}
     </div>
   ) : null;
+}
+
+/** The error beside the label, always one line, so it never moves the fields below. Cut with 「…」 when it is too long:
+ *  a press shows all of it in a panel over the page. Screen readers always get the whole text. */
+function LabelError({ id, error }: { id: string; error: string }) {
+  const quiet = React.useContext(QuietErrors);
+  const ref = React.useRef<HTMLDivElement>(null);
+  const cut = useCut(ref, error);
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="ui-field-errorbox">
+      {errorNode(id, error, undefined, quiet, ref)}
+      {cut || open ? (
+        <FloatingPanel
+          open={open}
+          onOpenChange={setOpen}
+          className="ui-field-errorfull"
+          aria-label={tr('完整的錯誤')}
+          trigger={<button type="button" className="ui-field-errorbtn" aria-label={tr('顯示完整的錯誤')} />}
+        >
+          {codeText(error)}
+        </FloatingPanel>
+      ) : null}
+    </div>
+  );
+}
+
+/** Where a field's hint and error go. The error sits beside the label and the hint stays under the field, so an error
+ *  changes no height. With a hidden label there is no such row: the error takes the hint's place under the field. */
+export function useFieldText(base: string, { error, hint, hideLabel }: { error?: string; hint?: React.ReactNode; hideLabel?: boolean }) {
+  const inRow = React.useContext(InSettingsRow);
+  const beside = !(hideLabel || inRow);
+  const errId = base + '-err';
+  const hintId = base + '-hint';
+  const under = beside || !error;
+  return {
+    /** The ids for the control's aria-describedby: the error first, then the hint. */
+    ids: describedBy(error && errId, under && !!hint && hintId),
+    /** Pass to FieldHead. */
+    error: beside && error ? <LabelError id={errId} error={error} /> : null,
+    /** Under the field. */
+    message: under ? <FieldMessage id={hintId} hint={hint} /> : <FieldMessage id={errId} error={error} />,
+  };
+}
+
+/** The row above a field: its label, the error beside it, and something at the right end (labelEnd). */
+export function FieldHead({ error, end, children }: { error?: React.ReactNode; end?: React.ReactNode; children: React.ReactNode }) {
+  if (!error && !end) return children;
+  return (
+    <div className="ui-field-labelrow">
+      {children}
+      {error}
+      {end ? <span className="ui-field-labelend">{end}</span> : null}
+    </div>
+  );
 }

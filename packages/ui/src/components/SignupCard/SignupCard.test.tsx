@@ -22,13 +22,13 @@ test('SignupCard: the password rule shows from the start; each field says what i
   expect(pw.getAttribute('autocomplete')).toBe('new-password');
   expect(described(pw)).toBe('至少 8 個字元');
   await user.click(screen.getByRole('button', { name: '註冊' }));
-  expect([name, mail, pw].map(described)).toEqual(['請輸入名稱', '請輸入 Email', '請輸入密碼']);
+  expect([name, mail, pw].map(described)).toEqual(['請輸入名稱', '請輸入 Email', '請輸入密碼 至少 8 個字元']);
   expect(document.activeElement).toBe(name);
   await user.type(name, ' 小明 ');
   await user.type(mail, 'ming@example.com');
   await user.type(pw, 'short{Enter}');
   expect(onSubmit).not.toHaveBeenCalled();
-  expect(described(pw)).toBe('密碼至少要 8 個字元');
+  expect(described(pw)).toBe('還不到 8 個字元 至少 8 個字元');
   expect(document.activeElement).toBe(pw);
   await user.type(pw, 'er-one{Enter}');
   expect(onSubmit).toHaveBeenCalledWith({ name: '小明', email: 'ming@example.com', password: 'shorter-one' });

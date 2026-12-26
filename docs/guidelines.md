@@ -22,7 +22,7 @@
 ## 字體與圖示
 
 - Inter 加思源黑體；Geist Mono 只用在數字、程式碼、路徑和 ID，不用在中文句子或整行說明。
-- 內文 16 px、行高 1.65、標題字重 700。介面標題（頁面、卡片、對話框）、按鈕、分頁、表頭不換行；Markdown 文件內容裡的標題可以換行。內文一種大小，次要文字小一級，不為單一列另設字級。表格數字等寬並靠右。
+- 內文 16 px、行高 1.65、標題字重 700。介面標題（頁面、卡片、對話框）、按鈕、分頁、表頭不換行（PageHeader 的標題在手機上最多兩行）；Markdown 文件內容裡的標題可以換行。內文一種大小，次要文字小一級，不為單一列另設字級。表格數字等寬並靠右。
 - 圖示 Phosphor Regular，選中時換實心加強調色（側邊欄的選中不用強調色，是灰底）；按鈕、表格、輸入框裡 20 px，側邊欄與底部分頁列 22 px，選單與小標記 16 px。名稱用 `ui docs icons` 查。
 - 沒有 logo 時用文字名稱加一個 `accent` 色方塊（AppShell 的 `brand` 會自己做）。
 
@@ -30,6 +30,7 @@
 
 - 不用原生 `<select>`、`<table>`、`<input>`、`<textarea>`、`<button>`、`<a>`、勾選框：用 Select、DataTable、TextField、TextArea、Button、Link、Checkbox。
 - 按鈕的層級（`primary`、`secondary`、`quiet`、`danger`）和危險動作的確認寫在 Button 的用法（`ui docs Button`）。只有圖示的按鈕用 `IconButton`，一定有 `label`。
+- 有文字的按鈕預設不加圖示（「更新」「儲存」「取消」）；圖示能更快認出來時才加（新增的加號、下載、外部連結）。同一排按鈕、同一個選單的項目，圖示全部都有或全部都沒有；一排裡的 `primary` 靠顏色區分，不靠圖示。
 - 按鈕、輸入框、下拉選單一律 40 px 高，手機也一樣；觸控點擊範圍至少 48 × 48 px（按鈕外圍自動擴大），輸入框、句子裡的連結和名詞說明例外。
 - 鍵盤焦點一律是 2 px `focus` 外框；錯誤是紅框加圖示加原因；停用灰底灰字。
 - 浮層：要使用者決定用 Dialog，編輯一筆資料用 Drawer，按鈕旁的少量設定用 Popover，更多操作用 Menu，短提示用 Tooltip。開關一律是 `open`、`defaultOpen`、`onOpenChange`。
@@ -77,6 +78,7 @@
 - 狀態（進度、結果、連線）用 `Badge`，圓點加文字，只有要處理的狀態醒目：已啟用 `tone="success"`、已停用和已取消 `status="closed"`、在線 `online`、離線 `offline`。「這是什麼」的分類用 `Tag`，一律灰色。
 - 載入：立即顯示和內容同大小的 `Skeleton`（KPI、圖表各一塊；表格給 DataTable `loading`，工具列和表頭留著），不用轉圈。載入失敗：在那個區塊的位置放 `Alert tone="danger"`，寫原因，動作「重試」。
 - 空清單：還沒有任何資料時，Card 裡放 `EmptyState`（下一步怎麼開始，「新增」放在它的 `action`）取代 DataTable；搜尋或篩選後沒有結果時，DataTable 自己顯示一句 `emptyText`，工具列留著。
+- 使用者操作後才出現的提示、按鈕和錯誤，不能推動正在操作的內容：放在一直都在的位置（狀態列、停用的按鈕），或用不佔版面的 Toast。使用者自己點開的內容（展開、顯示更多）不算。
 - 操作完成：`toast('已儲存')`；能復原時附「復原」。顯示時間、復原和放 Toaster 的位置寫在 Toast 的用法（`ui docs Toast`）。要一直顯示的提示用 Alert。
 
 ## 格式

@@ -1,5 +1,25 @@
 # @seanyeh77/ui
 
+## 0.111.0
+
+### Minor Changes
+
+- 編輯頁和表單：改選項或出現錯誤時，正在編輯的內容不再上下移動。
+  
+  - 欄位的 `error` 改在標籤右邊，一行；太長時變成「…」，點一下看完整內容。`hint` 在出錯時留著，不再被錯誤取代。TextField、TextArea、Select、MultiSelect、DatePicker、DateRangePicker 都一樣；用 `hideLabel` 時維持在欄位下方。
+    - 建議把錯誤寫短（「已經有人使用」），怎麼填寫在 `hint`。
+    - 測試若比對 `aria-describedby`：有說明又有錯誤時現在有兩個 id，錯誤在前。
+  - PageHeader：
+    - 手機上，狀態和主要按鈕在同一列，標題自己一列，最多兩行。
+    - 新的 `sticky`：按鈕捲出畫面後，頂部浮出狀態和主要按鈕。
+    - 新的 `changes`：點狀態列出每一項從什麼改成什麼，點一項跳到那個欄位。
+    - `primary`、`actions` 可以給 `disabled`；「⋯」切齊內容右邊；沒有標題時狀態和按鈕對齊。
+  - 規則：有文字的按鈕預設不加圖示，同一排要一致。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.111.0
+
 ## 0.110.0
 
 ### Minor Changes

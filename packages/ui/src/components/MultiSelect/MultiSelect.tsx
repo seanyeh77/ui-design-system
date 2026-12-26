@@ -4,7 +4,7 @@ import { announce } from '../../announce';
 import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { cx } from '../../internal/util';
-import { CheckMark, FieldErrorIcon, FieldLabel, FieldMessage, type FieldProps } from '../../internal/Field';
+import { CheckMark, FieldErrorIcon, FieldHead, FieldLabel, type FieldProps, useFieldText } from '../../internal/Field';
 import { includeIcons } from '../../icons/store';
 import phX from '../../icons/ph/x';
 
@@ -72,11 +72,14 @@ export function MultiSelect({
   const items = [...options.map((o) => o.value), ...value.filter((v) => !labels.has(v)), ...(creatable && q && !exists ? [CREATE + q] : [])];
   const shown = value.slice(0, maxChips);
   const more = value.length - shown.length;
+  const text = useFieldText(id, { error, hint, hideLabel });
   return (
     <div className={cx('ui-field', error && 'has-error', disabled && 'is-disabled', className)}>
-      <FieldLabel htmlFor={id} id={id + '-label'} required={required} hidden={hideLabel}>
-        {label}
-      </FieldLabel>
+      <FieldHead error={text.error}>
+        <FieldLabel htmlFor={id} id={id + '-label'} required={required} hidden={hideLabel}>
+          {label}
+        </FieldLabel>
+      </FieldHead>
       <Combobox.Root
         multiple
         name={name}
@@ -119,7 +122,7 @@ export function MultiSelect({
               className="ui-ms-input"
               aria-invalid={error ? true : undefined}
               aria-required={required || undefined}
-              aria-describedby={error || hint ? id + '-err' : undefined}
+              aria-describedby={text.ids}
               placeholder={value.length ? '' : placeholder || tr('搜尋')}
               onKeyDown={(e) => {
                 // Hidden chips (+n) still count: Backspace removes the last value, not the last visible chip.
@@ -171,7 +174,7 @@ export function MultiSelect({
           </Combobox.Positioner>
         </Combobox.Portal>
       </Combobox.Root>
-      <FieldMessage id={id + '-err'} error={error} hint={hint} />
+      {text.message}
     </div>
   );
 }

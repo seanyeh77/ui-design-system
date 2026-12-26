@@ -5,7 +5,7 @@ import { CSPProvider } from '@base-ui/react/csp-provider';
 import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { cx } from '../../internal/util';
-import { FieldErrorIcon, FieldLabel, FieldMessage, type FieldProps } from '../../internal/Field';
+import { FieldErrorIcon, FieldHead, FieldLabel, type FieldProps, useFieldText } from '../../internal/Field';
 import { devWarn } from '../../internal/dev';
 import { includeIcons } from '../../icons/store';
 import phCaretDown from '../../icons/ph/caret-down';
@@ -56,12 +56,15 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
     className,
   } = props;
   const labelId = React.useId();
+  const text = useFieldText(labelId, { error, hint, hideLabel: hideLabel || !label });
   const current = options.find((o) => o.value === value) ?? null;
   devWarn(!label, 'Select', 'label is required: pass label="…" (and hideLabel to hide it from sight).');
   const head = label ? (
-    <FieldLabel id={labelId} required={required} hidden={hideLabel}>
-      {label}
-    </FieldLabel>
+    <FieldHead error={text.error}>
+      <FieldLabel id={labelId} required={required} hidden={hideLabel}>
+        {label}
+      </FieldLabel>
+    </FieldHead>
   ) : null;
   const trigger = (
     <>
@@ -70,8 +73,6 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
       <Icon name="caret-down" size={16} className="ui-select-chev" />
     </>
   );
-  const errId = labelId + '-err';
-  const message = <FieldMessage id={errId} error={error} hint={hint} />;
   const optionBody = (o: SelectOption<V>, on: boolean) => (
     <>
       <span>{o.label}</span>
@@ -81,7 +82,7 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
   const labelling = {
     'aria-labelledby': label ? labelId : undefined,
     'aria-invalid': error ? true : undefined,
-    'aria-describedby': error || hint ? errId : undefined,
+    'aria-describedby': text.ids,
   };
   const triggerClass = cx('ui-select-trigger', error && 'is-invalid');
 
@@ -121,7 +122,7 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
             </Combobox.Positioner>
           </Combobox.Portal>
         </Combobox.Root>
-        {message}
+        {text.message}
       </div>
     );
   }
@@ -157,7 +158,7 @@ export function Select<V extends string = string>(props: SelectProps<V>) {
           </BaseSelect.Portal>
         </BaseSelect.Root>
       </CSPProvider>
-      {message}
+      {text.message}
     </div>
   );
 }

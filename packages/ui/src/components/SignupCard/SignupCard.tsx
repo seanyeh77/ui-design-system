@@ -50,7 +50,7 @@ export function SignupCard(p: SignupCardProps) {
   const min = p.minPassword ?? 8;
   const nBad = name.trim() ? undefined : tr('請輸入名稱');
   const mBad = !mail.trim() ? tr('請輸入 Email') : isEmail(mail) ? undefined : tr('請輸入完整的 Email，例如 name@example.com');
-  const pBad = !pass ? tr('請輸入密碼') : pass.length < min ? tr('密碼至少要 {n} 個字元', { n: min }) : undefined;
+  const pBad = !pass ? tr('請輸入密碼') : pass.length < min ? tr('還不到 {n} 個字元', { n: min }) : undefined;
   const focusFirst = useFocusFirstError([
     [id + 'n', p.error?.name],
     [id + 'm', p.error?.email],

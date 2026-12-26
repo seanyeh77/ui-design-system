@@ -3,7 +3,7 @@ import { dayAdd, dayOf, format, sameDay, today, zoned } from '../../format';
 import { tr } from '../../i18n';
 import { Icon } from '../../icons/Icon';
 import { cx } from '../../internal/util';
-import { FieldErrorIcon, FieldLabel, FieldMessage, type FieldProps } from '../../internal/Field';
+import { FieldErrorIcon, FieldHead, FieldLabel, type FieldProps, useFieldText } from '../../internal/Field';
 import { FloatingPanel } from '../../internal/FloatingPanel';
 import { Calendar } from '../Calendar/Calendar';
 import { isoDay } from '../DatePicker/DatePicker';
@@ -56,13 +56,15 @@ export function DateRangePicker({ label, hideLabel, hint, error, required, disab
   const b = first ? hover || first : value[1];
   const lo = a && b && b < a ? b : a;
   const hi = a && b && b < a ? a : b;
-  const msgId = id + '-msg';
+  const text = useFieldText(id, { error, hint, hideLabel });
   const shown = value[0] ? tr('{a} 至 {b}', { a: day(value[0]), b: day(value[1] ?? value[0]) }) : placeholder || tr('選擇期間');
   return (
     <div className={cx('ui-field', error && 'has-error', disabled && 'is-disabled', className)}>
-      <FieldLabel id={id + '-label'} required={required} hidden={hideLabel}>
-        {label}
-      </FieldLabel>
+      <FieldHead error={text.error}>
+        <FieldLabel id={id + '-label'} required={required} hidden={hideLabel}>
+          {label}
+        </FieldLabel>
+      </FieldHead>
       {name ? <input type="hidden" name={name} value={value[0] ? `${isoDay(value[0])}/${isoDay(value[1] ?? value[0])}` : ''} /> : null}
       <FloatingPanel
         open={open}
@@ -78,7 +80,7 @@ export function DateRangePicker({ label, hideLabel, hint, error, required, disab
             className={cx('ui-datefield', 'ui-rangefield', open && 'is-open', error && 'is-invalid')}
             // Named by the label and the text on the button, so a spoken command with what is shown finds it.
             aria-labelledby={`${id}-label ${id}-value`}
-            aria-describedby={error || hint ? msgId : undefined}
+            aria-describedby={text.ids}
             aria-invalid={error ? true : undefined}
             aria-required={required || undefined}
           >
@@ -124,7 +126,7 @@ export function DateRangePicker({ label, hideLabel, hint, error, required, disab
           }}
         />
       </FloatingPanel>
-      {error || hint ? <FieldMessage id={msgId} error={error} hint={hint} /> : null}
+      {text.message}
     </div>
   );
 }

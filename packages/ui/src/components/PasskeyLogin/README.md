@@ -19,7 +19,7 @@
 - 標題要寫得比 `action` 更清楚時給 `title`（「解鎖金庫」），按鈕仍用 `action`。說明裡的名詞要解釋時，`description`、`codeDescription` 給元素（裡面放 Term），指令用 `` ` `` 包起來。
 - 次要動作（「稍後」）和沒有 passkey 時怎麼辦，放在 `children`：接在按鈕下面，輸入登入碼的畫面不顯示。
 - 元件只有畫面：`onPasskey` 裡呼叫 `navigator.credentials.get()`，`onCode` 裡送出登入碼。沒有登入碼時不給 `onCode`，卡片只有一個按鈕。
-- 錯誤寫原因加修正：`error.passkey` 在按鈕上方（「沒有完成驗證，請再試一次。」），`error.code` 在欄位下方。送出新的一次時先把 `error` 設成 `null`，同樣的錯誤才會再念一次。
+- 錯誤寫原因加修正：`error.passkey` 在按鈕上方（「沒有完成驗證，請再試一次。」），`error.code` 在標籤右邊。送出新的一次時先把 `error` 設成 `null`，同樣的錯誤才會再念一次。
 - 登入碼預設 6 位數字（`codeLength`），貼上時去掉空格和連字號；位數不對時不送出，欄位下寫「登入碼是 6 位數字，例如 123456」。有英文字母時給 `codeFormat="alphanumeric"`：大小寫照輸入的送出。
 
 ## 細節

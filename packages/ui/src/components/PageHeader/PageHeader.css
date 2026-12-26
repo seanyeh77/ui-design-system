@@ -28,6 +28,38 @@
     font-size: var(--text-h2);
   }
 }
+/* Phones: up to two lines, then 「…」. One line is as high as the buttons (40 px). */
+@media (max-width: 599px) {
+  .ui-pagehead-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    padding-block: 4px;
+    line-height: 32px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+/* Phones, with a primary action: the title on a line of its own, then the status and facts with the actions at the right. */
+.ui-pagehead.is-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+.ui-pagehead.is-split > .ui-pagehead-main {
+  display: contents;
+}
+.ui-pagehead.is-split .ui-pagehead-title {
+  grid-column: 1 / -1;
+}
+.ui-pagehead.is-row {
+  flex-wrap: nowrap;
+}
+.ui-pagehead.is-row > .ui-pagehead-main {
+  flex-basis: 0;
+  min-width: 0;
+}
 /* The status and the facts on one line, one size: the Badge takes the size of the text beside it. */
 .ui-pagehead-meta {
   display: flex;
@@ -46,4 +78,120 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+/* The dots of ⋯ end where the content below ends, not its 40 px box. */
+.ui-pagehead-actions > .ui-menu-trigger:last-child {
+  margin-right: -12px;
+}
+/* No title: the status and facts are level with the buttons. */
+.ui-pagehead.is-untitled {
+  align-items: center;
+}
+/* changes: the status is a button; as high as the plain status, so the row stays as it is. */
+.ui-pagehead-changesbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: -2px 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.ui-pagehead-changesbtn:hover {
+  color: var(--ink);
+}
+.ui-pagehead-changes {
+  box-sizing: border-box;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-overlay);
+  animation: ui-pop-fade var(--dur-hover) ease both;
+}
+.ui-pagehead-change {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-compact);
+  text-align: left;
+  cursor: pointer;
+}
+.ui-pagehead-change:hover {
+  background: var(--surface-sub);
+}
+.ui-pagehead-changename {
+  display: block;
+  font-weight: 600;
+}
+/* Up to two lines: a long text is read in its field. */
+.ui-pagehead-changevals {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+.ui-pagehead-changevals > b {
+  color: var(--ink);
+  font-weight: 400;
+}
+/* sticky: over the content, so nothing moves when it comes or goes. Under AppShell's top bar while that one shows. */
+.ui-pagehead-bar {
+  position: fixed;
+  z-index: var(--z-float);
+  top: calc(var(--bar-top) + var(--pagehead-top, 0px));
+  left: var(--bar-left);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  width: var(--bar-width);
+  height: 56px;
+  padding: 0 var(--bar-end) 0 var(--bar-start);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  font-size: var(--text-compact);
+  transition: top 250ms ease;
+  animation: ui-fade var(--dur-hover) ease both;
+}
+.ui-pagehead-bartitle {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-control);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-pagehead-bar > .ui-pagehead-status {
+  flex: none;
+}
+.ui-has-pagehead-bar {
+  --sec-top: 56px;
+  scroll-padding-top: calc(56px + var(--pagehead-top, 0px) + var(--space-8));
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-pagehead-bar {
+    transition: none;
+  }
+}
+@media print {
+  .ui-pagehead-bar {
+    display: none;
+  }
 }

@@ -1,10 +1,10 @@
 import type * as React from 'react';
 import { expect, test } from 'vitest';
-import { render } from '@testing-library/react';
-import { DatePicker, LoginCard, MultiSelect, Select, TextArea, TextField } from '../../index';
+import { render, screen } from '@testing-library/react';
+import { DatePicker, DateRangePicker, LoginCard, MultiSelect, Select, TextArea, TextField } from '../../index';
 
-// One error pattern for every field type: the red border, the warning icon in the field, and the cause and fix under
-// it as an alert that the field points to (aria-describedby).
+// One error pattern for every field type: the red border, the warning icon in the field, and the error beside
+// the label as an alert that the field points to (aria-describedby).
 
 const danger = () => {
   const probe = document.createElement('span');
@@ -45,4 +45,61 @@ test.each(cases)('%s with an error: red border, warning icon in the field, the m
   const invalid = container.querySelector('[aria-invalid="true"]') as HTMLElement;
   expect(invalid, 'aria-invalid').not.toBeNull();
   expect((invalid.getAttribute('aria-describedby') ?? '').split(' ')).toContain(alert.id);
+});
+
+const LONG = '這個網址已經有別的關卡在用，請換一個，例如 `first-container-2`。如果要沿用舊的網址，請先到那一關改掉它的網址，再回來儲存';
+const sized: [string, (error?: string) => React.ReactElement][] = [
+  ['TextField', (error) => <TextField label="名稱" required error={error} />],
+  ['TextField with a hint', (error) => <TextField label="名稱" hint="最多 40 個字" error={error} />],
+  ['TextField with labelEnd', (error) => <TextField label="名稱" labelEnd={<a href="#x">說明</a>} error={error} />],
+  ['TextArea', (error) => <TextArea label="說明" hint="寫給審核者" value="" onChange={() => {}} error={error} />],
+  ['Select', (error) => <Select label="部門" options={[{ value: 'a', label: '研發' }]} error={error} />],
+  ['MultiSelect', (error) => <MultiSelect label="標籤" options={[]} value={[]} onChange={() => {}} error={error} />],
+  ['DatePicker', (error) => <DatePicker label="日期" value={null} onChange={() => {}} error={error} />],
+  ['DateRangePicker', (error) => <DateRangePicker label="期間" value={[null, null]} onChange={() => {}} error={error} />],
+];
+
+test.each(sized)('%s: an error of any length changes no size', (_, el) => {
+  const box = (error?: string) => (
+    <div style={{ width: 358 }}>
+      <div data-testid="fit" style={{ width: 'fit-content', minWidth: 300 }}>
+        {el(error)}
+      </div>
+    </div>
+  );
+  const { rerender } = render(box());
+  const size = () => {
+    const r = screen.getByTestId('fit').getBoundingClientRect();
+    return [r.width, r.height];
+  };
+  const before = size();
+  for (const error of ['已經有人使用', LONG]) {
+    rerender(box(error));
+    expect(size(), error).toEqual(before);
+  }
+});
+
+test('a cut error shows all of it on a press; one that fits has no button', async () => {
+  const { rerender } = render(
+    <div style={{ width: 358 }}>
+      <TextField label="網址代稱" error="已經有關卡使用" />
+    </div>,
+  );
+  expect(screen.queryByRole('button')).toBeNull();
+  rerender(
+    <div style={{ width: 358 }}>
+      <TextField label="網址代稱" error={LONG} />
+    </div>,
+  );
+  screen.getByRole('button', { name: '顯示完整的錯誤' }).click();
+  expect((await screen.findByRole('dialog', { name: '完整的錯誤' })).textContent).toBe(LONG.replaceAll('`', ''));
+});
+
+test('with a hidden label the error takes the place of the hint under the field', () => {
+  const { container } = render(<TextField label="搜尋" hideLabel hint="輸入名稱" error="找不到" />);
+  const error = container.querySelector('.ui-field-error') as HTMLElement;
+  const input = screen.getByRole('textbox');
+  expect(error.getBoundingClientRect().top).toBeGreaterThanOrEqual(input.getBoundingClientRect().bottom);
+  expect(container.querySelector('.ui-field-hint')).toBeNull();
+  expect(input.getAttribute('aria-describedby')).toBe(error.id);
 });

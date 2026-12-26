@@ -5,7 +5,7 @@ import { includeIcons } from '../../icons/store';
 import phEye from '../../icons/ph/eye';
 import phEyeSlash from '../../icons/ph/eye-slash';
 import { cx } from '../../internal/util';
-import { describedBy, FieldErrorIcon, FieldLabel, FieldMessage, type FieldProps } from '../../internal/Field';
+import { describedBy, FieldErrorIcon, FieldHead, FieldLabel, type FieldProps, useFieldText } from '../../internal/Field';
 
 includeIcons(phEye, phEyeSlash);
 
@@ -27,7 +27,7 @@ export interface TextFieldProps
   ref?: React.Ref<HTMLInputElement>;
 }
 
-/** A labelled one-line input with a hint or an error under it. type="password" has a button that shows the text. */
+/** A labelled one-line input with a hint under it and its error beside the label. type="password" has a button that shows the text. */
 export function TextField({
   label,
   hideLabel,
@@ -46,7 +46,7 @@ export function TextField({
 }: TextFieldProps) {
   const auto = React.useId();
   const fieldId = id || auto;
-  const msg = error ? fieldId + '-err' : hint ? fieldId + '-hint' : undefined;
+  const text = useFieldText(fieldId, { error, hint, hideLabel });
   // Uncontrolled with a unit: the typed text, so the unit follows it.
   const [typed, setTyped] = React.useState(String(native.defaultValue ?? ''));
   const password = native.type === 'password';
@@ -74,8 +74,8 @@ export function TextField({
           : undefined
       }
       aria-invalid={error ? true : native['aria-invalid']}
-      // Your own description first, then the prefix, unit and suffix, then the hint or the error.
-      aria-describedby={describedBy(native['aria-describedby'], ...affixIds, msg)}
+      // Your own description first, then the prefix, unit and suffix, then the error and the hint.
+      aria-describedby={describedBy(native['aria-describedby'], ...affixIds, text.ids)}
     />
   );
   const shown = String(native.value ?? typed) || native.placeholder || '';
@@ -86,14 +86,9 @@ export function TextField({
   );
   return (
     <div className={cx('ui-field', error && 'has-error', disabled && 'is-disabled', className)}>
-      {labelEnd ? (
-        <div className="ui-field-labelrow">
-          {labelEl}
-          {labelEnd}
-        </div>
-      ) : (
-        labelEl
-      )}
+      <FieldHead error={text.error} end={labelEnd}>
+        {labelEl}
+      </FieldHead>
       <div
         className={cx('ui-field-box', affixed && 'has-affix')}
         // A press on the frame outside the input (the prefix, suffix or unit text) focuses the input, as a click on
@@ -145,7 +140,7 @@ export function TextField({
           </button>
         ) : null}
       </div>
-      {msg ? <FieldMessage id={msg} error={error} hint={hint} /> : null}
+      {text.message}
     </div>
   );
 }

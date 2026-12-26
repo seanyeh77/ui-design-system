@@ -306,9 +306,9 @@ export function measure(): Findings {
     if (visible(el)) out.native.push(`${describe(el)} has href but is no link, so it opens nothing → use Link, or Button and Card with href`);
 
   // 6. Text that must stay on one line: buttons, tabs, table headers, labels, interface headings. Headings in
-  // Markdown content (.ui-md-h) are written by the document's author, whose length the page cannot control: they wrap.
+  // Markdown content (.ui-md-h) are written by the document's author, whose length the page cannot control: they wrap. PageHeader's title, a record's name, takes two lines on phones.
   for (const el of document.querySelectorAll<HTMLElement>('.ui-btn, .ui-tab, [role=columnheader], .ui-field-label, h1, h2, h3, h4')) {
-    if (out.wrapped.length >= 8 || !visible(el) || el.matches('.ui-md-h')) continue;
+    if (out.wrapped.length >= 8 || !visible(el) || el.matches('.ui-md-h, .ui-pagehead-title')) continue;
     // A text node that breaks onto a second line returns rects at different heights.
     const wraps = [...el.querySelectorAll('*'), el].some((node) =>
       [...node.childNodes].some((t) => {

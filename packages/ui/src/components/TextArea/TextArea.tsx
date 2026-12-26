@@ -1,10 +1,9 @@
 import * as React from 'react';
 import { cx } from '../../internal/util';
-import { describedBy, FieldErrorIcon, FieldLabel, type FieldProps } from '../../internal/Field';
+import { describedBy, FieldErrorIcon, FieldHead, FieldLabel, type FieldProps, useFieldText } from '../../internal/Field';
 import { format } from '../../format';
 import { tr } from '../../i18n';
 import { announce } from '../../announce';
-import { codeText } from '../InlineCode/InlineCode';
 
 export interface TextAreaProps
   extends FieldProps, Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange' | 'value' | 'name' | 'required' | 'disabled'> {
@@ -20,7 +19,7 @@ export interface TextAreaProps
 export function TextArea({ label, hideLabel, hint, error, value, onChange, maxLength = 200, className, id, required, disabled, ...native }: TextAreaProps) {
   const auto = React.useId();
   const fieldId = id || auto;
-  const hintId = error ? fieldId + '-err' : hint ? fieldId + '-hint' : undefined;
+  const text = useFieldText(fieldId, { error, hint, hideLabel });
   const countId = fieldId + '-count';
   const ref = React.useRef<HTMLTextAreaElement>(null);
   React.useLayoutEffect(() => {
@@ -39,9 +38,11 @@ export function TextArea({ label, hideLabel, hint, error, value, onChange, maxLe
   }, [full, maxLength]);
   return (
     <div className={cx('ui-field', error && 'has-error', disabled && 'is-disabled', className)}>
-      <FieldLabel htmlFor={fieldId} required={required} hidden={hideLabel}>
-        {label}
-      </FieldLabel>
+      <FieldHead error={text.error}>
+        <FieldLabel htmlFor={fieldId} required={required} hidden={hideLabel}>
+          {label}
+        </FieldLabel>
+      </FieldHead>
       <div className="ui-field-box">
         <textarea
           rows={3}
@@ -53,23 +54,15 @@ export function TextArea({ label, hideLabel, hint, error, value, onChange, maxLe
           maxLength={maxLength}
           value={value || ''}
           aria-required={required || undefined}
-          // Your own description, the hint or error, then the counter.
-          aria-describedby={describedBy(native['aria-describedby'], hintId, countId)}
+          // Your own description, the error and the hint, then the counter.
+          aria-describedby={describedBy(native['aria-describedby'], text.ids, countId)}
           aria-invalid={error ? true : native['aria-invalid']}
           onChange={(e) => onChange(e.target.value, e)}
         />
         {error ? <FieldErrorIcon /> : null}
       </div>
       <div className="ui-field-foot">
-        {error ? (
-          <span key={error} id={hintId} className="ui-field-error" role="alert">
-            {codeText(error)}
-          </span>
-        ) : (
-          <span id={hintId} className="ui-field-hint">
-            {codeText(hint || '')}
-          </span>
-        )}
+        <div>{text.message}</div>
         <span className="ui-count">
           {/* Shown 「12 / 200」, drawn by CSS; read and copied as 「200 字中的 12 字」, not 「12 斜線 200」. */}
           <span aria-hidden="true">

@@ -21,7 +21,7 @@ export function ResetPassword({ brand, save, loginHref }: ResetPasswordProps) {
         noValidate
         onSubmit={async (e) => {
           e.preventDefault();
-          if (password.length < 8) return setError('密碼至少要 8 個字元');
+          if (password.length < 8) return setError('還不到 8 個字元');
           setLoading(true);
           try {
             setError(await save(password));
