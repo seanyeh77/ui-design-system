@@ -137,8 +137,9 @@ for (const name of names) {
     const src = previews[`../previews/${name}.html`];
     const open = /<body[^>]*>/.exec(src);
     const body = src.slice(open ? open.index + open[0].length : 0, src.indexOf('</body>'));
-    // The components the preview renders itself: its own and every UI.<Name> it uses, as a page would import them.
-    const used = new Set([name, ...[...body.matchAll(/\bUI\.([A-Z]\w*)/g)].map((m) => home.get(m[1]) ?? m[1])].filter((n) => components.has(n)));
+    // The components the preview renders itself: its own and every UI.<Name> it uses (UI2 when it imports another
+    // preview), as a page would import them.
+    const used = new Set([name, ...[...body.matchAll(/\bUI\d*\.([A-Z]\w*)/g)].map((m) => home.get(m[1]) ?? m[1])].filter((n) => components.has(n)));
     const files = [...used].sort((x, y) => at(x) - at(y)).map((n) => `/dist/css/${n}.css`);
     const whole = text('/dist/styles.css');
     const split = bundle(['/dist/css/base.css', ...files, '/dist/css/end.css']);
