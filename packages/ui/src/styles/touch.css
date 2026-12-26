@@ -47,26 +47,3 @@
     transform: translate(-50%, -50%);
   }
 }
-
-/* Inputs on phones: 48 px tall so the whole field is a 48 px touch target */
-@media (max-width: 599px) {
-  .ui-input,
-  .ui-select-trigger,
-  .ui-datefield,
-  .ui-field-box.has-affix {
-    height: var(--touch-target);
-  }
-}
-@media (max-width: 599px) {
-  .ui-ms {
-    height: var(--touch-target);
-  }
-}
-@media (max-width: 599px) {
-  .ui-searchfield-icon {
-    top: 16px;
-  }
-  .ui-searchfield-clear {
-    top: 10px;
-  }
-}

@@ -106,7 +106,8 @@ export function measure(): Findings {
     if (!out.overflow.length) out.overflow.push(`page scrollWidth ${document.documentElement.scrollWidth} px`);
   }
 
-  // 2. Touch targets under 48 px. A target counts a larger hit area drawn by ::before or ::after.
+  // 2. Touch targets under 48 px. A target counts a larger hit area drawn by ::before or ::after. Text fields need 40 px
+  // (control-height, the height of the buttons beside them): an input cannot carry a pseudo-element.
   // Links and buttons inside a line of text are exempt (WCAG 2.2, 2.5.8 inline exception) and listed apart.
   const sel =
     'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=switch], [role=checkbox], [role=radio], [role=option], [role=menuitem], [role=link], [tabindex]:not([tabindex="-1"])';
@@ -146,8 +147,10 @@ export function measure(): Findings {
     const box = el.tagName === 'INPUT' && el.closest('.ui-pwfield, .ui-datefield, .ui-ms, .ui-searchfield');
     if (box) {
       const br = box.getBoundingClientRect();
-      if (br.height >= 47.5 && br.width >= 47.5) continue;
+      if (br.height >= 39.5 && br.width >= 47.5) continue;
     }
+    const typed = el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|button|submit|reset|image)$/.test(input.type));
+    if (typed && r.height >= 39.5 && r.width >= 47.5) continue;
     let w = r.width;
     let h = r.height;
     for (const pe of ['::before', '::after']) {

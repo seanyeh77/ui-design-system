@@ -28,6 +28,6 @@ const [mode, setMode] = useState<'preview' | 'source'>('preview');
 
 - 外觀：`surface-sub` 底的圓角框，選中的一段是白色（`surface`）的凸起小塊，加 1 px `line-strong` 框（達到 3:1），切換時小塊滑過去（和 Tabs 的指示器同樣的動畫，300 ms）。
 - `iconOnly` 每段 34 × 34 px，選中的圖示變實心、`ink` 色，和文字版一樣靠白色小塊與 `line-strong` 外框表示選中。不加 `iconOnly`：顯示圖示（有的話）和文字，15 px（`text-control`）。
-- 觸控裝置上整組高 48 px；只有圖示時每段寬 42 px。
+- 觸控裝置上外觀仍是 40 px 高，每段的點擊範圍擴大到 48 px；只有圖示時每段寬 42 px。
 - 鍵盤：整組一個 Tab 停留點，← → 移動並選取（和 RadioGroup、ThemePicker、AccentPicker 共用同一套按鍵處理）。
 - 無障礙：`role="radiogroup"`，每段是 `role="radio"`、`aria-checked`。

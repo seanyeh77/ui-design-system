@@ -30,7 +30,7 @@
 
 - 不用原生 `<select>`、`<table>`、`<input>`、`<textarea>`、`<button>`、`<a>`、勾選框：用 Select、DataTable、TextField、TextArea、Button、Link、Checkbox。
 - 按鈕的層級（`primary`、`secondary`、`quiet`、`danger`）和危險動作的確認寫在 Button 的用法（`ui docs Button`）。只有圖示的按鈕用 `IconButton`，一定有 `label`。
-- 按鈕與輸入框 40 px，寬度小於 600 px 時輸入框 48 px；觸控點擊範圍至少 48 × 48 px，句子裡的連結和名詞說明例外。
+- 按鈕、輸入框、下拉選單一律 40 px 高，手機也一樣；觸控點擊範圍至少 48 × 48 px（按鈕外圍自動擴大），輸入框、句子裡的連結和名詞說明例外。
 - 鍵盤焦點一律是 2 px `focus` 外框；錯誤是紅框加圖示加原因；停用灰底灰字。
 - 浮層：要使用者決定用 Dialog，編輯一筆資料用 Drawer，按鈕旁的少量設定用 Popover，更多操作用 Menu，短提示用 Tooltip。開關一律是 `open`、`defaultOpen`、`onOpenChange`。
 - 值一律是 `value` 加 `onChange(value)`；欄位都有 `label`（看不到時加 `hideLabel`）；從清單選的元件用 `options`。

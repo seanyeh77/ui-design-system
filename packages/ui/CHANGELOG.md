@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.107.0
+
+### Minor Changes
+
+- 手機上（寬度小於 600 px）的輸入框、Select、DatePicker、MultiSelect、搜尋框，以及 DataTable 工具列的按鈕改成 40 px 高，和其他按鈕一樣高；原本是 48 px。觸控裝置上的 SegmentedControl 也是 40 px。按鈕的點擊範圍仍是 48 px。`ui check` 的觸控目標檢查接受 40 px 高的文字輸入框。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.107.0
+
 ## 0.106.0
 
 ### Minor Changes

@@ -269,14 +269,6 @@
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
 }
-/* Phones, also for tools that moved into a Card title row (outside the table, so not reached by the container). The
-   buttons are as tall as the 48 px search field beside them. */
-@media (max-width: 599px) {
-  .ui-dt-tools:has(> .ui-dt-search) > .ui-dt-actions > .ui-dt-tool,
-  .ui-dt-tools:has(> .ui-dt-search) > .ui-dt-actions > .ui-dt-primary > * {
-    height: var(--touch-target);
-  }
-}
 .ui-card-head > .ui-dt-tools.is-inhead {
   flex: none;
   margin-left: auto;
@@ -1518,10 +1510,10 @@
   min-width: 0;
   font-family: var(--font-mono);
 }
-/* Touch screens: the from and to fields are full 48 px targets. */
+/* Touch screens: the from and to fields are as tall as every other field. */
 @media (pointer: coarse) {
   .ui-dt-range-inputs .ui-input {
-    height: var(--touch-target);
+    height: var(--control-height);
   }
 }
 .ui-mark {

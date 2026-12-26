@@ -128,6 +128,15 @@ test('a list item that is one link passes when the link fills a 48 px row, and f
   assert.match(short.small[0], /RFC 1812/);
 });
 
+test('a 40 px text field passes as a touch target; a shorter one and a 40 px button without a hit area fail', async (t) => {
+  if (skip) return t.skip(skip);
+  const field = (h: number, type = 'text') =>
+    `<input type="${type}" aria-label="名稱" style="box-sizing:border-box;width:200px;height:${h}px;margin:20px;display:block">`;
+  assert.deepEqual((await run(field(40) + field(40, 'search'), 390)).small, []);
+  assert.equal((await run(field(32), 390)).small.length, 1);
+  assert.equal((await run('<button style="width:200px;height:40px;margin:20px">儲存</button>', 390)).small.length, 1);
+});
+
 test('a one-line code block and a scrolling table frame are content, not touch targets', async (t) => {
   if (skip) return t.skip(skip);
   const res = await run(

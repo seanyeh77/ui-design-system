@@ -41,7 +41,7 @@ import { clickSmoke } from './clicks';
 
 const HELP_CHECK = `ui check <file or URL>... | --dir DIR [path]... [--shots DIR] [--strict] [--wait MS] [--open SELECTOR]... [--clicks] [--no-interact] [--no-axe]
   Opens each page at 390 px and 1280 px, light and dark, and fails (exit 1) on:
-  console errors, horizontal overflow at 390 px, touch targets under 48 px at 390 px and targets under 24 px that
+  console errors, horizontal overflow at 390 px, touch targets under 48 px at 390 px (text fields: 40 px) and targets under 24 px that
   crowd another target at 1280 px (WCAG 2.5.8), touch areas that spill past their control, a card inside a card, raw
   Markdown, native controls the design system replaces, wrapped buttons, tabs, table headers or interface headings
   (headings in Markdown content may wrap), interface text cut off with no tooltip or title, text outside its card,
