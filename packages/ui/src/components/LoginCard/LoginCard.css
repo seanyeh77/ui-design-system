@@ -1,3 +1,6 @@
+/* Under the password: nearer to it than to the button. */
 .ui-login-forgot {
+  align-self: flex-start;
+  margin-top: -6px;
   font-size: var(--text-compact);
 }

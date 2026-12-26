@@ -1,5 +1,21 @@
 # @seanyeh77/ui
 
+## 0.112.0
+
+### Minor Changes
+
+- 表單改成一欄到底；登入頁的「忘記密碼」移到密碼框下面。
+  
+  - FormGrid 不再自動排成兩欄：欄位上下排，最寬 560 px。升級後要檢查用到 FormGrid 的頁面：
+    - 合起來是同一件事的短欄位（開始和結束日期）用新的 `FormRow` 包起來，表單寬 480 px 以上時橫排。
+    - 按鈕改給新的 `actions`，才會和欄位的右邊切齊。
+    - `className="is-full"` 沒有作用了，可以刪掉。
+  - LoginCard：`forgotHref` 的連結在密碼框下面、登入按鈕上面，不再和密碼的錯誤擠在同一列。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.112.0
+
 ## 0.111.0
 
 ### Minor Changes

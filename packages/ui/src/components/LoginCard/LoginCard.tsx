@@ -26,7 +26,7 @@ export interface LoginCardProps {
   /** Errors from your sign-in check, shown under each field: the cause and the fix; `backticks` are code. Focus moves to
    *  the first field with an error when it arrives. */
   error?: { account?: string; password?: string } | null;
-  /** Adds 「忘記密碼」 beside the password label. */
+  /** Adds 「忘記密碼」 under the password field. */
   forgotHref?: string;
   /** Text links centered at the end of the card: 「註冊新帳號」, 「先瀏覽課程」. */
   links?: AuthLink[];
@@ -36,7 +36,7 @@ export interface LoginCardProps {
   className?: string;
 }
 
-/** A centered sign-in page: account or email, password with show-password, 「忘記密碼」 beside the password label, errors
+/** A centered sign-in page: account or email, password with show-password, 「忘記密碼」 under the password, errors
  *  under each field, then other ways to sign in (Google, Keycloak) and links to sign-up. Pass error = { account, password } from your
  *  sign-in check. */
 export function LoginCard(p: LoginCardProps) {
@@ -81,19 +81,17 @@ export function LoginCard(p: LoginCardProps) {
           <TextField
             id={pwId}
             label={tr('密碼')}
-            labelEnd={
-              p.forgotHref ? (
-                <Link href={p.forgotHref} className="ui-login-forgot">
-                  {tr('忘記密碼')}
-                </Link>
-              ) : null
-            }
             type="password"
             value={pass}
             onChange={setPass}
             autoComplete="current-password"
             error={(tried && pBad) || p.error?.password}
           />
+          {p.forgotHref ? (
+            <Link href={p.forgotHref} className="ui-login-forgot">
+              {tr('忘記密碼')}
+            </Link>
+          ) : null}
           <Button variant="primary" type="submit" loading={p.loading} className="ui-auth-btn">
             {tr('登入')}
           </Button>

@@ -19,7 +19,7 @@ export interface TextFieldProps
   suffix?: string;
   /** The value's unit, muted, right after the typed text (「12 GB」), or after the placeholder while empty. */
   unit?: string;
-  /** At the right end of the label's line, e.g. a Link 「忘記密碼」 beside 「密碼」. */
+  /** At the right end of the label's line, e.g. a short Link 「怎麼取得」. It takes room from the error. */
   labelEnd?: React.ReactNode;
   /** Receives the new text, then the native event: onChange={(v) => setName(v)}. */
   onChange?: (value: string, event: React.ChangeEvent<HTMLInputElement>) => void;

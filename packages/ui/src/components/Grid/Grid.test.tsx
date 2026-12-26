@@ -2,7 +2,7 @@ import type * as React from 'react';
 import { afterEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from '@testing-library/react';
-import { FormGrid, Grid, Page } from '../../index';
+import { FormGrid, FormRow, Grid, Page } from '../../index';
 
 afterEach(async () => {
   await page.viewport(1280, 800);
@@ -70,30 +70,32 @@ test('Grid: from 960 px to 1279 px, columns 3 stays 3, 4 becomes 2 and 6 becomes
   expect([cols(three), cols(four), cols(six), cols(two)]).toEqual([2, 2, 2, 2]);
 });
 
-test('FormGrid: two columns when the grid is 640 px wide or more, whatever the window; one in a 400 px drawer', async () => {
+test('FormGrid: one column, 560 px at most, the buttons level with the fields; a FormRow is side by side from 480 px of form', async () => {
+  const form = (width: number) => (
+    <div style={{ width }}>
+      <FormGrid actions={<button>儲存</button>}>
+        <div>a</div>
+        <FormRow>
+          <div>b</div>
+          <div>c</div>
+        </FormRow>
+      </FormGrid>
+    </div>
+  );
   const { container } = render(
     <>
-      <div style={{ width: 400 }}>
-        <FormGrid>
-          <div>a</div>
-          <div>b</div>
-        </FormGrid>
-      </div>
-      <div style={{ width: 700 }}>
-        <FormGrid>
-          <div>a</div>
-          <div>b</div>
-        </FormGrid>
-      </div>
+      {form(400)}
+      {form(900)}
     </>,
   );
-  const [narrow, wide] = Array.from(container.querySelectorAll('.ui-formgrid-in'));
   await page.viewport(1280, 800);
-  expect([cols(narrow), cols(wide)]).toEqual([1, 2]);
-  await page.viewport(800, 800);
-  expect([cols(narrow), cols(wide)]).toEqual([1, 2]);
+  const [drawer, wide] = Array.from(container.querySelectorAll('.ui-formgrid-in'));
+  expect([cols(drawer), cols(wide)]).toEqual([1, 1]);
+  expect([drawer, wide].map((g) => g.getBoundingClientRect().width)).toEqual([400, 560]);
+  const tops = (g: Element) => new Set([...g.querySelectorAll('.ui-formrow > *')].map((e) => e.getBoundingClientRect().top)).size;
+  expect([tops(drawer), tops(wide)]).toEqual([2, 1]);
+  expect(wide.querySelector('button')?.getBoundingClientRect().right).toBe(wide.getBoundingClientRect().right);
 });
-
 test('Grid: columns={[2, 1]} is a main column twice the aside from 960 px, one column below', async () => {
   const { container } = render(
     <Grid columns={[2, 1]}>
