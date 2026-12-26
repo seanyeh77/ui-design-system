@@ -50,7 +50,6 @@
 .ui-skip:focus,
 .ui-bars:focus-visible,
 .ui-chart-plot:focus-visible,
-.ui-sec-btn:focus-visible,
 a.ui-wb-brand:focus-visible,
 .ui-wb-more:focus-visible,
 .ui-zone:focus-visible {
@@ -58,6 +57,8 @@ a.ui-wb-brand:focus-visible,
   outline-offset: 2px;
 }
 .ui-tab:focus-visible,
+.ui-sec-btn:focus-visible,
+.ui-clamp-btn:focus-visible,
 .ui-dt-sort:focus-visible,
 .ui-dt-exp-btn:focus-visible,
 .ui-dt-long.is-cut:focus-visible,

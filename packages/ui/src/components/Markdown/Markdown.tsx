@@ -9,6 +9,8 @@ import { languageOf } from '../CodeView/tokens';
 import { InlineCode, type OnRef, type RefHref } from '../InlineCode/InlineCode';
 import { AiMark } from '../AiMark/AiMark';
 import { findTerms, termNode, termPattern, withTerms, type TermDef, type TermsMark } from '../../internal/terms';
+import { Clamp, InSection, type Cut } from '../../internal/clamp';
+import { tr } from '../../i18n';
 import { includeIcons } from '../../icons/store';
 import phCaretRight from '../../icons/ph/caret-right';
 
@@ -557,8 +559,21 @@ export interface MarkdownProps {
   terms?: readonly TermDef[];
   /** 'first' (default): each word only where it first appears in a paragraph, list item or table cell. 'all': everywhere. */
   termsMark?: TermsMark;
+  /** Long text starts at about 8 lines, with 「顯示全文」 under it that shows the rest in place; text only a little longer
+   *  is shown whole. Default: true inside a Section, false elsewhere. */
+  excerpt?: boolean;
   /** Extra class on the root element. */
   className?: string;
+}
+
+// The height an excerpt keeps, about 8 lines, and how much longer the text must be to be worth a button (3 lines).
+const EXCERPT = 248;
+const EXCERPT_SLACK = 84;
+function excerptCut(el: HTMLElement): Cut {
+  if (el.scrollHeight <= EXCERPT + EXCERPT_SLACK) return null;
+  const n = (el.textContent ?? '').replace(/\s/g, '').length;
+  const step = n >= 1000 ? 100 : 10;
+  return { height: EXCERPT, label: tr('顯示全文（約 {n} 字）', { n: (Math.round(n / step) * step).toLocaleString('en-US') }) };
 }
 
 /** Markdown from project documents and code comments, in the system's own type, code and table styles. Never runs HTML:
@@ -566,6 +581,7 @@ export interface MarkdownProps {
 export function Markdown(p: MarkdownProps) {
   // Keys count from 0 on every render, so the same source gives the same keys and nothing remounts.
   let n = 0;
+  const inSection = React.useContext(InSection);
   const termsMark = p.termsMark ?? 'first';
   const termRe = React.useMemo(() => termPattern(p.terms), [p.terms]);
   const c: Ctx = {
@@ -686,7 +702,13 @@ export function Markdown(p: MarkdownProps) {
         }
       }
     });
-  return <div className={cls}>{render(parse(src.split('\n')))}</div>;
+  const body = <div className={cls}>{render(parse(src.split('\n')))}</div>;
+  if (!(p.excerpt ?? inSection)) return body;
+  return (
+    <Clamp measure={excerptCut} fade>
+      {body}
+    </Clamp>
+  );
 }
 
 /** A header cell as plain text, for the label above each value when a narrow table turns into cards. */

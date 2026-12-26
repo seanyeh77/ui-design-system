@@ -1,0 +1,42 @@
+/* Long content that starts shortened (internal/clamp): the button under it shows the rest in place. */
+.ui-clamp.is-closed {
+  overflow: hidden;
+}
+.ui-clamp.is-faded {
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+/* Keeps the margins of the first and last block inside, so the measured height is the whole height. */
+.ui-clamp-in {
+  display: flow-root;
+}
+.ui-clamp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: 600 var(--text-compact) / 1.5 var(--font-sans);
+  cursor: pointer;
+}
+.ui-clamp-btn:hover {
+  color: var(--accent-text);
+}
+.ui-clamp-btn.is-open .ui-icon {
+  transform: rotate(180deg);
+}
+@media print {
+  .ui-clamp.is-closed {
+    max-height: none !important;
+    mask-image: none;
+  }
+  .ui-clamp-btn {
+    display: none;
+  }
+}

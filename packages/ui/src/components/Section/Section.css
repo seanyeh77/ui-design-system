@@ -1,84 +1,167 @@
-/* Section: a part of a page that closes to its title and a one-line summary (SLR4LANG). */
-.ui-sec + .ui-sec {
-  border-top: 1px solid var(--line);
-}
+/* Section: a part of a page that closes to its icon, title and summary. No lines between sections; the open one's
+   content sits on a soft panel lined up with the title. */
 .ui-sec {
+  --sec-pad: 0px;
+  --sec-icon: 0px;
   container-type: inline-size;
 }
-.ui-sec-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+/* The icon (28 px) and the gap after it (16 px): where the title and the panel start. */
+.ui-sec.has-icon {
+  --sec-icon: 44px;
 }
-.ui-sec-h {
-  flex: 1 1 auto;
-  min-width: 0;
+.ui-sec-frame {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  /* clip, not hidden: hidden would make it a scroll box and the headers could not stay at the top of the screen. */
+  overflow: clip;
+}
+.ui-sec-frame > .ui-sec {
+  --sec-pad: var(--space-5);
+}
+/* No frame in a frame: a group in a Card or inside another section. */
+:is(.ui-card, .ui-sec-panel) .ui-sec-frame {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+:is(.ui-card, .ui-sec-panel) .ui-sec-frame > .ui-sec {
+  --sec-pad: 0px;
+}
+/* A Card on a page has the page's ground. */
+:is(.ui-page, .ui-grid) > .ui-card .ui-sec {
+  --sec-ground: var(--bg);
+}
+/* Three columns: text, actions, caret. The button spans all three, so the whole row opens the section and the carets
+   line up whether or not a section has actions; the actions lie on top of it. */
+.ui-sec-row {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+}
+.ui-sec-h,
+.ui-sec-btn {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: subgrid;
   margin: 0;
   font: inherit;
 }
-/* Actions right of the summary, outside the button: a click there does not open or close the section. */
-.ui-sec-actions {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
 .ui-sec-btn {
   box-sizing: border-box;
-  display: flex;
   align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: 48px;
-  padding: var(--space-2) 0;
+  min-height: 52px;
+  padding: 14px var(--sec-pad);
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
   color: var(--ink);
-  font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.ui-sec-caret {
-  flex: none;
-  color: var(--ink-muted);
-  transition: transform var(--dur-expand) ease;
+.ui-sec-actions {
+  grid-column: 2;
+  grid-row: 1;
+  z-index: var(--z-raised);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-left: var(--space-2);
 }
-.ui-sec.is-open .ui-sec-caret {
-  transform: rotate(90deg);
+.ui-sec-icon {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  margin-left: 1px;
+  color: var(--sec-color, var(--ink-muted));
+}
+.ui-sec-text {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  padding-left: var(--sec-icon);
 }
 .ui-sec-title {
-  flex: none;
-  max-width: 100%;
-  font-size: var(--text-lead);
-  line-height: 28px;
-  font-weight: 700;
+  display: block;
+  font-size: var(--text-body);
+  line-height: 24px;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .ui-sec-sum {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding-left: var(--space-1);
+  display: block;
   color: var(--ink-muted);
-  font-size: var(--text-small);
-  line-height: 20px;
+  font-size: var(--text-compact);
+  line-height: 22px;
   font-weight: 400;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-/* AY: under 480 px the summary goes under the title, whole, lined up with it. */
-@container (max-width: 479px) {
-  .ui-sec-btn {
-    flex-wrap: wrap;
-    row-gap: 0;
+.ui-sec-caret {
+  grid-column: 3;
+  grid-row: 1;
+  margin-left: var(--space-3);
+  color: var(--ink-muted);
+  transition: transform var(--dur-expand) ease;
+}
+.ui-sec-btn:hover .ui-sec-caret {
+  color: var(--ink);
+}
+.ui-sec.is-open > .ui-sec-row .ui-sec-caret {
+  transform: rotate(90deg);
+}
+/* The open section's header stays at the top while its content scrolls, with a line under it while it is held there.
+   A page with a sticky bar of its own sets --sec-top to the bar's height. */
+.ui-sec-group .ui-sec.is-open > .ui-sec-row {
+  position: sticky;
+  top: var(--sec-top, 0px);
+  z-index: calc(var(--z-sticky) + 2);
+  container-type: scroll-state;
+}
+.ui-sec-panel .ui-sec.is-open > .ui-sec-row {
+  position: relative;
+  top: auto;
+}
+/* The ground is painted only while held, so at rest the header has the ground of whatever Card it is in. */
+.ui-sec-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1; /* token-exempt: under the header's own content */
+  pointer-events: none;
+}
+.ui-sec-row::after {
+  content: '';
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-self: end;
+  height: 1px;
+  pointer-events: none;
+}
+@container scroll-state(stuck: top) {
+  .ui-sec-row::before {
+    background: var(--sec-ground, var(--surface));
   }
-  .ui-sec-sum {
-    flex-basis: 100%;
-    padding-left: 26px;
-    white-space: normal;
+  .ui-sec-row::after {
+    background: var(--line);
+  }
+}
+/* Browsers that cannot tell when it is held (Safari, Firefox): the ground is always there in the group's own frame, whose
+   ground it matches; in a Card, whose ground varies, the header scrolls away. */
+@supports not (container-type: scroll-state) {
+  .ui-sec-frame > .ui-sec > .ui-sec-row::before {
+    background: var(--surface);
+  }
+  :is(.ui-card, .ui-sec-panel) .ui-sec-frame > .ui-sec > .ui-sec-row {
+    position: relative !important;
+    top: auto;
+  }
+  :is(.ui-card, .ui-sec-panel) .ui-sec-frame > .ui-sec > .ui-sec-row::before {
+    background: none;
   }
 }
 .ui-sec-body {
@@ -90,11 +173,31 @@
   grid-template-rows: 1fr;
 }
 .ui-sec-in {
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
 .ui-sec-content {
-  padding: var(--space-1) 0 var(--space-4);
+  padding: 2px var(--sec-pad) var(--space-5) calc(var(--sec-pad) + var(--sec-icon));
+}
+.ui-sec-panel {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sub);
+}
+/* What draws its own soft ground (code, table heads) stands out on the panel by the page's surface instead. */
+.ui-sec-panel > * {
+  --surface-sub: var(--surface);
+}
+/* On a narrow screen the panel takes the whole width. */
+@container (max-width: 599px) {
+  .ui-sec-btn {
+    padding-inline: min(var(--sec-pad), 14px);
+  }
+  .ui-sec-content {
+    padding-inline: min(var(--sec-pad), 14px);
+    padding-bottom: 14px;
+  }
 }
 .ui-sec-bar {
   display: flex;

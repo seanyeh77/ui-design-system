@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { Icon } from '../../icons/Icon';
+import { Icon, type IconName } from '../../icons/Icon';
 import { tr } from '../../i18n';
+import { InSection } from '../../internal/clamp';
 import { cx } from '../../internal/util';
 import { useStored } from '../../internal/stored';
 import { IconButton } from '../IconButton/IconButton';
@@ -34,12 +35,21 @@ function parseOpen(raw: string): boolean {
 }
 const serializeOpen = (v: boolean) => (v ? '1' : '0');
 
+/** One of the six category colors, the same as the charts' (1 follows the accent). */
+export type SectionColor = 1 | 2 | 3 | 4 | 5 | 6;
+// chart-4 is the neutral 「其他」 color (internal/categories).
+const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)', 'var(--chart-6)', 'var(--chart-7)'];
+
 export interface SectionProps {
-  /** The heading, 20 px bold (h4 size), above the 16 px content. */
+  /** The heading, 16 px semibold. */
   title: React.ReactNode;
-  /** One line of key numbers right of the title, shown open or closed: 「29 個指令、4 個 namespace、3 個沒有逾時」.
-   *  Muted, cut with 「…」 when it does not fit. Part of the button: no links or buttons in it. */
+  /** Key numbers under the title, shown open or closed: 「29 個指令、4 個 namespace、3 個沒有逾時」. Muted 14 px.
+   *  Part of the button: no links or buttons in it. */
   summary?: React.ReactNode;
+  /** A filled icon left of the title that says what the section holds. In a group, give one to every section or none. */
+  icon?: IconName;
+  /** The icon's color, one per section so they are easy to tell apart. Default: grey. Never a status. */
+  color?: SectionColor;
   /** Uncontrolled: open at first. Default false. A stored state (storageKey) wins. */
   defaultOpen?: boolean;
   /** Controlled: open or closed; pair with onOpenChange. */
@@ -53,10 +63,10 @@ export interface SectionProps {
   lazy?: boolean;
   /** Remembers open or closed in localStorage under this key. If storage fails it works the same, without remembering. */
   storageKey?: string;
-  /** Controls right of the summary, such as a copy IconButton. Outside the title button: clicking them does not open
+  /** Controls at the right, before the caret, such as a copy IconButton. Outside the title button: clicking them does not open
    *  or close the section. */
   actions?: React.ReactNode;
-  /** Heading level of the title. Default 3. The size stays 20 px whatever the level. */
+  /** Heading level of the title. Default 3. The size stays 16 px whatever the level. */
   level?: 2 | 3 | 4 | 5 | 6;
   /** The content shown while the section is open. */
   children?: React.ReactNode;
@@ -64,8 +74,8 @@ export interface SectionProps {
   className?: string;
 }
 
-/** A part of a page that can be closed: the title and a one-line summary stay visible. A line between sections;
- *  the caret left of the title turns when it opens (260 ms, none with reduced motion). */
+/** A part of a page that can be closed: its icon, title and summary stay visible. The content opens on a soft panel
+ *  lined up with the title; the caret at the right turns (260 ms, none with reduced motion). */
 export function Section(p: SectionProps) {
   const group = React.useContext(Group);
   const uid = React.useId();
@@ -146,24 +156,48 @@ export function Section(p: SectionProps) {
   }, [report, uid, open]);
   React.useEffect(() => () => report?.(uid, null), [report, uid]);
 
+  // Closed from its header while that is held at the top of the screen: go back to where the section starts, or the
+  // reader would land in whatever comes after it.
+  const root = React.useRef<HTMLElement>(null);
+  const row = React.useRef<HTMLDivElement>(null);
+  const toggle = () => {
+    const held = open && !!root.current && !!row.current && row.current.getBoundingClientRect().top > root.current.getBoundingClientRect().top + 1;
+    set(!open);
+    if (held) root.current?.scrollIntoView?.({ block: 'start' });
+  };
+
   const H = `h${p.level ?? 3}` as 'h3';
   const body = uid + '-body';
   const showContent = !p.lazy || open || linger;
   return (
-    <section id={p.id} className={cx('ui-sec', open && 'is-open', p.className)}>
-      <div className="ui-sec-row">
+    <section
+      ref={root}
+      id={p.id}
+      className={cx('ui-sec', open && 'is-open', p.icon && 'has-icon', p.className)}
+      style={p.color ? ({ '--sec-color': COLORS[p.color - 1] } as React.CSSProperties) : undefined}
+    >
+      <div ref={row} className="ui-sec-row">
         <H ref={head} className="ui-sec-h">
-          <button type="button" className="ui-sec-btn" aria-expanded={open} aria-controls={body} onClick={() => set(!open)}>
+          <button type="button" className="ui-sec-btn" aria-expanded={open} aria-controls={body} onClick={toggle}>
+            {p.icon ? <Icon name={p.icon} size={26} filled className="ui-sec-icon" /> : null}
+            <span className="ui-sec-text">
+              <span className="ui-sec-title">{p.title}</span>
+              {p.summary != null && p.summary !== false ? <span className="ui-sec-sum">{p.summary}</span> : null}
+            </span>
             <Icon name="caret-right" size={18} className="ui-sec-caret" />
-            <span className="ui-sec-title">{p.title}</span>
-            {p.summary != null && p.summary !== false ? <span className="ui-sec-sum">{p.summary}</span> : null}
           </button>
         </H>
         {p.actions ? <div className="ui-sec-actions">{p.actions}</div> : null}
       </div>
       <div id={body} className="ui-sec-body">
         <div ref={inner} className="ui-sec-in">
-          {showContent ? <div className="ui-sec-content">{p.children}</div> : null}
+          {showContent ? (
+            <div className="ui-sec-content">
+              <div className="ui-sec-panel">
+                <InSection.Provider value={true}>{p.children}</InSection.Provider>
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>
@@ -183,7 +217,7 @@ export interface SectionGroupProps {
   className?: string;
 }
 
-/** A run of Sections with one 「全部展開／全部收合」 icon button. */
+/** A run of Sections in one frame (none inside a Card), with one 「全部展開／全部收合」 icon button. */
 export function SectionGroup({ children, actions, bar = true, className }: SectionGroupProps) {
   const [all, setAllState] = React.useState({ n: 0, open: false });
   const [states, setStates] = React.useState<Record<string, boolean>>({});
@@ -206,7 +240,7 @@ export function SectionGroup({ children, actions, bar = true, className }: Secti
             <SectionGroupToggle />
           </div>
         ) : null}
-        {children}
+        <div className="ui-sec-frame">{children}</div>
       </div>
     </Group.Provider>
   );

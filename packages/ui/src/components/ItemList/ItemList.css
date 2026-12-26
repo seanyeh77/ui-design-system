@@ -1,0 +1,65 @@
+/* ItemList: similar items on a soft ground, no lines between them. */
+.ui-il {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sub);
+  color: var(--ink);
+}
+.ui-il-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-il-cap {
+  margin: 0;
+  padding: var(--space-2) 0 2px;
+  color: var(--ink-muted);
+  font-size: var(--text-compact);
+  line-height: 22px;
+  font-weight: 600;
+}
+.ui-il-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  font-size: var(--text-compact);
+  line-height: 22px;
+}
+.ui-il-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ui-il-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ui-il.is-code .ui-il-name {
+  font-family: var(--font-mono);
+}
+.ui-il-desc {
+  max-width: 42em;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.ui-il-value {
+  flex: 0 1 auto;
+  max-width: 45%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ui-il-value.is-warning {
+  color: var(--warning-text);
+  font-weight: 600;
+}
+.ui-il-value.is-danger {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+/* In a Section the section's own panel is the ground. */
+.ui-sec-panel > .ui-il {
+  margin: calc(var(--space-2) * -1) 0;
+  padding: 0;
+  background: none;
+}

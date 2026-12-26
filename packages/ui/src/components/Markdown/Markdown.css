@@ -290,7 +290,10 @@ button.ui-md-link.is-row {
     line-height: 20px;
   }
 }
-/* Headings of Markdown inside a Section stay under the section's 20 px title. */
+/* In a Section's panel the panel has the padding, and headings are no larger than the section's 16 px title. */
+.ui-sec-panel .ui-md > :first-child {
+  margin-top: 0;
+}
 .ui-sec-content .ui-md h4.ui-md-h {
   font-size: var(--text-body);
   line-height: 24px;

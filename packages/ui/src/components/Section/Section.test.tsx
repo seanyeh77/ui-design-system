@@ -2,7 +2,7 @@ import * as React from 'react';
 import { afterEach, expect, test } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { Section, SectionGroup, SectionGroupToggle } from '../../index';
+import { Markdown, Section, SectionGroup, SectionGroupToggle } from '../../index';
 
 afterEach(() => {
   localStorage.clear();
@@ -146,7 +146,7 @@ test('SectionGroup bar={false}: no row of its own; SectionGroupToggle goes where
   expect(screen.getByRole('button', { name: '元件' }).getAttribute('aria-expanded')).toBe('true');
 });
 
-test('Section actions: beside the summary, outside the title button; clicking them does not toggle; under 480 px the summary goes under the title', async () => {
+test('Section actions: outside the title button, before the caret; clicking them does not toggle; the summary is under the title', async () => {
   let copied = 0;
   const { container } = render(
     <div style={{ width: 700 }}>
@@ -171,8 +171,66 @@ test('Section actions: beside the summary, outside the title button; clicking th
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
   const title = container.querySelector('.ui-sec-title') as HTMLElement;
   const sum = container.querySelector('.ui-sec-sum') as HTMLElement;
-  expect(Math.round(sum.getBoundingClientRect().top)).toBeLessThan(Math.round(title.getBoundingClientRect().bottom));
-  (container.firstElementChild as HTMLElement).style.width = '400px';
-  await waitFor(() => expect(sum.getBoundingClientRect().top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom - 1));
-  expect(Math.round(copy.getBoundingClientRect().top)).toBeLessThan(Math.round(sum.getBoundingClientRect().top));
+  expect(sum.getBoundingClientRect().top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom - 1);
+  // The caret stays at the right edge, after the actions, and the summary ends before them.
+  const caret = container.querySelector('.ui-sec-caret') as Element;
+  expect(caret.getBoundingClientRect().left).toBeGreaterThanOrEqual(copy.getBoundingClientRect().right);
+  expect(sum.getBoundingClientRect().right).toBeLessThanOrEqual(copy.getBoundingClientRect().left);
+});
+
+test('Section: the open header stays at the top while its content scrolls; closing it there goes back to its start', async () => {
+  const { container } = render(
+    <div data-testid="scroll" style={{ height: 400, overflow: 'auto' }}>
+      <SectionGroup>
+        <Section title="長" defaultOpen>
+          <div style={{ height: 2000 }}>內容</div>
+        </Section>
+        <Section title="下一段">二</Section>
+        <div style={{ height: 1000 }} />
+      </SectionGroup>
+    </div>,
+  );
+  const box = screen.getByTestId('scroll');
+  const row = container.querySelector('.ui-sec-row') as HTMLElement;
+  box.scrollTop = 900;
+  await waitFor(() => expect(Math.round(row.getBoundingClientRect().top - box.getBoundingClientRect().top)).toBe(0));
+  await userEvent.setup().click(screen.getByRole('button', { name: '長' }));
+  await waitFor(() => expect(box.scrollTop).toBeLessThan(120));
+});
+
+const LONG = Array.from({ length: 30 }, (_, i) => `第 ${i + 1} 段的內容。`).join('\n\n');
+
+test('Section: long Markdown starts shortened with a button; short Markdown and excerpt={false} are whole', async () => {
+  const { container } = render(
+    <>
+      <Section title="長" defaultOpen>
+        <Markdown>{LONG}</Markdown>
+      </Section>
+      <Section title="短" defaultOpen>
+        <Markdown>一行。</Markdown>
+      </Section>
+      <Section title="全文" defaultOpen>
+        <Markdown excerpt={false}>{LONG}</Markdown>
+      </Section>
+    </>,
+  );
+  const more = await screen.findByRole('button', { name: /^顯示全文/ });
+  expect(screen.getAllByRole('button', { name: /^顯示全文/ })).toHaveLength(1);
+  const box = container.querySelector('.ui-clamp') as HTMLElement;
+  expect(box.clientHeight).toBe(248);
+  await userEvent.setup().click(more);
+  expect(box.clientHeight).toBeGreaterThan(600);
+  await userEvent.setup().click(screen.getByRole('button', { name: '收合' }));
+  expect(box.clientHeight).toBe(248);
+});
+
+test('Shortened content: find in page (a scroll inside it) and focus in the hidden part show everything', async () => {
+  for (const reach of [(box: HTMLElement) => (box.scrollTop = 300), (box: HTMLElement) => (box.querySelector('a:last-of-type') as HTMLElement).focus()]) {
+    const { container, unmount } = render(<Markdown excerpt>{LONG + '\n\n[最後](https://example.com)'}</Markdown>);
+    await screen.findByRole('button', { name: /^顯示全文/ });
+    const box = container.querySelector('.ui-clamp') as HTMLElement;
+    reach(box);
+    await waitFor(() => expect(box.clientHeight).toBeGreaterThan(600));
+    unmount();
+  }
 });

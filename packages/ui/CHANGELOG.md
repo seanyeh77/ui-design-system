@@ -1,5 +1,19 @@
 # @seanyeh77/ui
 
+## 0.110.0
+
+### Minor Changes
+
+- Section 重新設計，新元件 ItemList。
+  
+  - `Section`：標題列是圖示、標題和下面的摘要，箭頭移到右邊；內容放在淡底面板上，和標題對齊，段落之間沒有線。新的 props：`icon`、`color`（1 到 6）。`SectionGroup` 有外框（在 Card 裡沒有），展開的標題往下捲時留在畫面上方。自己為 Section 內容加的底色或框可以刪掉。
+  - `ItemList`：同類的項目，各有名稱、說明和一個短數值；需要注意的排在最前面，超過 10 項時先顯示 8 項。
+  - `Markdown`：`excerpt` 先顯示約 8 行，下面有「顯示全文」。放在 Section 裡時預設開啟；要一開始就顯示全文時給 `excerpt={false}`。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.110.0
+
 ## 0.109.0
 
 ### Minor Changes

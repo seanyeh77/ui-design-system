@@ -9,6 +9,7 @@
 | 有欄位的資料，要排序、篩選、換頁 | `DataTable` |
 | 資料夾與檔案、可以展開的階層 | `TreeList`；不是檔案的階層（呼叫關係）用 `kind="plain"` |
 | 一個項目的詳細欄位 | `DetailList` |
+| 同類的項目，各有名稱、說明和一個短數值 | `ItemList` |
 | 可以收合的段落 | `Section`，一組用 `SectionGroup` |
 | 卡片上的多個操作 | `ActionBar` |
 | 重點數字 | `KpiCard`；一頁最重要的那一個用 `size="hero"` |

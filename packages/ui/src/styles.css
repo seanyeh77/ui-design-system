@@ -3,7 +3,7 @@
    Order matters where two files style the same element at the same specificity: the later file wins. Three parts, so
    that dist/styles.css is exactly dist/css/base.css + every component file + dist/css/end.css:
    1. The shared files of base.css: base (page defaults), field (every form field, the field icon button and the mixed
-      check mark), motion, chart.
+      check mark), motion, chart, clamp (long content that starts shortened).
    2. One file per component. A component's file goes after the files of the components it renders or whose classes
       it uses: dist/css/<Name>.css imports those, and the build fails when one comes later. Components that need each
       other (Button and Dialog) stay next to each other.
@@ -16,6 +16,7 @@
 @import './styles/field.css' layer(ui.components);
 @import './styles/motion.css' layer(ui.components);
 @import './styles/chart.css' layer(ui.components);
+@import './styles/clamp.css' layer(ui.components);
 @import './components/Link/Link.css' layer(ui.components);
 @import './components/Tooltip/Tooltip.css' layer(ui.components);
 @import './components/InlineCode/InlineCode.css' layer(ui.components);
@@ -93,6 +94,7 @@
 @import './components/Grid/Grid.css' layer(ui.components);
 @import './components/SplitPane/SplitPane.css' layer(ui.components);
 @import './components/Section/Section.css' layer(ui.components);
+@import './components/ItemList/ItemList.css' layer(ui.components);
 @import './components/Markdown/Markdown.css' layer(ui.components);
 @import './components/Workbench/Workbench.css' layer(ui.components);
 @import './components/StatusBand/StatusBand.css' layer(ui.components);

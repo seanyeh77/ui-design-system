@@ -17,6 +17,10 @@
 - AI 寫的段落寫 `[AI](ai:)`；提示用 `> [!NOTE]` 這類 GitHub 提示框；可收合的長清單用 `<details><summary>`。
 - .md 檔的「預覽／原始碼」用 `SegmentedControl` 切換（放在 Workbench 的 `mainBar` 時加 `iconOnly`）。
 
+## 長文
+
+`excerpt`：先顯示約 8 行，下面的「顯示全文（約 1,200 字）」在原地展開；只多出 3 行以內時直接全部顯示。頁內搜尋和 Tab 走到沒顯示的部分時自動展開。放在 `Section` 裡時預設開啟，其他地方預設關閉。
+
 ## 安全
 
 - 不執行任何 HTML。原文裡的 HTML 標籤與註解直接去掉，只留標籤之間的文字（`<b>粗</b>` 顯示成「粗」）。唯一的例外是 `<details>` 與 `<summary>`，屬性一律去掉。
