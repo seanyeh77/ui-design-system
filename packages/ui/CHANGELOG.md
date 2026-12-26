@@ -1,5 +1,17 @@
 # @seanyeh77/ui
 
+## 0.106.0
+
+### Minor Changes
+
+- Checklist：通過數後面寫出略過幾項（「0 / 1 通過，1 失敗，2 已略過」）；一組全部略過時寫「已略過」，不再是「0 / 0 通過」。
+  
+  Markdown 的程式碼區塊和沒有行號的 CodeView：空行保留一行的高度，不再消失。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.106.0
+
 ## 0.105.0
 
 ### Minor Changes

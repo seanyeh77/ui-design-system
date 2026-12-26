@@ -27,8 +27,8 @@ const row = (name: string) => screen.getAllByRole('listitem').find((li) => li.te
 test('counts: passed over all but skipped, failures beside it, per group and overall; the overall count is a live status', () => {
   render(<Checklist label="提交前檢查" groups={groups} />);
   expect(screen.getByRole('group', { name: '提交前檢查' })).toBeTruthy();
-  expect(screen.getByRole('status').textContent).toBe('1 / 4 通過，1 失敗');
-  expect(screen.getByRole('region', { name: '環境' }).querySelector('.ui-checklist-head')?.textContent).toBe('環境1 / 1 通過');
+  expect(screen.getByRole('status').textContent).toBe('1 / 4 通過，1 失敗，1 已略過');
+  expect(screen.getByRole('region', { name: '環境' }).querySelector('.ui-checklist-head')?.textContent).toBe('環境1 / 1 通過，1 已略過');
   expect(screen.getByRole('region', { name: '正確性' }).querySelector('.ui-checklist-head')?.textContent).toBe('正確性0 / 3 通過，1 失敗');
   expect(screen.getByRole('heading', { level: 3, name: '環境' })).toBeTruthy();
   // One segment per counted check, coloured by state.
@@ -138,4 +138,27 @@ test('bare has no cards; a long state never covers the name, and the names line 
     expect(new Set(lefts).size).toBe(1);
     cleanup();
   }
+});
+
+test('only skipped checks in a group: 「已略過」, not 「0 / 0 通過」; the overall count says how many were left out', () => {
+  render(
+    <Checklist
+      groups={[
+        { id: 'a', title: '環境', items: [{ id: '1', title: '一', status: 'failed' }] },
+        {
+          id: 'b',
+          title: '正確性',
+          items: [
+            { id: '2', title: '二', status: 'skipped' },
+            { id: '3', title: '三', status: 'skipped' },
+          ],
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByRole('status').textContent).toBe('0 / 1 通過，1 失敗，2 已略過');
+  const group = screen.getByRole('region', { name: '正確性' });
+  expect(group.querySelector('.ui-checklist-head')?.textContent).toBe('正確性已略過');
+  expect(group.querySelector('.ui-checklist-bar')).toBeNull();
+  cleanup();
 });

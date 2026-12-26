@@ -6,7 +6,8 @@ import { Badge, type BadgeTone } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 
 /** The state of one check: waiting (not run yet), running, passed, failed, error (the check itself broke, so it
- *  neither passed nor failed: counted in the total and written beside it), or skipped (does not count toward the total). */
+ *  neither passed nor failed: counted in the total and written beside it), or skipped (not in the total; its number
+ *  is written after it). */
 export type ChecklistStatus = 'waiting' | 'running' | 'passed' | 'failed' | 'error' | 'skipped';
 
 export interface ChecklistItem {
@@ -70,6 +71,8 @@ interface Tally {
   failed: number;
   /** The error checks by their words, in order: 「評測系統錯誤」 → 1. */
   errors: Map<string, number>;
+  /** Checks left out of the total. */
+  skipped: number;
   total: number;
   marks: ChecklistStatus[];
 }
@@ -77,11 +80,25 @@ function tally(items: ChecklistItem[], wordOf: (i: ChecklistItem) => string): Ta
   const errors = new Map<string, number>();
   for (const i of items) if (i.status === 'error') errors.set(wordOf(i), (errors.get(wordOf(i)) ?? 0) + 1);
   const marks = items.map((i) => i.status).filter((s) => s !== 'skipped');
-  return { passed: marks.filter((s) => s === 'passed').length, failed: marks.filter((s) => s === 'failed').length, errors, total: marks.length, marks };
+  return {
+    passed: marks.filter((s) => s === 'passed').length,
+    failed: marks.filter((s) => s === 'failed').length,
+    errors,
+    skipped: items.length - marks.length,
+    total: marks.length,
+    marks,
+  };
 }
 
-/** 「6 / 9 通過」, then 「，1 失敗」 in the danger colour when any failed, and 「，1 檢查出錯」 in the warning colour. */
-function Count({ t, big }: { t: Tally; big?: boolean }) {
+/** 「6 / 9 通過」, then 「，1 失敗」 in the danger colour when any failed, 「，1 檢查出錯」 in the warning colour
+ *  and 「，2 已略過」. Only skipped checks: 「已略過」 instead of 「0 / 0 通過」. */
+function Count({ t, skippedWord, big }: { t: Tally; skippedWord: string; big?: boolean }) {
+  if (!t.total && t.skipped)
+    return (
+      <span className={cx('ui-checklist-count', big && 'is-big')}>
+        <span>{skippedWord}</span>
+      </span>
+    );
   return (
     <span className={cx('ui-checklist-count', big && 'is-big')}>
       <span className="ui-checklist-n">{tr('{passed} / {total} 通過', { passed: t.passed, total: t.total })}</span>
@@ -91,6 +108,7 @@ function Count({ t, big }: { t: Tally; big?: boolean }) {
           {tr('，{n} {text}', { n, text })}
         </span>
       ))}
+      {t.skipped ? <span className="ui-checklist-skipped">{tr('，{n} {text}', { n: t.skipped, text: skippedWord })}</span> : null}
     </span>
   );
 }
@@ -125,7 +143,7 @@ export function Checklist({ groups, label, headingLevel = 3, statusLabels, summa
       {summary ? (
         <div className="ui-checklist-sum">
           <span role="status">
-            <Count t={all} big />
+            <Count t={all} skippedWord={word('skipped')} big />
           </span>
           <Segments t={all} />
         </div>
@@ -139,7 +157,7 @@ export function Checklist({ groups, label, headingLevel = 3, statusLabels, summa
               <H className="ui-checklist-title" id={hid}>
                 {g.title}
               </H>
-              <Count t={t} />
+              <Count t={t} skippedWord={word('skipped')} />
             </div>
             <Segments t={t} />
             <ul className="ui-checklist-rows">

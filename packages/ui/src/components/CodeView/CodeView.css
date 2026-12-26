@@ -163,6 +163,8 @@
 }
 .ui-cv-line {
   display: flex;
+  /* A blank line keeps its height without a line number beside it. */
+  min-height: 1lh;
 }
 .ui-cv-line.is-peek {
   /* peek: a line marked for a moment from outside (an item pointing at it); quieter than the target. */

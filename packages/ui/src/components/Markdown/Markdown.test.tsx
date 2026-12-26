@@ -442,3 +442,11 @@ test('Markdown: on a touch screen a row link is at least 48 px tall', async () =
     await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: false });
   }
 });
+
+test('a blank line in a code block keeps the height of a line', () => {
+  const { container } = render(<Markdown>{'```rust\nlet s = 1;\n\nuse_it(s);\n```'}</Markdown>);
+  const heights = [...container.querySelectorAll('.ui-cv-line')].map((l) => l.getBoundingClientRect().height);
+  expect(heights).toHaveLength(3);
+  expect(heights[1]).toBe(heights[0]);
+  expect(heights[1]).toBeGreaterThan(0);
+});

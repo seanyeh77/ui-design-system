@@ -31,6 +31,10 @@
   color: var(--warning-text);
   font-weight: 600;
 }
+.ui-checklist-skipped {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
 /* A long count breaks between its parts, never inside one. */
 .ui-checklist-count > span {
   display: inline-block;
