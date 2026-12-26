@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.109.0
+
+### Minor Changes
+
+- DetailList：名稱改成 14 px、半粗、和內文同色，和表單欄位的名稱一樣；原本是 12 px 灰字，不容易讀。左欄預設依最長的名稱決定寬度（原本固定 30%），寬的區塊裡名稱和值不再隔很遠。新增 `layout="columns"`：幾項短的資訊橫向分欄，手機上兩欄。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.109.0
+
 ## 0.108.1
 
 ### Patch Changes

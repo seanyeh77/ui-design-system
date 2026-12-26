@@ -1,17 +1,27 @@
-/* DetailList */
+/* DetailList: the label in the look of a form field's label (14 px, semibold, ink), the value in regular weight.
+   600 px or wider: one label column, as wide as the longest label, on every row. */
 .ui-dl {
   container-type: inline-size;
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  column-gap: var(--space-6);
   margin: 0;
 }
 .ui-dl-item {
   display: grid;
-  grid-template-columns: minmax(96px, 30%) minmax(0, 1fr);
-  gap: 12px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
   padding: 6px 0;
 }
+.ui-dl.is-fixed {
+  grid-template-columns: var(--dl-label) minmax(0, 1fr);
+  column-gap: var(--space-3);
+}
 .ui-dl-item dt {
-  color: var(--ink-muted);
-  font-size: var(--text-small);
+  color: var(--ink);
+  font-size: var(--text-compact);
+  font-weight: 600;
   line-height: 24px;
   white-space: nowrap;
 }
@@ -20,56 +30,38 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* A row with href: the whole row opens the link, at least 48 px tall (a touch target), centered on the value. */
+/* labelSize="body": the label in the value's size. */
+.ui-dl.is-body .ui-dl-item dt {
+  font-size: inherit;
+}
+/* A row with href: the whole row opens the link, at least 48 px tall (a touch target), centered in it. */
 .ui-dl-item.has-link {
   min-height: var(--touch-target);
   box-sizing: border-box;
-  align-items: center;
+  align-content: center;
   cursor: pointer;
 }
 .ui-dl-item.has-link:hover .ui-textlink {
   text-decoration-thickness: 2px;
 }
+/* Narrow: the label above its value. */
 @container (max-width: 599px) {
   .ui-dl-item {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+    display: block;
     padding: 8px 0 0;
   }
-  .ui-dl-item dt {
-    line-height: 20px;
-  }
-}
-
-/* DetailList labelWidth="auto": the label column as wide as the longest label (at most 40 %), on every row. */
-.ui-dl.is-auto {
-  display: grid;
-  grid-template-columns: fit-content(40%) minmax(0, 1fr);
-  column-gap: var(--space-6);
-}
-.ui-dl.is-auto > .ui-dl-item {
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  column-gap: var(--space-6);
-}
-.ui-dl.is-fixed > .ui-dl-item {
-  grid-template-columns: var(--dl-label) minmax(0, 1fr);
-}
-/* labelSize="body": the label in the value's size and the ink color. */
-.ui-dl.is-body .ui-dl-item dt {
-  color: var(--ink);
-  font-size: inherit;
-  line-height: inherit;
-}
-@container (max-width: 599px) {
-  .ui-dl.is-auto > .ui-dl-item {
-    display: block;
-  }
-  .ui-dl.is-fixed > .ui-dl-item {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .ui-dl-item dt,
   .ui-dl.is-body .ui-dl-item dt {
-    font-size: var(--text-small);
-    line-height: 20px;
+    font-size: var(--text-compact);
   }
+}
+/* layout="columns": short facts side by side, the label above its value at every width; as many equal columns as fit. */
+.ui-dl.is-columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+.ui-dl.is-columns > .ui-dl-item {
+  display: block;
+  grid-column: auto;
+  padding: 0;
 }

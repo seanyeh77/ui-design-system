@@ -35,7 +35,7 @@ test('DetailList: under 600 px labels go above the values, whatever labelWidth',
     const dt = container.querySelector('dt') as HTMLElement;
     const dd = container.querySelector('dd') as HTMLElement;
     expect(dd.getBoundingClientRect().top).toBeGreaterThanOrEqual(dt.getBoundingClientRect().bottom - 1);
-    expect(getComputedStyle(dt).fontSize).toBe('12px');
+    expect(getComputedStyle(dt).fontSize).toBe('14px');
     unmount();
   }
 });
@@ -75,4 +75,40 @@ test('DetailList href: the value is a Link, the row is a 48 px target that opens
   expect(screen.getByRole('link', { name: /POSIX/ }).getAttribute('target')).toBe('_blank');
   // Rows without href stay as they are.
   expect(container.querySelectorAll('.ui-dl-item.has-link')).toHaveLength(2);
+});
+
+test('DetailList: labels look like form labels, 14 px and ink, and sit close to the values in a wide box', () => {
+  const { container } = render(
+    <div style={{ width: 1000 }}>
+      <DetailList items={items} />
+    </div>,
+  );
+  const dts = [...container.querySelectorAll('dt')];
+  const dd = container.querySelector('dd') as HTMLElement;
+  const cs = getComputedStyle(dts[0]);
+  expect([cs.fontSize, cs.fontWeight, cs.color]).toEqual(['14px', '600', getComputedStyle(dd).color]);
+  const range = document.createRange();
+  range.selectNodeContents(dts[1]);
+  expect(dd.getBoundingClientRect().left - range.getBoundingClientRect().right).toBeLessThan(26);
+});
+
+test('DetailList layout columns: one row in a wide box, two columns on a phone, labels above; href keeps its 48 px target', () => {
+  const facts = ['擁有者', '難度', '主題', '順序'].map((label) => ({ label, value: '入門', href: label === '順序' ? '#next' : undefined }));
+  for (const [width, columns] of [
+    [900, 4],
+    [326, 2],
+  ]) {
+    const { container, unmount } = render(
+      <div style={{ width }}>
+        <DetailList layout="columns" items={facts} />
+      </div>,
+    );
+    const boxes = [...container.querySelectorAll('.ui-dl-item')].map((el) => el.getBoundingClientRect());
+    expect(new Set(boxes.map((b) => Math.round(b.left))).size).toBe(columns);
+    const dt = container.querySelector('dt') as HTMLElement;
+    const dd = container.querySelector('dd') as HTMLElement;
+    expect(dd.getBoundingClientRect().top).toBeGreaterThanOrEqual(dt.getBoundingClientRect().bottom - 1);
+    expect(boxes[3].height).toBeGreaterThanOrEqual(48);
+    unmount();
+  }
 });
