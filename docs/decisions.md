@@ -806,9 +806,12 @@ cs-skill-learn 的兩位試用者看不懂「0 / 0 通過」，也看不出總�
 SeanYeh 附上手機截圖（「加入團體」按鈕 40 px，下面的搜尋框和「新增」48 px），說（原話）：「他們的高度看起來不壹樣」，並指定：「改為 40 px」。
 
 - 手機上的輸入框、Select、DatePicker、MultiSelect、搜尋框、DataTable 工具列的按鈕都是 40 px，和桌機相同。
+- Tabs 和 DataTable 的檢視分頁：看過 48 px（A）和 40 px（B）的截圖後選（原話）：「都改成 B 好了」。
 
 ### AI 定的細節（待確認）
 
 - 觸控裝置上的 SegmentedControl 也從 48 px 改成 40 px，每段的點擊範圍仍是 48 px。
-- Tabs 和 DataTable 的檢視分頁沒有外框，手機上維持 48 px；選單項目、清單列、日期格也不變。
+- 選單項目、清單列、日期格不變。
 - 按鈕的點擊範圍仍擴大到 48 px；輸入框本身就是 40 px 的點擊範圍（點標籤也會進入輸入框），`ui check` 接受。
+- 觸控裝置上 Tabs 和檢視分頁的點擊範圍仍是 48 px（上下各多 4 px），外觀 40 px。
+- DataTable 檢視分頁的底線改成和 Tabs 一樣：直角、2 px `accent-text`、和標籤同寬。

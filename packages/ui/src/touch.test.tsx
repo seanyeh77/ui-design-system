@@ -136,6 +136,45 @@ test("touch: a page's own button whose CSS removes its position keeps its hit ar
   cleanup();
 });
 
+test('touch: tabs and table views look 40 px tall and take taps over 48 px', () => {
+  const { container } = render(
+    <div style={{ padding: 40 }}>
+      <UI.Tabs
+        value="a"
+        items={[
+          { id: 'a', label: '總覽' },
+          { id: 'b', label: '成員' },
+        ]}
+      />
+      <p data-testid="after" style={{ margin: 0 }}>
+        下面的內容
+      </p>
+      <div style={{ height: 40 }} />
+      <UI.DataTable
+        urlSync={false}
+        rows={[{ id: '1', name: '甲' }]}
+        columns={[{ key: 'name', label: '名稱' }]}
+        views={[
+          { id: 'all', label: '全部' },
+          { id: 'on', label: '使用中', filter: () => true },
+        ]}
+      />
+    </div>,
+  );
+  const tabs = [...container.querySelectorAll<HTMLElement>('.ui-tab, .ui-dt-view')];
+  expect(tabs.length).toBe(4);
+  for (const el of tabs) {
+    const r = el.getBoundingClientRect();
+    expect(r.height).toBe(40);
+    const x = r.left + r.width / 2;
+    expect(document.elementFromPoint(x, r.top - 3)?.closest('[role=tab]')).toBe(el);
+    expect(document.elementFromPoint(x, r.bottom + 3)?.closest('[role=tab]')).toBe(el);
+  }
+  // The larger box moves nothing: the content below starts right under the 40 px.
+  expect(screen.getByTestId('after').getBoundingClientRect().top).toBeCloseTo(tabs[0].getBoundingClientRect().bottom, 0);
+  cleanup();
+});
+
 test('touch: the scroll hint says 「左右滑動」', async () => {
   // Narrower than two 120 px boxes at 0.75: it scrolls.
   const { container } = render(

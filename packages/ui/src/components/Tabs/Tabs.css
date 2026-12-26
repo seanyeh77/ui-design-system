@@ -77,10 +77,25 @@
     transition: opacity var(--dur-hover) ease !important;
   }
 }
-/* Phones: 48 px tall, the touch target. */
-@media (max-width: 599px) {
-  .ui-tabs {
+/* Touch screens: the row still looks 40 px tall. Its box, which clips each tab's 48 px touch area (touch.css), grows
+   4 px above and below, and an equal negative margin keeps the layout. The baseline and the underline stay at the
+   bottom of the 40 px. */
+@media (pointer: coarse) {
+  .ui-tabs:not(.ui-dt-summary) {
     height: var(--touch-target);
+    padding-block: 4px;
+    margin-block: -4px;
+    box-shadow: none;
+    background: linear-gradient(var(--line), var(--line)) 0 calc(100% - 4px) / 100% 1px no-repeat;
+  }
+  .ui-tabs:not(.ui-dt-summary) .ui-tabs-ind {
+    bottom: 4px;
+  }
+}
+@media (pointer: coarse) and (forced-colors: active) {
+  .ui-tabs:not(.ui-dt-summary) {
+    border-bottom: 0;
+    background-image: linear-gradient(CanvasText, CanvasText);
   }
 }
 .ui-dt-summary .ui-tab {

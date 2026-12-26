@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.108.0
+
+### Minor Changes
+
+- 手機上的 Tabs 和 DataTable 的檢視分頁（`views`）改成 40 px 高，和按鈕、輸入框一樣；原本是 48 px。觸控裝置上的點擊範圍仍是 48 px。DataTable 檢視分頁的底線改成和 Tabs 一樣（2 px、和標籤同寬）。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.108.0
+
 ## 0.107.0
 
 ### Minor Changes

@@ -356,8 +356,8 @@ test('Tabs wider than their box scroll sideways: no tab wraps or overlaps the ne
     </div>,
   );
   const tabs = screen.getAllByRole('tab');
-  // One line each: as tall as the 48 px row on a phone, never taller.
-  for (const t of tabs) expect(t.getBoundingClientRect().height).toBeLessThanOrEqual(48);
+  // One line each: as tall as the 40 px row, never taller.
+  for (const t of tabs) expect(t.getBoundingClientRect().height).toBeLessThanOrEqual(40);
   for (let i = 1; i < tabs.length; i++) expect(tabs[i].getBoundingClientRect().left).toBeGreaterThanOrEqual(tabs[i - 1].getBoundingClientRect().right - 0.5);
   const list = screen.getByRole('tablist');
   expect(list.getBoundingClientRect().width).toBeLessThanOrEqual(300.5);

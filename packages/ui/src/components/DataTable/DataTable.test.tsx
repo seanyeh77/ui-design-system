@@ -1553,7 +1553,7 @@ test('phone: a DataTable in a SettingsSection draws no second card (no shadow of
   await page.viewport(1280, 800);
 });
 
-test('phone: the view tabs are 48 px tall (touch target)', async () => {
+test('phone: the view tabs are 40 px tall, like the controls below them', async () => {
   await page.viewport(390, 844);
   const { container } = render(
     <DataTable
@@ -1567,7 +1567,7 @@ test('phone: the view tabs are 48 px tall (touch target)', async () => {
       ]}
     />,
   );
-  for (const tab of container.querySelectorAll<HTMLElement>('.ui-dt-view')) expect(Math.round(tab.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
+  for (const tab of container.querySelectorAll<HTMLElement>('.ui-dt-view')) expect(tab.getBoundingClientRect().height).toBe(40);
   await page.viewport(1280, 800);
 });
 

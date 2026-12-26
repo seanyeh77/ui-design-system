@@ -2,11 +2,11 @@
    Text links and terms inside a sentence are exempt (WCAG 2.2, 2.5.8 inline exception). */
 @media (pointer: coarse) {
   :where(
-    button:not(.ui-term):not(.ui-code):not(.ui-cal-day):not(.ui-dt-view),
+    button:not(.ui-term):not(.ui-code):not(.ui-cal-day),
     a.ui-login-forgot,
     a.ui-auth-link,
     a.ui-btn,
-    [role='tab']:not(.ui-dt-view),
+    [role='tab'],
     [role='switch'],
     [role='menuitem'],
     .ui-crumb a,
@@ -24,11 +24,11 @@
     perspective: 1000px !important;
   }
   :where(
-    button:not(.ui-term):not(.ui-code):not(.ui-cal-day):not(.ui-dt-view),
+    button:not(.ui-term):not(.ui-code):not(.ui-cal-day),
     a.ui-login-forgot,
     a.ui-auth-link,
     a.ui-btn,
-    [role='tab']:not(.ui-dt-view),
+    [role='tab'],
     [role='switch'],
     [role='menuitem'],
     .ui-crumb a,
