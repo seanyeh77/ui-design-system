@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -120,4 +121,22 @@ test('type="password": a button shows the text; pressing it leaves the text and 
   const link = container.querySelector('a') as HTMLElement;
   const field = container.querySelector('.ui-field') as HTMLElement;
   expect(Math.round(link.getBoundingClientRect().right)).toBe(Math.round(field.getBoundingClientRect().right));
+});
+
+test('a unit, prefix or suffix that comes and goes keeps the input: its focus and caret stay', async () => {
+  const user = userEvent.setup();
+  function App({ none }: { none?: string }) {
+    const [v, setV] = React.useState('');
+    return <TextField label="時間" value={v} onChange={setV} unit={v ? '分' : none} prefix={v ? '約' : undefined} suffix={v ? '內' : undefined} />;
+  }
+  for (const none of ['', undefined]) {
+    const { unmount } = render(<App none={none} />);
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: '時間' });
+    await user.click(input);
+    await user.keyboard('75');
+    expect(screen.getByRole('textbox', { name: '時間' })).toBe(input);
+    expect(input.value).toBe('75');
+    expect(document.activeElement).toBe(input);
+    unmount();
+  }
 });

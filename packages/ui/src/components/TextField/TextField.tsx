@@ -113,21 +113,23 @@ export function TextField({
           {prefix}
         </span>
       ) : null}
-      {unit ? (
-        // The unit sits after the text: an invisible copy of the text pushes it there.
-        <span className="ui-field-unitwrap">
-          {input}
-          <span className="ui-field-unitline" aria-hidden="true">
-            <span className="ui-field-mirror">{shown}</span>
-            <span className="ui-field-affix">{(shown ? '\u00a0' : '') + unit}</span>
-          </span>
-          <span id={fieldId + '-unit'} className="ui-visually-hidden">
-            {unit}
-          </span>
-        </span>
-      ) : (
-        input
-      )}
+      {/* One structure with and without a unit: another parent would make React build the input anew, and a unit that comes
+          with the first character would send the caret to the start. */}
+      <span className={unit ? 'ui-field-unitwrap' : 'ui-field-nounit'}>
+        {input}
+        {unit ? (
+          <>
+            {/* The unit sits after the text: an invisible copy of the text pushes it there. */}
+            <span className="ui-field-unitline" aria-hidden="true">
+              <span className="ui-field-mirror">{shown}</span>
+              <span className="ui-field-affix">{(shown ? '\u00a0' : '') + unit}</span>
+            </span>
+            <span id={fieldId + '-unit'} className="ui-visually-hidden">
+              {unit}
+            </span>
+          </>
+        ) : null}
+      </span>
       {suffix ? (
         <span id={fieldId + '-suf'} className="ui-field-affix">
           {suffix}

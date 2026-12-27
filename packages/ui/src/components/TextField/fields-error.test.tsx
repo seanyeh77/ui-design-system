@@ -34,7 +34,7 @@ test.each(cases)('%s with an error: red border, warning icon in the field, the m
   if (frame.matches('.has-affix')) expect(cs.boxShadow).toContain(danger());
   else expect(cs.borderTopColor).toBe(danger());
   // The icon sits inside the field (the box itself or the wrapper it shares with the input).
-  const icon = (frame.querySelector('.ui-field-icon') ?? frame.parentElement?.querySelector(':scope > .ui-field-icon')) as HTMLElement | null;
+  const icon = (frame.querySelector('.ui-field-icon') ?? frame.closest('.ui-field-box')?.querySelector('.ui-field-icon')) as HTMLElement | null;
   if (!icon) throw new Error('no warning icon');
   const ir = icon.getBoundingClientRect();
   const fr = frame.getBoundingClientRect();

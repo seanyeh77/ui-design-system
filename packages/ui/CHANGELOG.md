@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.114.1
+
+### Patch Changes
+
+- TextField：打字時 `unit`、`prefix` 或 `suffix` 才出現或消失，不再重建輸入框，游標留在原位。原本用零寬字元當作 `unit` 的寫法可以拿掉。
+- @seanyeh77/tokens@0.114.1
+
 ## 0.114.0
 
 ### Minor Changes

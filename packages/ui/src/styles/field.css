@@ -297,6 +297,10 @@ label:has(> .ui-switch) {
   height: 100%;
   display: grid;
 }
+/* No unit: the input is laid out in the box itself. */
+.ui-field-nounit {
+  display: contents;
+}
 .ui-field-unitwrap > * {
   grid-area: 1 / 1;
 }
