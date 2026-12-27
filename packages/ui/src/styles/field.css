@@ -312,6 +312,13 @@ label:has(> .ui-switch) {
 .ui-field-eye {
   margin-right: calc(4px - var(--space-3));
 }
+/* The caret of a field with options stands where Select's does, and turns as it does while the list is open. */
+.ui-field-caret {
+  margin-inline: -6px calc(5px - var(--space-3));
+}
+.ui-field-caret[data-popup-open] .ui-select-chev {
+  transform: rotate(180deg);
+}
 .ui-field-mirror {
   visibility: hidden;
   min-width: 0;

@@ -187,6 +187,7 @@ export { TextArea } from './components/TextArea/TextArea';
 export type { TextAreaProps } from './components/TextArea/TextArea';
 export { TextField } from './components/TextField/TextField';
 export type { TextFieldProps } from './components/TextField/TextField';
+export type { TextFieldOption } from './components/TextField/Options';
 export type { FieldProps } from './internal/Field';
 export type { OpenChangeReason, OpenStateProps } from './internal/open';
 export { ThemePicker } from './components/ThemePicker/ThemePicker';

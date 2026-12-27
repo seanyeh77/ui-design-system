@@ -1,5 +1,19 @@
 # @seanyeh77/ui
 
+## 0.114.0
+
+### Minor Changes
+
+- TextField 新增 `options`：可以直接輸入，也可以從常用值中選一個。
+  
+  - `options={[{ value: '30' }, { value: '60', label: '60 分（1 小時）' }]}`：清單一律列出全部常用值，不限制輸入。選了之後填入欄位並觸發同一個 `onChange(value, event)`。
+  - 可以和 `unit`、`prefix`、`hint`、`error`、`required`、`disabled` 一起用；高度、外框和箭頭位置與 Select 相同。
+  - 型別 `TextFieldOption` 一起匯出。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.114.0
+
 ## 0.113.0
 
 ### Minor Changes

@@ -885,3 +885,13 @@ Kura 升級後回報五件：等待 passkey 時不能送出登入碼、PasskeyLo
 - `error.passkey` 可以給 `{ tone, title, text }`，`tone` 只有 `danger`（預設）和 `warning`。
 - `padding={false}` 的 Card 裡標題固定離邊緣 16 px，不跟著密度；`Tabs` 的字對齊標題，基準線仍到卡片兩邊；`Tabs` 和表格的工具列相隔 16 px。
 - `ui check` 的內容比例：樹的每一列整列可按，和按鈕一樣算整塊（只算字的話，一列一個名稱、列高 48 px 的樹最多約 46 %，不可能通過）；選單、對話框開著時不檢查。50 % 的門檻不變。
+
+## 2026-12-27 TextField 可以從常用值選
+
+cs-skill-learn 轉來的需求：「網頁使用時間上限」多半選 30、60、120 分，也可能填 45。它說明 SeanYeh 同意由設計系統製作；照常設授權做，沒有另外問 SeanYeh。
+
+### AI 定的細節（待確認）
+
+- 做成 TextField 的 `options`，不另外做一個元件。
+- 開始打字時清單關閉，不隨著輸入篩選。
+- 沒有 `label` 的常用值顯示成「值 單位」。

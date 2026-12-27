@@ -7,6 +7,7 @@
 | 要輸入的 | 元件 |
 |---|---|
 | 一行文字、Email、密碼 | `TextField` |
+| 可以自己輸入，也可以從常用值選（時間上限、分數） | `TextField` 加 `options` |
 | 多行文字 | `TextArea`（預設最多 200 字，最多長到 8 行） |
 | 搜尋 | `SearchField` |
 | 從清單選一個 | `Select`（選項超過 8 個自動加搜尋框）；選項要全部攤開在畫面上時用 `RadioGroup`；每個選項要一兩行說明時用 `ChoiceCard` |
