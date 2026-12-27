@@ -1,4 +1,4 @@
-# Regenerates the screenshot baselines (tests/visual/baseline) on GitHub's runner: starts CI on this branch with
+# Regenerates the screenshot baselines (scripts/visual-baselines.sh) on GitHub's runner: starts CI on this branch with
 # baselines: true. That one run tests the code, runs ui check, takes the screenshots in 4 parallel shards with the same
 # image, browser and steps as the compare, and commits them as the new baselines (its pages job). No second CI run
 # follows: main reuses that run for the baselines commit (see the reuse job in ci.yml). Shots taken on another machine

@@ -9,7 +9,7 @@
   "scripts": {
     "build": "pnpm -r --filter './packages/*' build",
     "typecheck": "pnpm -r --filter './packages/*' typecheck",
-    "lint": "eslint . && prettier --check . && node scripts/pin-version.ts --check",
+    "lint": "eslint . && prettier --check . && node scripts/pin-version.ts --check && node scripts/check-size.ts",
     "format": "prettier --write . && eslint --fix .",
     "test": "pnpm -r --filter './packages/*' test",
     "test:changed": "node scripts/test-changed.ts",
