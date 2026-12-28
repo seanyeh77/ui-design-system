@@ -23,6 +23,7 @@
 | 數值和它的界線 | `Meter` |
 | 依數值上色的平面圖，分區在格線上 | `ZoneMap` |
 | 依數值上色的平面圖，分區是任意多邊形 | `FloorPlan`（何時用哪個見 [monitoring.md](monitoring.md)） |
+| 設備與管線的系統圖 | `SystemDiagram` |
 | 元件架構 | `LayerGraph`；其他方框與箭頭的圖用 Graph 的 class |
 
 ## 表格與結果清單

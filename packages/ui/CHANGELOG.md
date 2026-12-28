@@ -1,5 +1,15 @@
 # @seanyeh77/ui
 
+## 0.116.0
+
+### Minor Changes
+
+- 79bd94d: 新元件 `SystemDiagram`：設備與管線的系統圖。由上到下幾排設備，中間是送水和回水的管線，最下面是它們供應的區域；設備、水路和區域都可以點，用同一組 `value`、`onChange`。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.116.0
+
 ## 0.115.0
 
 ### Minor Changes

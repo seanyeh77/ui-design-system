@@ -119,6 +119,8 @@ export type { BarListProps, BarListItem } from './components/BarList/BarList';
 export type { ChangeProps } from './components/Change/Change';
 export { FloorPlan } from './components/FloorPlan/FloorPlan';
 export type { FloorPlanProps, FloorPlanZone, FloorPlanGroup, FloorPlanEdge, FloorPlanView, MultiPolygon } from './components/FloorPlan/FloorPlan';
+export { SystemDiagram } from './components/SystemDiagram/SystemDiagram';
+export type { SystemDiagramProps, SystemUnit, SystemLoop, SystemPipe, SystemZone } from './components/SystemDiagram/SystemDiagram';
 export { EventTimeline } from './components/EventTimeline/EventTimeline';
 export type { EventTimelineProps, TimelineEvent, TimelineKind, EventKind } from './components/EventTimeline/EventTimeline';
 export { ConsoleLayout } from './components/ConsoleLayout/ConsoleLayout';

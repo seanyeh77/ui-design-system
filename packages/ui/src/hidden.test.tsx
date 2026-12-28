@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { page } from 'vitest/browser';
-import { ConsoleLayout, DataTable, DiffView, IconButton, LayerGraph, LogView, SegmentedControl, SplitPane, Tabs, Workbench } from './index';
+import { ConsoleLayout, DataTable, DiffView, IconButton, LayerGraph, LogView, SegmentedControl, SplitPane, SystemDiagram, Tabs, Workbench } from './index';
 
 // A component in a closed tab or panel (display: none) has width 0. That is not a narrow screen: what it draws, and
 // what the reader opened in it, stays as it was, so nothing flashes or is lost when it shows again.
@@ -53,6 +53,19 @@ const cases: [string, number, number | undefined, React.ReactNode, string][] = [
   ],
   ['LayerGraph, fitted', 700, undefined, <LayerGraph key="x" nodes={nodes} edges={edges} />, '.ui-lg-node'],
   ['LayerGraph, timeline', 360, undefined, <LayerGraph key="x" nodes={nodes} edges={edges} timelineBelow={480} />, '.ui-lg'],
+  [
+    'SystemDiagram',
+    700,
+    undefined,
+    <SystemDiagram
+      key="x"
+      label="圖"
+      rows={[[{ id: 'a', name: '主機' }]]}
+      loops={[{ id: 'l', name: '冰水', supply: { name: '送水' }, return: { name: '回水' } }]}
+      zones={[{ id: 'z', name: '區', value: 1 }]}
+    />,
+    '.ui-sd-pipes',
+  ],
   [
     'ConsoleLayout, zoomed',
     1300,

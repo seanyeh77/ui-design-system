@@ -52,11 +52,13 @@
 .ui-chart-plot:focus-visible,
 a.ui-wb-brand:focus-visible,
 .ui-wb-more:focus-visible,
+.ui-sd-unit:focus-visible,
 .ui-zone:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 .ui-tab:focus-visible,
+.ui-sd-hit:focus-visible,
 .ui-sec-btn:focus-visible,
 .ui-clamp-btn:focus-visible,
 .ui-dt-sort:focus-visible,
