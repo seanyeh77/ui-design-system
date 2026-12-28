@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.116.1
+
+### Patch Changes
+
+- `SystemDiagram`：`fill` 放在太矮的容器時保住自己的最小高度，圖例不再蓋在管線上；選取框不再超出元件，外層捲動時不會被切掉。
+- @seanyeh77/tokens@0.116.1
+
 ## 0.116.0
 
 ### Minor Changes

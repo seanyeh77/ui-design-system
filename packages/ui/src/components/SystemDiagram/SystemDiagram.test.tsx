@@ -140,3 +140,24 @@ test('warns about a missing loop and an id used twice', () => {
   expect(said).toContain('2 rows and 1 loops');
   expect(said).toContain('"ch1" is used twice');
 });
+
+test('fill in a box that is too low: keeps its own least height, so nothing is drawn over the pipes', () => {
+  const { container } = render(<Page fill height={230} zones={manyZones(30)} />);
+  const parts = [...container.querySelectorAll('.ui-sd-body > *, .ui-sd-legend')].map((e) => e.getBoundingClientRect());
+  for (let i = 1; i < parts.length; i++) expect(parts[i].top).toBeGreaterThanOrEqual(parts[i - 1].bottom - 0.5);
+  const box = screen.getByTestId('box');
+  // The box can scroll to all of it, and the zones still scroll in their own box instead of making it longer.
+  expect(box.scrollHeight).toBeGreaterThan(380);
+  expect(box.scrollHeight).toBeLessThan(460);
+});
+
+test.each([264, 304, 700])('%i px: the outline of a selected unit stays inside the diagram', (width) => {
+  const { container } = render(<Page width={width} rows={[towers(3), ROWS[1]]} value="ct0" onChange={() => {}} />);
+  const root = (container.querySelector('.ui-sd') as HTMLElement).getBoundingClientRect();
+  for (const u of container.querySelectorAll('.ui-sd-unit')) {
+    const r = u.getBoundingClientRect();
+    expect(r.top - root.top).toBeGreaterThanOrEqual(7);
+    expect(r.left - root.left).toBeGreaterThanOrEqual(7);
+    expect(root.right - r.right).toBeGreaterThanOrEqual(7);
+  }
+});

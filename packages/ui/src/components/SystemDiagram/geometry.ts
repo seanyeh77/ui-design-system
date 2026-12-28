@@ -1,7 +1,7 @@
 // Where the pipes between two rows of a SystemDiagram run. Pure: px in, SVG path data out.
 
 /** Least and most width of an equipment box, and the gap between two (px). */
-export const UNIT = { min: 80, max: 160, gap: 12 };
+export const UNIT = { min: 74, max: 160, gap: 12 };
 /** Ports of a box, as a share of its width: the return pipe left, the supply pipe right. */
 const PORT = { back: 0.28, out: 0.72 };
 /** Room (px) a dot or a drop keeps from the other pipe's upright: half the 16 px dot, some pipe, the 3 px gap and the line. */
@@ -12,11 +12,15 @@ export interface Box {
   w: number;
 }
 
+/** Room (px) left and right of a row, for the outline of a selected box. */
+const EDGE = 8;
+
 /** How many boxes of a row fit, and how wide every box is (all rows share one width, so ports line up). */
 export function unitRow(width: number, counts: number[]): { fit: number; w: number } {
-  const fit = Math.max(1, Math.floor((width + UNIT.gap) / (UNIT.min + UNIT.gap)));
+  const room = width - 2 * EDGE;
+  const fit = Math.max(1, Math.floor((room + UNIT.gap) / (UNIT.min + UNIT.gap)));
   const most = Math.min(fit, Math.max(1, ...counts));
-  return { fit, w: Math.min(UNIT.max, Math.floor((width - (most - 1) * UNIT.gap) / most)) };
+  return { fit, w: Math.min(UNIT.max, Math.floor((room - (most - 1) * UNIT.gap) / most)) };
 }
 
 /** The boxes of a row of n, centred. */
