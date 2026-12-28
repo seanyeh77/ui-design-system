@@ -433,3 +433,16 @@ test('a row of cards that end with buttons at different heights fails; level but
   assert.deepEqual((await run(row([58, 29, 29], true))).cardButtons, []);
   assert.deepEqual((await run(row([58, 29, 29]).replaceAll('<button', '<ul><li><button').replaceAll('</button>', '</button></li></ul>'))).cardButtons, []);
 });
+
+test('a separate line over each figure of a row fails; frames, joined lines, stacked lines and a list without figures pass', async (t) => {
+  if (skip) return t.skip(skip);
+  const row = (item: string, gap = 24, texts = ['氣溫 24.3 °C', '相對濕度 58 %'], dir = 'row') =>
+    `<div style="display:flex;flex-direction:${dir};gap:${gap}px">${texts.map((x) => `<div style="flex:1;${item}">${x}</div>`).join('')}</div>`;
+  const top = 'border-top:1px solid #ddd';
+  assert.equal((await run(row(top))).brokenLines.length, 1);
+  assert.deepEqual((await run(row('border:1px solid #ddd'))).brokenLines, []);
+  assert.deepEqual((await run(row(top, 0))).brokenLines, []);
+  assert.deepEqual((await run(row(top, 24, undefined, 'column'))).brokenLines, []);
+  assert.deepEqual((await run(row('border-top:1px solid transparent'))).brokenLines, []);
+  assert.deepEqual((await run(row(top, 24, ['說明', '安裝']))).brokenLines, []);
+});

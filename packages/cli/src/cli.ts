@@ -46,7 +46,7 @@ const HELP_CHECK = `ui check <file or URL>... | --dir DIR [path]... [--shots DIR
   Markdown, native controls the design system replaces, wrapped buttons, tabs, table headers or interface headings
   (headings in Markdown content may wrap), interface text cut off with no tooltip or title, text outside its card,
   controls of different heights in one toolbar row or one form row (a FormGrid row, fields side by side), paragraphs
-  of two or more lines centered at 390 px (EmptyState and ErrorPage excepted), a first screen at 390 px that is
+  of two or more lines centered at 390 px (EmptyState and ErrorPage excepted), a separate line over each figure of a row, a first screen at 390 px that is
   less than 50 % content (an AppShell or ConsoleLayout page whose content fills that screen; margins, padding and
   gaps are the rest; not measured while a menu or dialog is open), a document that scrolls around AppShell, a status badge with a shadow in a table or card, page CSS outside a cascade layer on element selectors (a
   reset, normalize or starter CSS: button, *, h1) that overrides a component, and the axe-core rules of WCAG 2.0, 2.1
@@ -388,6 +388,12 @@ function problemsOf(res: Findings, phone: boolean, strict: boolean): string[] {
       'buttons at different heights in one row of cards: ' +
         res.cardButtons.join('; ') +
         ". Put the button and the facts beside it in the Card's footer: it stands at the bottom of every card in the row.",
+    );
+  if (res.brokenLines.length)
+    problems.push(
+      'a line of its own over each figure in a row: ' +
+        res.brokenLines.join('; ') +
+        '. Remove the borders: figures side by side in a Card are a StatList, with only space between them. A line is as wide as the block or table it divides.',
     );
   if (res.docScroll)
     problems.push(

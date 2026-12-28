@@ -15,7 +15,7 @@
 ## 外觀
 
 - 淺色是暖灰中性色，深色是純黑底（`#000000`）配中性灰，卡片和浮層靠 1 px 框線分開；主題有自動（跟隨系統）、淺色、深色。強調色預設 `#2457d6`，使用者可以自訂；中量使用：主要按鈕、連結、圖示、標籤與選取狀態。
-- 頁面的區塊：Page、Grid 裡的 `Card` 在每個寬度都在頁面底色上。600 px 以上有一圈 1 px `line` 圓角框、沒有陰影；`columns={[2, 1]}` 的窄欄沒有框。手機沒有框，上下內距減半。線只用在兩個同類區塊之間：第一塊上方、搜尋框和 KPI 下面都不加線，自己也不要加。KPI 是卡片（陰影），手機（600 px 以下）在 Grid 裡兩張一排；Alert、DangerZone、SettingsSection 在手機改成貼齊螢幕左右的區段，中間 8 px 的頁面底色。同一種區塊在每個寬度底色相同。卡片裡不放卡片：區塊裡再分區用 `surface-sub` 底色或分隔線。手機的第一屏至少一半是內容（`ui check` 在 390 px 量 AppShell、ConsoleLayout 的頁面，外距、內距和間距算空白）：最重要的內容放最上面。
+- 頁面的區塊：Page、Grid 裡的 `Card` 在每個寬度都在頁面底色上。600 px 以上有一圈 1 px `line` 圓角框、沒有陰影；`columns={[2, 1]}` 的窄欄沒有框。手機沒有框，上下內距減半。線只用在兩個同類區塊之間：第一塊上方、搜尋框和 KPI 下面都不加線，自己也不要加。線要和區塊或表格同寬，不替單一數字各畫一段：卡片裡並排的數字用 `StatList`，只靠間距分開。KPI 是卡片（陰影），手機（600 px 以下）在 Grid 裡兩張一排；Alert、DangerZone、SettingsSection 在手機改成貼齊螢幕左右的區段，中間 8 px 的頁面底色。同一種區塊在每個寬度底色相同。卡片裡不放卡片：區塊裡再分區用 `surface-sub` 底色或分隔線。手機的第一屏至少一半是內容（`ui check` 在 390 px 量 AppShell、ConsoleLayout 的頁面，外距、內距和間距算空白）：最重要的內容放最上面。
 - 自己的 CSS 只用 token（`var(--surface)`、`var(--space-4)`；Tailwind 用 `bg-surface`、`text-ink-muted`），不用 Tailwind 內建的顏色、圓角和陰影。強調色的文字讀 `accent-text`，不讀 `accent`。
 - 密度（`setDensity`，見 [theme.md](theme.md)）：區塊內距 `card-padding`、區塊間距 `block-gap`、標題到內容 `title-gap` 一起變；標準 16／24／8 px，緊湊 12／16／4，寬鬆 24／32／12，手機區塊間距一律 8 px。`Grid` 左右兩欄之間至少 24 px，不跟著密度縮小。預設依裝置：觸控標準、滑鼠緊湊。圓角 `radius-xs` 4 px 到 `radius-lg` 12 px（數值見 [theme.md](theme.md)）。
 
@@ -54,7 +54,7 @@
 | 要完成的事、一組檢查 | `Checklist`（每列 Badge，每組和全部有通過數） |
 | 很多筆結果、比較數值 | `DataTable` |
 | 一筆的細節 | `Drawer`（長內容不在列內展開） |
-| 選一個功能、少數幾個關鍵數字 | `Card`、`KpiCard` |
+| 選一個功能、少數幾個關鍵數字 | `Card`、`KpiCard`；一張卡片裡並排幾個數字用 `StatList` |
 | 同一件工作的不同檢視 | `Tabs`，每個分頁一個職責 |
 | 整站的導覽 | 側邊欄（`AppShell`）；去別的地方用 `Link` |
 | 登入的人（名稱、角色、登出） | `AppShell` 的 `account`（側邊欄底部） |

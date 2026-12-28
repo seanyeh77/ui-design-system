@@ -1,5 +1,18 @@
 # @seanyeh77/ui
 
+## 0.115.0
+
+### Minor Changes
+
+- 新元件 `StatList`：卡片裡並排的 2 到 4 個數字，標籤在上、數值加單位在下，項目之間只有間距、沒有線。
+  
+  - 窄的時候換成 2 欄。每一項可以有 `tone`（`warning`、`danger`，要附 `note`）、和上次的差（`delta`）和一行說明。
+  - `ui check` 新增一項：同一列的數字各有一段上框線、彼此不相連時失敗。改用 StatList，或拿掉那些線。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.115.0
+
 ## 0.114.1
 
 ### Patch Changes

@@ -34,6 +34,8 @@ export interface Findings {
   blockGaps: string[];
   /** Buttons that end the cards of one row at different heights. */
   cardButtons: string[];
+  /** Figures side by side that each have a line of their own above them, with a gap between the lines. */
+  brokenLines: string[];
   /** Characters a word, a figure, ASCII punctuation or an icon can stand in for (guidelines: no special characters):
    *  ⚠ ▲ ▼ → ≤ × ± ・ · — – … § ✓ and emoji, in shown text and in names (aria-label, title). */
   special: string[];
@@ -65,6 +67,7 @@ export function measure(): Findings {
     docScroll: '',
     blockGaps: [],
     cardButtons: [],
+    brokenLines: [],
     special: [],
     contentShare: null,
   };
@@ -701,6 +704,30 @@ export function measure(): Findings {
     }
     for (const el of document.querySelectorAll('[aria-label], [title], [aria-description], [placeholder]'))
       if (!skip(el)) for (const a of ['aria-label', 'title', 'aria-description', 'placeholder']) add(el, el.getAttribute(a) ?? '');
+  }
+  // 10b. A line over each figure of a row, with gaps between the lines: they look like leftovers, not like a divider.
+  // Only short items with a figure in them; a frame (other sides too) and table cells are not lines of this kind.
+  {
+    const line = (el: Element) => {
+      const cs = getComputedStyle(el);
+      const w = (side: string) => (cs.getPropertyValue(`border-${side}-style`) === 'none' ? 0 : parseFloat(cs.getPropertyValue(`border-${side}-width`)));
+      const clear = /^transparent$|, 0\)$|\/ 0\)$/.test(cs.borderTopColor);
+      return w('top') > 0 && w('top') <= 2 && !clear && !w('left') && !w('right') && !w('bottom');
+    };
+    const seen = new Set<Element>();
+    for (const el of document.body.querySelectorAll('*')) {
+      const parent = el.parentElement;
+      if (!parent || seen.has(parent) || el.closest('svg, table, [role=table], [role=grid], [role=treegrid]')) continue;
+      if (!line(el) || !visible(el)) continue;
+      seen.add(parent);
+      const row = [...parent.children]
+        .filter((c) => line(c) && visible(c) && /\d/.test(c.textContent ?? '') && (c.textContent ?? '').trim().length <= 60)
+        .map((c) => ({ c, r: c.getBoundingClientRect() }))
+        .filter(({ r }) => r.height <= 160)
+        .sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left);
+      const apart = row.some(({ r }, i) => i > 0 && Math.abs(r.top - row[i - 1].r.top) <= 1 && r.left - row[i - 1].r.right >= 2);
+      if (apart) out.brokenLines.push(`${row.length} items from ${describe(row[0].c)}`);
+    }
   }
   // 11. Content share of the first screen: the union of what a reader takes in (text lines, images, charts, controls)
   // on a 2 px grid, against the window's width times the content's height within one screen.

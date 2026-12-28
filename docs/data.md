@@ -13,6 +13,7 @@
 | 可以收合的段落 | `Section`，一組用 `SectionGroup` |
 | 卡片上的多個操作 | `ActionBar` |
 | 重點數字 | `KpiCard`；一頁最重要的那一個用 `size="hero"` |
+| 卡片裡並排的 2 到 4 個數字 | `StatList` |
 | 數字是怎麼算出來的（收入 − 支出 = 結餘） | `StatEquation` |
 | 帶正負號、依正負上色的數字（漲跌、收支） | `Change`；表格的欄用 DataTable 的 `sign` |
 | 趨勢 | `LineChart` |

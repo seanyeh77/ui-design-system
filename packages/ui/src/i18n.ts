@@ -46,6 +46,7 @@ export const I18N: I18nState = {
       回首頁: 'Go home',
       密碼: 'Password',
       常用值: 'Common values',
+      較上次: 'vs last reading',
       展開側邊欄: 'Expand sidebar',
       '已選 {n} 筆': '{n} selected',
       至少顯示一組資料: 'Keep at least one series shown',

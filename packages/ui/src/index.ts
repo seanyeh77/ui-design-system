@@ -158,6 +158,8 @@ export { ProjectSwitcher } from './components/ProjectSwitcher/ProjectSwitcher';
 export type { ProjectOption, ProjectStatus, ProjectSwitcherProps } from './components/ProjectSwitcher/ProjectSwitcher';
 export { RadioGroup } from './components/RadioGroup/RadioGroup';
 export type { RadioGroupProps, RadioOption } from './components/RadioGroup/RadioGroup';
+export { StatList } from './components/StatList/StatList';
+export type { StatItem, StatListProps } from './components/StatList/StatList';
 export { StatEquation } from './components/StatEquation/StatEquation';
 export type { StatEquationProps, StatTerm } from './components/StatEquation/StatEquation';
 export { SearchField } from './components/SearchField/SearchField';

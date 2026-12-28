@@ -75,8 +75,8 @@ export function useFitText(ref: React.RefObject<HTMLElement | null>, deps: React
     return watchSize((el.parentNode as HTMLElement | null) ?? el, () => {
       el.style.fontSize = '';
       const base = parseFloat(getComputedStyle(el).fontSize) || 31;
-      const sizer = el.querySelector<HTMLElement>('.ui-kpi-sizer');
-      const unit = el.querySelector<HTMLElement>('.ui-kpi-unit');
+      const sizer = el.querySelector<HTMLElement>('.ui-kpi-sizer, .ui-stat-num');
+      const unit = el.querySelector<HTMLElement>('.ui-kpi-unit, .ui-stat-unit');
       const need = () => (sizer ? sizer.scrollWidth : 0) + (unit ? unit.offsetWidth + 4 : 0);
       const have = el.clientWidth;
       if (have <= 0) return;

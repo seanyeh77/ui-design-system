@@ -1,0 +1,92 @@
+/* StatList: a few figures side by side in a Card. Two columns; three from 480 px and four from 600 px, at least 128 px
+   each. At most 240 px, so two figures in a wide card stay one group. */
+.ui-stats {
+  container-type: inline-size;
+  min-width: 0;
+}
+.ui-stats > dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 240px));
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+}
+@container (min-width: 480px) {
+  .ui-stats > dl.is-3 {
+    grid-template-columns: repeat(3, minmax(0, 240px));
+  }
+}
+@container (min-width: 600px) {
+  .ui-stats > dl.is-4 {
+    grid-template-columns: repeat(4, minmax(0, 240px));
+  }
+}
+.ui-stat {
+  min-width: 0;
+}
+.ui-stat dt {
+  font-size: var(--text-compact);
+  color: var(--ink-muted);
+}
+.ui-stat dd {
+  margin: 0;
+}
+/* One line, so the figures of a row stay level; the whole name is in a Tooltip. */
+.ui-stat-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-stat-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-h3);
+  line-height: 0.8;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+/* The height and the baseline of the full size, so a long figure made smaller to fit stays level with its row (KpiCard). */
+.ui-stat-value::after {
+  content: '';
+  display: inline-block;
+  height: calc(var(--text-h3) * 1.3);
+  vertical-align: calc(var(--text-h3) * -0.32);
+}
+.ui-stat-value.is-missing {
+  color: var(--ink-muted);
+}
+/* A box, so the shrinking can measure it (useFitText). */
+.ui-stat-num {
+  display: inline-block;
+}
+.ui-stat-word {
+  font-family: var(--font-sans);
+  font-size: 0.6em;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.ui-stat-under {
+  font-size: var(--text-small);
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.ui-stat-delta {
+  font-weight: 600;
+}
+.ui-stat-delta.is-good {
+  color: var(--success-text);
+}
+.ui-stat-delta.is-bad {
+  color: var(--danger-text);
+}
+.ui-stat.is-warning :is(.ui-stat-value, .ui-stat-note) {
+  color: var(--warning-text);
+}
+.ui-stat.is-danger :is(.ui-stat-value, .ui-stat-note) {
+  color: var(--danger-text);
+}
+.ui-stat:is(.is-warning, .is-danger) .ui-stat-note {
+  font-weight: 600;
+}
