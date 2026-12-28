@@ -137,15 +137,16 @@ export function useFontLoads(): number {
   return React.useSyncExternalStore(subFonts, getFonts, serverZero);
 }
 
-/** Whether one-line text is cut off with 「…」 (its box needs overflow: hidden). `text`: what it says now. */
-export function useCut(ref: React.RefObject<HTMLElement | null>, text: string | undefined): boolean {
+/** Whether text is cut off with 「…」 (its box needs overflow: hidden). `text`: what it says now. `lines`: it wraps and
+ *  is cut after some lines (line-clamp), so its height tells, not its width. */
+export function useCut(ref: React.RefObject<HTMLElement | null>, text: string | undefined, lines = false): boolean {
   const [cut, setCut] = React.useState(false);
   const fonts = useFontLoads();
   React.useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return setCut(false);
-    return watchSize(el, () => setCut(el.scrollWidth > el.clientWidth));
-  }, [ref, text, fonts]);
+    return watchSize(el, () => setCut(lines ? el.scrollHeight > el.clientHeight + 1 : el.scrollWidth > el.clientWidth));
+  }, [ref, text, fonts, lines]);
   return cut;
 }
 

@@ -2,9 +2,10 @@ import * as React from 'react';
 import { tr } from '../../i18n';
 import { DEV, devWarn } from '../../internal/dev';
 import { WarnIcon } from '../../internal/glyphs';
-import { cx, watchSize } from '../../internal/util';
+import { cx, useCut, watchSize } from '../../internal/util';
 import { heatRange, noData, zoneText } from '../../internal/zone';
 import { Menu } from '../Menu/Menu';
+import { Tooltip } from '../Tooltip/Tooltip';
 import type { Zone } from '../ZoneMap/ZoneMap';
 import { boxes, loopPipes, unitRow, type Box } from './geometry';
 
@@ -122,7 +123,11 @@ function Loop({
   ];
   return (
     <div ref={ref} className={cx('ui-sd-loop', on && 'is-selected')}>
-      {pick ? <button type="button" className="ui-sd-hit" aria-label={name} aria-pressed={on} onClick={onPick} /> : <span className="ui-sr">{name}</span>}
+      {pick ? (
+        <button type="button" className="ui-sd-hit" aria-label={name} aria-pressed={on} onClick={onPick} />
+      ) : (
+        <span className="ui-visually-hidden">{name}</span>
+      )}
       <svg className="ui-sd-pipes" width={w} height={h} aria-hidden="true">
         {drawn.map((p, i) => (
           <g key={i} style={{ color: p.color }}>
@@ -137,12 +142,63 @@ function Loop({
   );
 }
 
+/** A unit's or a zone's box: a button when it can be picked. Its name takes two lines; a longer one is cut and shown whole in a tooltip. */
+function NameBox({
+  name,
+  label,
+  on,
+  onPick,
+  children,
+  ...box
+}: {
+  name: string;
+  /** The button's name for screen readers. */
+  label?: string;
+  on?: boolean;
+  /** Left out: not a button. */
+  onPick?: () => void;
+  className: string;
+  style?: React.CSSProperties;
+  'data-fill'?: string;
+  children?: React.ReactNode;
+}) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const cut = useCut(ref, name, true);
+  const inside = (
+    <>
+      <span ref={ref} className="ui-sd-name">
+        {name}
+      </span>
+      {children}
+    </>
+  );
+  return (
+    <Tooltip label={name} wrap describe={false} tap={!onPick} disabled={!cut}>
+      {onPick ? (
+        <button type="button" {...box} aria-pressed={on} aria-label={label} onClick={onPick}>
+          {inside}
+        </button>
+      ) : (
+        <div {...box} tabIndex={cut ? 0 : undefined}>
+          {inside}
+        </div>
+      )}
+    </Tooltip>
+  );
+}
+
 function UnitBox({ unit, width, on, onPick }: { unit: SystemUnit; width: number; on: boolean; onPick: () => void }) {
   const tone = unit.tone ?? 'normal';
   const state = tone === 'normal' ? undefined : (unit.state ?? (tone === 'danger' ? tr('危險') : tr('注意')));
-  const inside = (
-    <>
-      <span className="ui-sd-name">{unit.name}</span>
+  return (
+    <NameBox
+      name={unit.name}
+      className={cx('ui-sd-unit', 'is-' + tone, on && 'is-selected')}
+      style={{ width }}
+      label={[unit.name, unit.kind, state].filter(Boolean).join(tr('，'))}
+      on={on}
+      onPick={unit.selectable === false ? undefined : onPick}
+    >
       {unit.kind ? <span className="ui-sd-kind">{unit.kind}</span> : null}
       {state ? (
         <span className="ui-sd-state">
@@ -150,26 +206,7 @@ function UnitBox({ unit, width, on, onPick }: { unit: SystemUnit; width: number;
           {state}
         </span>
       ) : null}
-    </>
-  );
-  const cls = cx('ui-sd-unit', 'is-' + tone, on && 'is-selected');
-  if (unit.selectable === false)
-    return (
-      <div className={cls} style={{ width }}>
-        {inside}
-      </div>
-    );
-  return (
-    <button
-      type="button"
-      className={cls}
-      style={{ width }}
-      aria-pressed={on}
-      aria-label={[unit.name, unit.kind, state].filter(Boolean).join(tr('，'))}
-      onClick={onPick}
-    >
-      {inside}
-    </button>
+    </NameBox>
   );
 }
 
@@ -272,21 +309,23 @@ export function SystemDiagram({
             {zones.map((z) => {
               if (noData(z))
                 return (
-                  <div key={z.id} className="ui-zone ui-sd-zone is-empty">
-                    <span className="ui-sd-name">{z.name}</span>
+                  <NameBox key={z.id} name={z.name} className="ui-zone ui-sd-zone is-empty">
                     <span className="ui-sd-kind">{tr('沒有資料')}</span>
-                  </div>
+                  </NameBox>
                 );
               const t = zoneText(z, min, max);
               const on = value === z.id;
-              const own = {
-                className: cx('ui-zone ui-sd-zone', 'is-' + t.tone, z.forecast && 'ui-forecast', on && 'is-selected'),
-                'data-fill': t.fill,
-                style: { background: t.bg, color: t.color },
-              };
-              const inside = (
-                <>
-                  <span className="ui-sd-name">{z.name}</span>
+              return (
+                <NameBox
+                  key={z.id}
+                  name={z.name}
+                  className={cx('ui-zone ui-sd-zone', 'is-' + t.tone, z.forecast && 'ui-forecast', on && 'is-selected')}
+                  data-fill={t.fill}
+                  style={{ background: t.bg, color: t.color }}
+                  label={t.label}
+                  on={on}
+                  onPick={z.selectable === false ? undefined : () => onChange?.(z.id, 'zone')}
+                >
                   <span className="ui-sd-reading">
                     <span className="ui-sd-value">
                       {t.figure}
@@ -299,16 +338,7 @@ export function SystemDiagram({
                       </span>
                     ) : null}
                   </span>
-                </>
-              );
-              return z.selectable === false ? (
-                <div key={z.id} {...own}>
-                  {inside}
-                </div>
-              ) : (
-                <button key={z.id} type="button" {...own} aria-pressed={on} aria-label={t.label} onClick={() => onChange?.(z.id, 'zone')}>
-                  {inside}
-                </button>
+                </NameBox>
               );
             })}
           </div>

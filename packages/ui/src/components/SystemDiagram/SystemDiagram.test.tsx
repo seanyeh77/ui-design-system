@@ -91,7 +91,9 @@ test('selectable false: no button and no dots, its name still read', () => {
   );
   expect(container.querySelectorAll('.ui-sd-dot')).toHaveLength(2);
   expect(screen.queryByRole('button', { name: /^冷卻水/ })).toBeNull();
-  expect(container.textContent).toContain('冷卻水塔 1、冷卻水塔 2 到 冰水主機');
+  // Its name is for screen readers only: nothing is written on the pipes.
+  const read = screen.getByText('冷卻水，冷卻水塔 1、冷卻水塔 2 到 冰水主機').getBoundingClientRect();
+  expect(Math.max(read.width, read.height)).toBeLessThanOrEqual(1);
 });
 
 test.each([264, 304])('%i px: units that do not fit are in a menu, nothing sticks out, targets are 48 px', async (width) => {
@@ -160,4 +162,31 @@ test.each([264, 304, 700])('%i px: the outline of a selected unit stays inside t
     expect(r.left - root.left).toBeGreaterThanOrEqual(7);
     expect(root.right - r.right).toBeGreaterThanOrEqual(7);
   }
+});
+
+test('a name longer than two lines: the whole name in a tooltip, for a button and for a box that is not one', async () => {
+  const long = '地下二樓東側機房備用冷卻水塔 1';
+  render(
+    <Page
+      width={304}
+      rows={[
+        [
+          { id: 'a', name: long },
+          { id: 'b', name: long + '0', selectable: false },
+          { id: 'c', name: '水塔' },
+        ],
+        ROWS[1],
+      ]}
+    />,
+  );
+  const tip = () => document.querySelector('.ui-tooltip')?.textContent ?? null;
+  // Measured after the boxes got their width: the one that is not a button can then be focused.
+  await expect.poll(() => screen.getByText(long + '0').parentElement?.tabIndex).toBe(0);
+  await userEvent.tab();
+  await expect.poll(tip).toBe(long);
+  await userEvent.tab();
+  await expect.poll(tip).toBe(long + '0');
+  await userEvent.tab();
+  expect(document.activeElement?.textContent).toBe('水塔');
+  await expect.poll(tip).toBeNull();
 });

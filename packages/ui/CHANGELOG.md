@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.116.2
+
+### Patch Changes
+
+- `SystemDiagram`：不能點的水路不再把給螢幕閱讀器的文字顯示在管線上；設備和區域的名稱被截斷時，滑過或用鍵盤移到會顯示全名。
+- @seanyeh77/tokens@0.116.2
+
 ## 0.116.1
 
 ### Patch Changes
