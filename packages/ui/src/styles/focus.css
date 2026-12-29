@@ -58,6 +58,7 @@ a.ui-wb-brand:focus-visible,
   outline-offset: 2px;
 }
 .ui-tab:focus-visible,
+.ui-etab-main:focus-visible,
 .ui-sd-hit:focus-visible,
 .ui-sec-btn:focus-visible,
 .ui-clamp-btn:focus-visible,

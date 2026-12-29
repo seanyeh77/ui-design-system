@@ -208,6 +208,8 @@ button.ui-sd-unit:hover {
   padding: 8px 12px 12px;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+  /* A zone that Tab scrolls into view brings its outline with it. */
+  scroll-padding: 8px 0 12px;
 }
 .ui-sd-zone {
   box-sizing: border-box;

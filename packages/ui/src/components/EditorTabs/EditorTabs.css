@@ -1,0 +1,190 @@
+/* EditorTabs: a 36 px row a step darker than the page (lighter in the dark theme, whose page is pure black). The open
+   tab has the content's color, round top corners, and concave ones at the foot that join it to the content. */
+.ui-etabs {
+  --etabs-bar: color-mix(in srgb, var(--surface-sub), var(--line) 50%);
+  --etabs-foot: 8px;
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 36px;
+  background: var(--etabs-bar);
+}
+.ui-etabs-track {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 4px var(--etabs-foot) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.ui-etabs-track::-webkit-scrollbar {
+  display: none;
+}
+.ui-etabs-track.has-more-right {
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+.ui-etabs-track.has-more-left {
+  mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+}
+.ui-etabs-track.has-more-left.has-more-right {
+  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+}
+.ui-etab {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  color: var(--ink-muted);
+}
+.ui-etab:not(.is-on):hover {
+  color: var(--ink);
+}
+.ui-etab.is-on {
+  z-index: var(--z-raised);
+  background: var(--etabs-ground);
+  color: var(--ink);
+}
+.ui-etabs.is-quiet .ui-etab.is-on {
+  color: var(--ink-muted);
+}
+.ui-etab.is-dragged {
+  opacity: 0.4;
+}
+/* The concave corners: a square outside each foot, the content's color but for a quarter circle. */
+.ui-etab.is-on::before,
+.ui-etab.is-on::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: var(--etabs-foot);
+  height: var(--etabs-foot);
+  pointer-events: none;
+}
+.ui-etab.is-on::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--etabs-foot) - 0.5px), var(--etabs-ground) var(--etabs-foot));
+}
+.ui-etab.is-on::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--etabs-foot) - 0.5px), var(--etabs-ground) var(--etabs-foot));
+}
+/* A short line between two tabs, not beside the open one. */
+.ui-etab:not(.is-on) + .ui-etab:not(.is-on) .ui-etab-main::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--line-strong);
+  opacity: 0.6;
+}
+.ui-etab-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  font-size: var(--text-compact);
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.ui-etab.is-closable .ui-etab-main {
+  padding-right: 30px;
+}
+.ui-etab-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-etab-x {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-etab-x:hover {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+.ui-etab:is(.is-on, :hover) .ui-etab-x,
+.ui-etab-main:focus-visible ~ .ui-etab-x {
+  opacity: 1;
+}
+/* Where a dragged tab lands: a 2 px accent line, as in Workbench. */
+.ui-etab-line {
+  position: absolute;
+  z-index: var(--z-raised);
+  left: -1px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.ui-etab-line.is-after {
+  left: auto;
+  right: -1px;
+}
+.ui-etabs-add,
+.ui-etabs-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  /* On the tabs' line: they start 4 px down. */
+  padding: 4px 2px 0;
+}
+.ui-etabs-actions {
+  margin-left: auto;
+}
+.ui-etabs :is(.ui-etabs-add, .ui-etabs-actions) .ui-iconbtn {
+  width: 28px;
+  height: 28px;
+}
+@media (pointer: coarse) {
+  .ui-etabs {
+    height: 48px;
+  }
+  /* The tab fills the row's height, and the × always shows, 48 px wide. */
+  .ui-etabs-track,
+  .ui-etabs-add,
+  .ui-etabs-actions {
+    padding-top: 0;
+  }
+  .ui-etab.is-closable .ui-etab-main {
+    padding-right: 48px;
+  }
+  .ui-etab-x {
+    right: 0;
+    top: 0;
+    width: 48px;
+    height: 48px;
+    margin-top: 0;
+    opacity: 1;
+  }
+  .ui-etabs :is(.ui-etabs-add, .ui-etabs-actions) .ui-iconbtn {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (forced-colors: active) {
+  .ui-etab.is-on {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

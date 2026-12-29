@@ -53,6 +53,7 @@ export const I18N: I18nState = {
       '第 {i} 項，共 {n} 項': 'item {i} of {n}',
       '，第 {l} 層': ', level {l}',
       '移動 {name}': 'Move {name}',
+      '關閉 {name}': 'Close {name}',
       拖曳把手: 'drag handle',
       '已拿起 {name}，': '{name} picked up, ',
       '已放下 {name}，': '{name} dropped, ',

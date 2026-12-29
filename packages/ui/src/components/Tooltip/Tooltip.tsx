@@ -41,9 +41,14 @@ export function Tooltip({ label, side = 'top', describe = true, wrap = false, ta
       if (!(t instanceof Element) || !t.closest(`[data-ui-tip="${id}"]`)) close();
     };
     document.addEventListener('pointerdown', away, true);
-    document.addEventListener('scroll', close, true);
+    // Tab to something out of view scrolls it into view, and that scroll event comes a frame after the focus opened
+    // this: it must not close it, so scrolls count from the second frame on.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => document.addEventListener('scroll', close, true));
+    });
     return () => {
       document.removeEventListener('pointerdown', away, true);
+      cancelAnimationFrame(frame);
       document.removeEventListener('scroll', close, true);
     };
   }, [shown, close, id]);

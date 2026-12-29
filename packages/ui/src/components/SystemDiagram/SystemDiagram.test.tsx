@@ -190,3 +190,16 @@ test('a name longer than two lines: the whole name in a tooltip, for a button an
   expect(document.activeElement?.textContent).toBe('水塔');
   await expect.poll(tip).toBeNull();
 });
+
+test('the outline of a zone that the focus scrolls into view is not cut', async () => {
+  const { container } = render(<Page zones={manyZones(60)} />);
+  const grid = container.querySelector('.ui-sd-grid') as HTMLElement;
+  const zones = [...grid.querySelectorAll('button')];
+  // One row after another, down and back up, as Tab goes: the next row is often partly in view already.
+  for (const z of [...zones, ...[...zones].reverse()]) {
+    z.focus();
+    const [r, g] = [z.getBoundingClientRect(), grid.getBoundingClientRect()];
+    expect(r.bottom + 4, z.textContent ?? '').toBeLessThanOrEqual(g.bottom + 0.5);
+    expect(r.top - 4, z.textContent ?? '').toBeGreaterThanOrEqual(g.top - 0.5);
+  }
+});

@@ -2,7 +2,7 @@
 
 ## 用法
 
-分頁：同一頁裡切換內容不同的幾個檢視。同一份內容的兩三種顯示方式（圖／清單、預覽／原始碼）用 SegmentedControl；帶筆數的篩選摘要（全部／錯誤／要確認）一律用 DataTable 的 `summary`，不用 Tabs。
+分頁：同一頁裡切換內容不同的幾個檢視。同一份內容的兩三種顯示方式（圖／清單、預覽／原始碼）用 SegmentedControl；帶筆數的篩選摘要（全部／錯誤／要確認）一律用 DataTable 的 `summary`，不用 Tabs；可以關閉、拖曳的檔案或終端機分頁用 EditorTabs。
 
 ```tsx
 <Tabs

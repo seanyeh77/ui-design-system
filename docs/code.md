@@ -8,6 +8,7 @@
 |---|---|
 | 整頁：檔案總管、主畫面、右側欄、下方面板，像 VS Code | `Workbench` |
 | 主要區域旁邊可以調寬的面板 | `SplitPane` |
+| 開著的檔案或終端機的分頁列，可關閉、拖曳，像 VS Code | `EditorTabs` |
 | 有行號的程式碼 | `CodeView`；外層已經寫出檔名時（例如 Workbench 的麵包屑）用 `header="float"` |
 | 讓讀者寫或改程式碼（交作業、線上評測） | `CodeEditor`（CodeMirror 6），編譯錯誤用 `errors` 標在那一行 |
 | 兩個版本的差異（這次和上次送出） | `DiffView` |

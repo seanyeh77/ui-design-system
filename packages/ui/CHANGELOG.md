@@ -1,5 +1,17 @@
 # @seanyeh77/ui
 
+## 0.117.0
+
+### Minor Changes
+
+- 新元件 `EditorTabs`：像 VS Code 的編輯器分頁列，開著的檔案或終端機可以關閉、在同一排或不同排之間拖曳換位置，作用中的分頁和下方內容連成一塊。
+  
+  用 Tab 移到要捲動才看得到的項目時，它的 `Tooltip` 不再立刻關掉。`SystemDiagram` 的區域格子捲進畫面時，焦點框不再被切掉。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.117.0
+
 ## 0.116.2
 
 ### Patch Changes

@@ -97,6 +97,7 @@
 @import './components/Section/Section.css' layer(ui.components);
 @import './components/ItemList/ItemList.css' layer(ui.components);
 @import './components/Markdown/Markdown.css' layer(ui.components);
+@import './components/EditorTabs/EditorTabs.css' layer(ui.components);
 @import './components/Workbench/Workbench.css' layer(ui.components);
 @import './components/StatusBand/StatusBand.css' layer(ui.components);
 @import './components/Meter/Meter.css' layer(ui.components);
