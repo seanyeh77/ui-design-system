@@ -36,6 +36,8 @@
 @import './components/Checkbox/Checkbox.css' layer(ui.components);
 @import './components/RadioGroup/RadioGroup.css' layer(ui.components);
 @import './components/Switch/Switch.css' layer(ui.components);
+@import './components/Slider/Slider.css' layer(ui.components);
+@import './components/WheelPicker/WheelPicker.css' layer(ui.components);
 @import './components/Select/Select.css' layer(ui.components);
 @import './components/SearchField/SearchField.css' layer(ui.components);
 @import './components/FormGrid/FormGrid.css' layer(ui.components);

@@ -1,6 +1,7 @@
 .ui-tooltip {
   padding: 6px 10px;
   border-radius: var(--radius-chip);
+  corner-shape: var(--corner-smooth);
   background: var(--ink);
   color: var(--bg);
   font-size: var(--text-small);

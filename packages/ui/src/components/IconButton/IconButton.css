@@ -5,6 +5,7 @@
   width: var(--control-height);
   height: var(--control-height);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--ink);
@@ -20,6 +21,7 @@
   height: 32px;
   border: 0;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   color: var(--ink-muted);
 }
 .ui-iconbtn.is-quiet:hover {
@@ -63,6 +65,7 @@
   max-width: 320px;
   padding: 6px 6px 6px var(--space-3);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--ink);
   color: var(--bg);
   box-shadow: var(--shadow-overlay);
@@ -121,7 +124,8 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--radius-md) - 6px);
+  corner-shape: var(--corner-smooth);
   opacity: 0.8;
 }
 .ui-hint-x:hover {

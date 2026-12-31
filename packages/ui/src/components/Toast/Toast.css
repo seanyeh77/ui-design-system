@@ -18,6 +18,7 @@
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   min-height: 48px;
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -60,6 +61,7 @@ div.ui-toast[role='status'] {
   min-height: 32px;
   border: 0;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: transparent;
   color: var(--accent-text);
   font: inherit;
@@ -92,6 +94,7 @@ div.ui-toast[role='status'] {
   height: 32px;
   border: 0;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: transparent;
   color: var(--ink-muted);
   cursor: pointer;

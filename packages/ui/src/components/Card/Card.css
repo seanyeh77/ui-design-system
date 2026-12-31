@@ -12,6 +12,7 @@
   min-width: 0;
   padding: var(--card-padding);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   box-shadow: var(--shadow-card);
   color: var(--ink);
@@ -102,6 +103,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
 }
 .ui-card-open:focus-visible {
   outline: 2px solid var(--focus);

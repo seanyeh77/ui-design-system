@@ -7,6 +7,8 @@
 // Also fails when a rule in @media or @container is written before the same selector's plain rule that sets the same
 // property: the later one wins, so the narrow layout never shows (Section's summary under its title).
 // Also fails when a @media or @container width is not one of docs/layout.md's widths (WIDTHS below), so no new one slips in.
+// Also fails when a rule uses radius-xs to radius-lg without corner-shape: var(--corner-smooth) (the smooth corner), or
+// inherits a radius without inheriting its shape.
 // Run: node scripts/check-css-tokens.ts [file] (part of `pnpm test`).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { styleFiles } from './styles.ts';
@@ -49,6 +51,11 @@ if (!process.argv[2])
       const body = m[2];
       if (/(^|[;\s])width:\s*100%/.test(body) && /padding(-inline|-left|-right)?:\s*(?!0[;\s])[^;]+/.test(body) && !/box-sizing:\s*border-box/.test(body))
         problems.push(`src/${f}: ${m[1].trim()} sets width: 100% with padding but no box-sizing: border-box, so it is wider than its parent`);
+      const radius = /border-radius:([^;]+)/.exec(body)?.[1] ?? '';
+      if (/--radius-(xs|sm|chip|md|lg)\)/.test(radius) && !/corner-shape:\s*var\(--corner-smooth\)/.test(body))
+        problems.push(`src/${f}: ${m[1].trim()} has a token radius but no corner-shape: var(--corner-smooth), so its corner is not smooth`);
+      if (radius.trim() === 'inherit' && !/corner-shape:\s*inherit/.test(body))
+        problems.push(`src/${f}: ${m[1].trim()} inherits its radius but not its corner-shape: add corner-shape: inherit`);
     }
   }
 if (!process.argv[2]) {

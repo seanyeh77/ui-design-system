@@ -27,6 +27,7 @@
   border: 1px solid var(--line);
   border-bottom-width: 2px;
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   font-family: var(--font-mono);
   font-size: var(--text-mini);
@@ -45,7 +46,8 @@
   align-items: center;
   gap: 2px;
   padding: 2px 2px 2px var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--radius-md) - 6px);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   font-size: var(--text-mini);
@@ -72,6 +74,7 @@
 /* CodeView */
 .ui-cv {
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-sub);
   overflow: hidden;
 }
@@ -294,4 +297,9 @@
   font-size: var(--text-compact);
   font-weight: 600;
   white-space: nowrap;
+}
+/* Shares its corner's centre with the box around it. */
+.ui-cv-tools > .ui-iconbtn.is-quiet {
+  border-radius: calc(var(--radius-md) - 8px);
+  corner-shape: var(--corner-smooth);
 }

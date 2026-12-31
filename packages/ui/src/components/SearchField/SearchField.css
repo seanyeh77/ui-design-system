@@ -54,6 +54,7 @@
   padding: 0 32px 0 30px;
   border: 0;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: transparent;
   font-size: var(--text-small);
   box-shadow: none;

@@ -1,0 +1,87 @@
+/* WheelPicker: rows on a cylinder, scrolled by the browser itself. A row (.ui-wheel-row) keeps its natural box, which
+   the browser snaps to; what is drawn is its face, turned by WheelPicker.tsx. */
+.ui-wheel {
+  min-width: 0;
+  --wheel-gap: 4px;
+}
+.ui-wheel-box {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
+  background: var(--surface-input);
+}
+/* The band is inside the box by its gap and the 1 px border: its corners share the box's centre. */
+.ui-wheel-band {
+  position: absolute;
+  left: var(--wheel-gap);
+  right: var(--wheel-gap);
+  top: 50%;
+  height: var(--control-height);
+  transform: translateY(-50%);
+  border-radius: calc(var(--radius-md) - var(--wheel-gap) - 1px);
+  corner-shape: var(--corner-smooth);
+  background: var(--surface-sub);
+}
+.ui-wheel-list {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent);
+}
+.ui-wheel-list::-webkit-scrollbar {
+  display: none;
+}
+.ui-wheel-row {
+  scroll-snap-align: center;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.ui-wheel-row.is-near {
+  color: var(--ink);
+}
+.ui-wheel-face {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 8px var(--space-4);
+  font-size: var(--text-control);
+  line-height: 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ui-wheel-detail {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  line-height: 20px;
+}
+.ui-wheel.is-disabled .ui-wheel-box {
+  border-color: transparent;
+  background: var(--surface-sub);
+}
+.ui-wheel.is-disabled .ui-wheel-list {
+  overflow: hidden;
+}
+.ui-wheel.is-disabled .ui-wheel-row {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+@media (pointer: coarse) {
+  .ui-wheel-face {
+    min-height: var(--touch-target);
+  }
+}
+@media (forced-colors: active) {
+  .ui-wheel-band {
+    border: 2px solid Highlight;
+  }
+}

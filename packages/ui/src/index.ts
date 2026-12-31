@@ -178,6 +178,8 @@ export { Skeleton } from './components/Skeleton/Skeleton';
 export type { SkeletonProps } from './components/Skeleton/Skeleton';
 export { Suggestion } from './components/Suggestion/Suggestion';
 export type { SuggestionProps } from './components/Suggestion/Suggestion';
+export { Slider } from './components/Slider/Slider';
+export type { SliderProps } from './components/Slider/Slider';
 export { Switch } from './components/Switch/Switch';
 export type { SwitchProps } from './components/Switch/Switch';
 export { Tabs } from './components/Tabs/Tabs';
@@ -245,5 +247,7 @@ export {
 } from './theme';
 export { announce } from './announce';
 export { focusMain } from './components/AppShell/AppShell';
+export { WheelPicker } from './components/WheelPicker/WheelPicker';
+export type { WheelOption, WheelPickerProps } from './components/WheelPicker/WheelPicker';
 export { Workbench, useWorkbench } from './components/Workbench/Workbench';
 export type { WorkbenchApi, WorkbenchHandle, WorkbenchLayout, WorkbenchProps, WorkbenchRegion, WorkbenchView } from './components/Workbench/Workbench';

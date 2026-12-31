@@ -25,6 +25,7 @@
   margin: 0 -4px;
   border: 0;
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -126,6 +127,7 @@
   min-width: 120px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-overlay);
@@ -192,6 +194,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   background: repeating-linear-gradient(45deg, var(--forecast-stripe) 0 4px, transparent 4px 9px);
   pointer-events: none;
 }
@@ -200,6 +203,7 @@
 .ui-bars:focus-visible,
 .ui-chart-plot:focus-visible {
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
 }
 
 /* LineChart additions for monitoring: band between two series, now and the future, thresholds, marker, playhead. */

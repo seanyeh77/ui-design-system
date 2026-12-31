@@ -9,6 +9,7 @@
   text-align: inherit;
   cursor: pointer;
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
 }
 .ui-term-q {
   display: inline-block;
@@ -41,6 +42,7 @@
   box-sizing: border-box;
   padding: var(--space-3) var(--space-4) var(--space-4);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-overlay);
@@ -77,6 +79,7 @@
   margin: var(--space-2) 0 0;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-sub);
   font-family: var(--font-mono);
   font-size: var(--text-small);
@@ -109,6 +112,7 @@
   box-sizing: border-box;
   padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   box-shadow: var(--shadow-overlay);
   color: var(--ink);

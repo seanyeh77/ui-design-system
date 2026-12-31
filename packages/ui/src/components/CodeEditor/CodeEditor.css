@@ -15,6 +15,7 @@
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--ce-ground);
   overflow: hidden;
 }
@@ -197,6 +198,7 @@
   padding: 0 var(--space-1);
   border: 0;
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
   background: none;
   font: inherit;
   font-weight: 600;

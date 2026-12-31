@@ -1,4 +1,4 @@
-/* EditorTabs: a 36 px row a step darker than the page (lighter in the dark theme, whose page is pure black). The open
+/* EditorTabs: a 36 px row a step darker than the page (lighter in the dark theme). The open
    tab has the content's color, round top corners, and concave ones at the foot that join it to the content. */
 .ui-etabs {
   --etabs-bar: color-mix(in srgb, var(--surface-sub), var(--line) 50%);
@@ -38,6 +38,7 @@
   flex: none;
   align-items: stretch;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
+  corner-shape: var(--corner-smooth);
   color: var(--ink-muted);
 }
 .ui-etab:not(.is-on):hover {
@@ -89,6 +90,7 @@
   gap: 6px;
   padding: 0 12px;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
+  corner-shape: var(--corner-smooth);
   font-size: var(--text-compact);
   line-height: 20px;
   white-space: nowrap;
@@ -114,6 +116,7 @@
   height: 20px;
   margin-top: -10px;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   opacity: 0;
   cursor: pointer;
 }

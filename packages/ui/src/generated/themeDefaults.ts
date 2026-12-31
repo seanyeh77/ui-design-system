@@ -6,24 +6,24 @@ export const DEFAULT_ACCENT = '#2457d6';
 /** Light and dark values of the grounds setAccent checks contrast on, used when tokens.css is not loaded. */
 export const GROUNDS = {
   bg: {
-    light: '#fcfbfb',
-    dark: '#000000',
+    light: '#f1f3f7',
+    dark: '#0b0c10',
   },
   surface: {
-    light: '#ffffff',
-    dark: '#000000',
+    light: '#fafbfd',
+    dark: '#13141a',
   },
   'surface-sub': {
-    light: '#f6f5f4',
-    dark: '#141414',
+    light: '#ebeef3',
+    dark: '#1c1e25',
   },
   'surface-chrome': {
-    light: '#ffffff',
-    dark: '#0d0d0d',
+    light: '#f6f8fb',
+    dark: '#0f1015',
   },
   ink: {
-    light: '#171512',
-    dark: '#f5f5f5',
+    light: '#14161b',
+    dark: '#f0f1f5',
   },
 } as const;
 

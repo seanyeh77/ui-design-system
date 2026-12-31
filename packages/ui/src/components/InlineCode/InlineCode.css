@@ -4,6 +4,7 @@
   font-size: 0.875em;
   padding: 1px 5px;
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-sub);
   color: var(--ink);
   overflow-wrap: anywhere;
@@ -100,6 +101,7 @@
 .ui-code.is-link.is-name:focus-visible,
 .ui-code.is-link.is-location:focus-visible {
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
 }
 .ui-pal-detail .ui-code {
   padding: 0;

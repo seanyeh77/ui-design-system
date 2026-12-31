@@ -10,6 +10,7 @@
 .ui-skel {
   display: block;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: linear-gradient(
     90deg,
     var(--line) 0%,

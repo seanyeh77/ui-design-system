@@ -239,9 +239,10 @@ export function accentText(hex: string, dark: boolean, bg: string, surface: stri
   return text;
 }
 
-const INK = GROUNDS.ink.light;
+/** The dark text on a colored fill: the same in every theme and preset. */
+const INK = '#171512';
 
-/** The text on an accent fill (on-accent): white or the near-black ink (#171512), whichever contrasts more. */
+/** The text on an accent fill (on-accent): white or near-black (#171512), whichever contrasts more. */
 export function onFill(fill: string): '#ffffff' | '#171512' {
   return contrast('#ffffff', fill) >= contrast(INK, fill) ? '#ffffff' : INK;
 }
@@ -279,7 +280,7 @@ const ACCENT_VARS = ['--accent', '--accent-hover', '--accent-press', '--accent-s
 
 /** Every accent token for one color on one theme's grounds. */
 function accentVars(hex: string, dark: boolean, surface: string, bg: string, sub: string, chrome: string): Record<string, string> {
-  // Dark: the accent 26 % into the page ground (black), enough to see a selected row; text still reads 4.5:1 on it.
+  // Dark: the accent 26 % into the page ground, enough to see a selected row; text still reads 4.5:1 on it.
   const soft = dark ? mixHex(bg, hex, 0.26) : mixHex('#ffffff', hex, 0.12);
   // Text in the accent also sits on zebra rows, code blocks, the top bar and its own soft fill (a selected row).
   const text = accentText(hex, dark, bg, surface, sub, chrome, soft);

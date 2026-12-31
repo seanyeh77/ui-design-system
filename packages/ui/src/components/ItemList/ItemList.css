@@ -2,6 +2,7 @@
 .ui-il {
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-sub);
   color: var(--ink);
 }

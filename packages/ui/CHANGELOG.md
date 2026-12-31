@@ -1,5 +1,20 @@
 # @seanyeh77/ui
 
+## 0.118.0
+
+### Minor Changes
+
+- - 深色主題改成黑曜石：近黑、帶一點冷色（`bg` `#0b0c10`、`surface` `#13141a`），不再是純黑，卡片比頁面亮一級。淺色主題改成月光石：偏冷的淺灰（`bg` `#f1f3f7`、`surface` `#fafbfd`），不再是純白。頁面自己寫死的 `#000000`、`#ffffff` 改用 token。教材 preset 不變。
+  - 圓角是連續的曲線（新 token `corner-smooth`），直線彎進圓角沒有接點。半徑加大：`radius-xs` 6 px、`radius-sm` 10 px、`radius-md` 12 px、`radius-lg` 16 px。自己寫的 CSS 用這些圓角時，加一行 `corner-shape: var(--corner-smooth);`；不支援的瀏覽器顯示一般圓角。
+  - 框裡的框和外框同一個圓心：選單、下拉清單、分段控制、輸入框裡的按鈕、主題卡片。
+  - 新元件 `Slider`：滑桿，填色的末端一直在滑塊的中心。
+  - 新元件 `WheelPicker`：滾輪選擇器，每一列的高度由自己的文字決定。
+  - `SystemDiagram`：區域清單很矮時，格子的焦點框不再被切掉；整張圖的最小高度不變。
+
+### Patch Changes
+
+- @seanyeh77/tokens@0.118.0
+
 ## 0.117.0
 
 ### Minor Changes

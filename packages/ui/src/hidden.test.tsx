@@ -3,7 +3,20 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { page } from 'vitest/browser';
-import { ConsoleLayout, DataTable, DiffView, IconButton, LayerGraph, LogView, SegmentedControl, SplitPane, SystemDiagram, Tabs, Workbench } from './index';
+import {
+  ConsoleLayout,
+  DataTable,
+  DiffView,
+  IconButton,
+  LayerGraph,
+  LogView,
+  SegmentedControl,
+  SplitPane,
+  SystemDiagram,
+  Tabs,
+  WheelPicker,
+  Workbench,
+} from './index';
 
 // A component in a closed tab or panel (display: none) has width 0. That is not a narrow screen: what it draws, and
 // what the reader opened in it, stays as it was, so nothing flashes or is lost when it shows again.
@@ -81,6 +94,22 @@ const cases: [string, number, number | undefined, React.ReactNode, string][] = [
     '.ui-console',
   ],
   ['LogView, wrapped', 400, undefined, <LogView key="x" label="輸出" lines={lines.map((l) => ({ text: l.repeat(8) }))} wrap height={200} />, '.ui-log'],
+  [
+    'WheelPicker',
+    300,
+    undefined,
+    <WheelPicker
+      key="x"
+      label="大小"
+      value="b"
+      options={[
+        { value: 'a', label: '小' },
+        { value: 'b', label: '中', detail: '多數情況用這個' },
+        { value: 'c', label: '大' },
+      ]}
+    />,
+    '.ui-wheel-band',
+  ],
   [
     'SegmentedControl',
     400,

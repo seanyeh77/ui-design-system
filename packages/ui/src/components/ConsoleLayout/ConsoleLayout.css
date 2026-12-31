@@ -41,6 +41,7 @@
   min-height: 64px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   box-shadow: var(--shadow-card);
   font-size: var(--text-body);

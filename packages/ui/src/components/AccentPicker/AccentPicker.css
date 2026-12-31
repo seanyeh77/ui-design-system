@@ -37,6 +37,7 @@
   width: 28px;
   height: 28px;
   border-radius: var(--radius-chip);
+  corner-shape: var(--corner-smooth);
   border: 1px solid var(--line);
 }
 .ui-accentpick-hex .ui-input {

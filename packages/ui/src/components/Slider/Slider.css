@@ -1,0 +1,98 @@
+/* Slider: a 6 px line and a 20 px thumb. The thumb's middle travels the control's content box; the line and its fill
+   are drawn 10 px (half a thumb) further at both ends, so the thumb never hangs over an end and the fill ends under it. */
+.ui-slider {
+  min-width: 160px;
+  --slider-half: 10px;
+}
+.ui-slider-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ui-slider-root {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ui-slider-control {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 32px;
+  padding-inline: var(--slider-half);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+.ui-slider-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+}
+.ui-slider-track::before,
+.ui-slider-fill::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(-1 * var(--slider-half));
+  border-radius: var(--radius-full);
+  background: var(--line);
+}
+/* No transition on the fill or the thumb: either one lagging would open a gap between them. */
+.ui-slider-fill {
+  height: 100%;
+}
+.ui-slider-fill::before {
+  inset-inline-end: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  background: var(--accent);
+}
+.ui-slider-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--dur-hover) ease;
+}
+.ui-slider-control:hover .ui-slider-thumb,
+.ui-slider-thumb[data-dragging] {
+  background: var(--accent-soft);
+}
+.ui-slider-value {
+  flex: none;
+  color: var(--ink);
+  font-size: var(--text-compact);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.ui-slider.is-disabled .ui-slider-control {
+  cursor: not-allowed;
+}
+.ui-slider.is-disabled .ui-slider-fill::before {
+  background: var(--line-strong);
+}
+.ui-slider.is-disabled .ui-slider-control .ui-slider-thumb {
+  border-color: var(--line-strong);
+  background: var(--surface-sub);
+}
+.ui-slider.is-disabled .ui-slider-value {
+  color: var(--ink-muted);
+}
+@media (pointer: coarse) {
+  .ui-slider-control {
+    height: var(--touch-target);
+  }
+}
+@media (forced-colors: active) {
+  .ui-slider-track::before {
+    border: 1px solid CanvasText;
+  }
+  .ui-slider-fill::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

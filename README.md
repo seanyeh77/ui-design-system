@@ -1,6 +1,6 @@
 # 前端設計系統
 
-一套 React 元件、設計 token、頁面範本和使用規則：暖灰中性色、強調色 `#2457d6`，字體 Inter 加思源黑體，數字用 Geist Mono，有淺色與深色主題。
+一套 React 元件、設計 token、頁面範本和使用規則：月光石淺色與黑曜石深色、強調色 `#2457d6`，字體 Inter 加思源黑體，數字用 Geist Mono。
 
 文件網站可以直接操作每個元件，並列出每個屬性：<https://seanyeh77.github.io/ui-design-system/>
 
@@ -23,11 +23,11 @@ initTheme();
 ```html
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.117.0/fonts.css">
-<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.117.0/tokens.css">
-<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.117.0/styles.css">
+<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.118.0/fonts.css">
+<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.118.0/tokens.css">
+<link rel="stylesheet" href="https://seanyeh77.github.io/ui-design-system/dist/0.118.0/styles.css">
 <div id="root"></div>
-<script src="https://seanyeh77.github.io/ui-design-system/dist/0.117.0/bundle.js"></script>
+<script src="https://seanyeh77.github.io/ui-design-system/dist/0.118.0/bundle.js"></script>
 <script>
   UI.initTheme();
   ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(UI.Button, { variant: 'primary' }, '儲存'));

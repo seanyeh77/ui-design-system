@@ -21,6 +21,7 @@
   max-height: 640px;
   overflow: hidden;
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
 }
 .ui-floorplan.is-fill .ui-fp-box {
   flex: 1 1 auto;
@@ -203,6 +204,7 @@
   text-overflow: ellipsis;
   padding: 0 6px;
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   color: var(--ink-muted);
   font-size: var(--text-small);
@@ -219,6 +221,7 @@
   max-width: 240px;
   padding: 6px 10px;
   border-radius: var(--radius-chip);
+  corner-shape: var(--corner-smooth);
   background: var(--ink);
   color: var(--bg);
   font-size: var(--text-small);
@@ -261,15 +264,18 @@
   width: 168px;
   height: 12px;
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
 }
 .ui-fp-bar > span:not(.ui-fp-tick) {
   flex: 1;
 }
 .ui-fp-bar > span:first-child {
   border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+  corner-shape: var(--corner-smooth);
 }
 .ui-fp-bar > span:nth-child(7) {
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  corner-shape: var(--corner-smooth);
 }
 .ui-fp-tick {
   position: absolute;

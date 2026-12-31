@@ -37,6 +37,7 @@
   padding: 6px 8px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-sub);
   font: inherit;
   text-align: left;
@@ -68,7 +69,8 @@ button.ui-sd-unit:hover {
   position: absolute;
   inset: -7px;
   border: 2px solid var(--ink);
-  border-radius: calc(var(--radius-md) + 4px);
+  border-radius: calc(var(--radius-md) + 6px);
+  corner-shape: var(--corner-smooth);
   pointer-events: none;
 }
 .ui-sd-more {
@@ -87,6 +89,7 @@ button.ui-sd-unit:hover {
   padding: 6px 10px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-sub);
   font-size: var(--text-compact);
   font-weight: 600;
@@ -137,6 +140,7 @@ button.ui-sd-unit:hover {
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: none;
   cursor: pointer;
 }
@@ -183,6 +187,7 @@ button.ui-sd-unit:hover {
   max-height: 360px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
 }
 /* From the heading and one row of zones, which is all it adds to the diagram's least height, up to all the zones;
    only then do the pipes grow. */

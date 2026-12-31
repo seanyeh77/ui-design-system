@@ -7,6 +7,7 @@
   /* The Card padding: a KPI row and the Cards under it share one left edge. */
   padding: var(--card-padding);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   box-shadow: var(--shadow-card);
 }
@@ -45,6 +46,7 @@
   padding: 0;
   border: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   background: none;
   cursor: pointer;
 }
@@ -192,6 +194,7 @@
     margin-inline: 0;
     padding-inline: var(--card-padding);
     border-radius: var(--radius-lg);
+    corner-shape: var(--corner-smooth);
     box-shadow: var(--shadow-card);
   }
 }
@@ -250,6 +253,7 @@
 .ui-console.is-stacked .ui-console-kpis > .ui-kpi > .ui-kpi-open {
   inset: -4px;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
 }
 .ui-console.is-stacked .ui-console-kpis > .ui-kpi:has(> .ui-kpi-open:hover) {
   box-shadow: 0 0 0 4px var(--surface-sub);

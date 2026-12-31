@@ -17,6 +17,7 @@
   padding: var(--space-4);
   box-sizing: border-box;
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-overlay);

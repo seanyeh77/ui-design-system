@@ -2,6 +2,7 @@
 .ui-danger {
   padding: var(--space-4);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   box-shadow: var(--shadow-card);
   display: flex;

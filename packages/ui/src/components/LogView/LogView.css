@@ -12,6 +12,7 @@
   flex-direction: column;
   min-width: 0;
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   overflow: hidden;
   background: var(--log-bg);
   color: var(--log-ink);

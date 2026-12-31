@@ -3,6 +3,7 @@
   position: relative;
   padding: var(--space-3);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-sub);
   font-size: var(--text-control);
   line-height: 1.5;
@@ -39,14 +40,17 @@
 }
 .ui-sug-line.is-del {
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  corner-shape: var(--corner-smooth);
   background: var(--danger-soft);
 }
 .ui-sug-line.is-add {
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: var(--success-soft);
 }
 .ui-sug-head + .ui-sug-line.is-add {
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
 }
 .ui-sug-mark {
   flex: 0 0 auto;
@@ -73,4 +77,9 @@
     margin-top: -10px;
     margin-bottom: 2px;
   }
+}
+/* Shares its corner's centre with the box around it. */
+.ui-sug .ui-iconbtn.ui-sug-copy {
+  border-radius: calc(var(--radius-md) - 6px);
+  corner-shape: var(--corner-smooth);
 }

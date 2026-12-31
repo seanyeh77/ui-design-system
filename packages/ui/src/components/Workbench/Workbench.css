@@ -57,6 +57,7 @@
   height: 32px;
   padding: 0 6px;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   color: inherit;
   font-weight: 700;
   font-size: var(--text-control);
@@ -436,6 +437,7 @@
 }
 .ui-wb-tab:focus-visible {
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
 }
 .ui-wb-tab.is-ghost {
   opacity: 0.4;
@@ -443,6 +445,7 @@
 .ui-wb-tab.is-held {
   z-index: var(--z-sticky);
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: var(--accent-soft);
   color: var(--accent-text);
   box-shadow: var(--shadow-overlay);
@@ -493,6 +496,7 @@
   padding: 0 6px 0 8px;
   border: 0;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: none;
   color: var(--ink-muted);
   font: inherit;
@@ -553,6 +557,7 @@
   justify-content: center;
   border: 2px dashed var(--accent);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   pointer-events: none;
 }
 .ui-wb-dropframe span,
@@ -563,6 +568,7 @@
 .ui-wb-dropframe span {
   padding: 4px 10px;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   color: var(--accent-text);
   box-shadow: var(--shadow-sm);
@@ -577,6 +583,7 @@
   text-align: center;
   border: 2px dashed var(--line-strong);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-sub);
   color: var(--ink-muted);
 }

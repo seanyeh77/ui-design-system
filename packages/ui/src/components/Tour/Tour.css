@@ -14,6 +14,7 @@
 .ui-tour-spot {
   position: fixed;
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   box-shadow:
     0 0 0 3px var(--accent),
     0 0 0 9999px var(--scrim-strong);
@@ -34,6 +35,7 @@
   box-sizing: border-box;
   padding: var(--space-4);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   box-shadow: var(--shadow-overlay);
   font-size: var(--text-control);

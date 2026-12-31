@@ -8,7 +8,8 @@
   height: var(--control-height);
   padding: 3px;
   box-sizing: border-box;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-sub);
   vertical-align: middle;
 }
@@ -19,7 +20,8 @@
   bottom: 3px;
   box-sizing: border-box;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-xs);
+  border-radius: calc(var(--radius-md) - 3px);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
@@ -32,7 +34,8 @@
   height: 100%;
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: calc(var(--radius-md) - 3px);
+  corner-shape: var(--corner-smooth);
   background: none;
   color: var(--ink-muted);
   font: inherit;
@@ -61,6 +64,12 @@
 .ui-wb-mainbar .ui-seg {
   height: 28px;
   padding: 2px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
+}
+.ui-wb-mainbar :is(.ui-seg-ind, .ui-seg-item) {
+  border-radius: calc(var(--radius-sm) - 2px);
+  corner-shape: var(--corner-smooth);
 }
 .ui-wb-mainbar .ui-seg-ind {
   top: 2px;

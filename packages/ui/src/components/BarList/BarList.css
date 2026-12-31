@@ -15,6 +15,7 @@
   padding: var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: transparent;
   color: var(--ink);
   font: inherit;

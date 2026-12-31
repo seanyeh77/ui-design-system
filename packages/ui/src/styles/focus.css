@@ -19,6 +19,8 @@
 .ui-check:focus-visible,
 .ui-radio:focus-visible,
 .ui-switch:focus-visible,
+.ui-slider-thumb:has(:focus-visible),
+.ui-wheel-box:has(> .ui-wheel-list:focus-visible),
 .ui-select-trigger:focus-visible,
 .ui-searchfield-clear:focus-visible,
 .ui-dt-chip:focus-visible,
@@ -88,6 +90,14 @@ a.ui-wb-brand:focus-visible,
 .ui-wb .ui-iconbtn:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
+}
+/* A list of zones can be lower than a zone: the outline stays inside it, never cut. */
+.ui-zone.ui-sd-zone:focus-visible {
+  outline-offset: -2px;
+}
+/* The wheel's box shows the outline (the list fades out at its ends). */
+.ui-wheel-list:focus-visible {
+  outline: none;
 }
 /* DataTable cells clip what overflows them (a cut long text, a code link in a sentence): anything focusable inside a
    cell draws the outline inside itself. :is() lifts the rule above the outside-outline list (.ui-code.is-link…).

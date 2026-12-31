@@ -3,7 +3,8 @@
   width: 22px;
   height: 22px;
   box-sizing: border-box;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
   border: 2px solid var(--line-strong);
   background: transparent;
   color: var(--on-accent);

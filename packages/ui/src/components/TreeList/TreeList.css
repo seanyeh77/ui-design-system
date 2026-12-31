@@ -3,6 +3,7 @@
   container-type: inline-size;
   background: var(--surface);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   box-shadow: var(--shadow-card);
   overflow: hidden;
   color: var(--ink);
@@ -319,6 +320,7 @@
   padding-right: 8px;
   font-size: var(--text-small);
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
 }
 .ui-tree.is-plain.is-compact .ui-tree-guide {
   left: calc(var(--tl-base) + var(--tl-grip, 0px) + var(--g, 0) * var(--tl-step) + 9px);
@@ -388,6 +390,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: transparent;
   cursor: pointer;
 }

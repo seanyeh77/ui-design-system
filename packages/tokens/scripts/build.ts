@@ -89,7 +89,7 @@ const twVars = [
 ];
 const lineHeights = Object.fromEntries(file.text.tokens.map((t) => [t.name, t.lineHeight]));
 const twValues = [
-  ...groups.radius.map((n) => `  --${n}: ${light[n]};`),
+  ...groups.radius.filter((n) => n.startsWith('radius-')).map((n) => `  --${n}: ${light[n]};`),
   ...groups.font.map((n) => `  --${n}: ${light[n]};`),
   ...groups.text.flatMap((n) => [`  --${n}: ${light[n]};`, ...(lineHeights[n] ? [`  --${n}--line-height: ${lineHeights[n]};`] : [])]),
   ...groups.motion.filter((n) => n.startsWith('ease-')).map((n) => `  --${n}: ${light[n]};`),

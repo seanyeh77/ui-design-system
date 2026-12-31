@@ -16,7 +16,7 @@
 
 ## 細節
 
-- 方框 22 px，小圓角（`radius-sm`），未勾選時 2 px `line-strong` 邊框。
+- 方框 22 px，小圓角（`radius-xs`），未勾選時 2 px `line-strong` 邊框。
 - 勾選後強調色實心，白色勾號以描繪動畫（200 ms）畫出。
 - 強制色彩模式（Windows 高對比）：勾選與「部分」的橫線改用系統的 Highlight 色，不會消失。
 - 鍵盤 focus 時框加文字外圍出現 2 px `focus` 外框（只包住框和文字，和 Switch 一樣），和其他控制項相同。

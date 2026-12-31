@@ -114,6 +114,7 @@ html.ui-theme-fade * {
 }
 .ui-link-btn:focus-visible {
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
 }
 
 /* Market moves: red up and green down (Taiwan's convention) unless the page asks for green up (setMarketColors). */
@@ -180,6 +181,7 @@ html.ui-theme-fade * {
     --flush-inset: var(--space-4);
     padding-inline: var(--card-padding);
     border-radius: var(--radius-lg);
+    corner-shape: var(--corner-smooth);
     box-shadow: 0 0 0 1px var(--line);
   }
   :is(.ui-page, .ui-grid) > .ui-card.is-flush {
@@ -210,6 +212,7 @@ html.ui-theme-fade * {
   padding-inline: var(--card-padding);
   border-top: 0;
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   box-shadow: var(--shadow-card);
 }
@@ -229,7 +232,7 @@ html.ui-theme-fade * {
     border-radius: 0;
     box-shadow: none;
   }
-  /* Dark: the surface is the page's black, so a line parts a section from the block before it. */
+  /* Dark: the surface is only a little lighter than the page, so a line parts a section from the block before it. */
   [data-theme='dark'] :is(.ui-page, .ui-grid, .ui-settings-content) > :is(.ui-kpi, .ui-settings-section, .ui-alert, .ui-danger):not(:first-child),
   [data-theme='dark'] .ui-settings-content > .ui-card:not(:first-child),
   [data-theme='dark'] :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-card, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > .ui-card) {
@@ -281,6 +284,7 @@ html.ui-theme-fade * {
   padding: 0;
   border: 0;
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
   background: transparent;
   color: var(--ink-muted);
   cursor: grab;
@@ -314,6 +318,7 @@ html.ui-theme-fade * {
   background: var(--surface);
   box-shadow: var(--shadow-overlay);
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   transition: none;
 }
 .ui-reorder-row.is-under {

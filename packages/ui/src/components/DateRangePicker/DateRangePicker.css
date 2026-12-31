@@ -45,6 +45,7 @@
   padding: 0 10px;
   border: 0;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: transparent;
   color: var(--ink);
   font: inherit;

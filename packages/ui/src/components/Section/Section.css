@@ -12,6 +12,7 @@
 .ui-sec-frame {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   /* clip, not hidden: hidden would make it a scroll box and the headers could not stay at the top of the screen. */
   overflow: clip;
@@ -58,6 +59,7 @@
   padding: 14px var(--sec-pad);
   border: 0;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-smooth);
   background: none;
   color: var(--ink);
   text-align: left;
@@ -183,6 +185,7 @@
 .ui-sec-panel {
   padding: var(--space-4);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-sub);
 }
 /* What draws its own soft ground (code, table heads) stands out on the panel by the page's surface instead. */

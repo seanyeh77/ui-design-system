@@ -11,6 +11,7 @@
   top: 15px;
   height: 30px;
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--accent-soft);
   pointer-events: none;
 }

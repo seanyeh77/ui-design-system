@@ -8,6 +8,7 @@
   box-sizing: border-box;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: var(--surface-input);
   color: var(--ink);
 }
@@ -20,6 +21,7 @@
 .ui-datepop {
   padding: 12px;
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-overlay);

@@ -12,7 +12,7 @@ const contrast = (a: string, b: string) => {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
 
-const LIGHT = { bg: '#fcfbfb', surface: '#ffffff' };
+const LIGHT = { bg: '#f1f3f7', surface: '#fafbfd' };
 const DARK = { bg: '#2f2a25', surface: '#393530' };
 const varOf = (name: string) => document.documentElement.style.getPropertyValue(name);
 
@@ -27,8 +27,8 @@ test('light: an accent that already reads stays the text color (the default #245
 
 test('light: a light accent is darkened with black, 4 % at a time, until it reads on bg and surface', () => {
   expect(accentText('#ffe066', false, LIGHT.bg, LIGHT.surface)).toBe('#7a6c31');
-  expect(accentText('#c4600f', false, LIGHT.bg, LIGHT.surface)).toBe('#b4580e');
-  expect(accentText('#0f8a85', false, LIGHT.bg, LIGHT.surface)).toBe('#0e7f7a');
+  expect(accentText('#c4600f', false, LIGHT.bg, LIGHT.surface)).toBe('#ac540d');
+  expect(accentText('#0f8a85', false, LIGHT.bg, LIGHT.surface)).toBe('#0d7975');
   for (const c of ['#ffe066', '#c4600f', '#0f8a85', '#ffffff']) {
     const t = accentText(c, false, LIGHT.bg, LIGHT.surface);
     expect(contrast(t, LIGHT.bg)).toBeGreaterThanOrEqual(4.5);
@@ -54,8 +54,8 @@ test('setAccent: the fill reaches 3:1 and its text 4.5:1; a fill that does not i
   // Yellow on white is 1.3:1: mixed with black 4 % at a time until it reaches 3:1 on every ground.
   expect(varOf('--accent')).toBe('#99863d');
   expect(varOf('--on-accent')).toBe('#171512');
-  expect(varOf('--accent-text')).toBe('#7a6c31');
-  expect(varOf('--focus')).toBe('#7a6c31');
+  expect(varOf('--accent-text')).toBe('#70632d');
+  expect(varOf('--focus')).toBe('#70632d');
   setAccent('#1a1a6e', true);
   expect(varOf('--accent')).toBe('#1a1a6e');
   expect(varOf('--on-accent')).toBe('#ffffff');
@@ -71,7 +71,7 @@ test('setAccent: the fill reaches 3:1 and its text 4.5:1; a fill that does not i
   expect(varOf('--on-accent')).toBe('#171512');
   // Hover and press go lighter in dark, so they keep 3:1 on the page.
   expect(contrast(varOf('--accent-hover'), DARK.surface)).toBeGreaterThan(contrast(varOf('--accent'), DARK.surface));
-  // 4.5:1 on black, surface-sub, surface-chrome and its own accent-soft.
+  // 4.5:1 on bg, surface, surface-sub, surface-chrome and its own accent-soft.
   expect(varOf('--accent-text')).toBe('#8181af');
   expect(varOf('--focus')).toBe('#8181af');
 });

@@ -44,6 +44,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   background: transparent;
   color: var(--ink-muted);
   font: inherit;
@@ -79,6 +80,7 @@
 .ui-settings-section {
   padding: var(--card-padding);
   border-radius: var(--radius-lg);
+  corner-shape: var(--corner-smooth);
   background: var(--surface);
   box-shadow: var(--shadow-card);
   display: flex;

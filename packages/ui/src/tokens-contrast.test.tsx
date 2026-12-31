@@ -154,7 +154,7 @@ test('light and teaching: every preset swatch and the teaching accent read as te
 
 // Non-text UI (WCAG 1.4.11, 3:1). The grounds a control or mark can sit on: the page, cards, gray areas, the frame,
 // a selected row, and DataTable's rows: the hover row (6 % ink on surface in light, surface-sub in dark) and the
-// zebra row (surface-sub in light; dark has no zebra, its rows are surface).
+// zebra row (at most surface-sub in light; dark has no zebra, its rows are surface).
 const mixHex = (a: string, b: string, t: number) =>
   '#' +
   [1, 3, 5]
@@ -261,4 +261,11 @@ test.each(['light', 'dark'])('%s: the contrast code scheme keeps code text, mute
       if (r < 4.5) fails.push(`${text} ${c[text]} on ${g} ${c[g]}: ${r.toFixed(2)}:1`);
     }
   expect(fails).toEqual([]);
+});
+
+test('light is moonstone and dark is obsidian: no ground is pure white or pure black, and a card is lighter than the page', () => {
+  for (const theme of ['light', 'dark'])
+    for (const g of ['bg', 'surface', 'surface-sub', 'surface-chrome', 'surface-input'])
+      expect(['#ffffff', '#000000'], `${theme} ${g}`).not.toContain(themes[theme][g]);
+  for (const theme of ['light', 'dark']) expect(lum(themes[theme].surface)).toBeGreaterThan(lum(themes[theme].bg));
 });

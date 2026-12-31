@@ -37,7 +37,7 @@
 
 ## 數字與圖表
 
-- 圖表配色依序 `chart-1` 藍、`chart-2` 青、`chart-3` 橘、`chart-4` 暖灰；只有一組資料時用 `chart-1`；`chart-4` 給「其他」這類次要的一類。類別超過 3 時，圖例一定有文字。
+- 圖表配色依序 `chart-1` 藍、`chart-2` 青、`chart-3` 橘、`chart-4` 灰；只有一組資料時用 `chart-1`；`chart-4` 給「其他」這類次要的一類。類別超過 3 時，圖例一定有文字。
 - 大數字的軸和數值用 `format="compact"`（「50 萬」）；KpiCard 自己縮寫。
 - KpiCard 變化的好壞方向（`direction`，越低越好的指標）和比較期間（`compareLabel`）寫在 KpiCard 的用法（`ui docs KpiCard`）。
 - 熱度色階 `heat-1`…`heat-7` 與差值的發散色階只用在資料的填色，上面的字用 `textOn(fill)`；狀態不只靠顏色，數值一定寫出來（見 DataColors）。

@@ -6,6 +6,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   border-radius: var(--radius-xs);
+  corner-shape: var(--corner-smooth);
   cursor: pointer;
 }
 .ui-textlink:hover {

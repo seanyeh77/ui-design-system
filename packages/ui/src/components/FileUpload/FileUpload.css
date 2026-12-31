@@ -12,6 +12,7 @@
   box-sizing: border-box;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
   color: var(--ink-muted);
   transition:
     background-color var(--dur-hover) ease,
@@ -44,6 +45,7 @@
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-smooth);
 }
 .ui-upload-item.is-error {
   border-color: var(--danger);
