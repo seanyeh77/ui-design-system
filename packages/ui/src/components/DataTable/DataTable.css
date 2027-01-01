@@ -1206,12 +1206,81 @@
     margin-top: 0;
   }
   :is(.ui-page, .ui-grid)
-    > .ui-card:not(.is-flush, :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    > .ui-card:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
     .ui-dt.is-cards
     .ui-dt-scroll {
     margin-inline: calc(-1 * var(--page-gutter, 0px));
     border-inline: 0;
     border-radius: 0;
+    background: transparent;
+  }
+  /* The text is level with the Card's title, also where the page has no side padding to reach into (--page-gutter unset).
+     A table whose rows get a ground (checks, a picked row, gray headings, totals) keeps its 16 px. */
+  :is(.ui-page, .ui-grid)
+    > .ui-card:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    .ui-dt.is-cards:not(.is-band, :has(.ui-dt-sel, .ui-dt-rowpick, .ui-dt-total))
+    :is(.ui-dt-body .ui-dt-row, .ui-dt-group-in) {
+    padding-inline: var(--page-gutter, 0px);
+  }
+  /* Held at the top over the rows, so not see-through. */
+  :is(.ui-page, .ui-grid)
+    > .ui-card:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    .ui-dt.is-cards:not(.is-band)
+    .ui-dt-grouphead {
+    background: var(--bg);
+  }
+  /* No corners to cut: the rows of a padless Card reach the screen's edges too. */
+  :is(.ui-page, .ui-grid)
+    > .ui-card.is-flush:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *)):has(
+      > .ui-dt.is-cards
+    ) {
+    overflow: visible;
+  }
+  /* Only a row's own ground (selected) reaches the screen's edges: the lines are as wide as the line between two Cards. */
+  :is(.ui-page, .ui-grid)
+    > .ui-card:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    .ui-dt.is-cards
+    :is(.ui-dt-scroll, .ui-dt-body .ui-dt-row:not(.ui-dt-total), .ui-dt-group + .ui-dt-group > .ui-dt-grouphead) {
+    border-image: linear-gradient(
+        to right,
+        transparent var(--page-gutter, 0px),
+        var(--line) var(--page-gutter, 0px) calc(100% - var(--page-gutter, 0px)),
+        transparent 0
+      )
+      1 0;
+  }
+  /* A gray group heading and the totals have a ground to the screen's edges, so their lines go as far and nothing is round. */
+  :is(.ui-page, .ui-grid)
+    > .ui-card:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    .ui-dt.is-cards
+    :is(.ui-dt-grouphead, .ui-dt-total) {
+    border-radius: 0;
+  }
+  :is(.ui-page, .ui-grid)
+    > .ui-card:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    .ui-dt.is-cards.is-band
+    .ui-dt-group
+    + .ui-dt-group
+    > .ui-dt-grouphead {
+    border-image: none;
+  }
+  /* Text right above or under the table does not touch its line. */
+  :is(.ui-page, .ui-grid)
+    > .ui-card:not(.is-flush, :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    > :not(.ui-card-head, .ui-tabs)
+    + .ui-dt.is-cards,
+  :is(.ui-page, .ui-grid)
+    > .ui-card:not(.is-flush, :is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    > .ui-dt.is-cards
+    + :not(.ui-card-foot) {
+    margin-top: var(--space-2);
+  }
+  /* Nothing under the table in its Card: no line under the last row, the next Card has its own just below. */
+  :is(.ui-page, .ui-grid)
+    > .ui-card:not(:is(.ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > *, .ui-grid:has(> .ui-kpi, > .ui-page > .ui-kpi) > .ui-page > *))
+    > .ui-dt.is-cards:last-child:not(:has(> .ui-dt-foot, > .ui-dt-beside))
+    .ui-dt-scroll {
+    border-bottom: 0;
   }
 }
 /* phoneSecondary takes secondary's place on a card. */

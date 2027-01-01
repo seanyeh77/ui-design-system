@@ -1,5 +1,12 @@
 # @seanyeh77/ui
 
+## 0.118.1
+
+### Patch Changes
+
+- 手機上 Card 裡卡片版面的 DataTable：線和兩張 Card 之間的線同寬；表格是 Card 最後一個內容時沒有下緣線，兩張 Card 之間只剩一條線。表格在頁面底色上，`padding={false}` 的 Card 裡列的文字和標題對齊，表格和上下的內容相距 8 px。桌面不變，不用改寫法。
+- @seanyeh77/tokens@0.118.1
+
 ## 0.118.0
 
 ### Minor Changes

@@ -441,3 +441,72 @@ test('Card footer: in a row of cards the facts and buttons are level, at the bot
   const tops = [...container.querySelectorAll('.ui-card-foot button')].map((e) => Math.round(e.getBoundingClientRect().top));
   expect(new Set(tops).size).toBe(1);
 });
+
+test('phones: without side padding on the page, the rows of a table in a Card start where its title does, unless they can have a ground', async () => {
+  await page.viewport(412, 900);
+  const table = (selectable: boolean) => (
+    <Card title="交易" padding={false}>
+      <DataTable toolbar={false} rows={[{ id: 1, name: '甲' }]} columns={[{ key: 'name', label: '名稱' }]} bulkActions={selectable ? () => null : undefined} />
+    </Card>
+  );
+  const { container } = render(
+    <Page>
+      {table(false)}
+      {table(true)}
+    </Page>,
+  );
+  await expect.poll(() => container.querySelectorAll('.ui-dt.is-cards').length).toBe(2);
+  expect([...container.querySelectorAll('.ui-dt-body .ui-dt-row')].map((e) => px(e, 'padding-left'))).toEqual([0, 16]);
+  await page.viewport(1280, 800);
+});
+
+test('phones: a table that ends a padded Card has no line under it, and its lines are as wide as the line between two Cards', async () => {
+  await page.viewport(412, 900);
+  const table = (
+    <DataTable
+      toolbar={false}
+      rows={[
+        { id: 1, name: '甲', a: 1 },
+        { id: 2, name: '乙', a: 2 },
+      ]}
+      columns={[
+        { key: 'name', label: '卡片' },
+        { key: 'a', label: '金額', numeric: true },
+      ]}
+    />
+  );
+  const { container } = render(
+    <div style={{ '--page-gutter': '16px', padding: '0 16px' } as React.CSSProperties}>
+      <Page>
+        <Card title="最後是表格">說明{table}</Card>
+        <Card title="最後是說明">
+          {table}
+          <div>說明</div>
+        </Card>
+        <Card title="有頁尾" footer="更新於 10:00">
+          {table}
+        </Card>
+        <Card title="滿版" padding={false}>
+          {table}
+        </Card>
+      </Page>
+    </div>,
+  );
+  await expect.poll(() => container.querySelectorAll('.ui-dt.is-cards').length).toBe(4);
+  const scrolls = [...container.querySelectorAll('.ui-dt-scroll')];
+  expect(scrolls.map((e) => px(e, 'border-top-width'))).toEqual([1, 1, 1, 1]);
+  expect(scrolls.map((e) => px(e, 'border-bottom-width'))).toEqual([0, 1, 1, 0]);
+  // A selected row's ground reaches the screen's edges, padless Card or not; only its line starts where the page's content does.
+  expect(scrolls.map((e) => e.getBoundingClientRect().width)).toEqual([412, 412, 412, 412]);
+  expect(scrolls.map((e) => getComputedStyle(e).backgroundColor)).toEqual(Array(4).fill('rgba(0, 0, 0, 0)'));
+  const title = container.querySelector('.ui-card-title') as Element;
+  for (const el of scrolls.flatMap((e) => [e, e.querySelectorAll('.ui-dt-body .ui-dt-row')[1]])) {
+    const s = getComputedStyle(el);
+    expect(s.borderTopWidth).toBe('1px');
+    expect(s.borderImageSource).toMatch(/16px.*calc\(100% - 16px\)/);
+  }
+  for (const row of container.querySelectorAll('.ui-dt-body .ui-dt-row'))
+    expect(row.getBoundingClientRect().left + px(row, 'padding-left')).toBe(title.getBoundingClientRect().left);
+  expect(getComputedStyle(container.querySelector('.ui-card.is-flush') as Element).overflow).toBe('visible');
+  await page.viewport(1280, 800);
+});
